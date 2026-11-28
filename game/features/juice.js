@@ -1,6 +1,6 @@
 /* Shuriken Squad — game feel ("juice"): the moments that make a fight feel like a fight.
-   1. Boss entrance: hazard-striped cinema bars slam in from under the HUD with "BOSS" marching through them, two
-      red pulses on the boss drums, a spotlight on the arrival point, an alarm, then a shockwave when the boss lands.
+   1. Boss entrance (kept simple): thin dark bars with a red edge, a soft red pulse, the field dims a little around
+      the boss, then a shockwave when it lands.
    2. Boss fight: a synthesized drum loop on the music bus (follows the music volume / switch), which turns urgent
       in the last 10 seconds together with a ticking clock, a pulsing timer and a red edge pulse every second.
    3. Low health: a red heartbeat at the screen edges (and a soft heartbeat sound) while the squad is under 30%.
@@ -32,7 +32,6 @@
     s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
   const sfxOut = () => sndOn() ? au().sfxBus : null;
-  const alarm = () => { const d = sfxOut(); for (let i = 0; i < 4; i++) tone(d, 'square', i % 2 ? 622 : 830, i % 2 ? 622 : 830, 0.15, 0.035, i * 0.17, 2200); };
   const landBoom = () => { const d = sfxOut(); tone(d, 'sine', 95, 32, 0.55, 0.32); noise(d, 'lowpass', 420, 0.45, 0.22); };
   const clockTick = hi => { const d = sfxOut(); tone(d, 'square', hi ? 1480 : 1180, hi ? 1480 : 1180, 0.05, 0.028, 0, 4000); };
   const heartbeat = () => { const d = sfxOut(); tone(d, 'sine', 72, 42, 0.14, 0.2); tone(d, 'sine', 66, 40, 0.16, 0.15, 0.19); };
@@ -65,7 +64,7 @@
   const timerEl = () => document.getElementById('bossTime');
 
   SS.HOOKS.bossStart.push(b => {
-    intro = 0; introB = b; alarm(); drumStart(); lastSec = 99;
+    intro = 0; introB = b; drumStart(); lastSec = 99;
     const te = timerEl(); if (te) te.classList.remove('urgent');
   });
   const endFight = () => { drumStop(); intro = -1; const te = timerEl(); if (te) te.classList.remove('urgent'); };
@@ -114,40 +113,24 @@
     g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(1, `rgba(${rgb},${Math.min(0.8, a)})`);
     ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
   }
-  function stripes(y, h, off) {
-    const P = SS.P, S = 8 * P, W = SS.W;
-    for (let r = 0; r < h; r += P) { const sh = ((off + r) % S + S) % S; for (let x = -S + sh; x < W + S; x += S) SS.prect(x, y + r, S / 2, P, '#e2453a'); }
-  }
-  const easeBack = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
   function drawIntro(ctx) {
+    // kept simple: two thin dark bars ease in under the HUD with a fine red edge, the field dims a little around the
+    // boss, one soft red pulse
     const t = intro, W = SS.W, H = SS.H, P = SS.P, U = SS.U;
-    const kin = Math.min(1, t / 0.32), kout = Math.min(1, Math.max(0, (2.4 - t) / 0.4));
-    const k = Math.min(easeBack(kin), 1.08) * (kout < 1 ? kout * kout : 1);
-    const vis = Math.round(64 * U * k / P) * P, top = 150 + vis, bot = 176 + vis, sb = 4 * P;
-    // spotlight on the arrival point (the field dims around the boss)
+    const kin = Math.min(1, t / 0.35), kout = Math.min(1, Math.max(0, (2.4 - t) / 0.5));
+    const k = (1 - Math.pow(1 - kin, 3)) * kout;
+    const vis = Math.round(30 * U * k / P) * P, top = 150 + vis, bot = 176 + vis;
     const b = introB && R.boss === introB ? introB : null;
     if (b && !lowFx()) {
-      const a = 0.42 * Math.min(1, t / 0.3) * kout, y = b.y - SS.bossH(b) * 0.5;
-      const g = ctx.createRadialGradient(b.x, y, 70 * U, b.x, y, Math.max(W, H) * 0.8);
+      const a = 0.25 * Math.min(1, t / 0.3) * kout, y = b.y - SS.bossH(b) * 0.5;
+      const g = ctx.createRadialGradient(b.x, y, 80 * U, b.x, y, Math.max(W, H) * 0.8);
       g.addColorStop(0, 'rgba(10,8,12,0)'); g.addColorStop(1, `rgba(10,8,12,${a})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
     }
     ctx.save();
-    ctx.globalAlpha = 0.94; SS.prect(0, 0, W, top, SS.INK); SS.prect(0, H - bot, W, bot, SS.INK);
-    ctx.globalAlpha = 1;
-    const off = Math.floor(t * 70 * U / P) * P;
-    stripes(top - sb, sb, off); stripes(H - bot, sb, -off);
-    SS.prect(0, top, W, P, 'rgba(255,93,74,.55)'); SS.prect(0, H - bot - P, W, P, 'rgba(255,93,74,.55)');
-    // "BOSS" marching through both bars
-    if (vis > 18 * U) {
-      const word = '!  BOSS  !  ', ww = SS.textW(word, 1), my1 = 150 + (vis - sb) / 2, my2 = H - bot + sb + (vis - sb) / 2;
-      ctx.globalAlpha = 0.85 * kout;
-      const o1 = (t * 46 * U) % ww, o2 = (t * 46 * U) % ww;
-      for (let x = -ww + o1; x < W + ww; x += ww) SS.btext(word, x + ww / 2, my1, 'r', 1);
-      for (let x = W + ww - o2; x > -ww * 2; x -= ww) SS.btext(word, x - ww / 2, my2, 'r', 1);
-    }
+    ctx.globalAlpha = 0.85; SS.prect(0, 0, W, top, SS.INK); SS.prect(0, H - bot, W, bot, SS.INK);
+    ctx.globalAlpha = 0.6 * kout; SS.prect(0, top, W, P, '#e2453a'); SS.prect(0, H - bot - P, W, P, '#e2453a');
     ctx.restore();
-    // two red pulses in time with the entrance drums
-    if (!lowFx()) vignette(ctx, '226,40,40', 0.38 * Math.exp(-t * 6) + (t > 0.32 ? 0.3 * Math.exp(-(t - 0.32) * 6) : 0));
+    if (!lowFx()) vignette(ctx, '226,40,40', 0.22 * Math.exp(-t * 5));
   }
   function drawRings(ctx) {
     const P = SS.P, U = SS.U;
