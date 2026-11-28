@@ -119,9 +119,9 @@ h2,h3,h4{margin:0;font-weight:700}
 #banner.warn{color:var(--gold)}
 @keyframes banner{0%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes bannerIn{0%{transform:scale(1.5)}100%{transform:scale(1)}}
-#toast{position:absolute;left:50%;top:calc(164px + var(--safe-t));z-index:5;transform:translateX(-50%);padding:5px 14px 7px;background:rgba(19,27,27,.85);clip-path:var(--notch);font-size:16px;line-height:1.2;color:var(--cream);opacity:0;width:max-content;max-width:calc(100vw - 24px);text-align:center}
-#toast.show{animation:toast 1.6s steps(1,end) forwards}
-@keyframes toast{0%{opacity:1}85%{opacity:1}100%{opacity:0}}
+#toast{position:absolute;left:50%;top:calc(164px + var(--safe-t));z-index:5;transform:translateX(-50%);padding:5px 14px 7px;background:linear-gradient(rgba(19,27,27,.42),rgba(19,27,27,.58));box-shadow:inset 0 0 0 2px rgba(252,226,202,.14),inset 0 -3px 0 rgba(0,0,0,.18);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);clip-path:var(--notch);font-size:16px;line-height:1.2;color:var(--cream);text-shadow:var(--o-sm);opacity:0;width:max-content;max-width:calc(100vw - 24px);text-align:center}
+#toast.show{animation:toast 1.6s linear forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}8%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}
 
 /* ================= idle layout ================= */
 #ui{position:fixed;inset:0;pointer-events:none}
@@ -152,6 +152,9 @@ h2,h3,h4{margin:0;font-weight:700}
 .bossbar span{position:relative;display:block;text-align:center;font-size:13px;line-height:22px;color:var(--cream);text-shadow:var(--o-sm)}
 .btimer{min-width:42px;height:32px;padding:0 6px;background:var(--wood2);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink);font-size:18px;line-height:32px;text-align:center;color:var(--cream);text-shadow:var(--o-sm)}
 .btimer.low{background:var(--red);animation:blink2 .5s steps(2) infinite}
+.btimer.urgent{background:var(--red)}.btimer.urgent.tk{animation:tkPop .4s steps(4)}
+.btimer.low.urgent.tk{animation:tkPop .4s steps(4),blink2 .5s steps(2) infinite}
+@keyframes tkPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
 @keyframes blink2{50%{background:#8f3e56}}
 
 /* side columns: the pack's coloured icon tiles in an ink frame */
@@ -179,6 +182,7 @@ h2,h3,h4{margin:0;font-weight:700}
 .ucard .lbl img{width:24px;height:24px}
 .ucard .lbl small{margin-left:auto;font-size:11px;color:var(--muted)}
 .ucard .val{font-size:21px;line-height:1.05;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;padding:2px 0}
+.ucard .val.pop{animation:valPop .28s steps(3)}@keyframes valPop{0%{transform:scale(1.28);color:var(--green)}100%{transform:scale(1)}}
 .ucard .cost{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;background:var(--ink2);clip-path:var(--notch);font-size:15px;color:var(--gold2)}
 .ucard .cost img{width:18px;height:18px}
 .ucard:not(.cant) .cost{background:var(--green);color:var(--cream);text-shadow:var(--o-sm)}

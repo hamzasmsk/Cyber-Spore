@@ -151,8 +151,7 @@
     const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000) * (R.paused ? 0 : 1); lastT = now;
     bitsPass(ctx, dt);
     lightPass(ctx);
-    weatherPass(ctx);
-    cinePass(ctx);
+    weatherPass(ctx);   // the boss entrance bars live in features/juice.js
   });
   SS.visuals = { weather: k => { weather = { k: k || 'rain', t: 0, T: 25, fade: 0 }; }, get current() { return weather && weather.k; } };
 })();
