@@ -38,6 +38,8 @@
   if (App && App.addListener) App.addListener('backButton', () => {
     if (SS.powersave && SS.powersave.on) SS.powersave.exit();
     else if (!document.getElementById('panel').classList.contains('hidden')) SS.closePanel();
+    else if (document.querySelector('.pk-ov, .ch-ov')) { /* a card pick or chest is on screen: it needs a tap, back does nothing */ }
+    else if (document.querySelector('.ko-card, .mz-card, .un-card')) document.querySelectorAll('.ko-card, .mz-card, .un-card').forEach(c => c.classList.contains('un-card') ? c.click() : c.remove());   // the menu card closes through its own handler (flow bookkeeping)
     else if (App.minimizeApp) App.minimizeApp();
   });
   const Review = Pl('InAppReview');

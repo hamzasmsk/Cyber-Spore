@@ -742,10 +742,23 @@ function bossFail() {
   b.dash = b.leap = null; b.z = 0;
   b.leaving = 0.01; R.boss = null; R.leavingBoss = b; R.eb.length = 0;
   $('bossHud').classList.add('hidden');
-  banner('BOSS KAÇTI!', 'Güçlen ve tekrar dene'); sfx('fail', 0);
+  const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
+  banner('BOSS KAÇTI!', `Canı %${left} kaldı · güçlen, tekrar dene`); sfx('fail', 0);
   R.retryT = 12; startAdvance(160 * U, 110 * U);
-  R.bossFails++; runHooks('bossFail', b); if (R.bossFails >= 2 && rebirthGain() > 0) setTimeout(() => toast('İpucu: Doğuş ile kalıcı güç kazan!'), 2300);
+  R.bossFails++; runHooks('bossFail', b);
+  setTimeout(() => bossTip(left), 2300);
   uiKey = '';
+}
+// after a lost boss: point at the one thing that helps most right now (a weapon the gems already pay for, a ninja the
+// gold pays for, a rebirth) and make its button bounce, so the wall is never a mystery
+function bossTip(left) {
+  const SSx = window.SS, can = k => !SSx || !SSx.unlocked || SSx.unlocked(k);
+  const pulse = sel => { const e = document.querySelector(sel); if (e) { e.classList.remove('ko-hint'); void e.offsetWidth; e.classList.add('ko-hint'); setTimeout(() => e.classList.remove('ko-hint'), 2600); } };
+  const nx = save.wbest + 1;
+  if (can('guns') && GUNS[nx] && save.gems >= GUNS[nx].cost) { toast(`İpucu: ${GUNS[nx].name} alabilirsin (x${GUNS[nx].mult} hasar)!`); pulse('[data-open="guns"]'); }
+  else if (can('team') && save.team < TEAM.length && teamOpen(save.team) && save.money >= teamCost(save.team)) { toast('İpucu: Takıma yeni bir ninja katabilirsin!'); pulse('[data-open="team"]'); }
+  else if (R.bossFails >= 2 && rebirthGain() > 0) { toast('İpucu: Doğuş ile kalıcı güç kazan!'); pulse('[data-open="rebirth"]'); }
+  else if (left <= 20) toast('Çok yaklaştın! Birkaç yükseltme yeter.');
 }
 function damage(target, dmg, crit, isBoss) {
   if (target.dead) return;

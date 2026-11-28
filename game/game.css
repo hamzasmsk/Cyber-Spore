@@ -351,6 +351,7 @@ html.uiz .ps-list{max-height:calc(var(--uih) * .42)}
 .ko-acts .btn img{height:22px}
 .ko-card.out{opacity:0;transition:opacity .2s}
 @keyframes koIn{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.sbtn.ko-hint{animation:koHint .5s steps(2) 5;filter:drop-shadow(0 0 6px var(--gold2))}
 .ucard.ko-hint{animation:koHint .5s steps(2) 5;box-shadow:0 0 0 4px var(--gold2)}
 @keyframes koHint{50%{transform:translateY(-6px)}}
 .ko-rev{width:100%;margin-top:6px;min-height:46px;flex-wrap:wrap;gap:2px 6px;font-size:16px}
