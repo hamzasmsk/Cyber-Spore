@@ -37,6 +37,17 @@
       ready = true;
     } catch (e) { ready = false; }
   }
+  // ---------------- script errors on real phones (GameAnalytics → Quality → Errors): message + file:line, each
+  // distinct one once per session, at most 10, so a bug that only some devices hit is still seen
+  const SEV = (E.EGAErrorSeverity || {}).Error || 4, sentErr = new Set();
+  function reportError(msg, where) {
+    const m = `${String(msg || 'error').slice(0, 300)} @ ${where || '?'} v${window.SS_VERSION || '?'}`;
+    if (sentErr.has(m) || sentErr.size >= 10) return; sentErr.add(m);
+    send('addErrorEvent', SEV, m);
+  }
+  window.addEventListener('error', e => { if (e && e.message) reportError(e.message, `${String(e.filename || '').split('/').pop()}:${e.lineno || 0}`); });
+  window.addEventListener('unhandledrejection', e => { const r = e && e.reason; if (r && (r.stack || r.message)) reportError(r.message || r, (String(r.stack || '').split('\n')[1] || '').trim().split('/').pop()); });
+
   const P = E.EGAProgressionStatus || { Start: 1, Complete: 2, Fail: 3 };
   const pad = n => String(n).padStart(3, '0');
   const H = SS.HOOKS;
