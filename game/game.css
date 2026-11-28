@@ -76,6 +76,8 @@ h2,h3,h4{margin:0;font-weight:700}
 .chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 4px;background:rgba(19,27,27,.8);clip-path:var(--notch);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(252,226,202,.12)}
 .chip img{width:26px;height:26px;object-fit:contain}
 .chip b{font-size:18px;color:var(--cream);text-shadow:var(--o-sm);font-variant-numeric:tabular-nums}
+.chip.gems img{animation:gemGlint 5s steps(1) infinite}@keyframes gemGlint{0%,100%{filter:none}92%{filter:brightness(1.45) saturate(1.2)}95%{filter:brightness(1.9)}98%{filter:brightness(1.3)}}
+.chip.gems.gpop{animation:chipPop .35s steps(3)}@keyframes chipPop{0%{transform:scale(1.18)}100%{transform:scale(1)}}
 
 /* ---------------- panels: wood frame + parchment ---------------- */
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;
@@ -88,6 +90,19 @@ h2,h3,h4{margin:0;font-weight:700}
   background:var(--paper);background-clip:padding-box;color:var(--dark);padding:16px 8px 8px}
 .panel.pop{width:min(440px,94vw);margin-top:24px;display:flex;flex-direction:column;gap:10px;align-items:stretch;animation:pop .14s cubic-bezier(.2,.9,.3,1) both;will-change:transform}
 @keyframes pop{0%{transform:translateY(14px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
+/* each panel wears its ribbon colour: frame from tools/build_theme.py, a light tint of it inside */
+.panel.t-blue{border-image-source:url(assets/ui/theme/panel_blue.png);background-color:rgb(217, 227, 220)}.panel.t-blue .hub-tabs,.panel.t-blue .dex-tabs{--tint:rgb(188, 214, 216)}
+.panel.t-green{border-image-source:url(assets/ui/theme/panel_green.png);background-color:rgb(232, 228, 179)}.panel.t-green .hub-tabs,.panel.t-green .dex-tabs{--tint:rgb(214, 216, 142)}
+.panel.t-purple{border-image-source:url(assets/ui/theme/panel_purple.png);background-color:rgb(243, 221, 216)}.panel.t-purple .hub-tabs,.panel.t-purple .dex-tabs{--tint:rgb(233, 203, 209)}
+.panel.t-red{border-image-source:url(assets/ui/theme/panel_red.png);background-color:rgb(251, 217, 205)}.panel.t-red .hub-tabs,.panel.t-red .dex-tabs{--tint:rgb(247, 196, 188)}
+.panel.t-yellow{border-image-source:url(assets/ui/theme/panel_yellow.png);background-color:rgb(255, 239, 202)}.panel.t-yellow .hub-tabs,.panel.t-yellow .dex-tabs{--tint:rgb(255, 234, 184)}
+.panel.t-grey{border-image-source:url(assets/ui/theme/panel_grey.png);background-color:rgb(233, 227, 215)}.panel.t-grey .hub-tabs,.panel.t-grey .dex-tabs{--tint:rgb(216, 213, 206)}
+.panel{background-color:#fff2dd}
+/* the things to tap glow: active green buttons in a panel catch a light sweep every few seconds */
+#pBody .btn.green:not(.off):not(:disabled)::after{content:"";position:absolute;inset:-4px;clip-path:var(--notch);pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%) no-repeat;background-size:260% 100%;animation:btnShine 3.4s steps(14) infinite}
+@keyframes btnShine{0%{background-position:130% 0}45%,100%{background-position:-130% 0}}
+
 #panel:not(.hidden){animation:fadeIn .12s ease-out both}
 @keyframes fadeIn{0%{background-color:rgba(19,27,27,0)}100%{background-color:rgba(19,27,27,.6)}}
 @keyframes starpop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}

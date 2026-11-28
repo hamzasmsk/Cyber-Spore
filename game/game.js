@@ -2138,7 +2138,8 @@ function updateUI(dt) {
   const key = [Math.floor(save.money), save.gems, R.bossFails, save.stage, save.sub, save.kills, save.bossReady, !!R.boss, R.boss ? Math.ceil(R.boss.hp) : 0, R.boss ? Math.ceil(R.boss.t) : 0, save.lv.power, save.lv.speed, save.lv.money, save.gun, save.team, save.auto, save.sound, R.phase].join('|');
   if (key === uiKey) return; uiKey = key;
   $('money').textContent = fmt(save.money);
-  $('gems').textContent = fmt(save.gems);
+  if (save.gems > (R.gemsShown ?? save.gems)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops
+  R.gemsShown = save.gems; $('gems').textContent = fmt(save.gems);
   $('stageLbl').textContent = `${biome().name} · ${save.stage}-${save.sub}`;
   const pct = save.bossReady ? 100 : Math.round(save.kills / KILLS_PER_SUB * 100);
   $('subFill').style.width = pct + '%'; $('subPct').textContent = save.bossReady ? 'BOSS HAZIR' : pct + '%';
@@ -2221,7 +2222,7 @@ function toast(text) {
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
 function openPanel(title, color, build) {
   const same = $('pTitle').dataset.k === title && !$('panel').classList.contains('hidden');
-  $('pTitle').textContent = title; $('pTitle').dataset.k = title; $('pTitle').className = 'ribbon ' + (color || '');   // data-k keeps the untranslated title for features
+  $('pTitle').textContent = title; $('pTitle').dataset.k = title; $('pTitle').className = 'ribbon ' + (color || ''); $('pTitle').parentNode.className = 'panel pop' + (color ? ' t-' + color : '');   // data-k keeps the untranslated title for features
   const body = $('pBody'); body.innerHTML = ''; if (!same) body.scrollTop = 0; build(body);
   if ($('panel').classList.contains('hidden')) sfx('open', 0);
   $('panel').classList.remove('hidden');
