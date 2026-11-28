@@ -101,6 +101,8 @@ GLYPHS = {
                              '.oooowkwoooo..', '....owkwo.....', '....owwwo.....', 'd....owo......', 'd....owo......', '.dd...o.......'], {'o': INK, 'w': '#c9d3e0', 'k': '#5a6577', 'd': '#8fd3ff'}),
     'ic_scythe': ('#3f5a2a', ['..oooooooo..', '.owwwwwwwwo.', 'owwoooooowwo', 'owo....ooowo', '.o.....ooko.', '.......okkoo', '......okko..', '.....okko...',
                               '....okko....', '...okko.....', '..okko......', '.ooo........'], {'o': INK, 'w': '#d9e8c4', 'k': '#8a5a2b'}),
+    'ic_help': ('#2d6a8c', ['...oooooo...', '..owwwwwwo..', '.owwooooowwo', '.owo....owwo', '..o.....owwo', '.......owwo.', '......owwo..', '.....owwo...',
+                            '.....owo....', '......o.....', '.....owo....', '.....oo.....'], {'o': INK, 'w': W}),
     'ic_bell': ('#3a6a8c', ['.....oo.....', '....oyyo....', '...oyyyyo...', '..oyyyyyyo..', '..oyyyyyyo..', '..oyywyyyo..', '.oyywyyyyyo.',
                             '.oyyyyyyyyo.', 'oyyyyyyyyyyo', 'oooooooooooo', '....oyyo....', '.....oo.....'], {'o': INK, 'y': Y, 'w': W}),
     'ic_goal': ('#56864c', ['oo..........', 'orroooo.....', 'orrrrrroooo.', 'orrrrrrrrrro', 'orwrrrrrrro.', 'orrrrrroo...', 'orroooo.....', 'oo..........',

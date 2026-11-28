@@ -21,6 +21,7 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
   await p.waitForTimeout(200);
   ok(await p.evaluate(() => SS.analytics.log.filter(e => e[0] === 'addErrorEvent' && /ga-test boom @ /.test(e[2])).length === 1), 'script error reported once');
   const kinds = await p.evaluate(() => SS.analytics.log.map(e => e[0] + ':' + e.slice(1, 4).join('/')));
+  ok(kinds.some(k => k.startsWith('addDesignEvent:FTUE:05_boss1')), 'first-session funnel step');
   ok(kinds.some(k => k.startsWith('addProgressionEvent:1/stage')), 'boss start');
   ok(kinds.some(k => k.startsWith('addProgressionEvent:2/stage')), 'boss win');
   ok(kinds.some(k => k.startsWith('addDesignEvent:Menu:First:shopBtn')), 'first menu open');

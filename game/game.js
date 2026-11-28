@@ -251,6 +251,20 @@ const rebirthMul = () => 1 + save.rp * 0.3;
 const SPEED_CAP = 10;
 const stat = { power: l => 6 * Math.pow(1.18, l), speed: l => Math.min(SPEED_CAP, 1.2 + 0.06 * l), money: l => 1 + 0.15 * l };
 const COST = { power: l => 8 * Math.pow(1.25, l), speed: l => 12 * Math.pow(1.28, l), money: l => 15 * Math.pow(1.2, l) };
+// buy amount (x1 / x10 / MAKS, the chip above the cards): how many levels one tap buys and what they cost together
+const capLv = k => k === 'speed' ? Math.ceil((SPEED_CAP - 1.2) / 0.06) : Infinity;
+function buyPlan(k) {
+  const lv = save.lv[k], room = Math.max(0, capLv(k) - lv), mode = save.buyX || 1;
+  let n = 0, sum = 0;
+  if (mode === 'max') { while (n < Math.min(room, 500)) { const c = COST[k](lv + n); if (sum + c > save.money) break; sum += c; n++; } if (!n) return { n: 1, cost: COST[k](lv) }; return { n, cost: sum }; }
+  n = Math.max(1, Math.min(mode, room || 1)); for (let i = 0; i < n; i++) sum += COST[k](lv + i);
+  return { n, cost: sum };
+}
+function buyMany(k) {
+  const p = buyPlan(k); if (save.money < p.cost) { sfx('no'); return false; }
+  for (let i = 0; i < p.n; i++) if (!buy(k, i > 0)) break;
+  return true;
+}
 // multiplicative mods (dmg, rate, money, ehp = enemy HP, boss = damage to bosses, hp = squad HP, taken = damage the squad takes, rgems = rebirth gems)
 // and additive ones (crit chance, critDmg, bossTime seconds, treasure chance, offH offline hours), fed by features (Ruh Ağacı, perks ...)
 const MODS = { dmg: [], rate: [], money: [], ehp: [], boss: [], hp: [], ult: [], taken: [], rgems: [], crit: [], critDmg: [], bossTime: [], treasure: [], offH: [], shots: [], pierce: [], bounce: [] };
@@ -2136,7 +2150,8 @@ function updateUI(dt) {
     if (i + 1 === SUBS) n.querySelector('img').src = `assets/ui/boss_${bossKey()}.png`;
   });
   for (const c of cards) {
-    const k = c.dataset.up, lv = save.lv[k], cost = COST[k](lv), maxed = k === 'speed' && stat.speed(lv) >= SPEED_CAP;
+    const k = c.dataset.up, lv = save.lv[k], plan = buyPlan(k), cost = plan.cost, maxed = k === 'speed' && stat.speed(lv) >= SPEED_CAP;
+    const bx = c.querySelector('.bx'); if (bx) bx.textContent = !maxed && (save.buyX || 1) !== 1 ? '+' + plan.n : '';
     c.querySelector('.lv').textContent = lv;
     c.querySelector('.val').textContent = k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) + '/sn' : 'x' + fmt(moneyMul());
     c.querySelector('.cost b').textContent = maxed ? 'MAKS' : fmt(cost);
@@ -2168,11 +2183,12 @@ function updateUI(dt) {
   if (tgt) { const r = tgt.getBoundingClientRect(); tp.style.left = (r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
   else tp.classList.add('hidden');
 }
-function buy(k) {
+function buy(k, quiet) {
   const lv = save.lv[k], cost = COST[k](lv);
   if (k === 'speed' && stat.speed(save.lv.speed) >= SPEED_CAP) return false;
-  if (save.money < cost) { sfx('no'); return false; }
+  if (save.money < cost) { if (!quiet) sfx('no'); return false; }
   save.money -= cost; save.lv[k]++; R.buyT = 0.6;
+  if (quiet) { runHooks('buy', k); uiKey = ''; return true; }   // the rest of a x10 / MAKS tap: one sound and burst for all
   if (R.t - (R.buyFx || 0) > 0.25 && R.heroes.length) { R.buyFx = R.t; const h = pick(R.heroes); vfx('burst', k === 'money' ? 'gold' : k === 'speed' ? 'ice' : 'fire', h.x, h.y - 10 * P, 0.5, 0.25); } sfx('buy', 0, undefined, PENTA[Math.min(R.buyN++, 6)]); runHooks('buy', k); uiKey = '';
   if (save.tut && !save.tut.power && save.lv.power >= 3) save.tut.power = true;
   return true;
@@ -2180,10 +2196,13 @@ function buy(k) {
 cards.forEach(c => {
   let timer = null, rep = null;
   const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
-  c.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); buy(c.dataset.up); stop(); timer = setTimeout(() => { rep = setInterval(() => { if (!buy(c.dataset.up)) stop(); }, 90); }, 380); });
+  c.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); buyMany(c.dataset.up); stop(); timer = setTimeout(() => { rep = setInterval(() => { if (!buyMany(c.dataset.up)) stop(); }, (save.buyX || 1) === 1 ? 90 : 220); }, 380); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => c.addEventListener(ev, stop));
   c.addEventListener('contextmenu', e => e.preventDefault());
 });
+// x1 -> x10 -> MAKS chip
+{ const bxBtn = $('buyX'); const paintBX = () => { bxBtn.textContent = save.buyX === 'max' ? 'MAKS' : 'x' + (save.buyX || 1); bxBtn.classList.toggle('on', (save.buyX || 1) !== 1); };
+  if (bxBtn) { paintBX(); bxBtn.onclick = () => { audioInit(); sfx('click'); save.buyX = save.buyX === 10 ? 'max' : save.buyX === 'max' ? 1 : 10; paintBX(); uiKey = ''; persist(); }; } }
 $('bossBtn').onclick = () => { audioInit(); if (save.bossReady && !R.boss) startBoss(); else if (!save.bossReady) toast(`Önce bölümün ${Math.max(1, SUBS - save.sub + 1)} aşamasını daha bitir`); };
 function banner(text, sub = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
@@ -2490,7 +2509,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 }
 window.SS = {
   colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   get _audio() { return { AC, master, sfxBus, musBus, noiseBuf }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
   get squad() { return R.sq; }, get leader() { return R.heroes[0]; },

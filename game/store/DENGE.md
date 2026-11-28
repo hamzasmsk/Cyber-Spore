@@ -47,6 +47,7 @@ yazılan anahtar veya sayı olmayan değer görmezden gelinir. Tek seferde **tek
 | Yükseltme dengesi | Design → `Upgrade:power/speed/money` | Üçü de kullanılıyor olmalı; biri hiç alınmıyorsa zayıf |
 | Kart dengesi | Design → `Perk:<id>` ÷ `Perk:Offer:<id>` | Seçilme oranı %15–50; %70+ fazla güçlü, %5- işe yaramıyor |
 | Silahlar | Design → `Weapon:Unlock:<n>` | 2. silah ilk 10 dk içinde |
+| Yeni oyuncular nerede bırakıyor? | Design → `FTUE:01_start` … `FTUE:12_stage20` (değer = oynanan dakika) | Adımlar arası en büyük düşüş = düzeltilecek yer |
 | Oyun hata veriyor mu? | Quality → Errors (mesaj, dosya:satır, sürüm) | Boş olmalı; bir hata varsa bana mesajı gönder |
 
 ## 4. Belirtiye göre ne değiştirilir

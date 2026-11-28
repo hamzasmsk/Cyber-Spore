@@ -48,6 +48,28 @@
   window.addEventListener('error', e => { if (e && e.message) reportError(e.message, `${String(e.filename || '').split('/').pop()}:${e.lineno || 0}`); });
   window.addEventListener('unhandledrejection', e => { const r = e && e.reason; if (r && (r.stack || r.message)) reportError(r.message || r, (String(r.stack || '').split('\n')[1] || '').trim().split('/').pop()); });
 
+  // ---------------- first-session funnel (each step once per install, value = minutes played so far): where do new
+  // players stop? GameAnalytics → Explore → design events "FTUE:*", compare the counts step by step
+  // saves from before the funnel existed are not new players: they skip it (no burst of old steps)
+  const fresh = !save.ftue, F = save.ftue = save.ftue || {};
+  if (fresh && ((save.best || 1) > 1 || (save.lv && save.lv.power > 0))) for (const id of ['start', 'kill', 'upgrade', 'step2', 'boss1', 'stage3', 'weapon2', 'ninja2', 'perk1', 'stage10', 'rebirth1', 'stage20']) F[id] = 1;
+  const playMin = () => Math.round(((save.rank && save.rank.play) || 0) / 6) / 10;
+  const step = (n, id) => { if (F[id]) return; F[id] = 1; send('addDesignEvent', `FTUE:${String(n).padStart(2, '0')}_${id}`, playMin()); };
+  step(1, 'start');
+  SS.HOOKS.kill.push(() => step(2, 'kill'));
+  SS.HOOKS.buy.push(() => step(3, 'upgrade'));
+  SS.HOOKS.update.push(() => {
+    if (save.sub >= 2 || save.stage > 1) step(4, 'step2');
+    if ((save.best || 1) >= 3) step(6, 'stage3');
+    if ((save.wbest || 0) >= 1) step(7, 'weapon2');
+    if ((save.team || 1) >= 2) step(8, 'ninja2');
+    if ((save.best || 1) >= 10) step(10, 'stage10');
+    if ((save.best || 1) >= 20) step(12, 'stage20');
+  });
+  SS.HOOKS.bossWin.push(() => step(5, 'boss1'));
+  SS.HOOKS.perk && SS.HOOKS.perk.push(() => step(9, 'perk1'));
+  SS.HOOKS.rebirth.push(() => step(11, 'rebirth1'));
+
   const P = E.EGAProgressionStatus || { Start: 1, Complete: 2, Fail: 3 };
   const pad = n => String(n).padStart(3, '0');
   const H = SS.HOOKS;

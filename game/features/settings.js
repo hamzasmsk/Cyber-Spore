@@ -43,9 +43,28 @@
     setTimeout(() => location.reload(), 700);
   }
 
+  // ---------------- how to play: a short, replayable reference (also reachable after the first steps are done)
+  const HELP = [
+    ['ic_explore', 'Takımın kendiliğinden savaşır', 'Düşmanlar gelir, ninjaların otomatik atar. İstersen parmağınla sürükleyip takımı yönet ve saldırılardan kaç.'],
+    ['ic_power', 'Altınla güçlen', 'Alttaki kartlar: Güç hasarı, Hız atış hızını, Altın kazancı artırır. Kartların üstündeki x1 / x10 / MAKS ile toplu al.'],
+    ['ic_bosshunt', 'Bölüm sonunda boss', 'Her bölüm 4 aşama ve bir bosstur. Bossu süre bitmeden yen. BOSS düğmesindeki etiket hazır olup olmadığını söyler. Bossun üstündeki hedefe dokun: büyük hasar!'],
+    ['wi_Kunai', 'Elmasla yeni silahlar', 'Bosslar elmas verir. Silah menüsünden yeni silah al, yıldızlarını yükselt; 5 yıldızda silah evrimleşir.'],
+    ['ic_team', 'Takımını büyüt', 'Yeni ninjalar ilerledikçe açılır; her biri bir atıcı ve bir yetenek ekler. Parşömenlerle seviye atlarlar.'],
+    ['ic_cards', 'Yetenek kartları', 'Her bosstan sonra 3 karttan birini seç. Kartlar birikir ve Doğuşa kadar kalır.'],
+    ['ic_rebirth', 'Takıldın mı? Doğuş!', 'Doğuş bölümü sıfırlar ama kalıcı güç, elmas ve ruh verir. Ruhları Ruh Ağacında harca: her tur daha hızlı ilerlersin.'],
+    ['ic_clock', 'Sen yokken de', 'Takım çevrimdışı altın kazanır, madende elmas birikir. Her gün gel: günlük ödül, görevler ve Ninja Yolu seni bekler.'],
+  ];
+  function help() {
+    SS.openPanel('Nasıl oynanır', 'blue', body => {
+      for (const [ic, t, d] of HELP) body.appendChild(SS.el(`<div class="row-card hp-row"><div class="ico tile"><img src="assets/ui/${ic}.png" alt=""></div><div class="info"><h4>${t}</h4><p>${d}</p></div></div>`));
+      const b = SS.el('<button class="btn green wide">ANLADIM</button>'); b.onclick = () => { SS.sfx('accept'); SS.closePanel(); }; body.appendChild(b);
+    });
+  }
+
   function open(confirming) {
     SS.openPanel('Ayarlar', 'grey', body => {
       const wrap = SS.el('<div class="fa-mwrap"></div>');
+      const hb = SS.el('<button class="btn blue wide hp-open"><img src="assets/ui/ic_help.png" alt="">Nasıl oynanır</button>'); hb.onclick = () => { SS.sfx('click'); help(); }; wrap.appendChild(hb);
       const tg = SS.el('<div class="toggles fa-toggles"></div>');
       for (const it of ITEMS) {
         const on = !!save[it.key];
@@ -139,5 +158,5 @@
     });
   }
 
-  SS.settings = { open };
+  SS.settings = { help, open };
 })();
