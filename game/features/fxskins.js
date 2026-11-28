@@ -86,12 +86,15 @@
   function equip(id) { X.on = id; SS.persist(); SS.sfx('accept'); }
   const IAP = () => SS.IAP;
 
+  // the ad-free build sells nothing: the skins that are bought elsewhere cost gems there instead of saying "soon"
+  const freeBuild = () => !!(SS.mon && SS.mon.mode === 'free');
+  const gemCost = s => s.how === 'gems' ? s.cost : s.how === 'pack' ? 2000 : 1500;   // in line with the gem skin (Sakura, 1500)
   function rowFor(id) {
     const s = SK[id], owned = !!X.owned[id], eq = X.on === id;
     let btn;
     if (eq) btn = '<button class="btn grey off">TAKILI</button>';
     else if (owned) btn = '<button class="btn green fx-eq">TAK</button>';
-    else if (s.how === 'gems') btn = `<button class="btn yellow fx-gem"><img src="assets/ui/gem.png" alt="">${s.cost}</button>`;
+    else if (s.how === 'gems' || ((s.how === 'iap' || s.how === 'pack') && freeBuild())) btn = `<button class="btn yellow fx-gem"><img src="assets/ui/gem.png" alt="">${gemCost(s)}</button>`;
     else if (s.how === 'iap' && IAP() && IAP().enabled) btn = `<button class="btn yellow fx-iap">${IAP().price(s.sku)}</button>`;
     else if (s.how === 'event') btn = `<button class="btn red fx-ev"><img src="assets/ui/mon_LanternRed.png" alt="">Festival</button>`;
     else if (s.how === 'pack' && IAP() && IAP().enabled) btn = '<button class="btn purple fx-pack">Neo Paketi</button>';
@@ -103,8 +106,9 @@
     on('.fx-try', () => tryOut(id));
     on('.fx-eq', () => { equip(id); reopen(); });
     on('.fx-gem', () => {
-      if (save.gems < s.cost) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
-      save.gems -= s.cost; give(id, true); equip(id); SS.sfx('buy'); SS.toast(`${s.name} açıldı!`); SS.refreshUI(); reopen();
+      const c = gemCost(s);
+      if (save.gems < c) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
+      save.gems -= c; give(id, true); equip(id); SS.sfx('buy'); SS.toast(`${s.name} açıldı!`); SS.refreshUI(); reopen();
     });
     on('.fx-iap', async () => { if (await IAP().buy(s.sku)) reopen(); });
     on('.fx-ev', () => { SS.sfx('click'); if (SS.events && SS.events.active()) SS.events.open(); else SS.toast('Fener Festivali her hafta sonu gelir'); });

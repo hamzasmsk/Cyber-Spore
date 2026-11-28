@@ -201,6 +201,7 @@ h2,h3,h4{margin:0;font-weight:700}
 .row-card h4{margin:0;font-size:17px;color:var(--ink)}
 .row-card p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .row-card .btn{min-height:42px;font-size:15px;padding:0 8px 3px;flex:none}
+.row-card>.btn,.row-card .fx-btns{max-width:40%}.row-card .btn{white-space:normal;line-height:1.05;text-align:center}
 .row-card .btn img{height:18px}
 .big-note{text-align:center;font-size:14px;color:var(--muted);margin:0}
 .big-num{text-align:center;font-size:40px;line-height:1;color:var(--gold2);text-shadow:var(--o);padding:4px 0}
