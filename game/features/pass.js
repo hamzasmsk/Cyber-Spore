@@ -14,6 +14,8 @@
   const EPOCH = Date.UTC(2026, 0, 5);
   const seasonNo = () => Math.floor((Date.now() - EPOCH) / (SEASON_DAYS * DAY)) + 1;
   const seasonEnd = () => EPOCH + seasonNo() * SEASON_DAYS * DAY;
+  // the number players see counts from the game's launch (season 12 of the calendar above is "Sezon 1")
+  const SHOWN0 = 11, shownNo = n => Math.max(1, n - SHOWN0);
 
   // ---------------- cosmetics: season-exclusive costumes and shot trails
   const SKINS = {
@@ -114,6 +116,8 @@
   function st() {
     let s = save.pass;
     if (!s || typeof s !== 'object' || s.season !== seasonNo()) s = save.pass = { season: seasonNo(), xp: 0, free: {}, prem: {}, premium: false, login: '', bonus: 0 };
+    // the ad-free build sells nothing, so the premium path is open to everyone (no locked rewards nobody can get)
+    if (!s.premium && SS.mon && SS.mon.mode === 'free') s.premium = true;
     if (!s.tasks || s.tasks.day !== today()) {   // 3 daily tasks, rotated by date
       const seed = [...today()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7), pick = DAILY.slice().sort((a, b) => ((a.id.length * 7 + seed) % 5) - ((b.id.length * 3 + seed) % 5)).slice(0, 3);
       s.tasks = { day: today(), list: pick.map(t => ({ id: t.id, n: 0, done: false })) };
@@ -188,7 +192,7 @@
     SS.openPanel('Ninja Yolu', 'purple', body => {
       const into = s.xp - L * XP_PER, pct = L >= LEVELS ? Math.round(((s.xp - LEVELS * XP_PER) % BONUS_XP) / BONUS_XP * 100) : Math.round(into / XP_PER * 100);
       body.appendChild(SS.el(`<div class="ps-head ${th.col}"><div class="ps-lv"><small>SV</small><b>${L}</b></div>
-        <div class="ps-info"><b>Sezon ${s.season} · ${th.name}</b><span>Bitiş: <em>${timeLeft()}</em>${s.premium ? ' · <i class="ps-prem">PREMIUM</i>' : ''}</span>
+        <div class="ps-info"><b>Sezon ${shownNo(s.season)} · ${th.name}</b><span>Bitiş: <em>${timeLeft()}</em>${s.premium ? ' · <i class="ps-prem">PREMIUM</i>' : ''}</span>
         <div class="pbar"><i style="width:${pct}%"></i><span>${L >= LEVELS ? `Bonus sandık: ${(s.xp - LEVELS * XP_PER) % BONUS_XP} / ${BONUS_XP} XP` : `${into} / ${XP_PER} XP`}</span></div></div></div>`));
       { const c = dayCap(); body.appendChild(SS.el(`<p class="ps-cap">Bugün oyundan XP: düşman ${c.kill}/${KILL_CAP} · boss ${c.boss * BOSS_XP}/${BOSS_CAP * BOSS_XP} · görevler sınırsız</p>`)); }
       // inventory strip
