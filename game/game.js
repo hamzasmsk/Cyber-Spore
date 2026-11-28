@@ -2163,6 +2163,7 @@ function updateUI(dt) {
   if (!save.tut) save.tut = {};
   const tp = $('tut');
   let tgt = null, txt = '';
+  if (!save.tut.power && save.lv.power >= 3) save.tut.power = true;   // restored or older saves
   if (!save.tut.power && save.money >= COST.power(save.lv.power)) { tgt = document.querySelector('.ucard[data-up="power"]'); txt = 'Dokun: Güç al'; }
   if (tgt) { const r = tgt.getBoundingClientRect(); tp.style.left = (r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
   else tp.classList.add('hidden');
