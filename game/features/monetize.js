@@ -238,7 +238,7 @@
     SS.openPanel('Süre doldu!', 'red', body => {
       body.appendChild(SS.el(`<div class="big-num">+15 sn</div>`));
       const tk = tickets(), ad = Ads.available('continue');
-      body.appendChild(SS.el(`<p class="big-note">Boss kaçmak üzere. ${tk ? `Boss Bileti kullan (${tk} adet)` : 'Bir reklam izle'}, 15 saniye daha savaş.</p>`));
+      body.appendChild(SS.el(`<p class="big-note">${tk ? `Boss kaçmak üzere. Boss Bileti kullan (${tk} adet), 15 saniye daha savaş.` : Ads.noads() ? 'Boss kaçmak üzere. 15 saniye daha savaş!' : 'Boss kaçmak üzere. Bir reklam izle, 15 saniye daha savaş.'}</p>`));
       const row = SS.el(`<div class="btnrow"><button class="btn grey">Vazgeç</button>${tk ? '<button class="btn yellow tk"><img src="assets/ui/ic_ticket.png" alt="">Bilet</button>' : ''}${ad ? `<button class="btn green ad"><img src="assets/ui/play.png" alt="">${Ads.noads() ? 'Devam' : 'İzle'}</button>` : ''}</div>`);
       // one choice only: while an ad loads/plays every button is locked and closing the panel does not count as "no"
       let done = false, busy = false; const fin = v => { if (done) return; done = true; SS.closePanel(); cb(v); };

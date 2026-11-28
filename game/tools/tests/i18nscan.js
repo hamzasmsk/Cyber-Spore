@@ -26,6 +26,11 @@ const TR = /[çğıöşüÇĞİÖŞÜ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|d
   await page.evaluate(() => { SS.closePanel(); SS.perks && SS.perks.offer && SS.perks.offer(); }); await page.waitForTimeout(600); await grab('perks');
   await page.evaluate(() => { document.querySelectorAll('.pk-ov').forEach(x => x.remove()); SS.R.paused = false; SS.chest && SS.chest([{ icon: 'gem', label: '5 elmas' }], 'Boss sandığı'); }); await page.waitForTimeout(2500); await grab('chest');
   await page.evaluate(() => { document.querySelectorAll('.ch-ov').forEach(x => x.remove()); SS.R.paused = false; SS.offlineReward && SS.offlineReward(3600); }); await page.waitForTimeout(800); await grab('offline');
+  // transient cards: knockout, boss time-out continue, boss reward
+  await page.evaluate(() => { document.querySelectorAll('.ch-ov,.mz-card,.ko-card').forEach(x => x.remove()); SS.closePanel(); SS.R.paused = false; SS.save.sub = 3; SS.knockout(); }); await page.waitForTimeout(700); await grab('ko');
+  await page.evaluate(() => { document.querySelectorAll('.ko-card').forEach(x => x.remove()); SS.mon && SS.mon.offerContinue(() => {}); }); await page.waitForTimeout(500); await grab('continue');
+  await page.evaluate(() => { SS.closePanel(); SS.save.inv = SS.save.inv || {}; SS.save.inv.ticket = 2; SS.mon && SS.mon.offerContinue(() => {}); }); await page.waitForTimeout(500); await grab('continue-ticket');
+  await page.evaluate(() => { SS.closePanel(); SS.mon && SS.mon.bossReward(5, 5); }); await page.waitForTimeout(800); await grab('bossReward');
   for (const [t, tag] of found) console.log(`[${tag}] ${t}`);
   console.log('TOTAL', found.size); console.log(found.size ? `errors ${found.size} untranslated` : 'errors none');
   await b.close();

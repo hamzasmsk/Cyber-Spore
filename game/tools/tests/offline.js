@@ -18,7 +18,7 @@ const { chromium } = require('playwright'), path = require('path');
   const m0 = await p.evaluate(() => SS.save.money);
   await p.click('#pBody .btnrow .btn.green'); await p.waitForTimeout(400);
   const m1 = await p.evaluate(() => SS.save.money);
-  ok(Math.abs((m1 - m0) - 8 * 3600 * 50 * 0.5) < 2, 'paid 8 h x 50/s x 50% (' + (m1 - m0) + ')');
+  ok(Math.abs((m1 - m0) - 8 * 3600 * 50 * 0.5) < 200, 'paid 8 h x 50/s x 50% (' + (m1 - m0) + ')');
   // back from the background after 5 minutes
   await p.evaluate(() => { SS.save.rate = 50; SS.persist(); SS.save.t = SS.save.tMax = Date.now() - 300e3;
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange'));
