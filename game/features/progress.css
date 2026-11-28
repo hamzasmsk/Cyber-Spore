@@ -132,7 +132,7 @@
 .ac-head img{width:27px;height:33px}
 .ac-head b{display:block;font-size:18px;color:var(--gold2);text-shadow:var(--o-sm)}
 .ac-head span{font-size:11px;color:var(--sage2)}
-.ac-row .info h4{display:flex;align-items:center;gap:6px}
+.ac-row .info h4{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;line-height:1.1}
 .ac-tier{display:flex;gap:2px}
 .ac-tier i{width:8px;height:8px;background:#d9c5ac;box-shadow:inset 0 0 0 2px var(--ink2)}
 .ac-tier i.on{background:var(--gold);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -350,7 +350,7 @@ body.ps-on #ui,body.ps-on #c{visibility:hidden}
 .rk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .rk-grid>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 5px;background:var(--ink2);clip-path:var(--notch);color:var(--cream);min-width:0}
 .rk-grid img{width:26px;height:26px;image-rendering:pixelated}
-.rk-grid small{font-size:10px;color:var(--sage2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rk-grid small{font-size:10px;line-height:1.05;color:var(--sage2);text-align:center;max-width:100%;min-height:2.1em;display:flex;align-items:center}
 .rk-grid b{font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rk-world{margin-top:10px;padding:8px;background:var(--ink2);clip-path:var(--notch);color:var(--cream)}
 .rk-wh{display:flex;align-items:center;gap:8px}
