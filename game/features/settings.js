@@ -84,6 +84,15 @@
       const gq = SS.el(`<div class="dv-speed"><span>Grafik</span>${[['auto', 'Otomatik'], ['high', 'Yüksek'], ['low', 'Düşük']].map(([k, l]) => `<button class="btn ${(save.gfx || 'auto') === k ? 'purple' : 'grey'}" data-k="${k}">${l}</button>`).join('')}</div>`);
       gq.querySelectorAll('button').forEach(b => b.onclick = () => { save.gfx = b.dataset.k; save.eco = save.gfx === 'low'; SS.R.fx = b.dataset.k === 'low' ? 2 : 0; SS.sfx('click'); SS.persist(); open(confirming); });
       wrap.appendChild(gq);
+      // hit / kill sound set: each button plays a short preview (a hit, a hit, a kill) and keeps the choice
+      const HS = [['retro', 'Retro'], ['classic', 'Klasik'], ['soft', 'Yumuşak'], ['off', 'Kapalı']];
+      const hs = SS.el(`<div class="dv-speed"><span>Vuruş sesi</span>${HS.map(([k, l]) => `<button class="btn ${(save.hitSnd || 'retro') === k ? 'purple' : 'grey'}" data-k="${k}">${l}</button>`).join('')}</div>`);
+      hs.querySelectorAll('button').forEach(b => b.onclick = () => {
+        save.hitSnd = b.dataset.k; SS.persist(); try { SS.audioInit && SS.audioInit(); } catch (e) { /* ignore */ }
+        [[0, 'hit'], [170, 'hit2'], [340, 'kill']].forEach(([ms, n]) => setTimeout(() => SS.sfx(n, 0), ms));
+        hs.querySelectorAll('button').forEach(x => x.className = 'btn ' + (x === b ? 'purple' : 'grey'));
+      });
+      wrap.appendChild(hs);
       // volume sliders: master / music / effects (0-100), applied live to the audio graph
       if (!save.vol || typeof save.vol !== 'object') save.vol = { master: 0.8, music: 0.6, sfx: 0.8 };
       const vols = SS.el('<div class="toggles"></div>');

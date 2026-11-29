@@ -23,5 +23,10 @@ public class MainActivity extends BridgeActivity {
         // an idle game keeps playing while you watch: the screen stays on while the app is in front, and the game's own
         // power-save screen (features/powersave.js) dims it instead of the phone's screen timeout
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // the music changes by itself (a new zone, a boss arriving): the WebView must not wait for a tap to start a
+        // new track, or the music stops at every boss
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+        }
     }
 }

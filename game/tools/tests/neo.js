@@ -29,8 +29,8 @@ const { chromium } = require('playwright'), path = require('path');
   await p.evaluate(() => SS.skins.open()); await p.waitForTimeout(200);
   await p.evaluate(() => { [...document.querySelectorAll('#pBody .fx-row')].find(r => /Yıldırım/.test(r.textContent)).querySelector('.fx-try').click(); });
   ok(await p.evaluate(() => SS.fxskins.cur() === 'lotus' && !SS.fxskins.owned('lotus')), 'try-out');
-  await p.waitForTimeout(2500);
-  ok(await p.evaluate(() => SS.R.bul.some(q => q.pg === 'lotus') || SS.R.parts.some(x => /fxp_bolt|vx_.*lotus/.test(x.f || x.a || ''))), 'try-out effects on the field');
+  // poll: projectiles are on the field only while enemies are in range (between waves the field can be empty)
+  ok(await p.waitForFunction(() => SS.R.bul.some(q => q.pg === 'lotus') || SS.R.parts.some(x => /fxp_bolt|vx_.*lotus/.test(x.f || x.a || '')), null, { timeout: 9000, polling: 100 }).then(() => true, () => false), 'try-out effects on the field');
   // Neo Ninja Paketi grants three skins + gems (test-mode purchase)
   const g1 = await p.evaluate(() => SS.save.gems);
   await p.evaluate(() => { SS.closePanel(); SS.mon.offerOpen('ss_neo_pack', { title: 'Neo Ninja Paketi' }); document.querySelector('#pBody .btn.yellow').click(); });

@@ -374,8 +374,15 @@ function applyVol() {
   sfxBus.gain.setTargetAtTime(save.sound === false ? 0 : v.sfx, now, 0.05);
   musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music * 0.75, now, 0.05);   // the tracks are mastered loud: leave room for the effects
 }
+// every track is started once (silent) inside a tap, so the browser allows it to play later without one
+function unlockTracks() {
+  for (const k of Object.keys(MUSIC)) { const a = track(k); if (a.unlocked) continue;
+    if (k !== musicKey) { a.play().then(() => { a.unlocked = true; if (k !== musicKey || a.fade <= 0) a.pause(); }, () => {}); }
+    else a.unlocked = true; }
+  for (const k in tracks) tracks[k].blocked = false;
+}
 function audioInit() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); musicUpdate(); return; }
+  if (AC) { if (AC.state === 'suspended') AC.resume(); musicUpdate(); unlockTracks(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 20; comp.ratio.value = 3.5; comp.attack.value = 0.006; comp.release.value = 0.25;
@@ -410,7 +417,7 @@ function audioInit() {
       try { AC.decodeAudioData(buf.buffer, bb => { SND[k] = bb; }, () => {}); } catch (e) { /* unsupported */ }
     }
   } catch (e) { AC = null; }
-  musicUpdate();
+  musicUpdate(); if (AC) unlockTracks();
 }
 // name: [samples, volume, pitch jitter, minimum gap]
 const SFXMAP = {
@@ -427,8 +434,24 @@ const sndLast = {};
 const BUDGET = { shoot: ['shot', 5], throw2: ['shot', 5], throw_fire: ['shot', 5], throw_magic: ['shot', 5], lob: ['shot', 5],
   hit: ['hit', 5], hit2: ['hit', 5], hit3: ['hit', 5], hit_ice: ['hit', 5], hit_fire: ['hit', 5], kill: ['kill', 5], coin: ['coin', 3], boom: ['boom', 3], magic: ['hit', 5] };
 const budgetQ = { shot: [], hit: [], kill: [], coin: [], boom: [] };
+// hit / kill sound set, chosen in Ayarlar (Vuruş sesi): retro (the retro collection), classic (the pack's originals),
+// soft (a quiet low tap only) or off (no hit sounds, a soft tap on kills)
+const HITS = { hit: 1, hit2: 1, hit3: 1, hit_ice: 1, hit_fire: 1, kill: 1 };
 function sfx(n, gap, x, semi) {
   if (!AC || save.sound === false) return;
+  if (HITS[n] && save.hitSnd && save.hitSnd !== 'retro') {
+    const mode = save.hitSnd, isKill = n === 'kill';
+    if (mode === 'off' && !isKill) return;
+    if (mode === 'soft' || mode === 'off') {
+      const now = AC.currentTime, k = isKill ? 'kill' : 'hit'; if (sndLast['_' + k] && now - sndLast['_' + k] < (isKill ? 0.12 : 0.1)) return; sndLast['_' + k] = now;
+      const pan = x !== undefined ? clamp(x / W * 2 - 1, -1, 1) * 0.5 : 0;
+      QD = 0; if (isKill) thump(170, 70, 0.08, mode === 'off' ? 0.035 : 0.05, pan); else thump(210, 110, 0.04, 0.03, pan); return;
+    }
+    if (mode === 'classic') return sfxRaw(n, gap, x, semi, n + '_c');
+  }
+  return sfxRaw(n, gap, x, semi);
+}
+function sfxRaw(n, gap, x, semi, sample) {
   const m = SFXMAP[n]; if (!m) return;
   const now = AC.currentTime; if (sndLast[n] && now - sndLast[n] < (gap === 0 ? 0 : Math.max(gap || 0, m[3]))) return;
   // voice budget: shots, hits and kills together get a few sounds a second (a horde fired ~90 layers a second)
@@ -443,7 +466,7 @@ function sfx(n, gap, x, semi) {
     const slot = Math.round((now + QD) / g.step); if (sndSlot[n] === slot && n !== 'kill') return; sndSlot[n] = slot;
   }
   if (sy) { try { sy[0](semi || 0, pan); } catch (e) { /* synth unavailable */ } if (!sy[1]) { QD = 0; return; } }
-  const bf = SND[pick(m[0])]; if (!bf) return;
+  const bf = SND[sample || pick(m[0])]; if (!bf) return;
   const s = AC.createBufferSource(), g = AC.createGain();
   s.buffer = bf; s.playbackRate.value = Math.pow(2, (n === 'kill' ? 0 : semi || 0) / 12) * (1 + (Math.random() * 2 - 1) * m[2]);   // a kill's sample keeps its pitch (the streak melody is the synth's job) g.gain.value = m[1] * (sy ? sy[1] : 1);
   s.connect(g);
@@ -616,7 +639,7 @@ function musicTick(dt) {
     a.fade = clamp(a.fade + clamp(target - a.fade, -dt * sp, dt * sp), 0, 1);
     if (k === 'boss' && target > 0 && a.fade < 0.05 && a.currentTime > 1) a.currentTime = 0;   // every boss starts its theme from the top
     a.volume = clamp(a.routed ? a.fade : a.fade * save.vol.music * save.vol.master * 0.5, 0, 1);
-    if (target > 0 && a.paused) a.play().catch(() => {});
+    if (target > 0 && a.paused && !a.pending) { a.pending = true; a.play().then(() => { a.pending = false; }, () => { a.pending = false; a.blocked = true; }); }   // a refused start is retried on the next tap
     if (target === 0 && a.fade <= 0.001 && !a.paused) a.pause();
   }
   const muff = panelOpen() || (R.sq && R.sq.ko > 0);
