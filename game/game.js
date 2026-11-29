@@ -424,21 +424,48 @@ function sfx(n, gap, x, semi) {
   const m = SFXMAP[n]; if (!m) return;
   const now = AC.currentTime; if (sndLast[n] && now - sndLast[n] < (gap === 0 ? 0 : Math.max(gap || 0, m[3]))) return; sndLast[n] = now;
   const sy = SYN[n], pan = x !== undefined ? clamp(x / W * 2 - 1, -1, 1) * 0.55 : 0;
-  if (sy) { try { sy[0](semi || 0, pan); } catch (e) { /* synth unavailable */ } if (!sy[1]) return; }
+  QD = 0;
+  const qz = QZ[n];
+  if (qz && save.music !== false) {   // on the music's grid: wait for the next step, one sound per step and kind
+    const g = gridStep(qz); QD = g.delay;
+    const slot = Math.round((now + QD) / g.step); if (sndSlot[n] === slot && n !== 'kill') return; sndSlot[n] = slot;
+  }
+  if (sy) { try { sy[0](semi || 0, pan); } catch (e) { /* synth unavailable */ } if (!sy[1]) { QD = 0; return; } }
   const bf = SND[pick(m[0])]; if (!bf) return;
   const s = AC.createBufferSource(), g = AC.createGain();
   s.buffer = bf; s.playbackRate.value = Math.pow(2, (semi || 0) / 12) * (1 + (Math.random() * 2 - 1) * m[2]); g.gain.value = m[1] * (sy ? sy[1] : 1);
   s.connect(g);
   if (x !== undefined && AC.createStereoPanner) { const pn = AC.createStereoPanner(); pn.pan.value = clamp(x / W * 2 - 1, -1, 1) * 0.55; g.connect(pn); pn.connect(sfxBus); }
   else g.connect(sfxBus);
-  s.start();
+  s.start(AC.currentTime + QD); QD = 0;
+}
+// the beat clock: the playing track's position (or a free-running clock at its tempo while the music is off)
+const sndSlot = {};
+// grid target per sound (seconds between steps): shots on ~16ths, kills tighter, rewards on 8ths
+const QZ = { shoot: 0.11, throw2: 0.11, throw_fire: 0.11, throw_magic: 0.11, kill: 0.07, gem: 0.11, bonus: 0.22, stage: 0.22, win: 0.22, treasure: 0.22, skill: 0.22 };
+function beatClock() {
+  const meta = MUSIC[musicKey] || MUSIC[biome().ground] || MUSIC.forest, a = musicKey && tracks[musicKey];
+  const t = a && !a.paused && a.fade > 0.05 ? a.currentTime - meta.off : (AC ? AC.currentTime : 0);
+  return { bpm: meta.bpm, spb: 60 / meta.bpm, t };
+}
+// the next step of the grid whose length is closest to `target` seconds (beat / 2, 4 or 8)
+function gridStep(target, div) {
+  const c = beatClock();
+  if (!div) { div = 4; let best = 1e9; for (const d of [1, 2, 4, 8]) { const e = Math.abs(c.spb / d - target); if (e < best) { best = e; div = d; } } }
+  const step = c.spb / div, ph = ((c.t % step) + step) % step;
+  let delay = step - ph; if (delay > step - 0.015) delay = 0;   // already on it
+  return { delay, step, bpm: c.bpm };
 }
 // ---------------- synthesized layer
 // Every event is tuned to one key (D major pentatonic) so kill streaks, coin pickups and rewards play as little
 // melodies instead of noise. Voices: pluck (kalimba-like), bell (FM chime), whoosh (filtered noise sweep),
 // thump (pitch-dropping sine for weight), horn (filtered saw). Samples from the pack stay underneath where they add
 // texture (impacts, explosions, voices); SYN[name] = [voice, sample level (0 = synth only)].
-const KEY = 587.33;   // D5
+// the key and the beat grid follow the zone's music (measured with tools/analyze_music.py): every melodic sound is in
+// the track's key, shots and kills land on its 16th / 32nd notes, so the fight plays along with the music
+const MUSIC = { forest: { bpm: 100, off: 0.534, root: 0 }, grass: { bpm: 110, off: 0.476, root: 0 }, sand: { bpm: 70, off: 0.789, root: 0 }, snow: { bpm: 105, off: 0.511, root: 5 }, ash: { bpm: 170, off: 0.012, root: 4 } };
+let KEY = 587.33;   // set from the track (C5 / E5 / F5); D5 until music starts
+let QD = 0;          // start delay of the sound being made (beat quantizing)
 const PEN = [0, 2, 4, 7, 9];
 const pf = st => KEY * Math.pow(2, st / 12);
 const penta = k => { const o = Math.floor(k / 5), i = ((k % 5) + 5) % 5; return PEN[i] + 12 * o; };
@@ -449,7 +476,7 @@ function out(pan, t) {   // per-voice gain -> (pan) -> sfx bus
 }
 function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
 function pluck(f, vol, d = 0.35, pan = 0, dt = 0) {
-  const t = AC.currentTime + dt, g = out(pan), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 5); lp.connect(g);
+  const t = AC.currentTime + QD + dt, g = out(pan), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 5); lp.connect(g);
   const o1 = AC.createOscillator(), o2 = AC.createOscillator(), g2 = AC.createGain();
   o1.type = 'triangle'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4.01; g2.gain.value = 0.18;
   o1.connect(lp); o2.connect(g2); g2.connect(lp);
@@ -457,7 +484,7 @@ function pluck(f, vol, d = 0.35, pan = 0, dt = 0) {
   env(g, t, 0.004, vol, d); o1.start(t); o2.start(t); o1.stop(t + d + 0.05); o2.stop(t + d + 0.05);
 }
 function bell(f, vol, d = 0.9, pan = 0, dt = 0, ratio = 3.5) {
-  const t = AC.currentTime + dt, g = out(pan), c = AC.createOscillator(), m = AC.createOscillator(), mg = AC.createGain();
+  const t = AC.currentTime + QD + dt, g = out(pan), c = AC.createOscillator(), m = AC.createOscillator(), mg = AC.createGain();
   c.type = 'sine'; c.frequency.value = f; m.type = 'sine'; m.frequency.value = f * ratio;
   mg.gain.setValueAtTime(f * 2.2, t); mg.gain.exponentialRampToValueAtTime(f * 0.05, t + d * 0.7);
   m.connect(mg); mg.connect(c.frequency); c.connect(g);
@@ -465,17 +492,17 @@ function bell(f, vol, d = 0.9, pan = 0, dt = 0, ratio = 3.5) {
 }
 function whoosh(f0, f1, d, vol, pan = 0, q = 1.2) {
   if (!noiseBuf) return;
-  const t = AC.currentTime, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = out(pan);
+  const t = AC.currentTime + QD, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = out(pan);
   src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d);
   src.connect(bp); bp.connect(g); env(g, t, d * 0.3, vol, d * 0.7); src.start(t, Math.random()); src.stop(t + d + 0.05);
 }
 function thump(f0, f1, d, vol, pan = 0, dt = 0) {
-  const t = AC.currentTime + dt, o = AC.createOscillator(), g = out(pan);
+  const t = AC.currentTime + QD + dt, o = AC.createOscillator(), g = out(pan);
   o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); o.connect(g);
   env(g, t, 0.004, vol, d); o.start(t); o.stop(t + d + 0.05);
 }
 function horn(f, d, vol, dt = 0) {
-  const t = AC.currentTime + dt, o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = out(0), lfo = AC.createOscillator(), lg = AC.createGain();
+  const t = AC.currentTime + QD + dt, o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = out(0), lfo = AC.createOscillator(), lg = AC.createGain();
   o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(900, t + d * 0.4); lp.frequency.linearRampToValueAtTime(400, t + d);
   lfo.frequency.value = 5.5; lg.gain.value = f * 0.012; lfo.connect(lg); lg.connect(o.frequency);
   o.connect(lp); lp.connect(g); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.06); g.gain.setValueAtTime(vol, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
@@ -531,6 +558,7 @@ function musicUpdate() {
   const want = (save.music !== false && AC && !document.hidden) ? biome().ground : null;
   if (want !== musicKey) {
     musicKey = want;
+    if (want && MUSIC[want]) { const r = MUSIC[want].root; KEY = 523.25 * Math.pow(2, r / 12); }
     if (want && !tracks[want]) {
       const a = new Audio('assets/music/' + want + '.mp3'); a.loop = true; a.volume = 0; a.preload = 'auto'; a.fade = 0; tracks[want] = a;
       if (routed) { try { AC.createMediaElementSource(a).connect(musBus); a.routed = true; } catch (e) { a.routed = false; } }
@@ -2512,7 +2540,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 }
 window.SS = {
   colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   get _audio() { return { AC, master, sfxBus, musBus, noiseBuf }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
   get squad() { return R.sq; }, get leader() { return R.heroes[0]; },

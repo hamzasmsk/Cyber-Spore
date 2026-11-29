@@ -37,9 +37,11 @@
   const heartbeat = () => { const d = sfxOut(); tone(d, 'sine', 72, 42, 0.14, 0.2); tone(d, 'sine', 66, 40, 0.16, 0.15, 0.19); };
   const killBurst = () => { const d = sfxOut(); noise(d, 'highpass', 900, 0.5, 0.09); tone(d, 'sine', 130, 40, 0.5, 0.25); };
 
-  // ---------------- boss drum loop (16 steps at 132 bpm, scheduled ahead on the audio clock)
+  // ---------------- boss drum loop: 16 steps a bar, locked to the zone music's tempo and beat (half time on very
+  // fast tracks, double time on slow ones), scheduled ahead on the audio clock and re-aligned at every bar
   let drum = null;
-  const BPM = 132, STEP = 60 / BPM / 4;
+  const grid = () => { const c = SS.beatClock ? SS.beatClock() : { bpm: 120 }, f = c.bpm > 140 ? 2 : c.bpm < 85 ? 0.5 : 1; return { step: 60 / c.bpm / 4 * f, div: 4 / f }; };
+  const nextBar = AC => { const g = grid(), d = SS.gridStep ? SS.gridStep(0, g.div / 4).delay : 0; return AC.currentTime + Math.max(0.03, d); };
   function drumStep(i, at, urgent) {
     const { musBus } = au(); if (!musBus || !musOn()) return;
     const kick = urgent ? [0, 3, 6, 8, 11, 14] : [0, 6, 8];
@@ -50,13 +52,16 @@
   }
   setInterval(() => {
     const { AC } = au();
-    if (!drum && R.boss && AC && AC.state === 'running') drum = { next: AC.currentTime + 0.3, step: 0 };   // sound switched on mid-fight
+    if (!drum && R.boss && AC && AC.state === 'running') drum = { next: nextBar(AC), step: 0 };   // sound switched on mid-fight
     if (!drum || !AC || AC.state !== 'running') return;
-    if (document.hidden || R.paused) { drum.next = AC.currentTime + 0.1; return; }
+    if (document.hidden || R.paused) { drum.next = nextBar(AC); drum.step = 0; return; }
     const urgent = !!(R.boss && R.boss.t <= 10);
-    while (drum.next < AC.currentTime + 0.14) { drumStep(drum.step, drum.next - AC.currentTime, urgent); drum.next += STEP; drum.step = (drum.step + 1) % 16; }
+    while (drum.next < AC.currentTime + 0.14) {
+      drumStep(drum.step, drum.next - AC.currentTime, urgent); drum.next += grid().step; drum.step = (drum.step + 1) % 16;
+      if (drum.step === 0) { const nb = nextBar(AC); if (Math.abs(nb - drum.next) < grid().step * 2 && Math.abs(nb - drum.next) > 0.02) drum.next = nb; }   // stay on the music's beat
+    }
   }, 40);
-  const drumStart = () => { const { AC } = au(); if (AC && !drum && AC.state === 'running') drum = { next: AC.currentTime + 0.45, step: 0 }; };
+  const drumStart = () => { const { AC } = au(); if (AC && !drum && AC.state === 'running') drum = { next: nextBar(AC), step: 0 }; };
   const drumStop = () => { drum = null; };
 
   // ---------------- state
