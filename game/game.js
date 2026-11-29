@@ -424,7 +424,7 @@ const SFXMAP = {
   skill: [['skill'], 0.4, 0, 0.3], stage: [['stage'], 0.2, 0, 0.6], elite: [['elite'], 0.24, 0, 0.5], treasure: [['treasure'], 0.32, 0, 0.5],
 };
 const sndLast = {};
-const BUDGET = { shoot: ['shot', 3], throw2: ['shot', 3], throw_fire: ['shot', 3], throw_magic: ['shot', 3], lob: ['shot', 3],
+const BUDGET = { shoot: ['shot', 5], throw2: ['shot', 5], throw_fire: ['shot', 5], throw_magic: ['shot', 5], lob: ['shot', 5],
   hit: ['hit', 5], hit2: ['hit', 5], hit3: ['hit', 5], hit_ice: ['hit', 5], hit_fire: ['hit', 5], kill: ['kill', 5], coin: ['coin', 3], boom: ['boom', 3], magic: ['hit', 5] };
 const budgetQ = { shot: [], hit: [], kill: [], coin: [], boom: [] };
 function sfx(n, gap, x, semi) {
@@ -455,6 +455,15 @@ function sfx(n, gap, x, semi) {
 const sndSlot = {};
 // grid target per sound (seconds between steps): shots on ~16ths, kills tighter, rewards on 8ths
 const QZ = {};   // beat quantizing is off: sounds land with what you see
+// is the zone / boss track audibly playing? (the captain only syncs to music that is heard)
+function beatLive() { const a = musicKey && tracks[musicKey]; return !!(a && !a.paused && a.fade > 0.5 && save.music !== false && !document.hidden); }
+// the grid the captain fires on: 8ths (16ths for fast fire), every n steps, n chosen to match the fire rate;
+// k = damage factor that keeps damage per second unchanged
+function syncGrid(rate) {
+  const spb = beatClock().spb; let step = spb / 2; if (rate * step > 1.4) step = spb / 4;
+  const n = Math.max(1, Math.round(1 / (rate * step)));
+  return { step, n, k: rate * n * step };
+}
 function beatClock() {
   const meta = MUSIC[musicKey] || MUSIC[biome().ground] || MUSIC.forest, a = musicKey && tracks[musicKey];
   const t = a && !a.paused && a.fade > 0.05 ? a.currentTime - meta.off : (AC ? AC.currentTime : 0);
@@ -1061,7 +1070,7 @@ function throwNow(h) {
   if (!t || t.dead || (t !== R.boss && !R.en.includes(t))) { t = nearestTarget(h); if (!t) return; }
   const g = GUNS[save.gun], o = handPos(h);
   h.ang = Math.atan2(aimY(t) - o.y, t.x - o.x); h.recoil = 0.09; h.empty = 0.16;
-  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * heroMul(h.i) * (h.i > 0 ? TUNE.teamShare : 1) * (crit ? 3 + modAdd('critDmg') : 1), dmg = total / base;
+  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * heroMul(h.i) * (h.i > 0 ? TUNE.teamShare : 1) * (crit ? 3 + modAdd('critDmg') : 1) * (h.i === 0 ? h.syncK || 1 : 1), dmg = total / base;
   let tg = [t];
   if (ns > 1 && t !== R.boss) tg = tg.concat(R.en.filter(e => e !== t && !e.dead && e.y > enemyBox().y0 - 10 * U).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y)).slice(0, ns - 1));
   for (let k = 0; k < ns; k++) {
@@ -1076,7 +1085,7 @@ function throwNow(h) {
   if (g.held === 'wh_Wand' || g.held === 'wh_Book') fx('fx_spark', o.x, o.y, 0.5, 0.15);
   if (h.i === 0 || Math.random() < 0.35) muzzleFx(R.bul[R.bul.length - 1]);
   if (!save.eco && R.swish.length < 10) R.swish.push({ x: o.x, y: o.y, a: h.ang, life: 0.14, col: TRAIL_COL[(save.cos && save.cos.trail) || g.glow] || '#fce2ca' });
-  if (h.i === 0) sfx(g.snd || 'shoot', 0.3, o.x);   // only the captain's throw is heard: a squad firing at once was a wall of ticks
+  if (h.i === 0 && h.sndOk !== false) sfx(g.snd || 'shoot', 0.18, o.x);   // only the captain's throw is heard (on the beat when synced): a squad firing at once was a wall of ticks
 }
 const turn = (a, want, k) => { let da = want - a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; return a + da * Math.min(1, k); };
 // a projectile touches something: effects, status, damage, then decide whether it keeps flying
@@ -1718,6 +1727,14 @@ function update(dt) {
     h.fireT -= dt; if (h.recoil > 0) h.recoil -= dt; if (h.empty > 0) h.empty -= dt;
     if (h.wind > 0) { h.wind -= dt; if (h.wind <= 0 && !ko) throwNow(h); }
     const tgt = ko ? null : nearestTarget(h);
+    if (h.i === 0 && beatLive()) {
+      // the captain throws on the music: every n-th step of the track's grid, released (after the 0.07 s wind-up)
+      // exactly on the step; damage per throw is scaled so damage per second stays what the Speed level says
+      const g = syncGrid(rate), c = beatClock(), k = Math.floor((c.t + 0.07) / g.step);
+      if (k !== h.lastStep) { h.lastStep = k; if (tgt && !(h.wind > 0) && ((k % g.n) + g.n) % g.n === 0) { h.syncK = g.k; h.sndOk = g.step > c.spb / 3 || k % 2 === 0; fire(h, tgt); } }   // on 16ths only every other throw is heard
+      continue;
+    }
+    h.syncK = 1; h.sndOk = true;
     if (tgt && h.fireT <= 0 && !(h.wind > 0)) { h.fireT = 1 / rate; fire(h, tgt); }
   }
   for (const q of R.bul) {
@@ -1800,6 +1817,7 @@ function update(dt) {
 // ================================================================ drawing (all in CSS px; the canvas transform maps to low-res pixels)
 function render() {
   ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
+  { const bc = AC && beatLive() ? beatClock() : null; R.beatPh = bc ? (((bc.t % bc.spb) + bc.spb) % bc.spb) / bc.spb : -1; }
   ctx.fillStyle = INK; ctx.fillRect(0, 0, W + L, H + L);
   const sh = Math.round(R.shake / P), sx = (sh ? Math.round(rand(-sh, sh)) * P : 0) + Math.round((R.kickX || 0) / P) * P, sy = (sh ? Math.round(rand(-sh, sh)) * P : 0) + Math.round((R.kickY || 0) / P) * P;
   ctx.translate(sx, sy);
@@ -1863,7 +1881,9 @@ function render() {
       const fr = o.atk > 0 ? 'a' : hop ? 'j' : o.moving ? String(Math.floor(o.walk) % 4) : '0';
       const name = `h_${o.id}_${R.cheerT > 0 && o.atk <= 0 ? 'd' : o.dir}${fr}`;
       const idle = fr === '0' && R.cheerT <= 0;
-      const lift = hop ? Math.round(Math.abs(Math.sin(t * 7 + o.ph)) * 6) * P : idle && Math.floor(t * 1.6 + o.ph) % 2 ? P * HS : 0;
+      // with the music playing the squad nods on every beat (one art pixel up for the first fifth of the beat)
+      const bph = R.beatPh;
+      const lift = hop ? Math.round(Math.abs(Math.sin(t * 7 + o.ph)) * 6) * P : bph >= 0 ? (bph < 0.2 ? P * HS : 0) : idle && Math.floor(t * 1.6 + o.ph) % 2 ? P * HS : 0;
       // recoil: one art pixel back, away from the throw
       const rx = o.recoil > 0 ? -Math.round(Math.cos(o.ang)) * P * HS : 0, ry = o.recoil > 0 ? -Math.round(Math.sin(o.ang)) * P * HS : 0;
       const hx = o.x + rx, hy = o.y + ry - lift;
