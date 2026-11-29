@@ -1,4 +1,4 @@
-# Replaces sound effects in assets/sfx.js with sounds from Juhani Junkala's "The Essential Retro Video Game Sound
+# Replaces the combat sounds (throws, hits, kills, blasts) in assets/sfx.js with sounds from Juhani Junkala's "The Essential Retro Video Game Sound
 # Effects Collection [512 sounds]" (CC0, https://opengameart.org/content/512-sound-effects-8-bit-style) - the same
 # composer as the music, so effects and tracks share one chiptune palette.
 #   python3 tools/build_sfx.py <folder of the unzipped collection>
@@ -20,21 +20,6 @@ PICK = {   # game sound name: file in the collection (softest, shortest of each 
     'hit_fire': 'Explosions/Shortest/sfx_exp_shortest_soft7.wav',
     'kill': 'Explosions/Shortest/sfx_exp_shortest_soft8.wav',
     'boom': 'Explosions/Shortest/sfx_exp_shortest_soft9.wav',
-    'coin': 'General Sounds/Coins/sfx_coin_single2.wav',
-    'gold': 'General Sounds/Coins/sfx_coin_cluster3.wav',
-    'treasure': 'General Sounds/Coins/sfx_coin_cluster4.wav',
-    'gem': 'General Sounds/Positive Sounds/sfx_sounds_powerup15.wav',
-    'bonus': 'General Sounds/Positive Sounds/sfx_sounds_powerup17.wav',
-    'skill': 'General Sounds/Positive Sounds/sfx_sounds_powerup13.wav',
-    'stage': 'General Sounds/Positive Sounds/sfx_sounds_powerup6.wav',
-    'win': 'General Sounds/Fanfares/sfx_sounds_fanfare1.wav',
-    'buy': 'General Sounds/Buttons/sfx_sounds_button12.wav',
-    'click': 'General Sounds/Buttons/sfx_sounds_button6.wav',
-    'open': 'General Sounds/Interactions/sfx_sounds_interaction7.wav',
-    'close': 'General Sounds/Interactions/sfx_sounds_interaction18.wav',
-    'accept': 'General Sounds/Positive Sounds/sfx_sounds_powerup14.wav',
-    'no': 'General Sounds/Negative Sounds/sfx_sounds_error10.wav',
-    'tick': 'General Sounds/Menu Sounds/sfx_menu_move4.wav',
 }
 def pcm(data_or_path, is_b64=False):
     with tempfile.NamedTemporaryFile(suffix='.mp3' if is_b64 else '', delete=False) as t:

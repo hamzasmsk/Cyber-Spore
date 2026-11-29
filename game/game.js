@@ -577,13 +577,11 @@ const SYN = {
   gold: [() => { arp([0, 2, 4, 5, 7], 0.04, 0.04, bell, 0.45); }, 0.5],
   boom: [(s, p) => thump(120, 35, 0.25, 0.1, p), 0.8],
 };
-// effects that now come from the retro collection (tools/build_sfx.py) play their recording alone, at full sample
-// level; the synth voices only stay where they carry something a recording can't (the music duck under rewards)
-for (const k of ['throw2', 'throw_fire', 'throw_magic', 'hit', 'hit2', 'hit3', 'hit_ice', 'hit_fire', 'kill', 'boom', 'coin', 'gold', 'treasure', 'skill', 'stage', 'buy', 'click', 'open', 'close', 'accept', 'no', 'tick']) SYN[k] = [() => {}, 1];
+// combat sounds from the retro collection (tools/build_sfx.py) play their recording alone
+for (const k of ['boom']) SYN[k] = [() => {}, 1];   // purchases, menus and rewards keep their original sounds
 for (const k of ['shoot', 'throw2', 'throw_fire', 'throw_magic']) SYN[k] = [() => {}, 0.5];   // throws sit under the hits
 for (const k of ['hit', 'hit2', 'hit3', 'hit_ice', 'hit_fire']) SYN[k] = [() => {}, 0.7];
 SYN.kill = [() => {}, 0.6];
-SYN.gem = [() => duck(0.7, 0.4), 1]; SYN.bonus = [() => duck(0.6, 0.6), 1]; SYN.win = [() => duck(0.35, 1.6), 1];
 
 // soft synthesized footstep (filtered noise tap) for the march
 function step(x) {
