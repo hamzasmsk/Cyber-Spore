@@ -390,7 +390,7 @@ function audioInit() {
     // short, warm room: generated impulse response, mixed low so effects sit in one shared space
     const n = Math.floor(AC.sampleRate * 1.4), ir = AC.createBuffer(2, n, AC.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
-    const rev = AC.createConvolver(); rev.buffer = ir; const send = AC.createGain(); send.gain.value = 0.16;
+    const rev = AC.createConvolver(); rev.buffer = ir; const send = AC.createGain(); send.gain.value = 0.07;
     const revLp = AC.createBiquadFilter(); revLp.type = 'lowpass'; revLp.frequency.value = 3200;
     sfxBus.connect(send); send.connect(rev); rev.connect(revLp); revLp.connect(comp);
     musFilter = AC.createBiquadFilter(); musFilter.type = 'lowpass'; musFilter.frequency.value = 16000; musFilter.Q.value = 0.5;
@@ -424,10 +424,17 @@ const SFXMAP = {
   skill: [['skill'], 0.4, 0, 0.3], stage: [['stage'], 0.2, 0, 0.6], elite: [['elite'], 0.24, 0, 0.5], treasure: [['treasure'], 0.32, 0, 0.5],
 };
 const sndLast = {};
+const BUDGET = { shoot: ['shot', 4], throw2: ['shot', 4], throw_fire: ['shot', 4], throw_magic: ['shot', 4], lob: ['shot', 4],
+  hit: ['hit', 5], hit2: ['hit', 5], hit3: ['hit', 5], hit_ice: ['hit', 5], hit_fire: ['hit', 5], kill: ['kill', 5], coin: ['coin', 3], boom: ['boom', 3], magic: ['hit', 5] };
+const budgetQ = { shot: [], hit: [], kill: [], coin: [], boom: [] };
 function sfx(n, gap, x, semi) {
   if (!AC || save.sound === false) return;
   const m = SFXMAP[n]; if (!m) return;
-  const now = AC.currentTime; if (sndLast[n] && now - sndLast[n] < (gap === 0 ? 0 : Math.max(gap || 0, m[3]))) return; sndLast[n] = now;
+  const now = AC.currentTime; if (sndLast[n] && now - sndLast[n] < (gap === 0 ? 0 : Math.max(gap || 0, m[3]))) return;
+  // voice budget: shots, hits and kills together get a few sounds a second (a horde fired ~90 layers a second)
+  const cls = BUDGET[n];
+  if (cls) { const q = budgetQ[cls[0]]; while (q.length && now - q[0] > 1) q.shift(); if (q.length >= cls[1]) return; q.push(now); }
+  sndLast[n] = now;
   const sy = SYN[n], pan = x !== undefined ? clamp(x / W * 2 - 1, -1, 1) * 0.55 : 0;
   QD = 0;
   const qz = QZ[n];
@@ -447,7 +454,7 @@ function sfx(n, gap, x, semi) {
 // the beat clock: the playing track's position (or a free-running clock at its tempo while the music is off)
 const sndSlot = {};
 // grid target per sound (seconds between steps): shots on ~16ths, kills tighter, rewards on 8ths
-const QZ = { shoot: 0.13, throw2: 0.13, throw_fire: 0.13, throw_magic: 0.13, gem: 0.13, bonus: 0.22, stage: 0.22, win: 0.22, treasure: 0.22, skill: 0.22 };
+const QZ = {};   // beat quantizing is off: sounds land with what you see
 function beatClock() {
   const meta = MUSIC[musicKey] || MUSIC[biome().ground] || MUSIC.forest, a = musicKey && tracks[musicKey];
   const t = a && !a.paused && a.fade > 0.05 ? a.currentTime - meta.off : (AC ? AC.currentTime : 0);
@@ -532,15 +539,14 @@ function duck(depth = 0.45, hold = 0.9) {
   musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(v * depth, t, 0.04); musBus.gain.setTargetAtTime(v, t + hold, 0.35);
 }
 const SYN = {
-  shoot: [(s, p) => whoosh(2600, 900, 0.1, 0.05, p), 0.45],
-  throw2: [(s, p) => whoosh(3400, 1300, 0.08, 0.045, p, 1.6), 0.4],
-  throw_magic: [(s, p) => { whoosh(2000, 900, 0.12, 0.04, p); bell(pf(penta(10 + Math.floor(Math.random() * 5))), 0.018, 0.25, p); }, 0.35],
-  throw_fire: [(s, p) => { whoosh(900, 260, 0.2, 0.07, p, 0.8); }, 0.5],
-  hit: [(s, p) => thump(190, 70, 0.07, 0.07, p), 1], hit2: [(s, p) => thump(220, 80, 0.06, 0.06, p), 1], hit3: [(s, p) => thump(200, 75, 0.06, 0.06, p), 1],
-  hit_ice: [(s, p) => bell(pf(penta(12)), 0.02, 0.2, p), 0.9], hit_fire: [(s, p) => thump(150, 50, 0.1, 0.07, p), 1],
-  // a kill: a soft immediate pop under the finger; the melody of a streak plays at most one warm note per 8th of the
-  // music (no bright tine, kept inside one octave), so a horde plays an arpeggio along the track instead of a ringing
-  kill: [(s, p) => { thump(150, 60, 0.06, 0.045, p); popNoise(p); killNote(s, p); }, 0.22],
+  shoot: [() => {}, 0.55],
+  throw2: [() => {}, 0.5],
+  throw_magic: [() => {}, 0.5],
+  throw_fire: [() => {}, 0.6],
+  hit: [() => {}, 0.8], hit2: [() => {}, 0.8], hit3: [() => {}, 0.8],
+  hit_ice: [() => {}, 0.8], hit_fire: [() => {}, 0.8],
+  // a kill: the pack's sample with a soft low pop under it (no melody: in a horde it piled up into noise)
+  kill: [(s, p) => { thump(150, 60, 0.06, 0.04, p); }, 0.5],
   coin: [() => {}, 0.6],
   tick: [(s, p) => bell(pf(s - 5), 0.022, 0.16, p, 0, 2), 0],
   gem: [() => { bell(pf(12), 0.07, 0.9); bell(pf(19), 0.05, 0.9, 0, 0.07); duck(0.7, 0.4); }, 0],
@@ -567,7 +573,7 @@ function step(x) {
   if (!AC || save.sound === false || !noiseBuf) return;
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime;
   s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = 380 + Math.random() * 120;
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
   s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t, Math.random()); s.stop(t + 0.1);
 }
 const AMB = { forest: [520, 0.022], grass: [620, 0.02], sand: [300, 0.026], snow: [1300, 0.024], ash: [180, 0.03] };

@@ -106,7 +106,7 @@
     for (const r of rings) r.t += dt; rings = rings.filter(r => r.t < r.T);
     // low health heartbeat
     const sq = R.sq, low = sq && sq.ko <= 0 && !R.psave && sq.maxHp > 0 && sq.hp / sq.maxHp < 0.3;
-    if (low) { beatT -= dt; if (beatT <= 0) { beatT = 0.95; hpBeat = 1; heartbeat(); } }
+    if (low) { beatT -= dt; if (beatT <= 0) { beatT = 0.95; hpBeat = 1; } }   // visual heartbeat only: a sound loop on top of the fight was one layer too many
     else beatT = 0;
     hpBeat = Math.max(0, hpBeat - dt * 2.2); koFlash = Math.max(0, koFlash - dt * 1.4);
   });
