@@ -424,7 +424,7 @@ const SFXMAP = {
   skill: [['skill'], 0.4, 0, 0.3], stage: [['stage'], 0.2, 0, 0.6], elite: [['elite'], 0.24, 0, 0.5], treasure: [['treasure'], 0.32, 0, 0.5],
 };
 const sndLast = {};
-const BUDGET = { shoot: ['shot', 4], throw2: ['shot', 4], throw_fire: ['shot', 4], throw_magic: ['shot', 4], lob: ['shot', 4],
+const BUDGET = { shoot: ['shot', 3], throw2: ['shot', 3], throw_fire: ['shot', 3], throw_magic: ['shot', 3], lob: ['shot', 3],
   hit: ['hit', 5], hit2: ['hit', 5], hit3: ['hit', 5], hit_ice: ['hit', 5], hit_fire: ['hit', 5], kill: ['kill', 5], coin: ['coin', 3], boom: ['boom', 3], magic: ['hit', 5] };
 const budgetQ = { shot: [], hit: [], kill: [], coin: [], boom: [] };
 function sfx(n, gap, x, semi) {
@@ -568,6 +568,14 @@ const SYN = {
   gold: [() => { arp([0, 2, 4, 5, 7], 0.04, 0.04, bell, 0.45); }, 0.5],
   boom: [(s, p) => thump(120, 35, 0.25, 0.1, p), 0.8],
 };
+// effects that now come from the retro collection (tools/build_sfx.py) play their recording alone, at full sample
+// level; the synth voices only stay where they carry something a recording can't (the music duck under rewards)
+for (const k of ['throw2', 'throw_fire', 'throw_magic', 'hit', 'hit2', 'hit3', 'hit_ice', 'hit_fire', 'kill', 'boom', 'coin', 'gold', 'treasure', 'skill', 'stage', 'buy', 'click', 'open', 'close', 'accept', 'no', 'tick']) SYN[k] = [() => {}, 1];
+for (const k of ['shoot', 'throw2', 'throw_fire', 'throw_magic']) SYN[k] = [() => {}, 0.5];   // throws sit under the hits
+for (const k of ['hit', 'hit2', 'hit3', 'hit_ice', 'hit_fire']) SYN[k] = [() => {}, 0.7];
+SYN.kill = [() => {}, 0.6];
+SYN.gem = [() => duck(0.7, 0.4), 1]; SYN.bonus = [() => duck(0.6, 0.6), 1]; SYN.win = [() => duck(0.35, 1.6), 1];
+
 // soft synthesized footstep (filtered noise tap) for the march
 function step(x) {
   if (!AC || save.sound === false || !noiseBuf) return;
@@ -1068,7 +1076,7 @@ function throwNow(h) {
   if (g.held === 'wh_Wand' || g.held === 'wh_Book') fx('fx_spark', o.x, o.y, 0.5, 0.15);
   if (h.i === 0 || Math.random() < 0.35) muzzleFx(R.bul[R.bul.length - 1]);
   if (!save.eco && R.swish.length < 10) R.swish.push({ x: o.x, y: o.y, a: h.ang, life: 0.14, col: TRAIL_COL[(save.cos && save.cos.trail) || g.glow] || '#fce2ca' });
-  sfx(g.snd || 'shoot', 0.12, o.x);
+  if (h.i === 0) sfx(g.snd || 'shoot', 0.3, o.x);   // only the captain's throw is heard: a squad firing at once was a wall of ticks
 }
 const turn = (a, want, k) => { let da = want - a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; return a + da * Math.min(1, k); };
 // a projectile touches something: effects, status, damage, then decide whether it keeps flying

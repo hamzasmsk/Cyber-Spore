@@ -153,7 +153,7 @@
         zone.appendChild(row);
       }
       wrap.appendChild(zone);
-      wrap.appendChild(SS.el('<p class="fa-credits">Grafik ve ses: Ninja Adventure — Pixel-boy &amp; AAA (CC0) · Müzik: Juhani Junkala (CC0) · Yazı tipi: Pixelify Sans (OFL)</p>'));
+      wrap.appendChild(SS.el('<p class="fa-credits">Grafik ve ses: Ninja Adventure — Pixel-boy &amp; AAA (CC0) · Müzik ve ses efektleri: Juhani Junkala (CC0) · Yazı tipi: Pixelify Sans (OFL)</p>'));
       body.appendChild(wrap);
     });
   }

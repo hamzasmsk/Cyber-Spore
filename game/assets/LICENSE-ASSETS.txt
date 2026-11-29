@@ -5,3 +5,5 @@ Font: Pixelify Sans by Stefie Justprince, SIL Open Font License 1.1 (via @fontso
 Music: Juhani Junkala / SubspaceAudio (https://opengameart.org/users/subspaceaudio), Creative Commons Zero (CC0):
   "Chiptune Adventures" Stage 1 + Stage 2, "Super Action Chiptunes" Stage 7, "Retro Game Music Pack" Level 2,
   "Heavy Metal Chiptunes" Stage F (faster), "Epic Boss Battle".
+Sound effects (combat, coins, rewards, menus): Juhani Junkala, "The Essential Retro Video Game Sound Effects Collection
+  [512 sounds]" (https://opengameart.org/content/512-sound-effects-8-bit-style), CC0 - see tools/build_sfx.py.
