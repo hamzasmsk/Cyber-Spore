@@ -160,15 +160,15 @@
     },
     available(pl) { return this.remaining(pl) > 0; },
     busy: false,
-    async show(pl) {
-      if (!this.available(pl) || this.busy) { SS.sfx('no'); if (this.enabled) SS.toast('Bugünlük reklam hakkı doldu'); return false; }
+    async show(pl, quiet) {
+      if (!this.available(pl) || this.busy) { if (quiet) return false; SS.sfx('no'); if (this.enabled) SS.toast('Bugünlük reklam hakkı doldu'); return false; }
       const label = ((C.ads.placements || {})[pl] || {}).label || 'Ödül';
       let ok;
       this.busy = true;
       SS.audioInit && SS.audioInit();
       const muted = save.music; if (mode === 'native') { save.music = false; SS.musicUpdate && SS.musicUpdate(); }
       try {
-        if (this.noads()) { ok = true; SS.toast(mode === 'free' ? 'Ödül alındı' : 'Reklamsız: ödül anında'); }
+        if (this.noads()) { ok = true; if (!quiet) SS.toast(mode === 'free' ? 'Ödül alındı' : 'Reklamsız: ödül anında'); }
         else if (mode === 'native') ok = await AdMobN.show();
         else ok = await testAd(label);
       } finally { this.busy = false; if (mode === 'native') { save.music = muted; SS.musicUpdate && SS.musicUpdate(); } }
@@ -218,6 +218,8 @@
   // after a boss win: a small non-blocking card offers to double the gems with a rewarded ad
   function bossReward(gems, waited = 0) {
     if (!Ads.available('bossReward') || gems <= 0) return;
+    // ad-free build: nothing to watch, so the double comes straight in (no extra tap after every boss)
+    if (mode === 'free') { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); } }); return; }
     // after the card picker (it opens a moment after the win), never on top of it
     if (waited < 2 || (document.querySelector('.pk-ov') && waited < 60)) { setTimeout(() => bossReward(gems, waited + 1), 400); return; }
     const card = SS.el(`<div class="mz-card"><img src="assets/ui/gem.png" alt=""><b>+${gems}</b><span>Zafer elması</span>

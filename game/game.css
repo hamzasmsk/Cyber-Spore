@@ -200,12 +200,13 @@ h2,h3,h4{margin:0;font-weight:700}
 .ucard .lbl img{width:24px;height:24px}
 .ucard .lbl small{margin-left:auto;font-size:11px;color:var(--muted)}
 .ucard .val{font-size:21px;line-height:1.05;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;padding:2px 0}
-.ucard .val.pop{animation:valPop .28s steps(3)}@keyframes valPop{0%{transform:scale(1.28);color:var(--green)}100%{transform:scale(1)}}
+.ucard .val{white-space:nowrap;overflow:hidden;text-overflow:clip}.ucard .val.pop{animation:valPop .28s steps(3)}@keyframes valPop{0%{transform:scale(1.12);color:#4f7d1d}100%{transform:scale(1)}}
 .ucard .cost{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;background:var(--ink2);clip-path:var(--notch);font-size:15px;color:var(--gold2)}
 .ucard .cost img{width:18px;height:18px}
 .ucard:not(.cant) .cost{background:var(--green);color:var(--cream);text-shadow:var(--o-sm)}
-.ucard.cant{filter:saturate(.55)}
-.ucard.cant .cost b{color:#ef9597}
+.ucard.cant .lbl,.ucard.cant .val{opacity:.82}
+.ucard.cant .cost b{color:#ffd0c8}
+.ucard.cant .cost{background:linear-gradient(90deg,#5d7a3a calc(var(--p,0)*100%),var(--ink2) 0)}
 
 #panel{background:rgba(19,27,27,.6);align-items:center;justify-content:center;pointer-events:auto;z-index:10}
 #panel .panel.pop{max-height:84vh;width:min(440px,94vw)}

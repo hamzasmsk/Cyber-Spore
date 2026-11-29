@@ -794,7 +794,8 @@ function kill(e) {
   puff(e.x, e.y, e.elite ? 3 : 2); bits(e.x, e.y - 8 * P, biome().bits, e.elite ? 7 : 4);
   R.combo = R.comboT > 0 ? R.combo + 1 : 0; R.comboT = 1.5; R.comboPop = 0.18;
   addMoney(reward() * 0.5 * (e.gold || 1) * moneyMul() * (1 + Math.min(R.combo, 50) * 0.01), e.x, e.y - 10 * P, e.treasure ? 14 : e.elite ? 6 : 2);
-  if (R.combo === 10 || R.combo === 25 || R.combo === 50 || (R.combo > 50 && R.combo % 50 === 0)) { banner2(`KOMBO x${R.combo}!`); sfx('bonus', 0); R.shake = Math.max(R.shake, 3); for (const h of R.heroes) vfx('burst', 'gold', h.x, h.y - 10 * P, 0.5, 0.3); }
+  // hordes reach x10 every wave: only real streaks are called out
+  if (R.combo === 25 || R.combo === 50 || (R.combo > 50 && R.combo % 100 === 0)) { banner2(`KOMBO x${R.combo}!`); sfx('bonus', 0); R.shake = Math.max(R.shake, 3); for (const h of R.heroes) vfx('burst', 'gold', h.x, h.y - 10 * P, 0.5, 0.3); }
   sfx('kill', 0, e.x, penta(R.combo % 10));
   if (e.elite || e.treasure) R.stop = 0.07;
   if (e.elite && Math.random() < 0.04) giveScroll(1, e.x, e.y - 24 * P);
@@ -2157,6 +2158,7 @@ function updateUI(dt) {
     c.querySelector('.val').textContent = k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) + '/sn' : 'x' + fmt(moneyMul());
     c.querySelector('.cost b').textContent = maxed ? 'MAKS' : fmt(cost);
     c.classList.toggle('cant', maxed || save.money < cost);
+    c.querySelector('.cost').style.setProperty('--p', maxed ? 0 : Math.min(1, save.money / cost).toFixed(3));   // how close the next buy is
   }
   const bb = $('bossBtn');
   bb.classList.toggle('ready', save.bossReady && !R.boss); bb.classList.toggle('locked', !save.bossReady);

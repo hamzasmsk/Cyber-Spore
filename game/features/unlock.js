@@ -33,15 +33,15 @@
   SS.unlocked = k => { const s = STEPS.find(x => x[0] === k); return s ? on(k) : TABS[k] ? (save.best || 1) >= TABS[k] : true; };
 
   // locked menus show greyed, with a padlock and "Bölüm N", so a new player sees what is coming next
-  // core menus (weapons, team) are on screen from the start; the others appear (locked) only when their stage is
-  // 2 or fewer stages away, and open when it is reached
-  const CORE = ['guns', 'team'], NEAR = 2;
+  // only the menus of the next unlock stage are on screen locked; each opens when its stage is reached
   const seen = new Set();
   function paint() {
     const best = save.best || 1;
+    // only the next menu(s) to open are shown locked (a column of padlocks made the start feel closed)
+    const nextLv = Math.min(...STEPS.filter(([k]) => !on(k)).map(([, lv]) => lv));
     for (const [k, lv] of STEPS) {
       const b = el(k); if (!b) continue;
-      const vis = on(k) || CORE.includes(k) || best >= lv - NEAR;
+      const vis = on(k) || lv === nextLv;
       b.style.display = vis ? '' : 'none';
       if (vis && !seen.has(k)) { if (paint.ran) { b.classList.add('un-pop'); setTimeout(() => b.classList.remove('un-pop'), 900); } seen.add(k); }
       b.classList.toggle('m-lock', !on(k)); b.classList.toggle('is-new', U[k] === 1);

@@ -28,16 +28,18 @@
   let bonusCache = 1, cacheT = 0;
   SS.MODS.money.push(() => { const now = performance.now(); if (now - cacheT > 1000) { cacheT = now; bonusCache = 1 + totalStars() * 0.01; } return bonusCache; });
 
-  function bump(map, key, steps, label) {
+  // quiet by design: a new monster drops its gem right where it fell and a star only lights the Koleksiyon dot;
+  // a toast every few seconds about the album drowned out the messages that matter
+  function bump(map, key, steps, label, e) {
     const before = map[key] || 0, after = before + 1; map[key] = after;
     if (before === 0) {
-      if (map === D.m) { save.gems += 1; SS.toast(`Yeni: ${label}! +1 elmas`); SS.sfx('gem', 0); }
+      if (map === D.m) { save.gems += 1; if (e && SS.addText) SS.addText(e.x, e.y - 24 * SS.P, '+1', 'gem'); SS.sfx('gem', 0); }
       if (!D.unseen.includes(key)) D.unseen.push(key);
     }
-    if (starsOf(after, steps) > starsOf(before, steps)) { SS.toast(`${label} ★${starsOf(after, steps)} · kalıcı +%1 altın`); SS.sfx('bonus', 0); cacheT = 0; }
+    if (starsOf(after, steps) > starsOf(before, steps)) { cacheT = 0; if (!D.unseen.includes(key)) D.unseen.push(key); if (map === D.b) SS.toast(`${label} ★${starsOf(after, steps)} · kalıcı +%1 altın`); }
     paintDot();
   }
-  SS.HOOKS.kill.push(e => { if (e && e.type) bump(D.m, e.type, M_STEPS, NAMES[e.type] || e.type); });
+  SS.HOOKS.kill.push(e => { if (e && e.type) bump(D.m, e.type, M_STEPS, NAMES[e.type] || e.type, e); });
   SS.HOOKS.bossWin.push(b => { if (b && b.key) bump(D.b, b.key, B_STEPS, (SS.BOSSES[b.key] || {}).name || b.key); });
 
   const btn = SS.addSideButton({ side: 'left', label: 'Koleksiyon', icon: 'assets/ui/ic_book.png', color: 'blue', id: 'dexBtn', onClick: () => open() });
