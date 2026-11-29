@@ -1,3 +1,5 @@
 node_modules/
 www/
 ios/
+__pycache__/
+*.pyc
