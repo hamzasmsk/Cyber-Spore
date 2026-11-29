@@ -1,4 +1,7 @@
-Graphics, sound effects and music: "Ninja Adventure" asset pack by Pixel-boy and AAA
+Graphics and sound effects: "Ninja Adventure" asset pack by Pixel-boy and AAA
 (https://pixel-boy.itch.io/ninja-adventure-asset-pack), Creative Commons Zero (CC0).
 Number font: NormalFont from the same pack (CC0).
 Font: Pixelify Sans by Stefie Justprince, SIL Open Font License 1.1 (via @fontsource/pixelify-sans).
+Music: Juhani Junkala / SubspaceAudio (https://opengameart.org/users/subspaceaudio), Creative Commons Zero (CC0):
+  "Chiptune Adventures" Stage 1 + Stage 2, "Super Action Chiptunes" Stage 7, "Retro Game Music Pack" Level 2,
+  "Heavy Metal Chiptunes" Stage F (faster), "Epic Boss Battle".

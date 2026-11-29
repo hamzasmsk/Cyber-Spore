@@ -21,7 +21,7 @@
     'Atış, para ve boss sesleri': 'Throws, coins and boss sounds', 'Bölge müzikleri': 'Region music', 'Az efekt, az pil': 'Fewer effects, less battery', 'Önemli anlarda titret': 'Vibrate on big moments',
     'Kayıt kodu': 'Save code', 'Başka cihaza taşı': 'Move to another device', 'Kayıt kodu kopyalandı': 'Save code copied', 'KAYIT YÜKLENDİ': 'SAVE LOADED', 'Geçersiz kayıt kodu': 'Invalid save code', 'Yeniden başlıyor…': 'Restarting…',
     'İlerleme': 'Progress', 'Her şeye baştan başla': 'Start everything over', 'Emin misin?': 'Are you sure?', 'Altın, elmas, bölümler, silahlar ve takım silinir. Bu işlem geri alınamaz.': 'Gold, gems, stages, weapons and team will be deleted. This cannot be undone.', 'SIFIRLANDI': 'RESET DONE',
-    'Grafik, ses ve müzik: Ninja Adventure — Pixel-boy & AAA (CC0)': 'Graphics, sound and music: Ninja Adventure — Pixel-boy & AAA (CC0)', 'Yazı tipi: Pixelify Sans (OFL)': 'Font: Pixelify Sans (OFL)',
+    'Grafik ve ses: Ninja Adventure — Pixel-boy & AAA (CC0)': 'Graphics and sound: Ninja Adventure — Pixel-boy & AAA (CC0)', 'Müzik: Juhani Junkala (CC0)': 'Music: Juhani Junkala (CC0)', 'Yazı tipi: Pixelify Sans (OFL)': 'Font: Pixelify Sans (OFL)',
     // regions, bosses, enemies
     'Bambu Vadisi': 'Bamboo Valley', 'Kara Orman': 'Dark Forest', 'Kızıl Kanyon': 'Red Canyon', 'Buz Geçidi': 'Ice Pass', 'Kül Diyarı': 'Ash Lands',
     'Dev Balçık': 'Giant Slime', 'Bataklık Kralı': 'Swamp King', 'Bambu Canavarı': 'Bamboo Beast', 'Kızıl Ayı': 'Red Bear', 'Tek Göz': 'One Eye', 'Altın Ayı': 'Golden Bear', 'Buz Ruhu': 'Ice Spirit', 'Mavi Tengu': 'Blue Tengu', 'Alev Devi': 'Flame Giant', 'Kızıl Tengu': 'Red Tengu',

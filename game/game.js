@@ -363,7 +363,7 @@ function giveScroll(n, x, y) {
 //   wind bed (filtered noise, slow swell per region) ──> ambience gain ───────────────────────────┘
 // Effects are pitched to a pentatonic scale for kill streaks, coin pickups and repeated purchases, panned by
 // screen position, and every sample is the pack's softest, high-cut and loudness-matched (see build_assets.py).
-let AC = null, master = null, sfxBus = null, musBus = null, musFilter = null, ambGain = null, ambFilter = null, noiseBuf = null, routed = false;
+let AC = null, limiter = null, master = null, sfxBus = null, musBus = null, musFilter = null, ambGain = null, ambFilter = null, noiseBuf = null, routed = false;
 const SND = {};
 if (!save.vol || typeof save.vol !== 'object') save.vol = { master: 0.8, music: 0.6, sfx: 0.8 };
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
@@ -372,14 +372,19 @@ function applyVol() {
   const v = save.vol, now = AC.currentTime;
   master.gain.setTargetAtTime(save.sound === false && save.music === false ? 0 : 0.75 * v.master, now, 0.05);
   sfxBus.gain.setTargetAtTime(save.sound === false ? 0 : v.sfx, now, 0.05);
-  musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music, now, 0.05);
+  musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music * 0.75, now, 0.05);   // the tracks are mastered loud: leave room for the effects
 }
 function audioInit() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); musicUpdate(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 20; comp.ratio.value = 3.5; comp.attack.value = 0.006; comp.release.value = 0.25;
-    master = AC.createGain(); comp.connect(master); master.connect(AC.destination);
+    // last stage: a soft saturator (tanh curve) instead of a hard wall, so music + a horde of effects can never
+    // clip into a harsh crackle; the browser compressor adds its own make-up gain, hence the trim before it
+    limiter = AC.createWaveShaper();
+    { const n = 2048, c = new Float32Array(n), k = 1.6; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k) * 0.93; } limiter.curve = c; limiter.oversample = '4x'; }
+    const trim = AC.createGain(); trim.gain.value = 0.55;
+    master = AC.createGain(); comp.connect(trim); trim.connect(master); master.connect(limiter); limiter.connect(AC.destination);
     const hc = AC.createBiquadFilter(); hc.type = 'lowpass'; hc.frequency.value = 7000; hc.Q.value = 0.4; hc.connect(comp);
     sfxBus = AC.createGain(); sfxBus.connect(hc);
     // short, warm room: generated impulse response, mixed low so effects sit in one shared space
@@ -433,7 +438,7 @@ function sfx(n, gap, x, semi) {
   if (sy) { try { sy[0](semi || 0, pan); } catch (e) { /* synth unavailable */ } if (!sy[1]) { QD = 0; return; } }
   const bf = SND[pick(m[0])]; if (!bf) return;
   const s = AC.createBufferSource(), g = AC.createGain();
-  s.buffer = bf; s.playbackRate.value = Math.pow(2, (semi || 0) / 12) * (1 + (Math.random() * 2 - 1) * m[2]); g.gain.value = m[1] * (sy ? sy[1] : 1);
+  s.buffer = bf; s.playbackRate.value = Math.pow(2, (n === 'kill' ? 0 : semi || 0) / 12) * (1 + (Math.random() * 2 - 1) * m[2]);   // a kill's sample keeps its pitch (the streak melody is the synth's job) g.gain.value = m[1] * (sy ? sy[1] : 1);
   s.connect(g);
   if (x !== undefined && AC.createStereoPanner) { const pn = AC.createStereoPanner(); pn.pan.value = clamp(x / W * 2 - 1, -1, 1) * 0.55; g.connect(pn); pn.connect(sfxBus); }
   else g.connect(sfxBus);
@@ -442,7 +447,7 @@ function sfx(n, gap, x, semi) {
 // the beat clock: the playing track's position (or a free-running clock at its tempo while the music is off)
 const sndSlot = {};
 // grid target per sound (seconds between steps): shots on ~16ths, kills tighter, rewards on 8ths
-const QZ = { shoot: 0.11, throw2: 0.11, throw_fire: 0.11, throw_magic: 0.11, kill: 0.07, gem: 0.11, bonus: 0.22, stage: 0.22, win: 0.22, treasure: 0.22, skill: 0.22 };
+const QZ = { shoot: 0.13, throw2: 0.13, throw_fire: 0.13, throw_magic: 0.13, gem: 0.13, bonus: 0.22, stage: 0.22, win: 0.22, treasure: 0.22, skill: 0.22 };
 function beatClock() {
   const meta = MUSIC[musicKey] || MUSIC[biome().ground] || MUSIC.forest, a = musicKey && tracks[musicKey];
   const t = a && !a.paused && a.fade > 0.05 ? a.currentTime - meta.off : (AC ? AC.currentTime : 0);
@@ -463,7 +468,7 @@ function gridStep(target, div) {
 // texture (impacts, explosions, voices); SYN[name] = [voice, sample level (0 = synth only)].
 // the key and the beat grid follow the zone's music (measured with tools/analyze_music.py): every melodic sound is in
 // the track's key, shots and kills land on its 16th / 32nd notes, so the fight plays along with the music
-const MUSIC = { forest: { bpm: 100, off: 0.534, root: 0 }, grass: { bpm: 110, off: 0.476, root: 0 }, sand: { bpm: 70, off: 0.789, root: 0 }, snow: { bpm: 105, off: 0.511, root: 5 }, ash: { bpm: 170, off: 0.012, root: 4 } };
+const MUSIC = { forest: { bpm: 140, off: 0.354, root: 0 }, grass: { bpm: 109, off: 0.197, root: 0 }, sand: { bpm: 105.5, off: 0.215, root: 0 }, snow: { bpm: 102.67, off: 0.122, root: 5 }, ash: { bpm: 102, off: 0.226, root: 5 }, boss: { bpm: 87.5, off: 0.621, root: 5 } };
 let KEY = 587.33;   // set from the track (C5 / E5 / F5); D5 until music starts
 let QD = 0;          // start delay of the sound being made (beat quantizing)
 const PEN = [0, 2, 4, 7, 9];
@@ -475,12 +480,12 @@ function out(pan, t) {   // per-voice gain -> (pan) -> sfx bus
   return g;
 }
 function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
-function pluck(f, vol, d = 0.35, pan = 0, dt = 0) {
+function pluck(f, vol, d = 0.35, pan = 0, dt = 0, tine = 1) {
   const t = AC.currentTime + QD + dt, g = out(pan), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 5); lp.connect(g);
   const o1 = AC.createOscillator(), o2 = AC.createOscillator(), g2 = AC.createGain();
-  o1.type = 'triangle'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4.01; g2.gain.value = 0.18;
+  o1.type = 'triangle'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4.01; g2.gain.value = 0.18 * tine;
   o1.connect(lp); o2.connect(g2); g2.connect(lp);
-  g2.gain.setValueAtTime(0.25, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.06);   // bright tine attack
+  g2.gain.setValueAtTime(0.25 * tine + 0.0001, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);   // bright tine attack
   env(g, t, 0.004, vol, d); o1.start(t); o2.start(t); o1.stop(t + d + 0.05); o2.stop(t + d + 0.05);
 }
 function bell(f, vol, d = 0.9, pan = 0, dt = 0, ratio = 3.5) {
@@ -495,6 +500,18 @@ function whoosh(f0, f1, d, vol, pan = 0, q = 1.2) {
   const t = AC.currentTime + QD, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = out(pan);
   src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d);
   src.connect(bp); bp.connect(g); env(g, t, d * 0.3, vol, d * 0.7); src.start(t, Math.random()); src.stop(t + d + 0.05);
+}
+function popNoise(pan) {   // short filtered noise tap
+  if (!noiseBuf) return;
+  const t = AC.currentTime + QD, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = out(pan);
+  src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.value = 900 + Math.random() * 300;
+  src.connect(bp); bp.connect(g); env(g, t, 0.002, 0.05, 0.045); src.start(t, Math.random()); src.stop(t + 0.07);
+}
+let noteSlot = -1;
+function killNote(s, pan) {
+  const g = gridStep(0.26), slot = Math.round((AC.currentTime + g.delay) / g.step); if (slot === noteSlot) return; noteSlot = slot;
+  const st = ((Math.round(s) % 12) + 12) % 12, k = PEN.reduce((a, v) => Math.abs(v - st) < Math.abs(a - st) ? v : a, 0);   // the streak's note, folded into one octave of the scale
+  const q = QD; QD = save.music !== false ? g.delay : 0; pluck(pf(k - 12), 0.055, 0.28, pan, 0, 0); QD = q;
 }
 function thump(f0, f1, d, vol, pan = 0, dt = 0) {
   const t = AC.currentTime + QD + dt, o = AC.createOscillator(), g = out(pan);
@@ -511,7 +528,7 @@ function horn(f, d, vol, dt = 0) {
 function arp(steps, vol, gap, voice = bell, d = 0.8) { steps.forEach((k, i) => voice(pf(penta(k)), vol, d, 0, i * gap)); }
 // music ducks under big moments so rewards are heard clearly
 function duck(depth = 0.45, hold = 0.9) {
-  if (!musBus) return; const t = AC.currentTime, v = save.music === false ? 0 : save.vol.music;
+  if (!musBus) return; const t = AC.currentTime, v = save.music === false ? 0 : save.vol.music * 0.75;
   musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(v * depth, t, 0.04); musBus.gain.setTargetAtTime(v, t + hold, 0.35);
 }
 const SYN = {
@@ -521,7 +538,9 @@ const SYN = {
   throw_fire: [(s, p) => { whoosh(900, 260, 0.2, 0.07, p, 0.8); }, 0.5],
   hit: [(s, p) => thump(190, 70, 0.07, 0.07, p), 1], hit2: [(s, p) => thump(220, 80, 0.06, 0.06, p), 1], hit3: [(s, p) => thump(200, 75, 0.06, 0.06, p), 1],
   hit_ice: [(s, p) => bell(pf(penta(12)), 0.02, 0.2, p), 0.9], hit_fire: [(s, p) => thump(150, 50, 0.1, 0.07, p), 1],
-  kill: [(s, p) => { pluck(pf(s - 12), 0.09, 0.32, p); thump(130, 50, 0.08, 0.05, p); }, 0.45],   // s = streak step: the combo plays a melody
+  // a kill: a soft immediate pop under the finger; the melody of a streak plays at most one warm note per 8th of the
+  // music (no bright tine, kept inside one octave), so a horde plays an arpeggio along the track instead of a ringing
+  kill: [(s, p) => { thump(150, 60, 0.06, 0.045, p); popNoise(p); killNote(s, p); }, 0.22],
   coin: [() => {}, 0.6],
   tick: [(s, p) => bell(pf(s - 5), 0.022, 0.16, p, 0, 2), 0],
   gem: [() => { bell(pf(12), 0.07, 0.9); bell(pf(19), 0.05, 0.9, 0, 0.07); duck(0.7, 0.4); }, 0],
@@ -555,22 +574,26 @@ const AMB = { forest: [520, 0.022], grass: [620, 0.02], sand: [300, 0.026], snow
 const tracks = {};
 let musicKey = null, muffled = null;
 function musicUpdate() {
-  const want = (save.music !== false && AC && !document.hidden) ? biome().ground : null;
+  const want = (save.music !== false && AC && !document.hidden) ? (R.boss ? 'boss' : biome().ground) : null;   // bosses bring their own track
   if (want !== musicKey) {
     musicKey = want;
     if (want && MUSIC[want]) { const r = MUSIC[want].root; KEY = 523.25 * Math.pow(2, r / 12); }
-    if (want && !tracks[want]) {
-      const a = new Audio('assets/music/' + want + '.mp3'); a.loop = true; a.volume = 0; a.preload = 'auto'; a.fade = 0; tracks[want] = a;
-      if (routed) { try { AC.createMediaElementSource(a).connect(musBus); a.routed = true; } catch (e) { a.routed = false; } }
-    }
+    if (want) { track(want); track('boss'); }   // the boss theme is loaded ahead, so the cut into it is instant
   }
+}
+function track(k) {
+  if (tracks[k]) return tracks[k];
+  const a = new Audio('assets/music/' + k + '.mp3'); a.loop = true; a.volume = 0; a.preload = 'auto'; a.fade = 0; tracks[k] = a;
+  if (routed) { try { AC.createMediaElementSource(a).connect(musBus); a.routed = true; } catch (e) { a.routed = false; } }
+  return a;
 }
 function musicTick(dt) {
   musicUpdate();
   if (!AC) return;
   for (const k in tracks) {
-    const a = tracks[k], target = k === musicKey ? (R.boss ? 0.85 : 1) : 0;
-    a.fade = clamp(a.fade + clamp(target - a.fade, -dt * 0.35, dt * 0.35), 0, 1);
+    const a = tracks[k], target = k === musicKey ? 1 : 0, sp = musicKey === 'boss' || k === 'boss' ? 1.6 : 0.35;   // quick cut into / out of the boss theme
+    a.fade = clamp(a.fade + clamp(target - a.fade, -dt * sp, dt * sp), 0, 1);
+    if (k === 'boss' && target > 0 && a.fade < 0.05 && a.currentTime > 1) a.currentTime = 0;   // every boss starts its theme from the top
     a.volume = clamp(a.routed ? a.fade : a.fade * save.vol.music * save.vol.master * 0.5, 0, 1);
     if (target > 0 && a.paused) a.play().catch(() => {});
     if (target === 0 && a.fade <= 0.001 && !a.paused) a.pause();
@@ -2542,7 +2565,7 @@ window.SS = {
   colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
-  get _audio() { return { AC, master, sfxBus, musBus, noiseBuf }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
+  get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
   get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
   get U() { return U; }, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get P() { return P; },
   refreshUI() { uiKey = ''; }, get sounds() { return Object.keys(SND); }, get music() { return musicKey; },

@@ -43,7 +43,7 @@
   const grid = () => { const c = SS.beatClock ? SS.beatClock() : { bpm: 120 }, f = c.bpm > 140 ? 2 : c.bpm < 85 ? 0.5 : 1; return { step: 60 / c.bpm / 4 * f, div: 4 / f }; };
   const nextBar = AC => { const g = grid(), d = SS.gridStep ? SS.gridStep(0, g.div / 4).delay : 0; return AC.currentTime + Math.max(0.03, d); };
   function drumStep(i, at, urgent) {
-    const { musBus } = au(); if (!musBus || !musOn()) return;
+    const { musBus } = au(); if (!musBus || !musOn() || SS.music === 'boss') return;   // the boss theme carries the fight; drums only stand in without it
     const kick = urgent ? [0, 3, 6, 8, 11, 14] : [0, 6, 8];
     if (kick.includes(i)) { tone(musBus, 'sine', 150, 42, 0.2, 0.42, at); noise(musBus, 'lowpass', 300, 0.05, 0.12, at); }
     if (i === 4 || i === 12) { noise(musBus, 'bandpass', 1900, 0.16, 0.2, at); tone(musBus, 'triangle', 210, 160, 0.09, 0.08, at); }
