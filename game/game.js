@@ -371,8 +371,8 @@ function applyVol() {
   if (!AC) return;
   const v = save.vol, now = AC.currentTime;
   master.gain.setTargetAtTime(save.sound === false && save.music === false ? 0 : 0.75 * v.master, now, 0.05);
-  sfxBus.gain.setTargetAtTime(save.sound === false ? 0 : v.sfx, now, 0.05);
-  musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music * 0.75, now, 0.05);   // the tracks are mastered loud: leave room for the effects
+  sfxBus.gain.setTargetAtTime(save.sound === false ? 0 : v.sfx * 1.3, now, 0.05);
+  musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music * 0.85, now, 0.05);   // the tracks are mastered loud: leave room for the effects
 }
 // every track is started once (silent) inside a tap, so the browser allows it to play later without one
 function unlockTracks() {
@@ -390,7 +390,7 @@ function audioInit() {
     // clip into a harsh crackle; the browser compressor adds its own make-up gain, hence the trim before it
     limiter = AC.createWaveShaper();
     { const n = 2048, c = new Float32Array(n), k = 1.6; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k) * 0.93; } limiter.curve = c; limiter.oversample = '4x'; }
-    const trim = AC.createGain(); trim.gain.value = 0.55;
+    const trim = AC.createGain(); trim.gain.value = 1.25;
     master = AC.createGain(); comp.connect(trim); trim.connect(master); master.connect(limiter); limiter.connect(AC.destination);
     const hc = AC.createBiquadFilter(); hc.type = 'lowpass'; hc.frequency.value = 7000; hc.Q.value = 0.4; hc.connect(comp);
     sfxBus = AC.createGain(); sfxBus.connect(hc);
@@ -423,7 +423,7 @@ function audioInit() {
 const SFXMAP = {
   shoot: [['throw'], 0.1, 0.12, 0.12], throw2: [['throw2'], 0.1, 0.1, 0.12], throw_fire: [['throw_fire'], 0.12, 0.08, 0.15], throw_magic: [['throw_magic'], 0.1, 0.1, 0.14],
   hit: [['hit'], 0.13, 0.15, 0.07], hit2: [['hit2'], 0.12, 0.12, 0.07], hit3: [['hit3'], 0.12, 0.12, 0.07], hit_ice: [['hit_ice'], 0.14, 0.1, 0.09], hit_fire: [['hit_fire'], 0.14, 0.1, 0.12],
-  kill: [['kill'], 0.26, 0, 0.04], coin: [['coin'], 0.1, 0, 0.05], tick: [['tick'], 0.08, 0, 0.03], gem: [['gem'], 0.3, 0, 0.1],
+  kill: [['kill'], 0.26, 0.1, 0.04], coin: [['coin'], 0.1, 0, 0.05], tick: [['tick'], 0.08, 0, 0.03], gem: [['gem'], 0.3, 0, 0.1],
   buy: [['buy'], 0.22, 0, 0.05], no: [['no'], 0.2, 0, 0.25], boom: [['boom'], 0.24, 0.1, 0.14], boss: [['boss'], 0.45, 0, 0.5],
   win: [['win'], 0.42, 0, 0.5], fail: [['fail'], 0.34, 0, 0.5], hurt: [['hurt'], 0.2, 0.1, 0.15], voice: [['voice'], 0.16, 0.12, 0.4],
   lob: [['lob'], 0.12, 0.12, 0.15], click: [['click'], 0.26, 0.04, 0.05], magic: [['magic'], 0.26, 0.05, 0.1], gold: [['gold'], 0.28, 0, 0.2],
@@ -468,7 +468,10 @@ function sfxRaw(n, gap, x, semi, sample) {
   if (sy) { try { sy[0](semi || 0, pan); } catch (e) { /* synth unavailable */ } if (!sy[1]) { QD = 0; return; } }
   const bf = SND[sample || pick(m[0])]; if (!bf) return;
   const s = AC.createBufferSource(), g = AC.createGain();
-  s.buffer = bf; s.playbackRate.value = Math.pow(2, (n === 'kill' ? 0 : semi || 0) / 12) * (1 + (Math.random() * 2 - 1) * m[2]);   // a kill's sample keeps its pitch (the streak melody is the synth's job) g.gain.value = m[1] * (sy ? sy[1] : 1);
+  // a kill's sample keeps its base pitch (only a little random variation); the mix level is set on its own line:
+  // from 1.0.17 to 1.0.22 a comment swallowed it and every recorded effect played at full gain (8-22 dB too loud)
+  s.buffer = bf; s.playbackRate.value = Math.pow(2, (n === 'kill' ? 0 : semi || 0) / 12) * (1 + (Math.random() * 2 - 1) * m[2]);
+  g.gain.value = m[1] * (sy ? sy[1] : 1);
   s.connect(g);
   if (x !== undefined && AC.createStereoPanner) { const pn = AC.createStereoPanner(); pn.pan.value = clamp(x / W * 2 - 1, -1, 1) * 0.55; g.connect(pn); pn.connect(sfxBus); }
   else g.connect(sfxBus);
@@ -567,7 +570,7 @@ function horn(f, d, vol, dt = 0) {
 function arp(steps, vol, gap, voice = bell, d = 0.8) { steps.forEach((k, i) => voice(pf(penta(k)), vol, d, 0, i * gap)); }
 // music ducks under big moments so rewards are heard clearly
 function duck(depth = 0.45, hold = 0.9) {
-  if (!musBus) return; const t = AC.currentTime, v = save.music === false ? 0 : save.vol.music * 0.75;
+  if (!musBus) return; const t = AC.currentTime, v = save.music === false ? 0 : save.vol.music * 0.85;
   musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(v * depth, t, 0.04); musBus.gain.setTargetAtTime(v, t + hold, 0.35);
 }
 const SYN = {
@@ -2568,7 +2571,11 @@ function frame(now) {
   if (saveT > 5) { saveT = 0; persist(); }
   requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); for (const k in tracks) tracks[k].pause(); } else last = performance.now(); musicUpdate(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { persist(); for (const k in tracks) tracks[k].pause(); }
+  else { last = performance.now(); if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }   // Android suspends the audio graph in the background: without this the game stayed silent until the next tap
+  musicUpdate();
+});
 window.addEventListener('pagehide', persist);
 const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123')]).catch(() => {}) : Promise.resolve();
 Promise.all([atlasReady, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
