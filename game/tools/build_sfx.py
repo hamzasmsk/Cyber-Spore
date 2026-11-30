@@ -18,7 +18,7 @@ PICK = {   # game sound name: file in the collection (softest, shortest of each 
     'hit3': 'General Sounds/Simple Damage Sounds/sfx_damage_hit6.wav',
     'hit_ice': 'General Sounds/Simple Damage Sounds/sfx_damage_hit8.wav',
     'hit_fire': 'Explosions/Shortest/sfx_exp_shortest_soft7.wav',
-    'kill': 'Explosions/Shortest/sfx_exp_shortest_soft8.wav',
+    'kill': 'Movement/Jumping and Landing/sfx_movement_jump17_landing.wav',   # a soft thud: the explosion's noise burst grated at a few kills a second
     'boom': 'Explosions/Shortest/sfx_exp_shortest_soft9.wav',
 }
 def pcm(data_or_path, is_b64=False):
