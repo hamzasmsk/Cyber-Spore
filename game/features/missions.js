@@ -83,7 +83,7 @@
       if (m.type !== type || isDone(m)) continue;
       if (type === 'stage') m.p = Math.max(m.p, v); else m.p += v;
       changed = true;
-      if (isDone(m)) { SS.toast('Görev tamamlandı!'); SS.sfx('coin'); }
+      if (isDone(m)) { if (!(SS.loot && SS.loot('ic_goal', 'Görev tamam'))) SS.toast('Görev tamamlandı!'); SS.sfx('coin'); }
     }
     if (changed) refresh();
   }

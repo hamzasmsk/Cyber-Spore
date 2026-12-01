@@ -111,7 +111,7 @@
       body.appendChild(SS.el(`<div class="tw-head"><div><small>Şu an</small><b>${st}</b></div><div><small>Rekor</small><b>${best}</b></div><div><small>Doğuş</small><b>${save.rebirths || 0}</b></div></div>`));
       const path = SS.el('<div class="jm-path"></div>');
       for (let s = to; s >= from; s--) {
-        const b = SS.BIOMES[(s - 1) % SS.BIOMES.length], key = b.bosses[Math.floor((s - 1) / SS.BIOMES.length) % b.bosses.length];
+        const b = SS.biomeAt(s), key = SS.bossKeyAt(s);
         const cls = s < st ? 'done' : s === st ? 'cur' : s <= best ? 'seen' : 'new';
         path.appendChild(SS.el(`<div class="jm-node ${cls} g-${b.ground}"><b>${s}</b><img src="assets/ui/boss_${key}.png" alt=""><span>${b.name}<small>${SS.BOSSES[key].name}${s === best && s !== st ? ' · rekor' : ''}</small></span>${s === st ? '<i class="jm-you">SEN</i>' : ''}</div>`));
       }

@@ -75,7 +75,7 @@
     for (const g of GOALS) if (!G.done[g.id] && g.ok()) {
       G.done[g.id] = true; save.gems += g.gems; SS.persist(); SS.refreshUI();
       chip.classList.remove('done'); void chip.offsetWidth; chip.classList.add('done');
-      SS.sfx('bonus', 0); SS.toast(`Hedef tamam! +${g.gems} elmas`);
+      SS.sfx('bonus', 0); if (!(SS.loot && SS.loot('ic_goal', `Hedef +${g.gems}`))) SS.toast(`Hedef tamam! +${g.gems} elmas`);
     }
     const g = current();
     if (!g) {   // after the chain: an open-ended goal keeps the chip useful

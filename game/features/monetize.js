@@ -219,7 +219,7 @@
   function bossReward(gems, waited = 0) {
     if (!Ads.available('bossReward') || gems <= 0) return;
     // ad-free build: nothing to watch, so the double comes straight in (no extra tap after every boss)
-    if (mode === 'free') { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); } }); return; }
+    if (mode === 'free') { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); if (SS.loot) SS.loot('gem', `+${gems * 2} · x2`, 'gems'); } }); return; }
     // after the card picker (it opens a moment after the win), never on top of it
     if (waited < 2 || (document.querySelector('.pk-ov') && waited < 60)) { setTimeout(() => bossReward(gems, waited + 1), 400); return; }
     const card = SS.el(`<div class="mz-card"><img src="assets/ui/gem.png" alt=""><b>+${gems}</b><span>Zafer elması</span>

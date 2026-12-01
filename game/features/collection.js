@@ -36,7 +36,7 @@
       if (map === D.m) { save.gems += 1; if (e && SS.addText) SS.addText(e.x, e.y - 24 * SS.P, '+1', 'gem'); SS.sfx('gem', 0); }
       if (!D.unseen.includes(key)) D.unseen.push(key);
     }
-    if (starsOf(after, steps) > starsOf(before, steps)) { cacheT = 0; if (!D.unseen.includes(key)) D.unseen.push(key); if (map === D.b) SS.toast(`${label} ★${starsOf(after, steps)} · kalıcı +%1 altın`); }
+    if (starsOf(after, steps) > starsOf(before, steps)) { cacheT = 0; if (!D.unseen.includes(key)) D.unseen.push(key); if (map === D.b && !(SS.loot && SS.loot('ic_star', `${label} ★${starsOf(after, steps)}`))) SS.toast(`${label} ★${starsOf(after, steps)} · kalıcı +%1 altın`); }
     paintDot();
   }
   SS.HOOKS.kill.push(e => { if (e && e.type) bump(D.m, e.type, M_STEPS, NAMES[e.type] || e.type, e); });

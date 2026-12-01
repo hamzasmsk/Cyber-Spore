@@ -139,9 +139,22 @@ h2,h3,h4{margin:0;font-weight:700}
   -webkit-mask:radial-gradient(closest-side,#000 18%,rgba(0,0,0,.55) 52%,transparent 100%);mask:radial-gradient(closest-side,#000 18%,rgba(0,0,0,.55) 52%,transparent 100%);
   animation:winRays 2.2s linear forwards}
 #banner.win small{color:var(--cream)}
+/* a new region: its name in the region's own light, a thin rule under it */
+#banner.region{font-size:clamp(28px,8.5vw,42px);color:var(--cream);letter-spacing:.04em}
+#banner.region small{display:table;margin:10px auto 0;padding:3px 10px 4px;font-size:.42em;color:var(--ink);background:var(--gold2);clip-path:var(--notch);text-shadow:none;letter-spacing:.02em}
 @keyframes winRays{to{transform:rotate(115deg)}}
 @keyframes banner{0%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @keyframes bannerIn{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+/* victory strip (game.js lootOpen / lootAdd): the rewards of a won boss, one item after another under the banner */
+#loot{position:absolute;left:66px;right:66px;top:calc(33% + 92px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none;opacity:0;z-index:4}
+#loot.show{opacity:1}
+#loot.out{opacity:0;transition:opacity .3s steps(3)}
+#loot .lt{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 4px;background:linear-gradient(rgba(19,27,27,.72),rgba(19,27,27,.86));clip-path:var(--notch);box-shadow:inset 0 0 0 2px rgba(255,225,141,.28);
+  font-size:14px;line-height:1;color:var(--cream);text-shadow:var(--o-sm);white-space:nowrap;animation:ltIn .3s steps(3) both}
+#loot .lt img{width:20px;height:20px;image-rendering:pixelated}
+#loot .lt.up{animation:ltUp .35s steps(3)}
+@keyframes ltIn{0%{opacity:0;transform:translateY(8px) scale(.7)}60%{opacity:1;transform:translateY(-2px) scale(1.1)}100%{opacity:1;transform:none}}
+@keyframes ltUp{0%{transform:scale(1.35);color:var(--gold2)}100%{transform:none}}
 #toast{position:absolute;left:50%;top:calc(164px + var(--safe-t));z-index:5;transform:translateX(-50%);padding:5px 14px 7px;background:linear-gradient(rgba(19,27,27,.5),rgba(19,27,27,.64));box-shadow:inset 0 0 0 2px rgba(252,226,202,.14),inset 0 -3px 0 rgba(0,0,0,.18);clip-path:var(--notch);font-size:16px;line-height:1.2;color:var(--cream);text-shadow:var(--o-sm);opacity:0;width:max-content;max-width:calc(100vw - 24px);text-align:center}
 #toast.show{animation:toast 1.6s linear forwards}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}8%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}
@@ -312,6 +325,13 @@ h2,h3,h4{margin:0;font-weight:700}
   text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 4px 0 var(--ink)}
 #evoTag.show{animation:evoTag 1.4s steps(1,end) forwards,bannerIn .2s steps(3) both}
 @keyframes evoTag{0%{opacity:1}80%{opacity:1}100%{opacity:0}}
+#evoTag.hot{color:#ffb0b6;font-size:17px}
+#evoTag.hot.show{animation:evoTag 1.8s steps(1,end) forwards,bannerIn .2s steps(3) both}
+/* stage step (game.js stepFlash): the bar lights up for a moment */
+.pbar.step{animation:pbStep .5s steps(3)}
+.pbar.step .stage{animation:pbLbl .5s steps(3)}
+@keyframes pbStep{0%{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--gold2)}100%{box-shadow:inset 0 0 0 3px var(--ink)}}
+@keyframes pbLbl{0%{color:var(--gold2)}100%{color:var(--cream)}}
 
 /* boss intro card: portrait in an ink frame + name plate, slides in and out */
 #bossCard{position:absolute;left:50%;top:calc(30% + var(--safe-t));display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;transform:translateX(-150vw);
@@ -392,6 +412,9 @@ html.uiz .ps-list{max-height:calc(var(--uih) * .42)}
 @keyframes buyFlash{to{opacity:0}}
 @keyframes lvPop{0%{transform:scale(1.4);background:var(--gold);color:var(--ink)}100%{transform:scale(1)}}
 @keyframes lvPopB{0%{color:var(--ink)}}
+/* the purchase that helps against the boss that just got away (game.js bossTip) */
+.boss-hint{position:relative;box-shadow:0 0 0 3px var(--gold2),0 0 14px 2px rgba(255,225,141,.55)!important;animation:bossHint 1s steps(2) infinite}
+@keyframes bossHint{50%{box-shadow:0 0 0 3px var(--gold),0 0 4px 0 rgba(255,225,141,.3)}}
 .ucard.ko-hint{animation:koHint .5s steps(2) 5;box-shadow:0 0 0 4px var(--gold2)}
 @keyframes koHint{50%{transform:translateY(-6px)}}
 .ko-rev{width:100%;margin-top:6px;min-height:46px;flex-wrap:wrap;gap:2px 6px;font-size:16px}

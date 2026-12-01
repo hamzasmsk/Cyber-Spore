@@ -34,7 +34,7 @@
     const tier = Math.max(1, Math.min(4, 1 + Math.floor((save.stage - 1) / 15))), k = rnd();
     // no chest popup after bosses (the skill-card choice is already the boss reward moment): the charm is added
     // quietly with a short toast; the Takım button shows when a merge is possible
-    setTimeout(() => { give(k, tier); SS.toast(`+${SLOTS.find(s => s.k === k).name} ${tier}`); }, 3200);
+    setTimeout(() => { const sl = SLOTS.find(s => s.k === k); give(k, tier); if (!(SS.loot && SS.loot(sl.icon, `${sl.name} ${tier}`))) SS.toast(`+${sl.name} ${tier}`); }, 950);
   });
   SS.HOOKS.tower && SS.HOOKS.tower.push(f => {
     const tier = Math.max(1, Math.min(6, 1 + Math.floor(f / 8))), k = rnd(), n = f % 10 === 0 ? 2 : 1;

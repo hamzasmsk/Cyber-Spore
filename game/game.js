@@ -322,15 +322,25 @@ const earlyHp = st => Math.pow(TUNE.earlyHp, Math.min(Math.max(0, st - 1), TUNE.
 const earlyGold = st => Math.pow(TUNE.earlyGold, Math.min(Math.max(0, st - 1), TUNE.earlyCap));
 const enemyHp = () => 10 * Math.pow(TUNE.hpGrowth, stageIdx()) * earlyHp(save.stage) * modMul('ehp');
 const reward = () => 10 * Math.pow(TUNE.goldGrowth, stageIdx()) * earlyGold(save.stage);
-const bossHp = () => 10 * Math.pow(TUNE.hpGrowth, (save.stage - 1) * SUBS + SUBS - 1) * earlyHp(save.stage) * TUNE.bossMul * modMul('ehp');
+// per-boss health: every boss at the same health falls in 21-25 s except Dev Balçık, whose minions spawn in front of
+// it and soak the squad's shots (35 s) - measured with every boss at equal health, 1 Dec 2026
+const BOSS_HPK = { GiantSlime2: 0.7 };
+const bossHp = () => 10 * Math.pow(TUNE.hpGrowth, (save.stage - 1) * SUBS + SUBS - 1) * earlyHp(save.stage) * TUNE.bossMul * modMul('ehp') * (BOSS_HPK[bossKey()] || 1);
 const bossTime = () => TUNE.bossTime + modAdd('bossTime');
 // squad: ninja i opens at stage TEAM[i].st and costs the gold of TUNE.teamCost kills at that stage (so it is always a
 // few minutes of saving, never a free x2); extra ninjas hit for TUNE.teamShare of the captain
 const teamOpen = i => (save.best || 1) >= (TEAM[i] ? TEAM[i].st : 1e9);
 const teamCost = i => { const st = Math.max(1, TEAM[i].st || 1); return i ? Math.round(10 * Math.pow(TUNE.goldGrowth, SUBS * (st - 1)) * earlyGold(st) * TUNE.teamCost) : 0; };
 const teamPower = () => 1 + TUNE.teamShare * (Math.max(1, save.team) - 1);
-const biome = () => BIOMES[(save.stage - 1) % BIOMES.length];
-const bossKey = () => { const b = biome(); return b.bosses[Math.floor((save.stage - 1) / BIOMES.length) % b.bosses.length]; };
+// regions: each lasts REGION stages (Bambu Vadisi 1-5, Kara Orman 6-10 ... then round again), its two bosses
+// take turns; a new region is a moment of its own (title card, new song) instead of a new look every stage
+const REGION = 5;
+const bioIdx = (st = save.stage) => Math.floor((Math.max(1, st) - 1) / REGION) % BIOMES.length;
+const biomeAt = st => BIOMES[bioIdx(st)];
+const biome = () => biomeAt(save.stage);
+const bossKeyAt = st => { const b = biomeAt(st); return b.bosses[(Math.max(1, st) - 1) % REGION % b.bosses.length]; };
+const bossKey = () => bossKeyAt(save.stage);
+const regionNo = (st = save.stage) => Math.floor((Math.max(1, st) - 1) / REGION) + 1;
 // rebirth points grow x1.18 per stage (from stage 8): each rebirth then pushes the wall ~10-15 stages further
 // instead of stalling (a linear formula flattened out after 3-4 rebirths in the economy simulation)
 const REBIRTH_MIN = 8;
@@ -374,7 +384,7 @@ function giveScroll(n, x, y) {
   save.scrolls[i] = (save.scrolls[i] || 0) + n;
   if (x !== undefined) { addText(x, y, '+' + n, 'gem'); }
   const ready = hlv(i) < HERO_MAX && save.scrolls[i] >= scrollNeed(hlv(i));
-  toast(`Parşömen +${n} · ${TEAM[i].name}${ready ? ' · seviye atlayabilir!' : ''}`);
+  if (!lootAdd('ic_scroll', `+${n} · ${TEAM[i].name}${ready ? ' ↑' : ''}`)) toast(`Parşömen +${n} · ${TEAM[i].name}${ready ? ' · seviye atlayabilir!' : ''}`);
 }
 
 // ================================================================ audio
@@ -710,7 +720,7 @@ const dirOf = (dx, dy) => Math.abs(dy) > Math.abs(dx) * 0.8 ? (dy > 0 ? 'd' : 'u
 // World row r sits at screen y = r*T + R.cam; R.cam grows while the squad advances, so the ground slides down.
 const CH = 10;   // tile rows per chunk
 const chunks = new Map();
-const chunkBio = c => (c < R.bioEdge || R.oldBio === null) ? (save.stage - 1) % BIOMES.length : R.oldBio;
+const chunkBio = c => (c < R.bioEdge || R.oldBio === null) ? bioIdx() : R.oldBio;
 function makeChunk(c) {
   const bi = chunkBio(c), b = BIOMES[bi], gk = b.ground, T = 16 * P;
   const rnd = mulberry32(c * 7919 + bi * 104729 + 17), rr = (a, z) => a + rnd() * (z - a), rp = a => a[Math.floor(rnd() * a.length)];
@@ -863,20 +873,43 @@ function bossWin() {
   if (R.boss && R.boss.ex) return endSpecial(R.boss, true);
   const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0;   // tips queued during the fight are stale now
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
+  lootOpen();
   runHooks('bossWin', b);
   for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110);
   // gems only for a stage beaten for the first time (replaying after a rebirth pays gold, not gems)
   const first = save.stage >= (save.best || 1), gems = first ? 3 + Math.floor(save.stage / 4) : 0, cash = reward() * 25 * moneyMul();
   save.gems += gems; addMoney(cash, b.x, b.y - bossH(b) / 2, 16);
-  setTimeout(() => giveScroll(first ? 2 : 1), 2200);
+  if (gems) lootAdd('gem', `+${gems}`, 'gems'); lootAdd('coin', `+${fmt(cash)}`);
+  setTimeout(() => giveScroll(first ? 2 : 1), 700);
   setTimeout(() => { const mon = window.SS && window.SS.mon; if (mon) mon.bossReward(gems); }, 1400);
   R.bossFails = 0; R.stop = 0.32; R.cheerT = 2; R.flash = 0.35; R.shake = 8;   // the kill blow freezes for a beat
   save.stage++; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best, save.stage);
   $('bossHud').classList.add('hidden');
-  banner('ZAFER!', gems ? `+${gems} elmas · ${biome().name}` : `Bölüm ${save.stage} · ${biome().name}`, 'win'); sfx('win', 0);
+  banner('ZAFER!', `Bölüm ${save.stage - 1} geçildi`, 'win'); sfx('win', 0);
   persist();
   setTimeout(() => { newBiomeAhead(); musicUpdate(); }, 1100);
+  if ((save.stage - 1) % REGION === 0) setTimeout(regionCardSoon, 3600);   // a new region scrolls in: named once the card pick is done
   R.phase = 'wait';
+}
+function regionCardSoon(n = 0) { if (document.querySelector('.pk-ov') && n < 60) { setTimeout(() => regionCardSoon(n + 1), 300); return; } regionCard(); }
+// ---------------- victory strip: what a won boss gives, in one row under the banner, item by item (it used to
+// arrive as five separate notes and cards). Systems add to it with SS.loot(icon, text) while it is open (3.4 s);
+// an id updates an item in place (the free x2 doubles the gem item).
+let loot = null, lootTm = 0;
+function lootOpen() {
+  const box = $('loot'); if (!box) return; box.innerHTML = ''; box.className = 'show'; loot = box;
+  clearTimeout(lootTm); lootTm = setTimeout(() => { box.className = 'out'; loot = null; }, 3400);
+}
+function lootAdd(icon, text, id) {
+  if (!loot) return false;
+  let c = id && loot.querySelector(`[data-id="${id}"]`);
+  if (c) { c.querySelector('span').textContent = text; c.classList.remove('up'); void c.offsetWidth; c.classList.add('up'); return true; }
+  c = el(`<div class="lt"><img src="assets/ui/${icon}.png" alt=""><span></span></div>`); c.querySelector('span').textContent = text;
+  if (id) c.dataset.id = id; c.style.animationDelay = (loot.children.length * 0.09) + 's'; loot.appendChild(c); return true;
+}
+function regionCard() {
+  const b = biome(), n = regionNo(), a = save.stage, z = a + REGION - 1;
+  banner(b.name.toLocaleUpperCase('tr'), `${n}. Bölge · Bölüm ${a}-${z}`, 'region'); sfx('stage', 0);
 }
 function bossFail() {
   const b = R.boss; if (!b) return;
@@ -894,14 +927,23 @@ function bossFail() {
 }
 // after a lost boss: point at the one thing that helps most right now (a weapon the gems already pay for, a ninja the
 // gold pays for, a rebirth) and make its button bounce, so the wall is never a mystery
+// after a lost boss: point at the one purchase that helps most. The button keeps a gold ring until it is tapped
+// (or 25 s pass); the same tip is not written again for 2 minutes (it used to repeat after every lost fight).
+const tipAt = {};
 function bossTip(left) {
   const SSx = window.SS, can = k => !SSx || !SSx.unlocked || SSx.unlocked(k);
-  const pulse = sel => { const e = document.querySelector(sel); if (e) { e.classList.remove('ko-hint'); void e.offsetWidth; e.classList.add('ko-hint'); setTimeout(() => e.classList.remove('ko-hint'), 2600); } };
+  const ring = sel => {
+    for (const x of document.querySelectorAll('.boss-hint')) x.classList.remove('boss-hint');
+    const e = document.querySelector(sel); if (!e) return;
+    e.classList.add('boss-hint'); const off = () => e.classList.remove('boss-hint');
+    e.addEventListener('pointerdown', off, { once: true }); setTimeout(off, 25000);
+  };
+  const say = (k, t) => { if (performance.now() - (tipAt[k] || -1e9) > 120000) { tipAt[k] = performance.now(); toast(t); } };
   const nx = save.wbest + 1;
-  if (can('guns') && GUNS[nx] && save.gems >= GUNS[nx].cost) { toast(`İpucu: ${GUNS[nx].name} alabilirsin (x${GUNS[nx].mult} hasar)!`); pulse('[data-open="guns"]'); }
-  else if (can('team') && save.team < TEAM.length && teamOpen(save.team) && save.money >= teamCost(save.team)) { toast('İpucu: Takıma yeni bir ninja katabilirsin!'); pulse('[data-open="team"]'); }
-  else if (R.bossFails >= 2 && rebirthGain() > 0) { toast('İpucu: Doğuş ile kalıcı güç kazan!'); pulse('[data-open="rebirth"]'); }
-  else if (left <= 20) toast('Çok yaklaştın! Birkaç yükseltme yeter.');
+  if (can('guns') && GUNS[nx] && save.gems >= GUNS[nx].cost) { say('gun', `İpucu: ${GUNS[nx].name} alabilirsin (x${GUNS[nx].mult} hasar)!`); ring('[data-open="guns"]'); }
+  else if (can('team') && save.team < TEAM.length && teamOpen(save.team) && save.money >= teamCost(save.team)) { say('team', 'İpucu: Takıma yeni bir ninja katabilirsin!'); ring('[data-open="team"]'); }
+  else if (R.bossFails >= 2 && rebirthGain() > 0) { say('reb', 'İpucu: Doğuş ile kalıcı güç kazan!'); ring('[data-open="rebirth"]'); }
+  else { if (left <= 20) say('near', 'Çok yaklaştın! Birkaç yükseltme yeter.'); if (save.money >= COST.power(save.lv.power)) ring('.ucard[data-up="power"]'); }
 }
 function damage(target, dmg, crit, isBoss) {
   if (target.dead) return;
@@ -937,7 +979,7 @@ function kill(e) {
   if (!R.boss && !save.bossReady && !R.mode) {
     save.kills++;
     if (save.kills >= KILLS_PER_SUB) {
-      if (save.sub < SUBS) { save.sub++; save.kills = 0; toast(`Aşama ${save.stage}-${save.sub}`); sfx('stage', 0); runHooks('stage'); }
+      if (save.sub < SUBS) { save.sub++; save.kills = 0; stepFlash(); sfx('stage', 0); runHooks('stage'); }
       else { save.kills = KILLS_PER_SUB; save.bossReady = true; R.retryT = 0; }
     }
   }
@@ -1262,7 +1304,9 @@ function castSpecial() {
   }
   return true;
 }
-function banner2(name) { const b = $('evoTag'); if (!b) return; b.textContent = name; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+function banner2(name, cls = '') { const b = $('evoTag'); if (!b) return; b.textContent = name; b.className = cls; void b.offsetWidth; b.classList.add('show'); }
+// a stage step: the progress bar flashes and its label pops (it used to be a note in the middle of the screen)
+function stepFlash() { const pb = document.querySelector('.pbar'); if (!pb) return; pb.classList.remove('step'); void pb.offsetWidth; pb.classList.add('step'); }
 function updateSpecs(dt) {
   for (const sp of R.specs) {
     sp.t += dt;
@@ -1651,12 +1695,12 @@ function updateBossMoves(b, dt) {
 function updateBossAI(b, dt) {
   if (!b.p2 && b.hp < b.maxHp * 0.3) {
     b.p2 = true; b.rage = true; b.spd = (b.spd || 1) * 1.25; b.spAng = rand(0, TAU);
-    banner('2. AŞAMA!', b.name + ' gerçek gücünü gösteriyor'); sfx('boss', 0); R.shake = 9; R.flash = 0.3; R.stop = 0.25;
+    banner2('2. AŞAMA! ' + b.name + ' gerçek gücünü gösteriyor', 'hot'); sfx('boss', 0); R.shake = 9; R.flash = 0.3; R.stop = 0.15;
     vfx('ring', 'magic', b.x, b.y - bossH(b) * 0.5, 2, 0.6); vfx('burst', 'magic', b.x, b.y - bossH(b) * 0.5, 2, 0.5);
     for (let i = 0; i < 16; i++) b.burst.push({ t: 0.6 + i * 0.07, k: 'spiral' });
   }
   if (b.p2) { b.spT = (b.spT || 4) - dt; if (b.spT <= 0) { b.spT = 5.5; for (let i = 0; i < 14; i++) b.burst.push({ t: i * 0.08, k: 'spiral' }); } }
-  if (!b.rage && b.hp < b.maxHp * 0.5) { b.rage = true; banner('ÖFKE!', b.name + ' hızlandı'); sfx('elite', 0); R.shake = 7; R.flash = 0.2; vfx('ring', 'fire', b.x, b.y - bossH(b) * 0.5, 2, 0.5); }
+  if (!b.rage && b.hp < b.maxHp * 0.5) { b.rage = true; banner2('ÖFKE! ' + b.name + ' hızlandı', 'hot'); sfx('elite', 0); R.shake = 7; R.flash = 0.2; vfx('ring', 'fire', b.x, b.y - bossH(b) * 0.5, 2, 0.5); }
   if (updateBossMoves(b, dt)) return;
   for (const q of b.burst) { q.t -= dt; if (q.t <= 0) { if (q.k === 'ring2') b.burstOff = q.off; bossAttack(b, q.k); } }
   b.burst = b.burst.filter(q => q.t > 0);
@@ -2373,7 +2417,7 @@ cards.forEach(c => {
   if (bxBtn) { paintBX(); bxBtn.onclick = () => { audioInit(); sfx('click'); save.buyX = save.buyX === 10 ? 'max' : save.buyX === 'max' ? 1 : 10; paintBX(); uiKey = ''; persist(); }; } }
 $('bossBtn').onclick = () => { audioInit(); if (save.bossReady && !R.boss) startBoss(); else if (!save.bossReady) toast(`Önce bölümün ${Math.max(1, SUBS - save.sub + 1)} aşamasını daha bitir`); };
 // kind 'win': a reward moment (gold title, turning light rays behind it); default: plain announcement
-function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win'); void b.offsetWidth; if (kind === 'win') b.classList.add('win'); b.classList.add('show'); }
+function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win', 'region'); void b.offsetWidth; if (kind === 'win' || kind === 'region') b.classList.add(kind); b.classList.add('show'); }
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
 // small news does not flicker over the fight
 const toastQ = []; let toastAt = 0, toastTm = 0, cardUntil = 0;   // notes wait while the boss name card is on screen
@@ -2712,10 +2756,10 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 }
 window.SS = {
   colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
-  get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
+  loot: (icon, text, id) => lootAdd(icon, text, id), get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
   get U() { return U; }, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get P() { return P; },
   refreshUI() { uiKey = ''; }, get sounds() { return Object.keys(SND); }, get music() { return musicKey; },
 };

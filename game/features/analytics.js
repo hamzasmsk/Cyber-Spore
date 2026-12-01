@@ -111,8 +111,8 @@
   const wrapAds = () => {
     const A = SS.Ads; if (!A || A.__ga) return; A.__ga = true;
     const show = A.show.bind(A);
-    A.show = async pl => {
-      const ok = await show(pl);
+    A.show = async (pl, quiet) => {
+      const ok = await show(pl, quiet);   // pass "quiet" on: dropping it put a 'reward received' note after every boss in the ad-free build
       const T = E.EGAAdType || { RewardedVideo: 2 }, Ac = E.EGAAdAction || { RewardReceived: 4, FailedShow: 3 };
       send('addAdEvent', ok ? Ac.RewardReceived : Ac.FailedShow, T.RewardedVideo, 'admob', String(pl || 'reward'));
       return ok;

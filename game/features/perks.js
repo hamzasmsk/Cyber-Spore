@@ -170,7 +170,7 @@
     if (ov) { ov.remove(); ov = null; }
     if (!silent) SS.R.slowmo = false;
   }
-  SS.HOOKS.bossWin.push(() => setTimeout(offer, 1500));
+  SS.HOOKS.bossWin.push(() => setTimeout(offer, 3400));   // after the victory strip (game.js lootOpen)
   setInterval(() => { if (SS.R.slowmo && !ov) SS.R.slowmo = false; }, 1000);   // never left in slow motion if the cards vanish another way
 
   // list for the rebirth panel / anywhere else

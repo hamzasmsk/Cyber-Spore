@@ -21,6 +21,8 @@
     'Atış, para ve boss sesleri': 'Throws, coins and boss sounds', 'Bölge müzikleri': 'Region music', 'Az efekt, az pil': 'Fewer effects, less battery', 'Önemli anlarda titret': 'Vibrate on big moments',
     'Kayıt kodu': 'Save code', 'Başka cihaza taşı': 'Move to another device', 'Kayıt kodu kopyalandı': 'Save code copied', 'KAYIT YÜKLENDİ': 'SAVE LOADED', 'Geçersiz kayıt kodu': 'Invalid save code', 'Yeniden başlıyor…': 'Restarting…',
     'İlerleme': 'Progress', 'Her şeye baştan başla': 'Start everything over', 'Emin misin?': 'Are you sure?', 'Altın, elmas, bölümler, silahlar ve takım silinir. Bu işlem geri alınamaz.': 'Gold, gems, stages, weapons and team will be deleted. This cannot be undone.', 'SIFIRLANDI': 'RESET DONE',
+    '{0}. Bölge · Bölüm {1}-{2}': 'Region {0} · Stages {1}-{2}', 'BAMBU VADİSİ': 'BAMBOO VALLEY', 'KARA ORMAN': 'DARK FOREST', 'KIZIL KANYON': 'RED CANYON', 'BUZ GEÇİDİ': 'ICE PASS', 'KÜL DİYARI': 'ASH LANDS',
+    'ÖFKE! {s} hızlandı': 'RAGE! {s} sped up', '2. AŞAMA! {s} gerçek gücünü gösteriyor': 'PHASE 2! {s} shows its true power',
     'SAHADA': 'ON FIELD', 'YEDEK': 'BENCH', 'ÇIKAR': 'SWAP OUT', '{s} sahada': '{s} on the field', '{s} yedekte': '{s} on the bench',
     'Kimin yerine? Sahadaki bir ninjaya dokun': 'In place of whom? Tap a ninja on the field', 'Sahadan çıkarmak için önce yedekteki bir ninjaya dokun': 'To swap, first tap a ninja on the bench',
     'Sahada 3 ninja savaşır: Kaptan ve seçtiğin 2 ninja. Yedekler de takımın hasarına katkı verir, ama bir ninjanın yeteneği yalnızca sahadayken çalışır. Bosslardan düşen': 'Three ninjas fight on the field: the Captain and 2 you pick. The bench still adds to the squad\'s damage, but a ninja\'s skill works only on the field. With',
