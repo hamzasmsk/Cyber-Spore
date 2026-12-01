@@ -343,6 +343,26 @@ const HERO_MAX = 20;
 if (!Array.isArray(save.hlv)) save.hlv = [];
 if (!Array.isArray(save.scrolls)) save.scrolls = [];
 const hlv = i => clamp(save.hlv[i] || 1, 1, HERO_MAX);
+// the field: five ninjas can be owned but only three fight on screen, the captain and two you pick (save.field holds
+// the picks; an empty seat takes the most recently unlocked ninja, as a new ninja does when it is bought). The whole roster adds to the damage (see supportDmg), a ninja's
+// own skill (fire rate, gold, blasts, crits) works only while it is on the field.
+const FIELD = 3;
+if (!Array.isArray(save.field)) save.field = [];
+let fieldPick = null;   // Takım panel: the bench ninja waiting to swap in
+function fieldIdx() {
+  const own = Math.max(1, save.team), f = [0];
+  for (const i of save.field) if (i > 0 && i < own && !f.includes(i) && f.length < FIELD) f.push(i);
+  for (let i = own - 1; i >= 1 && f.length < FIELD; i--) if (!f.includes(i)) f.push(i);
+  return f;
+}
+const onField = i => i < Math.max(1, save.team) && fieldIdx().includes(i);
+// a supporter's damage: its own share of the captain's plus an equal part of the bench's, so the squad's total is the
+// same as with every owned ninja on screen
+function supportDmg(i) {
+  const f = fieldIdx(), n = f.length - 1; if (n < 1) return 0;
+  let bench = 0; for (let j = 1; j < Math.max(1, save.team); j++) if (!f.includes(j)) bench += heroMul(j);
+  return TUNE.teamShare * (heroMul(i) + bench / n);
+}
 const heroMul = i => 1 + 0.08 * (hlv(i) - 1);
 const scrollNeed = lv => lv * 2;
 const heroCost = lv => reward() * 40 * lv;
@@ -659,10 +679,10 @@ function musicTick(dt) {
 const R = { fx: 0, en: [], bul: [], eb: [], parts: [], txt: [], coins: [], boss: null, t: 0, shake: 0, flash: 0, hurt: 0, earned: 0, earnT: 0, retryT: 0,
   heroes: [], amb: [], nextId: 1, walletPop: 0, leavingBoss: null, lobGap: 0, sq: null, joy: null,
   cam: 0, phase: 'advance', advLeft: 120, advSpd: 160, waveT: 0, toSpawn: 0, spawnT: 0, bioEdge: -1e9, oldBio: null, manual: false, ctrlT: 0, hintT: 0, ult: 0, ultT: 0, ultFull: 0, combo: 0, comboT: 0, coinN: 0, coinT: 0, buyN: 0, buyT: 0, bossFails: 0, stepF: 0, stop: 0, bolts: [], decals: [], specs: [], specT: 3, cheerT: 0, corpses: [], swish: [], ghosts: [], ghostT: 0 };
-MODS.rate.push(() => save.team >= 2 ? 1.1 + 0.01 * (hlv(1) - 1) : 1);
-MODS.money.push(() => save.team >= 3 ? 1.2 + 0.02 * (hlv(2) - 1) : 1);
+MODS.rate.push(() => onField(1) ? 1.1 + 0.01 * (hlv(1) - 1) : 1);
+MODS.money.push(() => onField(2) ? 1.2 + 0.02 * (hlv(2) - 1) : 1);
 MODS.hp.push(() => 1 + 0.04 * (hlv(0) - 1));
-const critChance = () => 0.1 + (save.team >= 5 ? 0.06 + 0.005 * (hlv(4) - 1) : 0) + modAdd('crit');
+const critChance = () => 0.1 + (onField(4) ? 0.06 + 0.005 * (hlv(4) - 1) : 0) + modAdd('crit');
 const sqMaxHp = () => Math.round((100 + 12 * (save.stage - 1)) * (1 + 0.1 * (save.team - 1)) * modMul('hp'));
 const hpBase = () => 100 + 12 * (save.stage - 1);
 function slotPos(i, p) { const s = SLOTS[i]; return along(p, s[1] * 84 * U, s[0] * F.pathW * 0.46); }
@@ -671,11 +691,13 @@ function setupHeroes() {
   if (!R.sq) { const mh = sqMaxHp(); R.sq = { x: F.S.x, y: F.S.y, vx: 0, vy: 0, hp: mh, maxHp: mh, lag: mh, ko: 0, inv: 0, hit: 0, calm: 9 }; }
   const p = clampBox(R.sq, hb); R.sq.x = p.x; R.sq.y = p.y;
   const old = R.heroes;
-  R.heroes = TEAM.slice(0, save.team).map((h, i) => {
-    if (old[i]) { const o = old[i]; o.id = heroId(i); if (i === 0) { o.x = p.x; o.y = p.y; } return o; }
-    const pos = clampBox(slotPos(i, R.sq), followBox());
+  // i: the ninja (TEAM index: look, skill, level); slot: its place in the formation
+  R.heroes = fieldIdx().map((i, slot) => {
+    const o = old.find(h => h.i === i);
+    if (o) { o.id = heroId(i); o.slot = slot; if (i === 0) { o.x = p.x; o.y = p.y; } return o; }
+    const pos = clampBox(slotPos(slot, R.sq), followBox());
     if (old.length) puff(pos.x, pos.y, 1);
-    return { id: heroId(i), x: pos.x, y: pos.y, fireT: rand(0, 0.6), atk: 0, wind: 0, recoil: 0, pt: null, ang: -Math.PI / 2, dir: 'u', ph: rand(0, 6), i, walk: 0, moving: false, spd: 0 };
+    return { id: heroId(i), x: pos.x, y: pos.y, fireT: rand(0, 0.6), atk: 0, wind: 0, recoil: 0, pt: null, ang: -Math.PI / 2, dir: 'u', ph: rand(0, 6), i, slot, walk: 0, moving: false, spd: 0 };
   });
 }
 function followBox() { const b = heroBox(); return { x0: 22 * U, x1: W - 22 * U, y0: b.y0 - 24 * U, y1: b.y1 + 30 * U }; }
@@ -1074,7 +1096,7 @@ function hitFx(q, t, lethal) {
   if (q.crit) { fx('fx_cut', x + 4 * U, y - 4 * U, 1, 0.22); if (gate(0.06)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.22); }
   else if (evolved() && gate(0.12)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.2);
   if (g.boom) boom(x, y, t === R.boss ? 1 : 0.5); else if (!lethal) sfx(q.crit ? 'crit' : g.hsnd || 'hit', 0, x);
-  if (save.team >= 4 && t !== R.boss && Math.random() < 0.2 + 0.01 * (hlv(3) - 1)) {   // Bombacı perk: splash
+  if (onField(3) && t !== R.boss && Math.random() < 0.2 + 0.01 * (hlv(3) - 1)) {   // Bombacı perk: splash
     boom(x, y, 0.5);
     for (const e of R.en) if (e !== t && !e.dead && Math.hypot(e.x - x, e.y - 8 * P - y) < 60 * U) damage(e, q.dmg * 0.6, false, false);
   }
@@ -1115,13 +1137,13 @@ function throwNow(h) {
   if (!t || t.dead || (t !== R.boss && !R.en.includes(t))) { t = nearestTarget(h); if (!t) return; }
   const g = GUNS[save.gun], o = handPos(h);
   h.ang = Math.atan2(aimY(t) - o.y, t.x - o.x); h.recoil = 0.09; h.empty = 0.16;
-  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * heroMul(h.i) * (h.i > 0 ? TUNE.teamShare : 1) * (crit ? 3 + modAdd('critDmg') : 1) * (h.over || 1), dmg = total / base;
+  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * (h.i > 0 ? supportDmg(h.i) : heroMul(0)) * (crit ? 3 + modAdd('critDmg') : 1) * (h.over || 1), dmg = total / base;
   let tg = [t];
   if (ns > 1 && t !== R.boss) tg = tg.concat(R.en.filter(e => e !== t && !e.dead && e.y > enemyBox().y0 - 10 * U).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y)).slice(0, ns - 1));
   for (let k = 0; k < ns; k++) {
     const tk = tg[k % tg.length];
     let a = (k < tg.length ? Math.atan2(aimY(tk) - o.y, tk.x - o.x) : h.ang) + (ns > 1 ? (k - (ns - 1) / 2) * (g.spread || 0.14) : 0);
-    if (g.curve) a += (h.i % 2 ? 1 : -1) * g.curve * 0.7;   // a steady arc per ninja (left / right), not a random swerve
+    if (g.curve) a += (h.slot % 2 ? 1 : -1) * g.curve * 0.7;   // a steady arc per ninja (left / right), not a random swerve
     R.bul.push({ x: o.x, y: o.y, a, sp: g.sp * U, tgt: tk, dmg, crit, g, age: rand(0, 1), life: g.boomer ? 2.4 : 1.3, trail: [], tt: 0,
       hits: new Set(), pierce: (g.pierce || 0) + (evolved() && g.pierce ? 1 : 0) + modAdd('pierce'), bounce: (g.bounce || 0) + (evolved() && g.bounce ? 1 : 0) + modAdd('bounce'), sc: (g.sc || 1) * (evolved() && h.i === 0 && (g.sc || 1) >= 1 && (AF[`p_${g.spr}_0`] || [0, 0, 99])[2] <= 18 ? 1.5 : 1), home: true, from: h, dist: 0, back: false, wob: rand(0, 6), settled: false });
     if (tk !== R.boss) tk.pend = (tk.pend || 0) + dmg;
@@ -1525,7 +1547,7 @@ function updateSquad(dt) {
   for (const h of R.heroes) {
     const ox = h.x, oy = h.y;
     if (h.i === 0) { h.x = sq.x; h.y = sq.y; }
-    else if (sq.ko <= 0) { const t = avoidSides(clampBox(slotPos(h.i, sq), fb), 20 * U), f = Math.min(1, dt * 7); h.x = lerp(h.x, t.x, f); h.y = lerp(h.y, t.y, f); }
+    else if (sq.ko <= 0) { const t = avoidSides(clampBox(slotPos(h.slot, sq), fb), 20 * U), f = Math.min(1, dt * 7); h.x = lerp(h.x, t.x, f); h.y = lerp(h.y, t.y, f); }
     const sp = Math.hypot(h.x - ox, h.y - oy) / Math.max(dt, 1e-4);
     h.spd = lerp(h.spd || 0, sp, Math.min(1, dt * 10));
     if (h.atk > 0) h.atk -= dt;
@@ -1799,7 +1821,7 @@ function update(dt) {
         // turn harder the closer it gets, so a returning blade lands in the hand instead of orbiting the squad
         const dd = Math.hypot(dx, dy);
         q.a = turn(q.a, Math.atan2(dy, dx), dt * (9 + 40 * Math.max(0, 1 - dd / (160 * U)))); q.sp = Math.min(q.sp * (1 + dt * 1.5), 1100 * U);
-        if (dd < 30 * U || h.i >= save.team || (q.back && q.life < 0.6)) { q.dead = true; fx('fx_spark', q.x, q.y, 0.5, 0.15); }
+        if (dd < 30 * U || !R.heroes.includes(h) || (q.back && q.life < 0.6)) { q.dead = true; fx('fx_spark', q.x, q.y, 0.5, 0.15); }
       } else if (alive) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * 5);
     } else if (alive && q.home) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * (g.curve ? 7 : g.shots > 1 ? 7 : 16));
     q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt;
@@ -2376,7 +2398,7 @@ function openPanel(title, color, build) {
   const imgs = [...body.querySelectorAll('img')].filter(im => im.complete && im.naturalWidth && !im.dataset.px), rs = imgs.map(im => im.getBoundingClientRect());
   imgs.forEach((im, i) => { if (rs[i].width) { im.dataset.r = rs[i].width + ',' + rs[i].height; snapImg(im); } });
 }
-function closePanel() { if (!$('panel').classList.contains('hidden')) sfx('close', 0); $('panel').classList.add('hidden'); }
+function closePanel() { if (!$('panel').classList.contains('hidden')) sfx('close', 0); $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
 $('pClose').onclick = () => closePanel();
 $('panel').addEventListener('pointerdown', e => { if (e.target.id === 'panel') closePanel(); });
 // new weapon: a short celebration so the upgrade is felt, not just read
@@ -2490,24 +2512,46 @@ const PANELS = {
     });
   }),
   team: () => openPanel('Takım', 'green', body => {
+    if (fieldPick !== null && !(fieldPick < save.team)) fieldPick = null;
     const sc = $('pBody').scrollTop;
-    body.appendChild(el(`<p class="big-note">Her ninja takıma bir atıcı ve bir yetenek ekler; yardımcılar kaptanın %${Math.round(TUNE.teamShare * 100)}'i kadar vurur. Bosslardan düşen <b>parşömenlerle</b> seviye atlarlar (Doğuşta sıfırlanmaz).</p>`));
+    body.appendChild(el(`<p class="big-note">Sahada 3 ninja savaşır: Kaptan ve seçtiğin 2 ninja. Yedekler de takımın hasarına katkı verir, ama bir ninjanın yeteneği yalnızca sahadayken çalışır. Bosslardan düşen <b>parşömenlerle</b> seviye atlarlar (Doğuşta sıfırlanmaz).</p>`));
+    const fld = fieldIdx();
     TEAM.forEach((h, i) => {
       const owned = i < save.team, next = i === save.team, lv = hlv(i), sc2 = save.scrolls[i] || 0, need = scrollNeed(lv), max = lv >= HERO_MAX, cost = heroCost(lv), can = owned && !max && sc2 >= need;
+      const on = fld.includes(i), seat = owned && i > 0 && save.team > FIELD ? `<button class="fld ${on ? 'on' : ''} ${fieldPick === i ? 'pick' : ''} ${on && fieldPick !== null ? 'swap' : ''}">${on ? (fieldPick !== null ? 'ÇIKAR' : 'SAHADA') : 'YEDEK'}</button>` : '';
       const bar = owned && !max ? `<div class="hl-bar ${sc2 >= need ? 'full' : ''}"><i style="width:${Math.min(100, sc2 / need * 100)}%"></i><span><img src="assets/ui/ic_scroll.png" alt="">${sc2} / ${need}</span></div>` : '';
-      const row = el(`<div class="row-card hl-row ${owned || next ? '' : 'lock'}"><div class="ico face"><img src="assets/ui/face_${heroId(i)}.png" alt="">${owned ? `<span class="hl-lv">${max ? 'MAKS' : 'Sv.' + lv}</span>` : ''}</div>
-        <div class="info"><h4>${h.name}</h4><p>${owned && !(i === 0 && lv <= 1) ? PERK_TXT[i](lv) : h.perk}${owned && lv > 1 ? ` · <b>+%${Math.round((heroMul(i) - 1) * 100)} hasar</b>` : ''}</p>${bar}</div>
+      const row = el(`<div class="row-card hl-row ${owned || next ? '' : 'lock'} ${owned && !on ? 'bench' : ''}"><div class="ico face"><img src="assets/ui/face_${heroId(i)}.png" alt="">${owned ? `<span class="hl-lv">${max ? 'MAKS' : 'Sv.' + lv}</span>` : ''}</div>
+        <div class="info"><h4>${h.name}${seat}</h4><p>${owned && !(i === 0 && lv <= 1) ? PERK_TXT[i](lv) : h.perk}${owned && lv > 1 ? ` · <b>+%${Math.round((heroMul(i) - 1) * 100)} hasar</b>` : ''}</p>${bar}</div>
         ${owned ? (max ? '<button class="btn grey off">MAKS</button>' : `<button class="btn ${can ? 'green' : 'grey off'} up"><img src="assets/ui/coin.png" alt="">${fmt(cost)}</button>`)
           : next && teamOpen(i) ? `<button class="btn yellow"><img src="assets/ui/coin.png" alt="">${fmt(teamCost(i))}</button>` : `<button class="btn grey off hl-st"><img src="assets/ui/lock.png" alt="">${!owned && !teamOpen(i) ? 'Bölüm ' + h.st : ''}</button>`}</div>`);
       const b = row.querySelector('.btn');
-      if (next && teamOpen(i)) b.onclick = () => { const c = teamCost(i); if (save.money < c) { sfx('no'); toast('Yeterli altın yok'); return; } save.money -= c; save.team++; setupHeroes(); sfx('bonus', 0); persist(); uiKey = ''; PANELS.team(); };
+      if (next && teamOpen(i)) b.onclick = () => {
+        const c = teamCost(i); if (save.money < c) { sfx('no'); toast('Yeterli altın yok'); return; }
+        // the new ninja walks onto the field; with the field full the earliest-unlocked pick goes to the bench
+        const f = fieldIdx().slice(1);
+        if (f.length >= FIELD - 1) { const out = Math.min(...f); f.splice(f.indexOf(out), 1); toast(`${h.name} sahada · ${TEAM[out].name} yedekte`); }
+        f.push(i); save.field = f; save.money -= c; save.team++;
+        setupHeroes(); sfx('bonus', 0); persist(); uiKey = ''; PANELS.team();
+      };
+      const sb = row.querySelector('.fld');
+      if (sb) sb.onclick = () => {
+        if (!on) { fieldPick = fieldPick === i ? null : i; sfx('tick', 0); if (fieldPick !== null) toast('Kimin yerine? Sahadaki bir ninjaya dokun'); }
+        else if (fieldPick === null) { sfx('no'); toast('Sahadan çıkarmak için önce yedekteki bir ninjaya dokun'); return; }
+        else {
+          const f = fieldIdx().slice(1); f[f.indexOf(i)] = fieldPick; save.field = f;
+          toast(`${TEAM[fieldPick].name} sahada · ${h.name} yedekte`); fieldPick = null;
+          setupHeroes(); sfx('accept', 0); persist(); uiKey = '';
+        }
+        PANELS.team(); $('pBody').scrollTop = sc;
+      };
       if (can) b.onclick = () => {
         if (save.money < cost) { sfx('no'); toast('Yeterli altın yok'); return; }
         save.money -= cost; save.scrolls[i] = sc2 - need; save.hlv[i] = lv + 1; persist(); uiKey = '';
         sfx('buy', 0, undefined, PENTA[Math.min(lv, 10)]); sfx('skill', 0);
-        const hh = R.heroes[i]; if (hh) { vfx('ring', 'gold', hh.x, hh.y - 8 * P, 1, 0.45); vfx('burst', 'gold', hh.x, hh.y - 10 * P, 1, 0.4); fx('fx_aura', hh.x, hh.y, 1, 0.5, 1); }
+        const hh = R.heroes.find(x => x.i === i); if (hh) { vfx('ring', 'gold', hh.x, hh.y - 8 * P, 1, 0.45); vfx('burst', 'gold', hh.x, hh.y - 10 * P, 1, 0.4); fx('fx_aura', hh.x, hh.y, 1, 0.5, 1); }
         if (i === 0 && R.sq) R.sq.maxHp = sqMaxHp();
         PANELS.team(); $('pBody').scrollTop = sc;
+        const sw = $('pBody').querySelector('.fld.swap'); if (sw && fieldPick !== null) sw.scrollIntoView({ block: 'center' });   // the seats to swap with are lower in the list
       };
       body.appendChild(row);
     });
@@ -2660,7 +2704,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
+  colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

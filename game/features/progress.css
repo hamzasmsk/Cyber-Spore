@@ -148,6 +148,13 @@
 .hl-lv{position:absolute;left:3px;right:3px;bottom:3px;font-size:11px;line-height:13px;text-align:center;color:var(--ink);background:var(--gold)}
 .hl-row p b{color:var(--green)}
 .hl-row p{margin:1px 0 2px;font-size:12px}
+/* field / bench seat chip in the team panel (game.js PANELS.team) */
+.hl-row h4{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hl-row .fld{pointer-events:auto;height:20px;padding:0 6px;border:0;font:inherit;font-size:11px;line-height:20px;color:var(--cream);background:var(--ink2);clip-path:var(--notch);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35);cursor:pointer}
+.hl-row .fld.on{background:var(--green);color:var(--cream);text-shadow:var(--o-sm)}
+.hl-row .fld.pick{background:var(--gold);color:var(--ink);animation:blink3 .8s steps(2) infinite}
+.hl-row .fld.swap{background:var(--red);animation:blink3 .8s steps(2) infinite}
+.hl-row.bench .ico,.hl-row.bench h4{opacity:.75}
 .hl-bar{position:relative;height:16px;background:var(--sage3);clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--ink)}
 .hl-bar i{position:absolute;inset:2px auto 2px 2px;max-width:calc(100% - 4px);background:var(--purple)}
 .hl-bar.full i{background:var(--green)}

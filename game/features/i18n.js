@@ -21,6 +21,9 @@
     'Atış, para ve boss sesleri': 'Throws, coins and boss sounds', 'Bölge müzikleri': 'Region music', 'Az efekt, az pil': 'Fewer effects, less battery', 'Önemli anlarda titret': 'Vibrate on big moments',
     'Kayıt kodu': 'Save code', 'Başka cihaza taşı': 'Move to another device', 'Kayıt kodu kopyalandı': 'Save code copied', 'KAYIT YÜKLENDİ': 'SAVE LOADED', 'Geçersiz kayıt kodu': 'Invalid save code', 'Yeniden başlıyor…': 'Restarting…',
     'İlerleme': 'Progress', 'Her şeye baştan başla': 'Start everything over', 'Emin misin?': 'Are you sure?', 'Altın, elmas, bölümler, silahlar ve takım silinir. Bu işlem geri alınamaz.': 'Gold, gems, stages, weapons and team will be deleted. This cannot be undone.', 'SIFIRLANDI': 'RESET DONE',
+    'SAHADA': 'ON FIELD', 'YEDEK': 'BENCH', 'ÇIKAR': 'SWAP OUT', '{s} sahada': '{s} on the field', '{s} yedekte': '{s} on the bench',
+    'Kimin yerine? Sahadaki bir ninjaya dokun': 'In place of whom? Tap a ninja on the field', 'Sahadan çıkarmak için önce yedekteki bir ninjaya dokun': 'To swap, first tap a ninja on the bench',
+    'Sahada 3 ninja savaşır: Kaptan ve seçtiğin 2 ninja. Yedekler de takımın hasarına katkı verir, ama bir ninjanın yeteneği yalnızca sahadayken çalışır. Bosslardan düşen': 'Three ninjas fight on the field: the Captain and 2 you pick. The bench still adds to the squad\'s damage, but a ninja\'s skill works only on the field. With',
     'Grafik ve ses: Ninja Adventure — Pixel-boy & AAA (CC0)': 'Graphics and sound: Ninja Adventure — Pixel-boy & AAA (CC0)', 'Müzik ve ses efektleri: Juhani Junkala, artisticdude, qubodup, phoenix1291 (CC0)': 'Music and sound effects: Juhani Junkala, artisticdude, qubodup, phoenix1291 (CC0)', 'Yazı tipi: Pixelify Sans (OFL)': 'Font: Pixelify Sans (OFL)',
     // regions, bosses, enemies
     'Bambu Vadisi': 'Bamboo Valley', 'Kara Orman': 'Dark Forest', 'Kızıl Kanyon': 'Red Canyon', 'Buz Geçidi': 'Ice Pass', 'Kül Diyarı': 'Ash Lands',
