@@ -1133,7 +1133,8 @@ function hitFx(q, t, lethal) {
     case 'drone': vfx('ring', 'laser', x, y, 0.5, 0.25); break;
     default: fx('fx_spark', x, y);
   }
-  if (g.bits) bits(x, y, g.bits, 2);
+  // weapon chips (arrow splinters): on crits, otherwise at most every 0.2 s - two per hit littered the field with wood
+  if (g.bits && (q.crit || R.t - (R.bitsT || 0) > 0.2)) { R.bitsT = R.t; bits(x, y, g.bits, 1); }
   // impact feel: a one-pixel camera kick along the throw; a short hit-stop only on a boss crit, at most every 0.7 s
   // (on every crit the game froze about once a second late in the game and felt like it stuttered)
   if (q.crit && R.t - (R.critT || 0) > 0.22) {
@@ -1988,7 +1989,7 @@ function render() {
       ctx.globalAlpha = 1;
       if (o.burn > 0) spr(`q_Fire_${Math.floor(t * 10 + o.id) % (AN.q_Fire || 1)}`, o.x + 3 * P, o.y - lift - 15 * P * es, 1, 0.5, 1);
       if (o.lw > 0) btext('!', o.x, o.y - lift - (16 * es + 10) * P + (Math.floor(t * 12) % 2) * P, 'r', 1.2);
-      if (o.hp < o.maxHp || o.elite || o.treasure) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : 16, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl); }
+      if (o.hp < o.maxHp || o.elite || o.treasure) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
     } else if (it.k === 1) {
       const n = AN['b_' + o.key] || 1, name = `b_${o.key}_${Math.floor(o.anim * (o.rage ? 11 : 7)) % n}`, by = o.y - (o.z || 0);
       ctx.globalAlpha = o.leaving ? Math.max(0, 1 - o.leaving / 2) : 1;
@@ -2154,11 +2155,11 @@ function drawFist(x, y) {
   prect(x0, y0, 3 * q, 3 * q, '#3d3247'); prect(x0, y0, 2 * q, q, '#5e5070');
 }
 // enemy health: ink frame with cut corners, dark trough, two-tone fill with a top highlight, white damage trail
-function drawBar(cx, y, w, f, col = '#e0394c', lag = 0) {
+function drawBar(cx, y, w, f, col = '#e0394c', lag = 0, th = 4) {
   const pw = w * P, x = snap(cx - pw / 2), Q = P / 2, gold = col === '#f1c471';
   const fill = gold ? ['#9c6a24', '#f1c471', '#fff2c2'] : ['#8f2233', '#e0394c', '#ff9aa0'];
-  prect(x + Q, y, pw - 2 * Q, 4 * P, INK); prect(x, y + Q, pw, 4 * P - 2 * Q, INK);
-  const ix = x + Q * 2, iy = y + Q * 2, iw = pw - Q * 4, ih = 4 * P - Q * 4;
+  prect(x + Q, y, pw - 2 * Q, th * P, INK); prect(x, y + Q, pw, th * P - 2 * Q, INK);
+  const ix = x + Q * 2, iy = y + Q * 2, iw = pw - Q * 4, ih = th * P - Q * 4;
   prect(ix, iy, iw, ih, '#241c1a');
   const fw = Math.round(iw / Q * clamp(f, 0, 1)) * Q;
   if (lag > f) prect(ix + fw, iy, Math.round(iw / Q * clamp(lag, 0, 1)) * Q - fw, ih, '#fce2ca');
@@ -2424,7 +2425,8 @@ const toastQ = []; let toastAt = 0, toastTm = 0, cardUntil = 0;   // notes wait 
 function toastShow(text) {
   const t = $('toast'); t.textContent = text; t.classList.remove('show');
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
-  t.style.top = ''; const hud = document.querySelector('.top'), low = hud ? hud.getBoundingClientRect().bottom + 6 : 0;
+  t.style.top = ''; let low = 0;
+  for (const sel of ['.top', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, e.getBoundingClientRect().bottom + 6); }   // below the HUD and a knockout card
   if (low > t.offsetTop) t.style.top = low + 'px';
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
