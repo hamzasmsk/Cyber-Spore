@@ -34,7 +34,7 @@ kesintisiz** kapalı teste katılmış olmasını ister. 2026'da gelen geri bild
   olarak soruyor; güncelleme yapmış olmak başvuruyu güçlendirir.
 
 ## 4. Üretim erişimi başvurusu (14 gün dolunca)
-Play Console → Ana sayfa → **Üretim erişimi için başvur**. Sorulanlar ve önerilen cevaplar:
+Play Console → Ana sayfa → **Üretim erişimi için başvur**. Kopyalanabilir hazır cevaplar: [URETIM_BASVURUSU.md](URETIM_BASVURUSU.md). Özet:
 - *Test kullanıcılarını nasıl buldun?* → Arkadaşlar, aile ve oyun toplulukları; kişisel davetle.
 - *Ne kadar kolay oldu?* → Dürüstçe.
 - *Kullanıcıların etkileşimini anlat* → Günlük açılış (GameAnalytics), oynanan bölümler, ortalama oturum.
