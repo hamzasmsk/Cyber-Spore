@@ -22,7 +22,7 @@
   const cur = () => window_() || { key: 'test', end: Date.now() + 864e5 };
   function sync() { const w = cur(); if (E.key !== w.key) { E.key = w.key; E.bought = {}; } }
   const ITEMS = [
-    { id: 'skin', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi'); } },
+    { id: 'skin', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi', 'win'); } },
     { id: 'moon', name: 'Gece Hilali', txt: 'Festivale özel efekt kaplaması · her silahta', img: 'fxi_moon', cost: 300, stock: 1, give: () => SS.fxskins && SS.fxskins.give('moon') },
     { id: 'star', name: 'Yıldız Taşı', txt: 'Silah yıldızı için', img: 'ic_luck', cost: 60, stock: 3, give: () => { save.inv.star = (save.inv.star || 0) + 1; } },
     { id: 'scroll', name: '2 Parşömen', txt: 'Rastgele bir ninjaya', img: 'ic_scroll', cost: 40, stock: 5, give: () => SS.giveScroll(2) },

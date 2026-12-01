@@ -84,8 +84,8 @@
   SS.HOOKS.ko.push(() => { koFlash = 1; if (SS.vibrate) SS.vibrate(90); });
   // upgrade cards: the value pops on every purchase (held buys pop in rhythm)
   SS.HOOKS.buy.push(k => {
-    const v = document.querySelector(`.ucard[data-up="${k}"] .val`); if (!v) return;
-    v.classList.remove('pop'); void v.offsetWidth; v.classList.add('pop');
+    const c = document.querySelector(`.ucard[data-up="${k}"]`), v = c && c.querySelector('.val'); if (!v) return;
+    v.classList.remove('pop'); c.classList.remove('bought'); void v.offsetWidth; v.classList.add('pop'); c.classList.add('bought');   // value pop + card flash + level badge bump
   });
 
   SS.HOOKS.update.push(dt => {

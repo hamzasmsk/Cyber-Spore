@@ -71,7 +71,7 @@
   // label, icon and rarity of a reward
   const PARTS = [
     ['skin', r => SKINS[r.skin] ? SKINS[r.skin].name : 'Kostüm', r => `face_${r.skin}.png`, 'epic'],
-    ['trail', r => TRAILS[r.trail].name, () => 'ic_magic.png', 'rare'],
+    ['trail', r => TRAILS[r.trail].name, r => `trail_${r.trail}.png`, 'rare'],
     ['star', r => `${r.star} Yıldız Taşı`, () => 'ic_luck.png', 'rare'],
     ['ticket', r => `${r.ticket} Boss Bileti`, () => 'ic_ticket.png', ''],
     ['gems', r => `${r.gems} elmas`, () => 'gem.png', ''],
@@ -96,7 +96,7 @@
     if (r.mineH && SS.mine) save.gems += Math.floor(SS.mine.perHour((save.mine && save.mine.lv) || 1) * r.mineH);
     if (r.star) save.inv.star += r.star;
     if (r.ticket) save.inv.ticket += r.ticket;
-    if (r.skin) { save.skins = save.skins || {}; save.skins.owned = save.skins.owned || {}; save.skins.owned[r.skin] = true; SS.banner('YENİ KOSTÜM!', (SKINS[r.skin] || {}).name || r.skin); }
+    if (r.skin) { save.skins = save.skins || {}; save.skins.owned = save.skins.owned || {}; save.skins.owned[r.skin] = true; SS.banner('YENİ KOSTÜM!', (SKINS[r.skin] || {}).name || r.skin, 'win'); }
     if (r.trail) { save.cos.trails[r.trail] = true; if (!save.cos.trail) save.cos.trail = r.trail; SS.toast(`${TRAILS[r.trail].name} açıldı · Kostüm panelinden tak`); }
   }
 
@@ -200,7 +200,7 @@
       // season showcase
       const sh = SS.el(`<div class="ps-show"><b>Bu sezona özel</b><div class="ps-show-row">
         ${th.skins.map((id, i) => `<div class="ps-sk"><img src="assets/ui/face_${id}.png" alt=""><span>${SKINS[id].name}</span><small>Premium ${i ? 30 : 15}. seviye</small></div>`).join('')}
-        ${th.trails.map((id, i) => `<div class="ps-tr"><i style="background:${TRAILS[id].col}"></i><span>${TRAILS[id].name}</span><small>Premium ${i ? 20 : 5}. seviye</small></div>`).join('')}</div>
+        ${th.trails.map((id, i) => `<div class="ps-tr"><img class="tr-ico" src="assets/ui/trail_${id}.png" alt=""><span>${TRAILS[id].name}</span><small>Premium ${i ? 20 : 5}. seviye</small></div>`).join('')}</div>
         <small class="ps-note">Sezon bitince bu ödüller kaybolur; aynı tema 4 sezon sonra döner.</small></div>`);
       body.appendChild(sh);
       if (!s.premium && IAP && IAP.enabled) {

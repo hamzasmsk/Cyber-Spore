@@ -66,7 +66,7 @@ function boot() {
       }
     }
     SS.persist(); SS.refreshUI(); refreshBtn();
-    setTimeout(() => { SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`); if (done) done(); }, root ? 1100 : 0);
+    setTimeout(() => { SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`, 'win'); if (done) done(); }, root ? 1100 : 0);
   }
   let openRoot = null;
   function breakPaid() { smash(openRoot); }

@@ -32,7 +32,7 @@
     if (!SK[id] || X.owned[id]) return;
     X.owned[id] = true; if (!X.on) X.on = id;
     SS.persist();
-    if (!quiet) SS.banner('YENİ KAPLAMA!', SK[id].name);
+    if (!quiet) SS.banner('YENİ KAPLAMA!', SK[id].name, 'win');
   }
 
   // ---------------- effects (all gated by the effect budget and the graphics quality)

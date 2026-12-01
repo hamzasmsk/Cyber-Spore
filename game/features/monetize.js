@@ -145,7 +145,7 @@
     if (p.piggy && SS.piggy && SS.piggy.breakPaid) SS.piggy.breakPaid();
     M.log.push({ id: p.id, t: now() });
     SS.persist(); SS.refreshUI();
-    if (!silent) { SS.banner('TEŞEKKÜRLER!', got.join(' · ') || p.title); SS.sfx('win', 0); SS.sfx('gem', 0); }
+    if (!silent) { SS.banner('TEŞEKKÜRLER!', got.join(' · ') || p.title, 'win'); SS.sfx('win', 0); SS.sfx('gem', 0); }
     SS.HOOKS.purchase && SS.HOOKS.purchase.forEach(f => { try { f(p); } catch (e) { /* ignore */ } });
   }
 

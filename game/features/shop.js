@@ -87,7 +87,7 @@ function boot() {
         S.streak = (Date.now() - S.daily < 2 * DAY) ? S.streak + 1 : 1;
         const gm = dailyGems(), mo = dailyMoney();
         S.daily = Date.now(); save.gems += gm; SS.addMoney(mo, SS.W / 2, SS.H / 2, 18);
-        SS.sfx('win'); SS.banner('HEDİYE!', `+${gm} elmas · +${SS.fmt(mo)} altın`);
+        SS.sfx('win'); SS.banner('HEDİYE!', `+${gm} elmas · +${SS.fmt(mo)} altın`, 'win');
         SS.persist(); SS.refreshUI(); paint(); refreshBtn();
       };
       let adRow = null, mRow = null;

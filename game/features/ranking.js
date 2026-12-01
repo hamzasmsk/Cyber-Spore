@@ -40,7 +40,7 @@
       const t0 = tierOf(lastBest), t1 = tierOf(b);
       for (let s = Math.floor(lastBest / 5) * 5 + 5; s <= b; s += 5) if (!K.hist.some(h => h.s === s)) K.hist.push({ s, t: Date.now() });
       lastBest = b;
-      if (t1 > t0) setTimeout(() => SS.banner(T('YENİ RÜTBE!'), `${T(TIERS[t1].name)} · ${T('Bölüm')} ${b}`), 1600);
+      if (t1 > t0) setTimeout(() => SS.banner(T('YENİ RÜTBE!'), `${T(TIERS[t1].name)} · ${T('Bölüm')} ${b}`, 'win'), 1600);
       submit();
     }
   });

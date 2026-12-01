@@ -812,25 +812,28 @@ function startBoss(ex) {
   if (ex && ex.rage) R.boss.rage = true;
   $('bossImg').src = `assets/ui/boss_${key}.png`;
   $('bossHud').classList.remove('hidden');
-  const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); }
+  const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; }
   sfx('boss', 0); R.shake = 5; uiKey = '';
   runHooks('bossStart', R.boss);
   return true;
 }
 // shared clean-up when a special fight ends (win or lose): back to the normal march
 function endSpecial(b, won) {
-  R.boss = null; R.eb.length = 0; $('bossHud').classList.add('hidden');
+  R.boss = null; R.eb.length = 0; $('bossHud').classList.add('hidden'); toastQ.length = 0;
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
-  if (won) { for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110); R.stop = 0.15; R.cheerT = 2; sfx('win', 0); }
+  if (won) { bossDie(b); for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110); R.stop = 0.15; R.cheerT = 2; sfx('win', 0); }
   else { b.dash = b.leap = null; b.z = 0; b.leaving = 0.01; R.leavingBoss = b; sfx('fail', 0); }
   R.phase = 'wait'; uiKey = '';
   try { b.ex.done(won, b); } catch (e) { console.error(e); }
   setTimeout(() => { if (!R.boss) startAdvance(160 * U, 110 * U); }, won ? 1100 : 600);
 }
 const bossH = b => frameH(`b_${b.key}_0`);
+// the beaten boss does not just vanish: it blinks white and shudders through the hit-stop, then swells, bleaches
+// and fades upward while the explosions go off (drawn by render, timed in game seconds)
+function bossDie(b) { if (b) R.bossDie = { key: b.key, x: b.x, y: b.y - (b.z || 0), anim: b.anim || 0, t: 0 }; }
 function bossWin() {
   if (R.boss && R.boss.ex) return endSpecial(R.boss, true);
-  const b = R.boss; R.boss = null; R.eb.length = 0;
+  const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0;   // tips queued during the fight are stale now
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   runHooks('bossWin', b);
   for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110);
@@ -842,7 +845,7 @@ function bossWin() {
   R.bossFails = 0; R.stop = 0.32; R.cheerT = 2; R.flash = 0.35; R.shake = 8;   // the kill blow freezes for a beat
   save.stage++; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best, save.stage);
   $('bossHud').classList.add('hidden');
-  banner('ZAFER!', gems ? `+${gems} elmas · ${biome().name}` : `Bölüm ${save.stage} · ${biome().name}`); sfx('win', 0);
+  banner('ZAFER!', gems ? `+${gems} elmas · ${biome().name}` : `Bölüm ${save.stage} · ${biome().name}`, 'win'); sfx('win', 0);
   persist();
   setTimeout(() => { newBiomeAhead(); musicUpdate(); }, 1100);
   R.phase = 'wait';
@@ -852,7 +855,7 @@ function bossFail() {
   if (b.ex) return endSpecial(b, false);
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   b.dash = b.leap = null; b.z = 0;
-  b.leaving = 0.01; R.boss = null; R.leavingBoss = b; R.eb.length = 0;
+  b.leaving = 0.01; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0;
   $('bossHud').classList.add('hidden');
   const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
   banner('BOSS KAÇTI!', `Canı %${left} kaldı · güçlen, tekrar dene`); sfx('fail', 0);
@@ -878,7 +881,10 @@ function damage(target, dmg, crit, isBoss) {
   target.hp -= dmg; target.flash = 0.08;
   if (!isBoss && target.y > enemyBox().y0 + 50 * U) { const dx = target.x - R.sq.x, dy = target.y - R.sq.y, d = Math.hypot(dx, dy) || 1; target.kx = dx / d; target.ky = dy / d; target.knock = Math.max(target.knock || 0, (crit ? 7 : 2) * U); }
   const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
-  addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg');
+  // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
+  const tx = !crit && target.dmgT && target.dmgT.life > target.dmgT.max - 0.35 && R.txt.includes(target.dmgT) ? target.dmgT : null;
+  if (tx) { tx.v += dmg; tx.s = fmt(tx.v); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
+  else { const t = addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg'); if (t && !crit) { t.v = dmg; t.dx = t.x - target.x; target.dmgT = t; } }
   if (target.hp <= 0) { if (isBoss) bossWin(); else kill(target); }
 }
 function kill(e) {
@@ -915,7 +921,7 @@ function addMoney(v, x, y, n) {
   }
   sfx('coin');
 }
-function addText(x, y, s, kind) { if (kind === 'dmg' && R.txt.length > 14) return; if (kind === 'crit' && R.txt.filter(t => t.kind === 'crit').length > 2) return; if (R.txt.length > 50) R.txt.shift(); R.txt.push({ x, y, s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7 }); }
+function addText(x, y, s, kind) { if (kind === 'dmg' && R.txt.length > 14) return null; if (kind === 'crit' && R.txt.filter(t => t.kind === 'crit').length > 2) return null; if (R.txt.length > 50) R.txt.shift(); const t = { x, y, s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09 }; R.txt.push(t); return t; }
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
 const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110 / Math.max(1, R.parts.length));
 function part(p) { if ((save.eco || R.fx >= 2) && p.k !== 'anim' && Math.random() < 0.6) return; if (p.k !== 'anim' && Math.random() > busy()) return; if (R.parts.length < 200) R.parts.push(p); }
@@ -1793,6 +1799,7 @@ function update(dt) {
     if (q.dead && !q.settled && q.tgt && q.tgt !== R.boss) { q.settled = true; q.tgt.pend = Math.max(0, (q.tgt.pend || 0) - q.dmg); }
   }
   for (const c of R.corpses) c.t += dt; R.corpses = R.corpses.filter(c => c.t < 0.28);
+  if (R.bossDie && (R.bossDie.t += dt) > 0.9) R.bossDie = null;
   for (const w of R.swish) w.life -= dt; R.swish = R.swish.filter(w => w.life > 0);
   for (const g of R.ghosts) g.life -= dt; R.ghosts = R.ghosts.filter(g => g.life > 0);
   { const L0 = R.heroes[0]; R.ghostT -= dt;   // afterimages while you steer the squad fast
@@ -1811,7 +1818,7 @@ function update(dt) {
     else if (p.k === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.pow(0.02, dt); p.vx *= k; p.vy *= k; }
     else if (p.k === 'float') { p.x += p.vx * dt; p.y += p.vy * dt; }
   }
-  for (const t of R.txt) { t.life -= dt; t.y -= (t.kind === 'money' ? 40 : 30) * U * dt; }
+  for (const t of R.txt) { t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= (t.kind === 'money' ? 40 : 30) * U * dt * (0.4 + 1.8 * k * k); }
   for (const m of R.coins) {
     m.t += dt;
     if (m.t < 0.4) { m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 600 * U * dt; }
@@ -1844,9 +1851,16 @@ function render() {
   for (const g of R.ghosts) { ctx.globalAlpha = g.life / 0.18 * 0.35; spr(g.n, g.x, g.y, HS, 0.5, 1, false, 0, '#fce2ca'); }
   for (const c of R.corpses) {   // white pop, then a rising fade
     const k = c.t / 0.28; ctx.globalAlpha = c.t < 0.06 ? 1 : 1 - k;
-    spr(c.n, c.x, c.y - k * 10 * P, c.sc, 0.5, 1, false, 0, c.t < 0.06 ? '#ffffff' : '#fce2ca');
+    spr(c.n, c.x, c.y - k * 10 * P, c.sc * (1 + 0.35 * Math.sqrt(k)), 0.5, 1, false, 0, c.t < 0.06 ? '#ffffff' : '#fce2ca');
   }
   ctx.globalAlpha = 1;
+  if (R.bossDie) {
+    const d = R.bossDie, k = d.t / 0.9, n = AN['b_' + d.key] || 1, name = `b_${d.key}_${Math.floor(d.anim * 7) % n}`;
+    const hold = k < 0.3, jx = hold || k < 0.55 ? Math.round(rand(-2, 2)) * P : 0, f = hold ? 0 : (k - 0.3) / 0.7;
+    ctx.globalAlpha = 1 - f * f;
+    spr(name, d.x + jx, d.y - f * 16 * P, 1 + 0.3 * f, 0.5, 1, false, 0, hold ? (Math.floor(d.t * 40) % 2 ? '#ffffff' : undefined) : '#fce2ca');
+    ctx.globalAlpha = 1;
+  }
   const list = [];
   for (const e of R.en) list.push({ y: e.y, k: 0, o: e });
   if (R.boss) list.push({ y: R.boss.y, k: 1, o: R.boss });
@@ -1868,7 +1882,8 @@ function render() {
       const fly = o.d.fly, n = Math.floor(o.anim * (o.stopped ? 4 : 8)) % 4;
       const name = `m_${o.type}_${o.dir}${n}`, lift = fly ? (5 + (Math.floor(t * 3 + o.id) % 2)) * P : 0;
       if (o.age < 0.2) ctx.globalAlpha = o.age / 0.2;
-      const es = o.sc || 1;
+      const es = o.sc || 1, sq = o.flash > 0 && !save.eco;
+      if (sq) { const q = o.flash / 0.08; ctx.save(); ctx.translate(o.x, o.y - lift); ctx.scale(1 + 0.14 * q, 1 - 0.12 * q); ctx.translate(-o.x, -(o.y - lift)); }
       if (o.treasure) outline(name, o.x, o.y - lift, Math.floor(t * 8) % 2 ? '#ffe18d' : '#f1c471', es);
       else if (o.elite) outline(name, o.x, o.y - lift, '#e0394c', es, 0.9);
       else if (o.vr) outline(name, o.x, o.y - lift, VAR[o.vr].rim, es, 0.9);
@@ -1876,6 +1891,7 @@ function render() {
       if (o.flash > 0) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff');
       else if ((o.wind > 0 || o.lw > 0) && Math.floor(t * 16) % 2) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#fce2ca');
       if (o.slow > 0) { ctx.globalAlpha = 0.5; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#b8dce5'); }
+      if (sq) ctx.restore();
       ctx.globalAlpha = 1;
       if (o.burn > 0) spr(`q_Fire_${Math.floor(t * 10 + o.id) % (AN.q_Fire || 1)}`, o.x + 3 * P, o.y - lift - 15 * P * es, 1, 0.5, 1);
       if (o.lw > 0) btext('!', o.x, o.y - lift - (16 * es + 10) * P + (Math.floor(t * 12) % 2) * P, 'r', 1.2);
@@ -1973,10 +1989,12 @@ function render() {
   for (const m of R.coins) spr(`coin_${Math.floor(m.t * 10 + m.ph) % 4}`, m.x, m.y, 1, 0.5, 0.5);
   for (const tx of R.txt) {
     ctx.globalAlpha = Math.min(1, tx.life * 4);
-    const age = tx.max - tx.life, big = tx.kind === 'crit';
+    const big = tx.kind === 'crit';
     if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
     else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
-    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : tx.kind === 'gem' || tx.kind === 'fen' ? 'w' : 'w', big ? (age < 0.08 ? 1.5 : 1) : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5);
+    // pop: born (or hit again) a size larger, snapping back in a few frames
+    const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 1 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
+    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.6 : 0.5) * pk));
   }
   ctx.globalAlpha = 1;
   if (R.combo >= 4 && R.comboT > 0) {
@@ -2305,17 +2323,25 @@ cards.forEach(c => {
 { const bxBtn = $('buyX'); const paintBX = () => { bxBtn.textContent = save.buyX === 'max' ? 'MAKS' : 'x' + (save.buyX || 1); bxBtn.classList.toggle('on', (save.buyX || 1) !== 1); };
   if (bxBtn) { paintBX(); bxBtn.onclick = () => { audioInit(); sfx('click'); save.buyX = save.buyX === 10 ? 'max' : save.buyX === 'max' ? 1 : 10; paintBX(); uiKey = ''; persist(); }; } }
 $('bossBtn').onclick = () => { audioInit(); if (save.bossReady && !R.boss) startBoss(); else if (!save.bossReady) toast(`Önce bölümün ${Math.max(1, SUBS - save.sub + 1)} aşamasını daha bitir`); };
-function banner(text, sub = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+// kind 'win': a reward moment (gold title, turning light rays behind it); default: plain announcement
+function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win'); void b.offsetWidth; if (kind === 'win') b.classList.add('win'); b.classList.add('show'); }
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
 // small news does not flicker over the fight
-const toastQ = []; let toastAt = 0, toastTm = 0;
-function toastShow(text) { const t = $('toast'); t.textContent = text; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); toastAt = performance.now(); }
-function toastNext() { toastTm = 0; if (!toastQ.length) return; toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
+const toastQ = []; let toastAt = 0, toastTm = 0, cardUntil = 0;   // notes wait while the boss name card is on screen
+function toastShow(text) {
+  const t = $('toast'); t.textContent = text; t.classList.remove('show');
+  // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
+  t.style.top = ''; const hud = document.querySelector('.top'), low = hud ? hud.getBoundingClientRect().bottom + 6 : 0;
+  if (low > t.offsetTop) t.style.top = low + 'px';
+  void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
+}
+const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now());
+function toastNext() { toastTm = 0; if (!toastQ.length) return; const w = toastWait(); if (w > 0) { toastTm = setTimeout(toastNext, w); return; } toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
 function toast(text) {
-  if (performance.now() - toastAt >= 1400 && !toastQ.length) { toastShow(text); return; }
-  if ($('toast').textContent === text || toastQ.includes(text)) return;
+  if (!toastWait() && !toastQ.length) { toastShow(text); return; }
+  if (($('toast').textContent === text && performance.now() - toastAt < 1400) || toastQ.includes(text)) return;
   toastQ.push(text); if (toastQ.length > 3) toastQ.shift();
-  if (!toastTm) toastTm = setTimeout(toastNext, Math.max(0, 1400 - (performance.now() - toastAt)));
+  if (!toastTm) toastTm = setTimeout(toastNext, toastWait());
 }
 
 // ---------------- panels (weapons, team, rebirth, offline)
@@ -2334,13 +2360,13 @@ $('pClose').onclick = () => closePanel();
 $('panel').addEventListener('pointerdown', e => { if (e.target.id === 'panel') closePanel(); });
 // new weapon: a short celebration so the upgrade is felt, not just read
 function evolveMoment(g) {
-  banner(`<img class="bimg" src="assets/ui/wi_${g.spr}.png" alt="">EVRİM!`, `${g.evo.name} · ${g.evo.desc}`);
+  banner(`<img class="bimg" src="assets/ui/wi_${g.spr}.png" alt="">EVRİM!`, `${g.evo.name} · ${g.evo.desc}`, 'win');
   sfx('skill', 0); setTimeout(() => sfx('win', 0), 300);
   R.flash = 0.45; R.stop = 0.2; R.shake = 6; R.cheerT = 2; R.specT = 1.2;
   for (const h of R.heroes) { vfx('ring', g.glow || 'gold', h.x, h.y - 8 * P, 1.5, 0.6); vfx('burst', g.glow || 'gold', h.x, h.y - 10 * P, 1, 0.45); fx('fx_aura', h.x, h.y, 1, 0.6, 1); }
 }
 function unlockMoment(g) {
-  banner(`<img class="bimg" src="assets/ui/wi_${g.spr}.png" alt="">YENİ SİLAH`, g.name + ' · ' + g.tags.join(' · '));
+  banner(`<img class="bimg" src="assets/ui/wi_${g.spr}.png" alt="">YENİ SİLAH`, g.name + ' · ' + g.tags.join(' · '), 'win');
   sfx('bonus', 0); setTimeout(() => sfx('skill', 0), 250);
   R.flash = 0.3; R.stop = 0.1;
   for (const h of R.heroes) { fx('fx_circlew', h.x, h.y - 8 * P, 1, 0.4); fx('fx_aura', h.x, h.y, 1, 0.5, 1); h.atk = 0.4; h.dir = 'd'; }
@@ -2489,7 +2515,7 @@ const PANELS = {
       const rg = rebirthGems(gain); save.gems += rg; runHooks('rebirth', gain);
       save.rp += gain; save.rebirths++; save.stage = 1; save.sub = 1; save.kills = 0; save.bossReady = false; save.money = 0; save.lv = { power: 0, speed: 0, money: 0 };
       R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; $('bossHud').classList.add('hidden'); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
-      persist(); R.bioEdge = -1e9; R.oldBio = null; chunks.clear(); startAdvance(150 * U, 110 * U); musicUpdate(); closePanel(); banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)} · +${rg} elmas${souls ? ` · +${souls} ruh` : ''}`); sfx('win', 0); uiKey = '';
+      persist(); R.bioEdge = -1e9; R.oldBio = null; chunks.clear(); startAdvance(150 * U, 110 * U); musicUpdate(); closePanel(); banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)} · +${rg} elmas${souls ? ` · +${souls} ruh` : ''}`, 'win'); sfx('win', 0); uiKey = '';
     };
     body.appendChild(btn);
   }),
