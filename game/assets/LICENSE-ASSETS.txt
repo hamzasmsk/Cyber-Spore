@@ -5,5 +5,10 @@ Font: Pixelify Sans by Stefie Justprince, SIL Open Font License 1.1 (via @fontso
 Music: Juhani Junkala / SubspaceAudio (https://opengameart.org/users/subspaceaudio), Creative Commons Zero (CC0):
   "Chiptune Adventures" Stage 1 + Stage 2, "Super Action Chiptunes" Stage 7, "Retro Game Music Pack" Level 2,
   "Heavy Metal Chiptunes" Stage F (faster), "Epic Boss Battle".
-Combat sound effects (throws, hits, kills, blasts): Juhani Junkala, "The Essential Retro Video Game Sound Effects Collection
-  [512 sounds]" (https://opengameart.org/content/512-sound-effects-8-bit-style), CC0 - see tools/build_sfx.py.
+Hit sounds: Juhani Junkala, "The Essential Retro Video Game Sound Effects Collection [512 sounds]"
+  (https://opengameart.org/content/512-sound-effects-8-bit-style), CC0 - see tools/build_sfx.py.
+Throws: "Swishes Sound Pack" by artisticdude (https://opengameart.org/content/swishes-sound-pack), CC0.
+Kills: "8 wet squish, slurp impacts" by qubodup (https://opengameart.org/content/8-wet-squish-slurp-impacts), CC0.
+Blasts: "SFX: The Ultimate 2017 16 bit Mini pack" by phoenix1291
+  (https://opengameart.org/content/sfx-the-ultimate-2017-16-bit-mini-pack), CC0. Chosen by ear on the Ses Tezgahi page,
+  prepared by tools/audio/apply_picks.py.

@@ -422,10 +422,12 @@ function audioInit() {
 }
 // name: [samples, volume, pitch jitter, minimum gap]
 const SFXMAP = {
-  shoot: [['throw'], 0.1, 0.12, 0.12], throw2: [['throw2'], 0.1, 0.1, 0.12], throw_fire: [['throw_fire'], 0.12, 0.08, 0.15], throw_magic: [['throw_magic'], 0.1, 0.1, 0.14],
-  hit: [['hit'], 0.13, 0.15, 0.07], hit2: [['hit2'], 0.12, 0.12, 0.07], hit3: [['hit3'], 0.12, 0.12, 0.07], hit_ice: [['hit_ice'], 0.14, 0.1, 0.09], hit_fire: [['hit_fire'], 0.14, 0.1, 0.12],
-  kill: [['kill'], 0.26, 0.1, 0.04], crit: [['hit'], 0.16, 0.06, 0.12], coin: [['coin'], 0.1, 0, 0.05], tick: [['tick'], 0.08, 0, 0.03], gem: [['gem'], 0.3, 0, 0.1],
-  buy: [['buy'], 0.22, 0, 0.05], no: [['no'], 0.2, 0, 0.25], boom: [['boom'], 0.24, 0.1, 0.14], boss: [['boss'], 0.45, 0, 0.5],
+  // combat levels and pitch spread are the ones approved on the Ses Tezgahi page (tools/audio/apply_picks.py prepares
+  // the samples the same way): throws 2 dB under the hits, every hit family at one loudness, a crit louder than a hit
+  shoot: [['throw'], 0.079, 0.05, 0.12], throw2: [['throw2'], 0.079, 0.05, 0.12], throw_fire: [['throw_fire'], 0.079, 0.05, 0.15], throw_magic: [['throw_magic'], 0.079, 0.05, 0.14],
+  hit: [['hit'], 0.13, 0.07, 0.07], hit2: [['hit2'], 0.13, 0.07, 0.07], hit3: [['hit3'], 0.13, 0.07, 0.07], hit_ice: [['hit_ice'], 0.13, 0.07, 0.09], hit_fire: [['hit_fire'], 0.13, 0.07, 0.12],
+  kill: [['kill'], 0.26, 0.04, 0.04], crit: [['hit'], 0.16, 0.05, 0.12], coin: [['coin'], 0.1, 0, 0.05], tick: [['tick'], 0.08, 0, 0.03], gem: [['gem'], 0.3, 0, 0.1],
+  buy: [['buy'], 0.22, 0, 0.05], no: [['no'], 0.2, 0, 0.25], boom: [['boom'], 0.24, 0.08, 0.14], boss: [['boss'], 0.45, 0, 0.5],
   win: [['win'], 0.42, 0, 0.5], fail: [['fail'], 0.34, 0, 0.5], hurt: [['hurt'], 0.2, 0.1, 0.15], voice: [['voice'], 0.16, 0.12, 0.4],
   lob: [['lob'], 0.12, 0.12, 0.15], click: [['click'], 0.26, 0.04, 0.05], magic: [['magic'], 0.26, 0.05, 0.1], gold: [['gold'], 0.28, 0, 0.2],
   bonus: [['bonus'], 0.32, 0, 0.2], accept: [['accept'], 0.3, 0, 0.1], open: [['open'], 0.22, 0, 0.08], close: [['close'], 0.18, 0, 0.08],
