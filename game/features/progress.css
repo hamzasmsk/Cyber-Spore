@@ -164,7 +164,8 @@
 #dailyBtn.ev-on:not(.m-lock)::before{content:"";position:absolute;left:-4px;top:-6px;width:27px;height:27px;background:url(../assets/ui/mon_LanternRed.png) center/contain no-repeat;image-rendering:pixelated;z-index:2;animation:blink3 1s steps(2) infinite;width:20px;height:20px}
 
 /* Aşamalı menüler */
-.sbtn.is-new::before{content:"YENİ";position:absolute;left:-3px;top:-6px;z-index:3;padding:0 3px 1px;font-size:9px;line-height:12px;color:var(--ink);background:var(--gold2);box-shadow:0 0 0 2px var(--ink);animation:blink3 1s steps(2) infinite}
+.sbtn.is-new::before{content:"YENİ";position:absolute;right:1px;top:1px;z-index:3;padding:0 2px;font-size:8px;line-height:10px;color:var(--ink);background:var(--gold2);box-shadow:0 0 0 1px var(--ink);animation:blink3 1s steps(2) infinite}
+.sbtn.is-new.notify::after,.sbtn.is-new .fa-dot{display:none}   /* one marker is enough: NEW already says "open me" */
 .sbtn.un-pop{animation:unPop .9s steps(6)}
 @keyframes unPop{0%{transform:scale(.4);filter:brightness(2)}30%{transform:scale(1.25)}60%{transform:scale(.95)}100%{transform:none;filter:none}}
 .un-card{position:absolute;left:50%;top:calc(150px + var(--safe-t));z-index:20;width:min(330px,88vw);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 8px 10px;
