@@ -249,6 +249,7 @@ const rebirthMul = () => 1 + save.rp * 0.3;
 // costs grow faster than power, and the gold card is linear — so progress is quick at first, then slows into
 // walls that weapons (gems) and rebirth break through. Rebirth pays off around stage 25-30.
 const SPEED_CAP = 10;
+const VIS_RATE = 4.5;   // most throws per second a ninja visibly makes (see the fire loop in update)
 const stat = { power: l => 6 * Math.pow(1.18, l), speed: l => Math.min(SPEED_CAP, 1.2 + 0.06 * l), money: l => 1 + 0.15 * l };
 const COST = { power: l => 8 * Math.pow(1.25, l), speed: l => 12 * Math.pow(1.28, l), money: l => 15 * Math.pow(1.2, l) };
 // buy amount (x1 / x10 / MAKS, the chip above the cards): how many levels one tap buys and what they cost together
@@ -423,7 +424,7 @@ function audioInit() {
 const SFXMAP = {
   shoot: [['throw'], 0.1, 0.12, 0.12], throw2: [['throw2'], 0.1, 0.1, 0.12], throw_fire: [['throw_fire'], 0.12, 0.08, 0.15], throw_magic: [['throw_magic'], 0.1, 0.1, 0.14],
   hit: [['hit'], 0.13, 0.15, 0.07], hit2: [['hit2'], 0.12, 0.12, 0.07], hit3: [['hit3'], 0.12, 0.12, 0.07], hit_ice: [['hit_ice'], 0.14, 0.1, 0.09], hit_fire: [['hit_fire'], 0.14, 0.1, 0.12],
-  kill: [['kill'], 0.26, 0.1, 0.04], coin: [['coin'], 0.1, 0, 0.05], tick: [['tick'], 0.08, 0, 0.03], gem: [['gem'], 0.3, 0, 0.1],
+  kill: [['kill'], 0.26, 0.1, 0.04], crit: [['hit'], 0.16, 0.06, 0.12], coin: [['coin'], 0.1, 0, 0.05], tick: [['tick'], 0.08, 0, 0.03], gem: [['gem'], 0.3, 0, 0.1],
   buy: [['buy'], 0.22, 0, 0.05], no: [['no'], 0.2, 0, 0.25], boom: [['boom'], 0.24, 0.1, 0.14], boss: [['boss'], 0.45, 0, 0.5],
   win: [['win'], 0.42, 0, 0.5], fail: [['fail'], 0.34, 0, 0.5], hurt: [['hurt'], 0.2, 0.1, 0.15], voice: [['voice'], 0.16, 0.12, 0.4],
   lob: [['lob'], 0.12, 0.12, 0.15], click: [['click'], 0.26, 0.04, 0.05], magic: [['magic'], 0.26, 0.05, 0.1], gold: [['gold'], 0.28, 0, 0.2],
@@ -432,11 +433,11 @@ const SFXMAP = {
 };
 const sndLast = {};
 const BUDGET = { shoot: ['shot', 5], throw2: ['shot', 5], throw_fire: ['shot', 5], throw_magic: ['shot', 5], lob: ['shot', 5],
-  hit: ['hit', 5], hit2: ['hit', 5], hit3: ['hit', 5], hit_ice: ['hit', 5], hit_fire: ['hit', 5], kill: ['kill', 5], coin: ['coin', 3], boom: ['boom', 3], magic: ['hit', 5] };
-const budgetQ = { shot: [], hit: [], kill: [], coin: [], boom: [] };
+  hit: ['hit', 5], hit2: ['hit', 5], hit3: ['hit', 5], hit_ice: ['hit', 5], hit_fire: ['hit', 5], crit: ['crit', 4], kill: ['kill', 5], coin: ['coin', 3], boom: ['boom', 3], magic: ['hit', 5] };
+const budgetQ = { shot: [], hit: [], crit: [], kill: [], coin: [], boom: [] };
 // hit / kill sound set, chosen in Ayarlar (Vuruş sesi): retro (the retro collection), classic (the pack's originals),
 // soft (a quiet low tap only) or off (no hit sounds, a soft tap on kills)
-const HITS = { hit: 1, hit2: 1, hit3: 1, hit_ice: 1, hit_fire: 1, kill: 1 };
+const HITS = { hit: 1, hit2: 1, hit3: 1, hit_ice: 1, hit_fire: 1, crit: 1, kill: 1 };
 function sfx(n, gap, x, semi) {
   if (!AC || save.sound === false) return;
   if (HITS[n] && save.hitSnd && save.hitSnd !== 'retro') {
@@ -447,7 +448,7 @@ function sfx(n, gap, x, semi) {
       const pan = x !== undefined ? clamp(x / W * 2 - 1, -1, 1) * 0.5 : 0;
       QD = 0; if (isKill) thump(170, 70, 0.08, mode === 'off' ? 0.035 : 0.05, pan); else thump(210, 110, 0.04, 0.03, pan); return;
     }
-    if (mode === 'classic') return sfxRaw(n, gap, x, semi, n + '_c');
+    if (mode === 'classic') return sfxRaw(n, gap, x, semi, SND[n + '_c'] ? n + '_c' : 'hit_c');
   }
   return sfxRaw(n, gap, x, semi);
 }
@@ -579,7 +580,7 @@ const SYN = {
   throw_magic: [() => {}, 0.5],
   throw_fire: [() => {}, 0.6],
   hit: [() => {}, 0.8], hit2: [() => {}, 0.8], hit3: [() => {}, 0.8],
-  hit_ice: [() => {}, 0.8], hit_fire: [() => {}, 0.8],
+  hit_ice: [() => {}, 0.8], hit_fire: [() => {}, 0.8], crit: [() => {}, 0.8],
   // a kill: the pack's sample with a soft low pop under it (no melody: in a horde it piled up into noise)
   kill: [(s, p) => { thump(150, 60, 0.06, 0.04, p); }, 0.5],
   coin: [() => {}, 0.6],
@@ -878,13 +879,15 @@ function bossTip(left) {
 function damage(target, dmg, crit, isBoss) {
   if (target.dead) return;
   if (isBoss) dmg *= modMul('boss');
-  target.hp -= dmg; target.flash = 0.08;
+  target.hp -= dmg;
+  if (!(target.flashCd > 0)) { target.flash = 0.05; target.flashCd = 0.16; }   // blink, not a white glow under constant fire
+  if (crit) target.sqT = 0.1;
   if (!isBoss && target.y > enemyBox().y0 + 50 * U) { const dx = target.x - R.sq.x, dy = target.y - R.sq.y, d = Math.hypot(dx, dy) || 1; target.kx = dx / d; target.ky = dy / d; target.knock = Math.max(target.knock || 0, (crit ? 7 : 2) * U); }
   const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
   // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
   const tx = !crit && target.dmgT && target.dmgT.life > target.dmgT.max - 0.35 && R.txt.includes(target.dmgT) ? target.dmgT : null;
   if (tx) { tx.v += dmg; tx.s = fmt(tx.v); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
-  else { const t = addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg'); if (t && !crit) { t.v = dmg; t.dx = t.x - target.x; target.dmgT = t; } }
+  else if (crit || isBoss || (R.hd || 0) < 14) { const t = addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg'); if (t && !crit) { t.v = dmg; t.dx = t.x - target.x; target.dmgT = t; } }   // a dense fight shows only crits and boss hits
   if (target.hp <= 0) { if (isBoss) bossWin(); else kill(target); }
 }
 function kill(e) {
@@ -921,7 +924,7 @@ function addMoney(v, x, y, n) {
   }
   sfx('coin');
 }
-function addText(x, y, s, kind) { if (kind === 'dmg' && R.txt.length > 14) return null; if (kind === 'crit' && R.txt.filter(t => t.kind === 'crit').length > 2) return null; if (R.txt.length > 50) R.txt.shift(); const t = { x, y, s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09 }; R.txt.push(t); return t; }
+function addText(x, y, s, kind) { if (kind === 'dmg' && R.txt.length > 10) return null; if (kind === 'crit' && R.txt.filter(t => t.kind === 'crit').length > 2) return null; if (R.txt.length > 50) R.txt.shift(); const t = { x, y, s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09 }; R.txt.push(t); return t; }
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
 const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110 / Math.max(1, R.parts.length));
 function part(p) { if ((save.eco || R.fx >= 2) && p.k !== 'anim' && Math.random() < 0.6) return; if (p.k !== 'anim' && Math.random() > busy()) return; if (R.parts.length < 200) R.parts.push(p); }
@@ -934,14 +937,20 @@ function bits(x, y, set, n) {
   for (let i = 0; i < n; i++) { const a = rand(-Math.PI * 0.9, -Math.PI * 0.1), s = rand(70, 200) * U; part({ k: 'bit', f: `${set}_${Math.floor(Math.random() * m)}`, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.45, 0.8), max: 0.8, flip: Math.random() < 0.5 }); }
 }
 function confetti(x, y, col, n) { bits(x, y, biome().bits, Math.min(8, n)); }
+// small blasts (weapon splash, the Bombacı perk) happen many times a second late in the game: they stay small and
+// light (a ring and a few embers, no smoke, a shake and a sound at most every few tenths of a second); only real
+// explosions (s >= 1: boss blows, specials) get the smoke, the light flash and the full shake
 function boom(x, y, s = 1) {
-  if (R.flashes && R.flashes.length < 12) R.flashes.push({ x, y, r: 70 * s, life: 0.25, max: 0.25 });   // light flash (features/visuals.js)
-  vfx('ring', 'fire', x, y, s, 0.35);
-  if (s < 1) { if (R.t - (R.boomT || 0) < 0.07 || R.parts.length > 170) { fx('fx_circle', x, y, s, 0.25); return; } R.boomT = R.t; }
-  fx('fx_circle', x, y, s, 0.32);
-  part({ k: 'anim', a: 'fx_smoke', x, y: y + 6 * P * s, s, life: 0.5, max: 0.5, ay: 1, alpha: 0.85 });
-  bits(x, y, 'q_Fire', 4);
-  R.shake = Math.max(R.shake, 4); sfx('boom');
+  const big = s >= 1;
+  if (!big && R.t - (R.boomT || 0) < 0.1) { fx('fx_circle', x, y, s * 0.8, 0.2); return; }
+  if (!big) R.boomT = R.t;
+  if (R.flashes && R.flashes.length < (big ? 12 : 4)) R.flashes.push({ x, y, r: 70 * s, life: 0.25, max: 0.25 });   // light flash (features/visuals.js)
+  vfx('ring', 'fire', x, y, s, big ? 0.35 : 0.25);
+  fx('fx_circle', x, y, s, big ? 0.32 : 0.22);
+  if (big || R.parts.length < 90) part({ k: 'anim', a: 'fx_smoke', x, y: y + 6 * P * s, s, life: big ? 0.5 : 0.3, max: big ? 0.5 : 0.3, ay: 1, alpha: big ? 0.85 : 0.35 });
+  bits(x, y, 'q_Fire', big ? 4 : 2);
+  if (big) { R.shake = Math.max(R.shake, 4); sfx('boom'); }
+  else if (R.t - (R.boomS || 0) > 0.3) { R.boomS = R.t; R.shake = Math.max(R.shake, 1.5); sfx('boom'); }
 }
 // ================================================================ projectile look (per weapon)
 // Every throw is drawn in layers: a tapered ribbon trail with the weapon's own colour ramp (head = hot core,
@@ -1017,11 +1026,15 @@ function drawRibbon(q, S, rp, lead, many) {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
 // impact: white flash + spark streaks thrown outward along the hit direction (+ ring for heavy weapons)
+// R.hd: recent hits (decays ~4x a second). The busier the field, the smaller each ordinary impact gets, so a late-game
+// stream of hits reads as many crisp sparks instead of a white haze; crits and heavy hits always keep their full burst.
 function impactFx(q, x, y, big) {
+  R.hd = (R.hd || 0) + 1;
   if (save.eco) return;
   const S = pstyle(q.g), budget = R.fx >= 2 ? 0.35 : R.fx >= 1 ? 0.6 : 1, lead = !q.from || q.from.i === 0 || q.special;
-  if (R.parts.length < 185) R.parts.push({ k: 'flash', x, y, r: (big ? 9 : 5) * P, col: S.ramp[1], life: 0.07, max: 0.07 });
-  const n = Math.round((S.sparks + (q.crit ? 4 : 0) + (big ? 4 : 0)) * budget * (lead ? 1 : 0.5));
+  const loud = big || q.crit, calm = loud ? 1 : clamp(1.4 - R.hd / 12, 0.25, 1);
+  if (R.parts.length < 185 && (loud || lead || calm > 0.6)) R.parts.push({ k: 'flash', x, y, r: (big ? 9 : q.crit ? 6 : 4) * P, col: S.ramp[1], life: 0.06, max: 0.06 });
+  const n = Math.round((S.sparks + (q.crit ? 4 : 0) + (big ? 4 : 0)) * budget * (lead ? 1 : 0.5) * calm);
   for (let i = 0; i < n && R.parts.length < 195; i++) {
     const a = q.a + Math.PI + rand(-1.2, 1.2) + (Math.random() < 0.35 ? Math.PI : 0), sp = rand(120, 320) * U * (big ? 1.3 : 1);
     R.parts.push({ k: 'streak', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: rand(3, 6) * P, ramp: S.ramp, life: rand(0.16, 0.3), max: 0.3, add: S.add });
@@ -1035,7 +1048,7 @@ function muzzleFx(q) {
   R.parts.push({ k: 'flash', x: q.x, y: q.y, r: 4 * P, col: S.ramp[1], life: 0.06, max: 0.06 });
   for (let i = 0; i < 2; i++) { const a = q.a + rand(-0.5, 0.5), sp = rand(80, 160) * U; R.parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: 3 * P, ramp: S.ramp, life: 0.12, max: 0.12, add: S.add }); }
 }
-function hitFx(q, t) {
+function hitFx(q, t, lethal) {
   const g = q.g, x = q.x, y = q.y;
   impactFx(q, x, y, t === R.boss || !!g.boom);
   switch (g.hit) {
@@ -1058,7 +1071,7 @@ function hitFx(q, t) {
   }
   if (q.crit) { fx('fx_cut', x + 4 * U, y - 4 * U, 1, 0.22); if (gate(0.06)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.22); }
   else if (evolved() && gate(0.12)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.2);
-  if (g.boom) boom(x, y, t === R.boss ? 1 : 0.5); else sfx(g.hsnd || 'hit', 0, x);
+  if (g.boom) boom(x, y, t === R.boss ? 1 : 0.5); else if (!lethal) sfx(q.crit ? 'crit' : g.hsnd || 'hit', 0, x);
   if (save.team >= 4 && t !== R.boss && Math.random() < 0.2 + 0.01 * (hlv(3) - 1)) {   // Bombacı perk: splash
     boom(x, y, 0.5);
     for (const e of R.en) if (e !== t && !e.dead && Math.hypot(e.x - x, e.y - 8 * P - y) < 60 * U) damage(e, q.dmg * 0.6, false, false);
@@ -1100,13 +1113,13 @@ function throwNow(h) {
   if (!t || t.dead || (t !== R.boss && !R.en.includes(t))) { t = nearestTarget(h); if (!t) return; }
   const g = GUNS[save.gun], o = handPos(h);
   h.ang = Math.atan2(aimY(t) - o.y, t.x - o.x); h.recoil = 0.09; h.empty = 0.16;
-  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * heroMul(h.i) * (h.i > 0 ? TUNE.teamShare : 1) * (crit ? 3 + modAdd('critDmg') : 1), dmg = total / base;
+  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * heroMul(h.i) * (h.i > 0 ? TUNE.teamShare : 1) * (crit ? 3 + modAdd('critDmg') : 1) * (h.over || 1), dmg = total / base;
   let tg = [t];
   if (ns > 1 && t !== R.boss) tg = tg.concat(R.en.filter(e => e !== t && !e.dead && e.y > enemyBox().y0 - 10 * U).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y)).slice(0, ns - 1));
   for (let k = 0; k < ns; k++) {
     const tk = tg[k % tg.length];
     let a = (k < tg.length ? Math.atan2(aimY(tk) - o.y, tk.x - o.x) : h.ang) + (ns > 1 ? (k - (ns - 1) / 2) * (g.spread || 0.14) : 0);
-    if (g.curve) a += (Math.random() < 0.5 ? -1 : 1) * g.curve * rand(0.6, 1);
+    if (g.curve) a += (h.i % 2 ? 1 : -1) * g.curve * 0.7;   // a steady arc per ninja (left / right), not a random swerve
     R.bul.push({ x: o.x, y: o.y, a, sp: g.sp * U, tgt: tk, dmg, crit, g, age: rand(0, 1), life: g.boomer ? 2.4 : 1.3, trail: [], tt: 0,
       hits: new Set(), pierce: (g.pierce || 0) + (evolved() && g.pierce ? 1 : 0) + modAdd('pierce'), bounce: (g.bounce || 0) + (evolved() && g.bounce ? 1 : 0) + modAdd('bounce'), sc: (g.sc || 1) * (evolved() && h.i === 0 && (g.sc || 1) >= 1 && (AF[`p_${g.spr}_0`] || [0, 0, 99])[2] <= 18 ? 1.5 : 1), home: true, from: h, dist: 0, back: false, wob: rand(0, 6), settled: false });
     if (tk !== R.boss) tk.pend = (tk.pend || 0) + dmg;
@@ -1123,9 +1136,12 @@ function onHit(q, c) {
   q.hits.add(c);
   const g = q.g, isB = c === R.boss;
   if (c === q.tgt && !q.settled) { q.settled = true; c.pend = Math.max(0, (c.pend || 0) - q.dmg); }
-  hitFx(q, c);
   let dmg = q.hits.size > 1 && !g.boomer ? q.dmg * 0.8 : q.dmg;
-  if (c.vr === 'shield' && !(g.pierce || q.pierce > 0 || g.boom || g.chain || q.special)) { dmg *= 0.3; if (gate(0.15)) { fx('fx_spark', q.x, q.y, 0.5, 0.15); sfx('hit_ice', 0, q.x); } }
+  const shielded = c.vr === 'shield' && !(g.pierce || q.pierce > 0 || g.boom || g.chain || q.special);
+  if (shielded) dmg *= 0.3;
+  // the blow that kills is heard as the kill only (a hit and a kill sound on the same frame doubled every death)
+  hitFx(q, c, !isB && c.hp - dmg * (isB ? modMul('boss') : 1) <= 0);
+  if (shielded && gate(0.15)) { fx('fx_spark', q.x, q.y, 0.5, 0.15); sfx('hit_ice', 0, q.x); }
   if (!isB) {
     if (g.push) c.knock = 16 * U;
     if (g.freeze) { c.slow = 2; fx('fx_ice', c.x, aimY(c), 0.5, 0.4); }
@@ -1686,7 +1702,7 @@ function update(dt) {
   let lunging = 0; for (const e of R.en) if (!e.dead && (e.lw > 0 || e.lunge > 0)) lunging++;
   for (const e of R.en) {
     if (e.dead) continue;
-    e.age += dt; e.anim += dt; if (e.flash > 0) e.flash -= dt;
+    e.age += dt; e.anim += dt; if (e.flash > 0) e.flash -= dt; if (e.flashCd > 0) e.flashCd -= dt; if (e.sqT > 0) e.sqT -= dt;
     if (e.treasure) {
       if (e.slow > 0) e.slow -= dt;
       e.x += e.vx * e.sp * (e.slow > 0 ? 0.45 : 1) * dt; e.spark -= dt;
@@ -1738,7 +1754,7 @@ function update(dt) {
   }
   const b = R.boss;
   if (b) {
-    b.anim += dt; if (b.flash > 0) b.flash -= dt;
+    b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt;
     if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40, -330, b.arrive) * U, 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); } }
     else {
       b.t -= dt;
@@ -1752,12 +1768,14 @@ function update(dt) {
     }
   }
   if (R.leavingBoss) { const lb = R.leavingBoss; lb.leaving += dt; lb.x += F.dir.x * 300 * U * dt; lb.y += F.dir.y * 300 * U * dt; if (lb.leaving > 2) R.leavingBoss = null; }
-  const rate = fireRate();
+  // throws you can follow: past VIS_RATE a ninja does not throw more often, each throw carries the extra rate as
+  // damage instead (same damage per second, a readable rhythm instead of a blur of blades); Fırtına lifts the cap
+  const rate = fireRate(), vis = Math.min(rate, R.ultT > 0 ? 9 : VIS_RATE);
   for (const h of R.heroes) {
     h.fireT -= dt; if (h.recoil > 0) h.recoil -= dt; if (h.empty > 0) h.empty -= dt;
     if (h.wind > 0) { h.wind -= dt; if (h.wind <= 0 && !ko) throwNow(h); }
     const tgt = ko ? null : nearestTarget(h);
-    if (tgt && h.fireT <= 0 && !(h.wind > 0)) { h.fireT = 1 / rate; fire(h, tgt); }
+    if (tgt && h.fireT <= 0 && !(h.wind > 0)) { h.fireT = 1 / vis; h.over = rate / vis; fire(h, tgt); }
   }
   for (const q of R.bul) {
     q.life -= dt; q.age += dt; q.tt -= dt;
@@ -1800,6 +1818,7 @@ function update(dt) {
   }
   for (const c of R.corpses) c.t += dt; R.corpses = R.corpses.filter(c => c.t < 0.28);
   if (R.bossDie && (R.bossDie.t += dt) > 0.9) R.bossDie = null;
+  if (R.hd) R.hd *= Math.exp(-dt * 4);
   for (const w of R.swish) w.life -= dt; R.swish = R.swish.filter(w => w.life > 0);
   for (const g of R.ghosts) g.life -= dt; R.ghosts = R.ghosts.filter(g => g.life > 0);
   { const L0 = R.heroes[0]; R.ghostT -= dt;   // afterimages while you steer the squad fast
@@ -1882,13 +1901,13 @@ function render() {
       const fly = o.d.fly, n = Math.floor(o.anim * (o.stopped ? 4 : 8)) % 4;
       const name = `m_${o.type}_${o.dir}${n}`, lift = fly ? (5 + (Math.floor(t * 3 + o.id) % 2)) * P : 0;
       if (o.age < 0.2) ctx.globalAlpha = o.age / 0.2;
-      const es = o.sc || 1, sq = o.flash > 0 && !save.eco;
-      if (sq) { const q = o.flash / 0.08; ctx.save(); ctx.translate(o.x, o.y - lift); ctx.scale(1 + 0.14 * q, 1 - 0.12 * q); ctx.translate(-o.x, -(o.y - lift)); }
+      const es = o.sc || 1, sq = o.sqT > 0 && !save.eco;
+      if (sq) { const q = o.sqT / 0.1; ctx.save(); ctx.translate(o.x, o.y - lift); ctx.scale(1 + 0.14 * q, 1 - 0.12 * q); ctx.translate(-o.x, -(o.y - lift)); }
       if (o.treasure) outline(name, o.x, o.y - lift, Math.floor(t * 8) % 2 ? '#ffe18d' : '#f1c471', es);
       else if (o.elite) outline(name, o.x, o.y - lift, '#e0394c', es, 0.9);
       else if (o.vr) outline(name, o.x, o.y - lift, VAR[o.vr].rim, es, 0.9);
       spr(name, o.x, o.y - lift, es);
-      if (o.flash > 0) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff');
+      if (o.flash > 0) { ctx.globalAlpha = 0.75; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = 1; }
       else if ((o.wind > 0 || o.lw > 0) && Math.floor(t * 16) % 2) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#fce2ca');
       if (o.slow > 0) { ctx.globalAlpha = 0.5; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#b8dce5'); }
       if (sq) ctx.restore();
@@ -1902,7 +1921,7 @@ function render() {
       if (o.p2 && !o.leaving) outline(name, o.x, by, Math.floor(t * 8) % 2 ? '#d3a2c0' : '#a5608b', 1, 1);
       else if (o.rage && !o.leaving) outline(name, o.x, by, Math.floor(t * 6) % 2 ? '#e0394c' : '#8f3e56', 1, 0.85);
       spr(name, o.x, by);
-      if (o.flash > 0) { ctx.globalAlpha *= 0.7; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#ffffff'); }
+      if (o.flash > 0) { ctx.globalAlpha *= 0.55; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#ffffff'); }
       else if (o.rage && Math.floor(t * 3) % 2) { ctx.globalAlpha = 0.22; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#e0394c'); }
       if (o.tele > 0 && Math.floor(t * 12) % 2) { ctx.globalAlpha = 0.45; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#e0394c'); }
       ctx.globalAlpha = 1;
@@ -1993,8 +2012,8 @@ function render() {
     if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
     else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
     // pop: born (or hit again) a size larger, snapping back in a few frames
-    const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 1 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
-    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.6 : 0.5) * pk));
+    const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
+    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
   }
   ctx.globalAlpha = 1;
   if (R.combo >= 4 && R.comboT > 0) {
