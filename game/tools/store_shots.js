@@ -6,13 +6,15 @@ const CAP = {
   tr: ['Ninja takımın sürüleri kendi biçer', 'Zayıf noktaya dokun, bossu devir', 'Her boss sonrası bir yetenek seç', '13 silah · Neo Ninja serisi', 'Efekt kaplamalarıyla görsel şölen', 'Doğuş yap, Ruh Ağacı\'nı büyüt', 'Kule: her katta yeni bir kural', 'Sen yokken de takımın kazanır'],
   en: ['Your ninja squad mows down hordes', 'Tap the weak spot, topple the boss', 'Pick a new skill after every boss', '13 weapons · the Neo Ninja line', 'Effect skins light up every throw', 'Rebirth and grow your Soul Tree', 'Tower: a new rule on every floor', 'Your squad earns while you\'re away'],
 };
-// green Bambu Vadisi (stage 1-10 look) with readable numbers; the best record keeps every menu open
-const BASE = { money: 4.2e9, gems: 4200, stage: 7, sub: 3, best: 40, lv: { power: 34, speed: 30, money: 40 }, gun: 9, wbest: 10, team: 5, rebirths: 4, rp: 40, tut: { power: true } };
+// green Bambu Vadisi (region 1: stages 1-5) with readable numbers; the best record keeps every menu open
+const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power: 34, speed: 30, money: 40 }, gun: 9, wbest: 10, team: 5, rebirths: 4, rp: 40, tut: { power: true } };
 (async () => {
   const b = await chromium.launch();
   for (const lang of ['tr', 'en']) {
     const dir = path.resolve(__dirname, `../store/screenshots/${lang}`); fs.mkdirSync(dir, { recursive: true });
     const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, locale: lang === 'tr' ? 'tr-TR' : 'en-US', isMobile: true, hasTouch: true });
+    // shots show the game itself: no ad badges or test purchase buttons (the ad-free build's look)
+    await ctx.route('**/monetize.config.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.resolve(__dirname, '../monetize.config.js'), 'utf8').replace("mode: 'auto'", "mode: 'free'").replace('devTools: true', 'devTools: false') }));
     const p = await ctx.newPage();
     await p.goto(URL); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
     await p.evaluate(s => { const d = new Date(); Object.assign(SS.save, JSON.parse(JSON.stringify(s))); SS.save.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; SS.save.wstar[9] = 3; SS.unlock.all(); SS.setupHeroes(); SS.fxskins.give('sakura', true); SS.fxskins.equip('sakura'); SS.save.mon.offers.ss_starter = { shown: 1 }; SS.save.mon.offers.ss_neo_pack = { shown: 1 }; SS.save.wsSeen = 1;
@@ -45,7 +47,8 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 7, sub: 3, best: 40, lv: { power
     // 7 tower
     await p.evaluate(() => SS.tower && SS.tower.open()); await p.waitForTimeout(400); await p.evaluate(() => { document.getElementById('pBody').scrollTop = 0; }); await p.waitForTimeout(100); await shot(6); await clean();
     // 8 offline reward
-    await p.evaluate(() => { SS.save.t = Date.now() - 4 * 3600e3; SS.save.rate = SS.save.rate || 1e12; SS.offlineReward(); }); await p.waitForTimeout(700); await shot(7);
+    // (tMax is the newest time the game has seen: both go back 4 hours, or no time counts as away)
+    await p.evaluate(() => { SS.save.t = SS.save.tMax = Date.now() - 4 * 3600e3; SS.R.offOpen = false; SS.save.rate = SS.save.rate || 1e12; SS.offlineReward(); }); await p.waitForTimeout(700); await shot(7);
     await ctx.close();
   }
   await b.close(); console.log('screenshots done');
