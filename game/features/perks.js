@@ -130,7 +130,7 @@
   }
   function show(cards, rerolled) {
     close(true);
-    SS.R.paused = true;
+    SS.R.slowmo = true;   // slow motion, not a freeze: the squad keeps walking while you choose
     ov = SS.el(`<div class="pk-ov"><div class="pk-box"><div class="pk-title">YETENEK SEÇ<small>${(SS.save.best || 1) >= 8 ? 'Bu Doğuşun sonuna kadar geçerli' : 'Bu tur boyunca geçerli'} · ${total()} kart</small></div><div class="pk-row"></div>
       <div class="pk-foot"><button class="btn grey pk-rr ${rerolled || save.gems < REROLL_GEMS ? 'off' : ''}"><img src="assets/ui/gem.png" alt="">${REROLL_GEMS} · Yenile</button></div><div class="pk-t"><i></i></div></div></div>`);
     const row = ov.querySelector('.pk-row');
@@ -168,9 +168,10 @@
   function close(silent) {
     clearInterval(timer);
     if (ov) { ov.remove(); ov = null; }
-    if (!silent) SS.R.paused = false;
+    if (!silent) SS.R.slowmo = false;
   }
   SS.HOOKS.bossWin.push(() => setTimeout(offer, 1500));
+  setInterval(() => { if (SS.R.slowmo && !ov) SS.R.slowmo = false; }, 1000);   // never left in slow motion if the cards vanish another way
 
   // list for the rebirth panel / anywhere else
   function list() { return PERKS.filter(p => n(p.id)).map(p => ({ ...p, n: n(p.id) })); }

@@ -396,8 +396,10 @@ function applyVol() {
   musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music * 0.85, now, 0.05);   // the tracks are mastered loud: leave room for the effects
 }
 // every track is started once (silent) inside a tap, so the browser allows it to play later without one
+// (the app itself turns the gesture rule off, so there only the zone's song loads; the boss theme is not used)
 function unlockTracks() {
-  for (const k of Object.keys(MUSIC)) { const a = track(k); if (a.unlocked) continue;
+  const cap = window.Capacitor, native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  for (const k of Object.keys(MUSIC)) { if (k === 'boss' || (native && k !== musicKey)) continue; const a = track(k); if (a.unlocked) continue;
     if (k !== musicKey) { a.play().then(() => { a.unlocked = true; if (k !== musicKey || a.fade <= 0) a.pause(); }, () => {}); }
     else a.unlocked = true; }
   for (const k in tracks) tracks[k].blocked = false;
@@ -614,12 +616,12 @@ const SYN = {
   open: [() => { pluck(pf(0), 0.05, 0.12); pluck(pf(7), 0.05, 0.18, 0, 0.05); }, 0],
   close: [() => { pluck(pf(7), 0.045, 0.1); pluck(pf(0), 0.045, 0.16, 0, 0.05); }, 0],
   accept: [() => { pluck(pf(4), 0.06, 0.2); pluck(pf(9), 0.06, 0.3, 0, 0.06); }, 0],
-  bonus: [() => { arp([5, 7, 9, 10], 0.05, 0.06); duck(0.6, 0.6); }, 0],
+  bonus: [() => { arp([5, 7, 9, 10], 0.05, 0.06); duck(0.8, 0.5); }, 0],
   stage: [() => { bell(pf(0), 0.04, 0.6); bell(pf(7), 0.035, 0.7, 0, 0.09); }, 0],
   treasure: [() => { arp([5, 6, 7, 8, 9, 10, 12], 0.04, 0.045, bell, 0.5); }, 0.5],
-  win: [() => { duck(0.35, 1.6); thump(110, 45, 0.35, 0.12); [0, 4, 7, 12].forEach((st, i) => bell(pf(st), 0.07, 1.4, (i - 1.5) * 0.2, i * 0.09)); pluck(pf(-12), 0.08, 1.2, 0, 0.36); pluck(pf(-5), 0.06, 1.2, 0, 0.36); }, 0],
-  fail: [() => { duck(0.5, 1.2); [7, 3, 0].forEach((st, i) => pluck(pf(st - 12), 0.07, 0.5, 0, i * 0.16)); thump(90, 40, 0.4, 0.07, 0, 0.32); }, 0],
-  boss: [() => { duck(0.4, 1.4); thump(85, 38, 0.6, 0.16); thump(85, 38, 0.6, 0.12, 0, 0.32); bell(110, 0.06, 2.2, 0, 0, 1.4); horn(73.4, 1.1, 0.05, 0.1); }, 0.5],
+  win: [() => { duck(0.75, 0.8); thump(110, 45, 0.35, 0.12); [0, 4, 7, 12].forEach((st, i) => bell(pf(st), 0.07, 1.4, (i - 1.5) * 0.2, i * 0.09)); pluck(pf(-12), 0.08, 1.2, 0, 0.36); pluck(pf(-5), 0.06, 1.2, 0, 0.36); }, 0],
+  fail: [() => { duck(0.75, 0.8); [7, 3, 0].forEach((st, i) => pluck(pf(st - 12), 0.07, 0.5, 0, i * 0.16)); thump(90, 40, 0.4, 0.07, 0, 0.32); }, 0],
+  boss: [() => { duck(0.8, 0.7); thump(85, 38, 0.6, 0.16); thump(85, 38, 0.6, 0.12, 0, 0.32); bell(110, 0.06, 2.2, 0, 0, 1.4); horn(73.4, 1.1, 0.05, 0.1); }, 0.5],
   elite: [() => { horn(146.8, 0.45, 0.04); }, 0.4],
   skill: [() => { arp([7, 9, 12, 14], 0.035, 0.05, bell, 0.6); whoosh(600, 3000, 0.4, 0.05); }, 0.5],
   magic: [(s, p) => { bell(pf(penta(8 + Math.floor(Math.random() * 6)) + s * 0), 0.025, 0.4, p); }, 0.6],
@@ -644,11 +646,12 @@ const AMB = { forest: [520, 0.022], grass: [620, 0.02], sand: [300, 0.026], snow
 const tracks = {};
 let musicKey = null, muffled = null;
 function musicUpdate() {
-  const want = (save.music !== false && AC && !document.hidden) ? (R.boss ? 'boss' : biome().ground) : null;   // bosses bring their own track
+  // the zone's song plays straight through boss fights: cutting to a boss theme read as the music stopping
+  const want = (save.music !== false && AC && !document.hidden) ? biome().ground : null;
   if (want !== musicKey) {
     musicKey = want;
     if (want && MUSIC[want]) { const r = MUSIC[want].root; KEY = 523.25 * Math.pow(2, r / 12); }
-    if (want) { track(want); track('boss'); }   // the boss theme is loaded ahead, so the cut into it is instant
+    if (want) track(want);
   }
 }
 function track(k) {
@@ -669,7 +672,7 @@ function musicTick(dt) {
     if (target === 0 && a.fade <= 0.001 && !a.paused) a.pause();
   }
   const muff = panelOpen() || (R.sq && R.sq.ko > 0);
-  if (muff !== muffled) { muffled = muff; musFilter.frequency.setTargetAtTime(muff ? 650 : 16000, AC.currentTime, 0.25); }
+  if (muff !== muffled) { muffled = muff; musFilter.frequency.setTargetAtTime(muff ? 2200 : 16000, AC.currentTime, 0.25); }
   const am = AMB[biome().ground] || AMB.forest, sw = 0.6 + 0.4 * Math.sin(R.t * 0.21) * Math.sin(R.t * 0.13 + 1);
   ambFilter.frequency.setTargetAtTime(am[0] * (0.85 + 0.3 * sw), AC.currentTime, 0.5);
   ambGain.gain.setTargetAtTime(save.eco ? 0 : am[1] * sw, AC.currentTime, 0.5);
@@ -1089,8 +1092,11 @@ function hitFx(q, t, lethal) {
     default: fx('fx_spark', x, y);
   }
   if (g.bits) bits(x, y, g.bits, 2);
-  if (q.crit && R.t - (R.critT || 0) > 0.22) {   // impact feel: a 30 ms hit-stop and a one-pixel camera kick along the throw
-    R.critT = R.t; R.stop = Math.max(R.stop, t === R.boss ? 0.05 : 0.03);
+  // impact feel: a one-pixel camera kick along the throw; a short hit-stop only on a boss crit, at most every 0.7 s
+  // (on every crit the game froze about once a second late in the game and felt like it stuttered)
+  if (q.crit && R.t - (R.critT || 0) > 0.22) {
+    R.critT = R.t;
+    if (t === R.boss && R.t - (R.critStopT || 0) > 0.7) { R.critStopT = R.t; R.stop = Math.max(R.stop, 0.04); }
     R.kickX = Math.cos(q.a) * P * (t === R.boss ? 2 : 1); R.kickY = Math.sin(q.a) * P * (t === R.boss ? 2 : 1);
   }
   if (q.crit) { fx('fx_cut', x + 4 * U, y - 4 * U, 1, 0.22); if (gate(0.06)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.22); }
@@ -2644,6 +2650,7 @@ function frame(now) {
   let dt = Math.min(1 / 20, (now - last) / 1000); last = now;
   if (R.stop > 0) { R.stop -= dt; dt *= 0.12; }
   if (R.paused) dt = 0;
+  else if (R.slowmo) dt *= 0.3;   // a choice on screen (the card pick after a boss): the world slows instead of freezing
   if (dt > 0) { const n = Math.max(1, Math.round(R.timeScale || 1)); for (let k = 0; k < n; k++) update(dt); }   // timeScale: test panel fast-forward
   if (!R.psave) { render(); updateUI(dt); }   // power-save screen (features/powersave.js): the fight goes on, nothing is drawn
   const pop = R.walletPop > 0; if (pop !== popOn) { popOn = pop; $('money').parentNode.classList.toggle('pop', pop); }
