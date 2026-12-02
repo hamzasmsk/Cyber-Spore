@@ -24,7 +24,7 @@
   // a blinking pixel reticle: four corner brackets around a dot, shrinking as time runs out
   SS.HOOKS.render.push(() => {
     if (!spot || !R.boss) return;
-    const P = SS.P, x = SS.snap(R.boss.x + spot.ox), y = SS.snap(R.boss.y - (R.boss.z || 0) + spot.oy);
+    const P = SS.P, po = R.boss.pose || {}, x = SS.snap(R.boss.x + (po.dx || 0) + spot.ox), y = SS.snap(R.boss.y - (R.boss.z || 0) + (po.dy || 0) + spot.oy);   // follows the dance
     const k = spot.life / spot.max, r = Math.round(7 + 5 * k) * P, on = Math.floor(R.t * 10) % 2;
     const col = on ? '#e0394c' : '#ffe18d', L = 4 * P;
     const bar = (bx, by, w, h) => { SS.prect(bx - P, by - P, w + 2 * P, h + 2 * P, SS.INK); };
@@ -38,7 +38,7 @@
     SS.prect(x - 2 * P, y - 2 * P, 4 * P, 4 * P, SS.INK); SS.prect(x - P, y - P, 2 * P, 2 * P, col);
   });
   function hit() {
-    const b = R.boss, x = b.x + spot.ox, y = b.y - (b.z || 0) + spot.oy;
+    const b = R.boss, po = b.pose || {}, x = b.x + (po.dx || 0) + spot.ox, y = b.y - (b.z || 0) + (po.dy || 0) + spot.oy;
     spot = null; streak++; wait = 2.6 + Math.random() * 1.6;
     const dmg = Math.max(b.maxHp * 0.05 * (1 + 0.1 * Math.min(5, streak - 1)), SS.dmgPerShot() * 8);
     SS.damage(b, dmg, true, true);
@@ -51,7 +51,7 @@
   }
   document.getElementById('c').addEventListener('pointerdown', e => {
     if (!spot || !ok()) return;
-    const b = R.boss, x = b.x + spot.ox, y = b.y - (b.z || 0) + spot.oy;
+    const b = R.boss, po = b.pose || {}, x = b.x + (po.dx || 0) + spot.ox, y = b.y - (b.z || 0) + (po.dy || 0) + spot.oy;
     if (Math.hypot(e.clientX - (SS.colBox ? SS.colBox().x : 0) - x, e.clientY - y) > 34 * SS.U) return;
     e.stopImmediatePropagation(); e.preventDefault(); hit();
   }, true);

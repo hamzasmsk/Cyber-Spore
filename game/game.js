@@ -691,7 +691,7 @@ function musicTick(dt) {
 // ================================================================ runtime state
 const R = { fx: 0, en: [], bul: [], eb: [], parts: [], txt: [], coins: [], boss: null, t: 0, shake: 0, flash: 0, hurt: 0, earned: 0, earnT: 0, retryT: 0,
   heroes: [], amb: [], nextId: 1, walletPop: 0, leavingBoss: null, lobGap: 0, sq: null, joy: null,
-  cam: 0, phase: 'advance', advLeft: 120, advSpd: 160, waveT: 0, toSpawn: 0, spawnT: 0, bioEdge: -1e9, oldBio: null, manual: false, ctrlT: 0, hintT: 0, ult: 0, ultT: 0, ultFull: 0, combo: 0, comboT: 0, coinN: 0, coinT: 0, buyN: 0, buyT: 0, bossFails: 0, stepF: 0, stop: 0, bolts: [], decals: [], specs: [], specT: 3, cheerT: 0, corpses: [], swish: [], ghosts: [], ghostT: 0 };
+  cam: 0, phase: 'advance', advLeft: 120, advSpd: 160, waveT: 0, toSpawn: 0, spawnT: 0, bioEdge: -1e9, oldBio: null, manual: false, ctrlT: 0, hintT: 0, ult: 0, ultT: 0, ultFull: 0, combo: 0, comboT: 0, coinN: 0, coinT: 0, buyN: 0, buyT: 0, bossFails: 0, stepF: 0, stop: 0, bolts: [], decals: [], specs: [], specT: 3, cheerT: 0, corpses: [], swish: [], ghosts: [], ghostT: 0, emos: [] };
 MODS.rate.push(() => onField(1) ? 1.1 + 0.01 * (hlv(1) - 1) : 1);
 MODS.money.push(() => onField(2) ? 1.2 + 0.02 * (hlv(2) - 1) : 1);
 MODS.hp.push(() => 1 + 0.04 * (hlv(0) - 1));
@@ -860,7 +860,7 @@ function endSpecial(b, won) {
   R.boss = null; R.eb.length = 0; $('bossHud').classList.add('hidden'); toastQ.length = 0;
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   if (won) { bossDie(b); for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110); R.stop = 0.15; R.cheerT = 2; sfx('win', 0); }
-  else { b.dash = b.leap = null; b.z = 0; b.leaving = 0.01; R.leavingBoss = b; sfx('fail', 0); }
+  else { b.dash = b.leap = null; b.z = 0; b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.leavingBoss = b; sfx('fail', 0); }
   R.phase = 'wait'; uiKey = '';
   try { b.ex.done(won, b); } catch (e) { console.error(e); }
   setTimeout(() => { if (!R.boss) startAdvance(160 * U, 110 * U); }, won ? 1100 : 600);
@@ -869,6 +869,87 @@ const bossH = b => frameH(`b_${b.key}_0`);
 // the beaten boss does not just vanish: it blinks white and shudders through the hit-stop, then swells, bleaches
 // and fades upward while the explosions go off (drawn by render, timed in game seconds)
 function bossDie(b) { if (b) R.bossDie = { key: b.key, x: b.x, y: b.y - (b.z || 0), anim: b.anim || 0, t: 0 }; }
+
+// ================================================================ boss acting
+// Over the pack's frames every boss acts: it grooves to the zone's song all fight, breaks into its own dance every few
+// attacks (a free hit window, with music notes), roars after landing, crouches before an attack and springs out of it,
+// wobbles like jelly when hit hard, puffs up in rage, spins into phase two, sweats when nearly beaten, and when it wins
+// it dances a victory dance before it leaves. Each boss has its own dance (DANCE); the pose is a transform around its
+// feet, worked out per frame from the beat (beatNow) and the boss's state.
+const DANCE = { GiantSlime2: 'jelly', GiantFrog: 'hop', GiantBamboo: 'sway', GiantRacoon: 'stomp', DemonCyclop: 'spin',
+  GiantRacoonGold: 'strut', GiantSpirit: 'float', TenguBlue: 'glide', GiantFlam: 'flame', TenguRed: 'headbang' };
+function beatNow() {
+  const c = beatClock(); let spb = c.spb; if (c.bpm > 125) spb *= 2;   // fast songs: one dance step every other beat
+  const t = AC && AC.state === 'running' ? c.t : R.t, x = t / spb, n = Math.floor(x);
+  return { n, p: x - n, spb };
+}
+function dancePose(style, p, n, A) {
+  const s = Math.sin, PI = Math.PI, bump = Math.abs(s(PI * p)), land = Math.max(0, 1 - p * 5), o = { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 };
+  switch (style) {
+    case 'jelly': o.dy = -5 * P * A * bump; o.sx = 1 + 0.13 * A * Math.cos(2 * PI * p); o.sy = 1 - 0.13 * A * Math.cos(2 * PI * p); break;
+    case 'hop': o.dy = -11 * P * A * bump; o.sx = 1 + 0.16 * A * land - 0.05 * A * bump; o.sy = 1 - 0.16 * A * land + 0.08 * A * bump; break;
+    case 'sway': { const w = s(PI * (n + p)); o.rot = 0.11 * A * w; o.dx = 5 * P * A * w; o.dy = -2 * P * A * bump; break; }
+    case 'stomp': { const side = n % 2 ? 1 : -1; o.rot = 0.08 * A * side * (1 - p); o.dy = -5 * P * A * s(PI * Math.min(1, p * 1.4)); o.sx = 1 + 0.14 * A * land; o.sy = 1 - 0.12 * A * land; break; }
+    case 'spin': o.dy = -6 * P * A * bump; if (A >= 0.9 ? n % 2 === 1 : false) o.sx = Math.cos(2 * PI * p); else { o.sx = 1 + 0.08 * A * land; o.sy = 1 - 0.08 * A * land; } break;
+    case 'strut': { const w = s(PI * (n + p)); o.rot = 0.09 * A * w; o.dx = 6 * P * A * w; o.dy = -3 * P * A * bump; if (n % 4 >= 2 && A >= 0.9) o.sx = -1; break; }
+    case 'float': { const w = s(PI * (n + p) / 2); o.dy = -7 * P * A * (0.5 + 0.5 * w); o.rot = 0.06 * A * s(PI * (n + p)); o.sx = o.sy = 1 + 0.04 * A * w; break; }
+    case 'glide': { const w = s(PI * (n + p) / 2), v = Math.cos(PI * (n + p) / 2); o.dx = 12 * P * A * w; o.dy = -2 * P * A * bump; if (A >= 0.9) o.sx = v > 0 ? -1 : 1; break; }   // moonwalk: faces away from the slide
+    case 'flame': { const f = Math.abs(s(2 * PI * p)); o.sy = 1 + 0.16 * A * f; o.sx = 1 - 0.08 * A * f; o.rot = 0.05 * A * s(PI * (n + p)); o.dy = -2 * P * A * bump; break; }
+    case 'headbang': { const k = (1 - p) * (1 - p); o.rot = 0.16 * A * k; o.dy = 4 * P * A * k; o.sx = 1 + 0.1 * A * k; o.sy = 1 - 0.08 * A * k; break; }
+  }
+  return o;
+}
+const dancing = b => b.act && ((b.act.k === 'intro' && b.act.t > 0.5) || b.act.k === 'break' || b.act.k === 'party');
+function bossPose(b) {
+  const bt = beatNow(), act = b.act;
+  let A = 0.22;   // a light groove all fight long
+  if (b.arrive < 1) A = 0.5;   // marching in
+  if (dancing(b)) A = act.k === 'party' ? 1.5 : act.k === 'break' ? 1.35 : 1.15;   // the real dance: big moves
+  if (b.tele > 0 || b.dash || b.leap || save.eco) A = save.eco ? 0 : A * 0.2;
+  const o = dancePose(DANCE[b.key] || 'jelly', bt.p, bt.n, A);
+  if (act && act.k === 'intro' && act.t < 0.5) { const k = Math.sin(Math.PI * act.t / 0.5); o.sx *= 1 + 0.16 * k; o.sy *= 1 + 0.2 * k; o.dx += rand(-1.5, 1.5) * P * k; }   // the roar
+  if (act && act.k === 'angry') { const k = 1 - act.t / act.dur; o.sx *= 1 + 0.12 * k; o.sy *= 1 + 0.12 * k; o.dx += rand(-2, 2) * P * k; }   // rage: swell and tremble
+  if (act && act.k === 'turn') { const k = act.t / act.dur; o.sx *= Math.cos(6 * Math.PI * k); o.dy -= 12 * P * Math.sin(Math.PI * k); }   // phase two: three turns in the air
+  if (b.tele > 0 && b.teleMax) { const k = 1 - b.tele / b.teleMax; o.sx *= 1 + 0.1 * k; o.sy *= 1 - 0.12 * k; o.dx += rand(-0.6, 0.6) * P * k; }   // wind-up: crouch
+  if (b.rel > 0) { const k = b.rel / 0.25; o.sx *= 1 - 0.08 * k; o.sy *= 1 + 0.16 * k; }   // ...and spring out
+  if (b.dash) { const k = b.dash.t < 0.55 ? 1 : 0.4; o.sx *= 1 - 0.08 * k; o.sy *= 1 + 0.12 * k; }   // stretched in the rush
+  if (b.land > 0) { const k = b.land / 0.3; o.sx *= 1 + 0.2 * k; o.sy *= 1 - 0.18 * k; }   // landing from a leap
+  if (b.wob > 0) { const w = Math.sin(R.t * 42) * b.wob; o.sx *= 1 + 0.08 * w; o.sy *= 1 - 0.08 * w; }   // jelly ripple after a hard hit
+  if (b.hp < b.maxHp * 0.2 && !b.leaving && !b.party) o.dx += Math.sin(R.t * 60) * P * 0.5;   // nearly beaten: nervous
+  return o;
+}
+// per-frame acting timers, the beat-driven notes and the sweat drops
+function bossActs(b, dt) {
+  if (b.act) { b.act.t += dt; if (b.act.t >= b.act.dur) b.act = null; }
+  if (b.wob > 0) b.wob = Math.max(0, b.wob - dt * 2.2);
+  if (b.rel > 0) b.rel -= dt; if (b.land > 0) b.land -= dt;
+  const bt = beatNow();
+  if (bt.n !== b.beat) {
+    b.beat = bt.n;
+    if (dancing(b)) { emote(b, b.act.k === 'party' && bt.n % 2 ? 'heart' : 'note'); if (DANCE[b.key] === 'stomp' && R.boss === b) { R.shake = Math.max(R.shake, 2); puff(b.x + rand(-20, 20) * U, b.y, 1); } }
+  }
+  if (b.hp < b.maxHp * 0.25 && !b.party && !b.leaving) { b.sweatT = (b.sweatT || 0) - dt; if (b.sweatT <= 0) { b.sweatT = 1.3; emote(b, 'sweat'); } }
+}
+function emote(b, k) {
+  if (!R.emos || R.emos.length > 24 || save.eco) return;
+  const top = b.y - (b.z || 0) - bossH(b) * 0.9;
+  R.emos.push({ k, x: b.x + rand(-22, 22) * U, y: top + rand(-6, 6) * U, vx: rand(-16, 16) * U, vy: (k === 'anger' ? -8 : k === 'sweat' ? 18 : rand(-58, -38)) * U, life: k === 'anger' ? 1.1 : 1.2, max: k === 'anger' ? 1.1 : 1.2 });
+}
+// little pixel icons drawn with an ink rim: music note, anger mark, sweat drop, star (the heart comes from the pack)
+const EMO = {
+  note: ['...yy', '...yy', '...y.', '...y.', '.yyy.', 'yyyy.', '.yy..'],
+  anger: ['rr.rr', 'r...r', '.....', 'r...r', 'rr.rr'],
+  sweat: ['..b..', '.bbb.', 'bbwbb', 'bbbbb', '.bbb.'],
+  star: ['..y..', '.yyy.', 'yyyyy', '.yyy.', '.y.y.'],
+};
+const EMOC = { y: '#ffe18d', r: '#e0394c', b: '#8feff1', w: '#ffffff' };
+function drawEmo(k, x, y) {
+  if (k === 'heart') { spr('heart', x, y, 1, 0.5, 0.5); return; }
+  const m = EMO[k]; if (!m) return;
+  const q = P, w = m[0].length * q, h = m.length * q, x0 = snap(x - w / 2), y0 = snap(y - h / 2);
+  for (let j = 0; j < m.length; j++) for (let i = 0; i < m[j].length; i++) if (m[j][i] !== '.') prect(x0 + (i - 1) * q, y0 + (j - 1) * q, 3 * q, 3 * q, INK);
+  for (let j = 0; j < m.length; j++) for (let i = 0; i < m[j].length; i++) { const c = m[j][i]; if (c !== '.') prect(x0 + i * q, y0 + j * q, q, q, EMOC[c]); }
+}
 function bossWin() {
   if (R.boss && R.boss.ex) return endSpecial(R.boss, true);
   const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0;   // tips queued during the fight are stale now
@@ -916,7 +997,7 @@ function bossFail() {
   if (b.ex) return endSpecial(b, false);
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   b.dash = b.leap = null; b.z = 0;
-  b.leaving = 0.01; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0;
+  b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0;
   $('bossHud').classList.add('hidden');
   const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
   banner('BOSS KAÇTI!', `Canı %${left} kaldı · güçlen, tekrar dene`); sfx('fail', 0);
@@ -951,6 +1032,7 @@ function damage(target, dmg, crit, isBoss) {
   target.hp -= dmg;
   if (!(target.flashCd > 0)) { target.flash = 0.05; target.flashCd = 0.16; }   // blink, not a white glow under constant fire
   if (crit) target.sqT = 0.1;
+  if (isBoss) target.wob = Math.min(1, (target.wob || 0) + (crit ? 0.45 : 0.08));
   if (!isBoss && target.y > enemyBox().y0 + 50 * U) { const dx = target.x - R.sq.x, dy = target.y - R.sq.y, d = Math.hypot(dx, dy) || 1; target.kx = dx / d; target.ky = dy / d; target.knock = Math.max(target.knock || 0, (crit ? 7 : 2) * U); }
   const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
   // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
@@ -1684,7 +1766,7 @@ function updateBossMoves(b, dt) {
     const l = b.leap; l.t += dt; const k = Math.min(1, l.t / l.T);
     b.x = lerp(l.x0, l.x1, k); b.z = Math.sin(Math.PI * k) * 90 * U;
     if (k >= 1) {
-      b.leap = null; b.z = 0; b.homeX = b.x;
+      b.leap = null; b.z = 0; b.homeX = b.x; b.land = 0.3;
       const L0 = R.heroes[0], a = L0 ? Math.atan2((L0.y - b.y) / 0.6, L0.x - b.x) : 2.4;
       b.gaps = [a + rand(0.7, 1.0) * (Math.random() < 0.5 ? -1 : 1), a + Math.PI * rand(0.8, 1.2)];
       bossAttack(b, 'slam'); vfx('ring', 'ink', b.x, b.y - 4 * P, 2, 0.45);
@@ -1695,23 +1777,27 @@ function updateBossMoves(b, dt) {
 }
 function updateBossAI(b, dt) {
   if (!b.p2 && b.hp < b.maxHp * 0.3) {
-    b.p2 = true; b.rage = true; b.spd = (b.spd || 1) * 1.25; b.spAng = rand(0, TAU);
+    b.p2 = true; b.rage = true; b.spd = (b.spd || 1) * 1.25; b.spAng = rand(0, TAU); b.act = { k: 'turn', t: 0, dur: 1 }; for (let i = 0; i < 3; i++) emote(b, 'star');
     banner2('2. AŞAMA! ' + b.name + ' gerçek gücünü gösteriyor', 'hot'); sfx('boss', 0); R.shake = 9; R.flash = 0.3; R.stop = 0.15;
     vfx('ring', 'magic', b.x, b.y - bossH(b) * 0.5, 2, 0.6); vfx('burst', 'magic', b.x, b.y - bossH(b) * 0.5, 2, 0.5);
     for (let i = 0; i < 16; i++) b.burst.push({ t: 0.6 + i * 0.07, k: 'spiral' });
   }
   if (b.p2) { b.spT = (b.spT || 4) - dt; if (b.spT <= 0) { b.spT = 5.5; for (let i = 0; i < 14; i++) b.burst.push({ t: i * 0.08, k: 'spiral' }); } }
-  if (!b.rage && b.hp < b.maxHp * 0.5) { b.rage = true; banner2('ÖFKE! ' + b.name + ' hızlandı', 'hot'); sfx('elite', 0); R.shake = 7; R.flash = 0.2; vfx('ring', 'fire', b.x, b.y - bossH(b) * 0.5, 2, 0.5); }
+  if (!b.rage && b.hp < b.maxHp * 0.5) { b.rage = true; b.act = { k: 'angry', t: 0, dur: 0.9 }; emote(b, 'anger'); banner2('ÖFKE! ' + b.name + ' hızlandı', 'hot'); sfx('elite', 0); R.shake = 7; R.flash = 0.2; vfx('ring', 'fire', b.x, b.y - bossH(b) * 0.5, 2, 0.5); }
+  if (b.act && (b.act.k === 'intro' || b.act.k === 'break')) return;   // roaring / dancing: no attacks meanwhile
   if (updateBossMoves(b, dt)) return;
   for (const q of b.burst) { q.t -= dt; if (q.t <= 0) { if (q.k === 'ring2') b.burstOff = q.off; bossAttack(b, q.k); } }
   b.burst = b.burst.filter(q => q.t > 0);
-  if (b.tele > 0) { b.tele -= dt; if (b.tele <= 0) bossAttack(b, b.teleK); return; }
+  if (b.tele > 0) { b.tele -= dt; if (b.tele <= 0) { b.rel = 0.25; bossAttack(b, b.teleK); } return; }
   b.atkT -= dt;
   if (b.atkT <= 0) {
+    // every fourth turn the boss breaks into its dance instead of attacking: a moment to enjoy, and to hit it
+    b.turns = (b.turns || 0) + 1;
+    if (b.turns % 4 === 0 && !(b.ex && b.ex.noDance)) { b.act = { k: 'break', t: 0, dur: Math.max(1.6, beatNow().spb * 4) }; b.atkT = 0.35; return; }
     const rage = b.rage || b.hp < b.maxHp * 0.5, sig = (b.ex && b.ex.sig) || BOSS_SIG[b.key] || ['slam', 'ring'];
     const seq = ['fan', sig[0], 'ring', sig[1], 'slam', sig[0]];
     const k = seq[b.seq++ % seq.length];
-    b.teleK = k; b.tele = { slam: 0.9, beam: 0.95, charge: 0.85, leap: 0.6, rain: 0.5, summon: 0.6 }[k] || 0.45;
+    b.teleK = k; b.tele = { slam: 0.9, beam: 0.95, charge: 0.85, leap: 0.6, rain: 0.5, summon: 0.6 }[k] || 0.45; b.teleMax = b.tele;
     const L0 = R.heroes[0]; if (L0) b.lineX = clamp(L0.x, 40 * U, W - 40 * U);
     if (k === 'slam') { const L0 = R.heroes[0], a = L0 ? Math.atan2((L0.y - b.y) / 0.6, L0.x - b.x) : 2.4; b.gaps = [a + rand(0.6, 1.0) * (Math.random() < 0.5 ? -1 : 1), a + Math.PI * rand(0.8, 1.2)]; }
     b.atkT = ((rage ? 1.7 : 2.3) + b.tele) / (b.spd || 1);
@@ -1829,8 +1915,8 @@ function update(dt) {
   }
   const b = R.boss;
   if (b) {
-    b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt;
-    if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40, -330, b.arrive) * U, 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); } }
+    b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt; bossActs(b, dt);
+    if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40, -352, b.arrive) * U, 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); b.act = { k: 'intro', t: 0, dur: 2.1 }; b.land = 0.3; emote(b, 'star'); } }
     else {
       b.t -= dt;
       if (b.t <= 0) {
@@ -1842,7 +1928,12 @@ function update(dt) {
       } else if (!ko) updateBossAI(b, dt);
     }
   }
-  if (R.leavingBoss) { const lb = R.leavingBoss; lb.leaving += dt; lb.x += F.dir.x * 300 * U * dt; lb.y += F.dir.y * 300 * U * dt; if (lb.leaving > 2) R.leavingBoss = null; }
+  if (R.leavingBoss) {
+    const lb = R.leavingBoss; lb.anim += dt; bossActs(lb, dt);
+    if (lb.party > 0) lb.party -= dt;   // the victory dance first, then off it goes
+    else { lb.leaving += dt; lb.x += F.dir.x * 300 * U * dt; lb.y += F.dir.y * 300 * U * dt; if (lb.leaving > 2) R.leavingBoss = null; }
+  }
+  if (R.emos.length) { for (const e of R.emos) { e.life -= dt; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= Math.pow(0.3, dt); } R.emos = R.emos.filter(e => e.life > 0); }
   // throws you can follow: past VIS_RATE a ninja does not throw more often, each throw carries the extra rate as
   // damage instead (same damage per second, a readable rhythm instead of a blur of blades); Fırtına lifts the cap
   const rate = fireRate(), vis = Math.min(rate, R.ultT > 0 ? 9 : VIS_RATE);
@@ -1962,9 +2053,10 @@ function render() {
   for (const h of R.heroes) list.push({ y: h.y, k: 2, o: h });
   list.sort((a, b) => a.y - b.y);
   ctx.globalAlpha = 0.8;
+  for (const bb of [R.boss, R.leavingBoss]) if (bb) bb.pose = bossPose(bb);   // this frame's dance pose (bossPose)
   for (const it of list) {
-    if (it.k === 1) {   // boss: soft two-step pixel ellipse sized to the sprite, shrinking while it is airborne
-      const o = it.o, f = AF[`b_${o.key}_0`], w = (f ? f[2] : 50) * P * 0.36 * (1 - Math.min(0.5, (o.z || 0) / (180 * U)));
+    if (it.k === 1) {   // boss: soft two-step pixel ellipse sized to the sprite, shrinking while it is airborne or hopping
+      const o = it.o, f = AF[`b_${o.key}_0`], lift = (o.z || 0) + Math.max(0, -(o.pose ? o.pose.dy : 0)), w = (f ? f[2] : 50) * P * 0.36 * (1 - Math.min(0.5, lift / (180 * U)));
       ctx.fillStyle = 'rgba(19,27,27,0.22)'; ellipse(snap(o.x), snap(o.y + P), w, w * 0.32); ctx.fill();
       ctx.fillStyle = 'rgba(19,27,27,0.25)'; ellipse(snap(o.x), snap(o.y + P), w * 0.72, w * 0.22); ctx.fill();
     } else spr('shadow', it.o.x, it.o.y + P, it.k === 2 ? HS : it.o.sc || 1, 0.5, 0.5);
@@ -1992,14 +2084,23 @@ function render() {
       if (o.hp < o.maxHp || o.elite || o.treasure) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
     } else if (it.k === 1) {
       const n = AN['b_' + o.key] || 1, name = `b_${o.key}_${Math.floor(o.anim * (o.rage ? 11 : 7)) % n}`, by = o.y - (o.z || 0);
-      ctx.globalAlpha = o.leaving ? Math.max(0, 1 - o.leaving / 2) : 1;
+      const ps = o.pose || { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 };   // the dance / acting transform, around the feet
+      if (dancing(o) && !save.eco) {
+        const bt = beatNow(), col = ['magic', 'gold', 'ice', 'sakura'][((bt.n % 4) + 4) % 4];
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 + 0.3 * (1 - bt.p);
+        ctx.save(); ctx.translate(o.x + ps.dx, o.y + P); ctx.scale(1, 0.38); spr(`vx_glow40_${col}`, 0, 0, 1.8, 0.5, 0.5); ctx.restore();   // a flat spot on the floor
+        ctx.globalAlpha *= 0.6; spr(`vx_glow40_${col}`, o.x + ps.dx, o.y - bossH(o) * 0.45 + ps.dy, 1.1, 0.5, 0.5);   // and a soft halo behind the boss
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      }
+      ctx.save(); ctx.translate(o.x + ps.dx, by + ps.dy); if (ps.rot) ctx.rotate(ps.rot); ctx.scale(ps.sx, ps.sy); ctx.translate(-o.x, -by);
+      ctx.globalAlpha = o.leaving && !(o.party > 0) ? Math.max(0, 1 - o.leaving / 2) : 1;
       if (o.p2 && !o.leaving) outline(name, o.x, by, Math.floor(t * 8) % 2 ? '#d3a2c0' : '#a5608b', 1, 1);
       else if (o.rage && !o.leaving) outline(name, o.x, by, Math.floor(t * 6) % 2 ? '#e0394c' : '#8f3e56', 1, 0.85);
       spr(name, o.x, by);
       if (o.flash > 0) { ctx.globalAlpha *= 0.55; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#ffffff'); }
       else if (o.rage && Math.floor(t * 3) % 2) { ctx.globalAlpha = 0.22; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#e0394c'); }
       if (o.tele > 0 && Math.floor(t * 12) % 2) { ctx.globalAlpha = 0.45; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#e0394c'); }
-      ctx.globalAlpha = 1;
+      ctx.restore(); ctx.globalAlpha = 1;
     } else {
       const sq = R.sq, ko = sq.ko > 0;
       const hop = (R.ultT > 0 || R.cheerT > 0) && sq.ko <= 0;
@@ -2021,6 +2122,8 @@ function render() {
       ctx.globalAlpha = 1;
     }
   }
+  for (const e of R.emos) { ctx.globalAlpha = Math.min(1, e.life / e.max * 2.5); drawEmo(e.k, e.x, e.y); }
+  ctx.globalAlpha = 1;
   drawShots(t);
   for (const w of R.swish) {   // throw smear: a short bent line of pixels from the hand
     const k = w.life / 0.14; ctx.globalAlpha = k;
