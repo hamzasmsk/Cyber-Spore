@@ -65,8 +65,21 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 const along = (p, a, b) => ({ x: p.x + F.dir.x * a + F.perp.x * b, y: p.y + F.dir.y * a + F.perp.y * b });
-function heroBox() { const y0 = 140 + 92 * U, y1 = Math.max(y0 + 60, H - 165); return { x0: 34 * U, x1: W - 34 * U, y0, y1 }; }
-function enemyBox() { return { x0: 74 * U, x1: W - 74 * U, y0: 150 + 40 * U, y1: Math.max(300, H - 190) }; }
+// the play boxes depend on the screen only: built once per size and shared (they were rebuilt for every enemy, every
+// frame: a large share of the garbage the phone had to sweep up). Frozen: nobody may change a shared box.
+const BOX = { W: -1, H: -1, U: -1, hero: null, enemy: null, follow: null };
+function boxes() {
+  if (BOX.W === W && BOX.H === H && BOX.U === U) return BOX;
+  BOX.W = W; BOX.H = H; BOX.U = U;
+  const y0 = 140 + 92 * U, y1 = Math.max(y0 + 60, H - 165);
+  BOX.hero = Object.freeze({ x0: 34 * U, x1: W - 34 * U, y0, y1 });
+  BOX.enemy = Object.freeze({ x0: 74 * U, x1: W - 74 * U, y0: 150 + 40 * U, y1: Math.max(300, H - 190) });
+  BOX.follow = Object.freeze({ x0: 22 * U, x1: W - 22 * U, y0: y0 - 24 * U, y1: y1 + 30 * U });
+  return BOX;
+}
+function heroBox() { return boxes().hero; }
+function enemyBox() { return boxes().enemy; }
+const hyp = (dx, dy) => Math.sqrt(dx * dx + dy * dy);   // Math.hypot is several times slower in hot loops
 let sideRects = [], sideT = 0;
 function avoidSides(p, half) {
   for (const r of sideRects) {
@@ -86,13 +99,14 @@ atlasImg.src = 'assets/atlas.png';
 const snap = v => Math.round(v / L) * L;
 const tintCache = new Map();
 function tinted(name, color) {
-  const key = name + color; let c = tintCache.get(key); if (c) return c;
+  let byName = tintCache.get(color); if (!byName) { byName = new Map(); tintCache.set(color, byName); }   // colour -> name -> canvas: no key string built per draw
+  let c = byName.get(name); if (c) return c; const key = name;
   const f = AF[name]; c = document.createElement('canvas');
-  if (!f) { c.width = c.height = 1; tintCache.set(key, c); return c; }
+  if (!f) { c.width = c.height = 1; byName.set(key, c); return c; }
   c.width = f[2]; c.height = f[3];
   const g = c.getContext('2d'); g.drawImage(atlasImg, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, f[2], f[3]);
-  tintCache.set(key, c); return c;
+  byName.set(key, c); return c;
 }
 // draw frame `name` at (x, y) in CSS px; sc = art scale (multiples of 0.5 stay pixel-perfect)
 function spr(name, x, y, sc = 1, ax = 0.5, ay = 1, flip = false, rot = 0, tint = null) {
@@ -713,7 +727,7 @@ function setupHeroes() {
     return { id: heroId(i), x: pos.x, y: pos.y, fireT: rand(0, 0.6), atk: 0, wind: 0, recoil: 0, pt: null, ang: -Math.PI / 2, dir: 'u', ph: rand(0, 6), i, slot, walk: 0, moving: false, spd: 0 };
   });
 }
-function followBox() { const b = heroBox(); return { x0: 22 * U, x1: W - 22 * U, y0: b.y0 - 24 * U, y1: b.y1 + 30 * U }; }
+function followBox() { return boxes().follow; }
 const dirOf = (dx, dy) => Math.abs(dy) > Math.abs(dx) * 0.8 ? (dy > 0 ? 'd' : 'u') : (dx > 0 ? 'r' : 'l');
 
 // ================================================================ scrolling ground: endless tile map in cached chunks
@@ -801,15 +815,18 @@ function newBiomeAhead() {   // the next region starts just above the screen and
 
 // ================================================================ combat
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// where an enemy walks to. Written into one shared point (read at once by the caller): no new object per enemy
+// per frame
+const GOAL = { x: 0, y: 0 };
 function enemyGoal(e) {
   // stand distance adapts to the screen: on short screens enemies hold the middle of the field, not the HUD edge
-  const eb = enemyBox(), sq = R.sq, st = clamp((sq.y - eb.y0) * 0.6, 140 * U, STAND * U);
-  let g = clampBox(along(sq, st, e.lane * F.pathW * 0.8), eb);
-  if (dist(g, sq) < st * 0.85) {
-    const dx = e.x - sq.x, dy = e.y - sq.y, d = Math.hypot(dx, dy) || 1;
-    g = clampBox({ x: sq.x + dx / d * st, y: sq.y + dy / d * st }, eb);
+  const eb = enemyBox(), sq = R.sq, st = clamp((sq.y - eb.y0) * 0.6, 140 * U, STAND * U), side = e.lane * F.pathW * 0.8;
+  let gx = clamp(sq.x + F.dir.x * st + F.perp.x * side, eb.x0, eb.x1), gy = clamp(sq.y + F.dir.y * st + F.perp.y * side, eb.y0, eb.y1);
+  if (hyp(gx - sq.x, gy - sq.y) < st * 0.85) {
+    const dx = e.x - sq.x, dy = e.y - sq.y, d = hyp(dx, dy) || 1;
+    gx = clamp(sq.x + dx / d * st, eb.x0, eb.x1); gy = clamp(sq.y + dy / d * st, eb.y0, eb.y1);
   }
-  return g;
+  GOAL.x = gx; GOAL.y = gy; return GOAL;
 }
 function spawnEnemy(forceVr) {
   const b = biome(), type = pick(b.pool), d = EDEF[type];
@@ -819,8 +836,8 @@ function spawnEnemy(forceVr) {
   // variants (from stage 4): shield / splitter / healer / runner — they make weapon choice and target order matter
   const vr = forceVr === 'none' ? null : forceVr || !elite && !R.horde && save.stage >= 4 && Math.random() < 0.2 ? pick(VARIANTS) : null, vd = vr ? VAR[vr] : null;
   const hp = enemyHp() * EHP * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.hp : 1);
-  R.en.push({ id: R.nextId++, type, d, x, y, lane, hp, maxHp: hp, sp: 105 * U * (d.spd || 1) * (elite ? 0.8 : 1) * (vd ? vd.spd : 1), flash: 0, anim: rand(0, 1), knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
-    ranged: !!d.ranged && vr !== 'runner', stopped: false, atk: rand(1.4, 2.6), wind: 0, dir: 'd', elite, sc: elite ? 1.5 : 1, gold: EGOLD * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.gold : 1), vr, healT: rand(1, 2) });
+  R.en.push(mkEnemy({ id: R.nextId++, type, d, x, y, lane, hp, maxHp: hp, sp: 105 * U * (d.spd || 1) * (elite ? 0.8 : 1) * (vd ? vd.spd : 1), flash: 0, anim: rand(0, 1), knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
+    ranged: !!d.ranged && vr !== 'runner', stopped: false, atk: rand(1.4, 2.6), wind: 0, dir: 'd', elite, sc: elite ? 1.5 : 1, gold: EGOLD * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.gold : 1), vr, healT: rand(1, 2) }));
   if (elite) sfx('elite', 0, x);
   if (vr && !(save.varSeen || {})[vr]) { save.varSeen = save.varSeen || {}; save.varSeen[vr] = 1; toast(vd.tip); }
 }
@@ -835,8 +852,8 @@ const VARIANTS = Object.keys(VAR);
 function spawnTreasure() {
   if (R.boss || R.phase !== 'fight') return;
   const fromL = Math.random() < 0.5, hp = enemyHp() * 5;
-  R.en.push({ id: R.nextId++, type: 'GoldRacoon', d: { runner: 1 }, x: fromL ? -20 : W + 20, y: rand(230, 320) * U + 40, lane: 0, hp, maxHp: hp, sp: 95 * U, vx: fromL ? 1 : -1,
-    flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: false, stopped: false, atk: 9, wind: 0, dir: fromL ? 'r' : 'l', sc: 1, gold: 10, treasure: true, spark: 0 });
+  R.en.push(mkEnemy({ id: R.nextId++, type: 'GoldRacoon', d: { runner: 1 }, x: fromL ? -20 : W + 20, y: rand(230, 320) * U + 40, lane: 0, hp, maxHp: hp, sp: 95 * U, vx: fromL ? 1 : -1,
+    flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: false, stopped: false, atk: 9, wind: 0, dir: fromL ? 'r' : 'l', sc: 1, gold: 10, treasure: true, spark: 0 }));
   toast('Hazine canavarı! Kaçmadan yakala'); sfx('treasure', 0);
 }
 // ex: a special fight (Kule floor) {key, hp, time, sub, rage, spd, sig} — does not touch stage progress
@@ -1106,7 +1123,7 @@ function damage(target, dmg, crit, isBoss) {
 function kill(e) {
   e.dead = true;
   if (e.vr === 'split' && !e.half) for (const s of [-1, 1]) {
-    const hp = e.maxHp * 0.35; R.en.push({ ...e, id: R.nextId++, dead: false, half: true, vr: null, x: e.x + s * 14 * U, y: e.y + rand(-4, 4) * U, hp, maxHp: hp, sc: 1, gold: e.gold * 0.3, flash: 0.1, age: 0.2, kx: s, ky: 0, knock: 10 * U, pend: 0 });
+    const hp = e.maxHp * 0.35; R.en.push(mkEnemy({ ...e, id: R.nextId++, dead: false, half: true, vr: null, x: e.x + s * 14 * U, y: e.y + rand(-4, 4) * U, hp, maxHp: hp, sc: 1, gold: e.gold * 0.3, flash: 0.1, age: 0.2, kx: s, ky: 0, knock: 10 * U, pend: 0 }));
     puff(e.x + s * 14 * U, e.y, 1);
   }
   if (R.corpses.length < 14) { const fly = e.d && e.d.fly; R.corpses.push({ n: `m_${e.type}_${e.dir}${Math.floor(e.anim * 8) % 4}`, x: e.x, y: e.y - (fly ? 5 * P : 0), sc: e.sc || 1, t: 0, flip: e.x < (R.sq ? R.sq.x : W / 2) }); }
@@ -1140,7 +1157,19 @@ function addMoney(v, x, y, n) {
 function addText(x, y, s, kind) { if (kind === 'dmg' && R.txt.length > 10) return null; if (kind === 'crit' && R.txt.filter(t => t.kind === 'crit').length > 2) return null; if (R.txt.length > 50) R.txt.shift(); const t = { x, y, s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09 }; R.txt.push(t); return t; }
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
 const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110 / Math.max(1, R.parts.length));
-function part(p) { if ((save.eco || R.fx >= 2) && p.k !== 'anim' && Math.random() < 0.6) return; if (p.k !== 'anim' && Math.random() > busy()) return; if (R.parts.length < 200) R.parts.push(p); }
+// Every enemy and every particle is built from one template with all fields in one order. Objects of many shapes
+// made the hot loops fall back from optimised code again and again (V8 "wrong map" deopts) and slow code boxes every
+// fractional number it computes - most of the garbage the phone had to sweep. Particles are also recycled.
+const EN_DEF = { id: 0, type: '', d: null, x: 0, y: 0, lane: 0, hp: 0, maxHp: 0, sp: 0, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
+  ranged: false, stopped: false, atk: 0, wind: 0, dir: 'd', elite: false, sc: 1, gold: 1, vr: null, healT: 0, summoned: false, treasure: false,
+  vx: 0, spark: 0, dead: false, half: false, pend: 0, lw: 0, lunge: 0, rush: false, lt: 0, hitT: 0, dmg: 0, slow: 0, burn: 0, burnD: 0, burnT: 0,
+  hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0 };
+function mkEnemy(o) { return Object.assign(Object.assign({}, EN_DEF), o); }
+const P_DEF = { k: '', a: '', f: '', x: 0, y: 0, vx: 0, vy: 0, s: 1, life: 0, max: 1, ay: 0.5, alpha: 0, flip: false, len: 0, ramp: null, add: false, r: 0, col: '' };
+const partPool = [];
+function mkPart(o) { const p = partPool.pop() || Object.assign({}, P_DEF); Object.assign(p, P_DEF); return Object.assign(p, o); }
+const K_PART = p => { if (p.life > 0) return true; if (partPool.length < 400) partPool.push(p); return false; };
+function part(p) { if ((save.eco || R.fx >= 2) && p.k !== 'anim' && Math.random() < 0.6) return; if (p.k !== 'anim' && Math.random() > busy()) return; if (R.parts.length < 200) R.parts.push(mkPart(p)); }
 let fxGate = 0;
 const gate = (gap) => { if (R.t - fxGate < gap) return false; fxGate = R.t; return true; };
 function puff(x, y, s = 1) { part({ k: 'anim', a: 'fx_smoke', x, y: y + 2 * P, s: s * 0.5, life: 0.4, max: 0.4, ay: 1, alpha: 0.85 }); }
@@ -1205,33 +1234,52 @@ function pdisk(x, y, r, col) {
 // tapered ribbon along the trail points: wide hot head, thin dark tail; electric styles jitter sideways.
 // Two passes: a darker edge (normal blend, 1 px wider each side) so the trail reads on snow as well as on dark
 // ground, then the bright core (additive for energy weapons).
+// projectile trail: a ring of the last TRN positions (newest at h), reused from a pool. It was an array of
+// {x, y} that every projectile grew with unshift() several hundred times a second - the biggest garbage source
+const TRN = 80, trPool = [];
+function newTrail() { const t = trPool.pop() || { x: new Float32Array(TRN), y: new Float32Array(TRN), h: 0, n: 0 }; t.h = 0; t.n = 0; return t; }
+function freeTrail(t) { if (t && t.x && trPool.length < 200) trPool.push(t); }
+// add the projectile's position when it has moved ~2 px, then keep only as many points as span `max` px
+function trailPush(t, x, y, max) {
+  if (t.n && hyp(x - t.x[t.h], y - t.y[t.h]) <= 2 * U) return;
+  t.h = (t.h + 1) % TRN; t.x[t.h] = x; t.y[t.h] = y; if (t.n < TRN) t.n++;
+  let d = 0;
+  for (let i = 1; i < t.n; i++) { const a = (t.h - i + 1 + TRN) % TRN, b = (t.h - i + TRN) % TRN; d += hyp(t.x[a] - t.x[b], t.y[a] - t.y[b]); if (d > max) { t.n = i + 1; break; } }
+}
+const SAMP = new Float32Array(3 * 1024);   // ribbon samples, reused every frame
+// drop finished items from a list in place (the per-frame .filter() copies made a new array for every list, every
+// frame); the tests are fixed functions, not new closures each call
+function prune(a, keep) { let j = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (keep(v)) a[j++] = v; } a.length = j; }
+const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, K_CORPSE = c => c.t < 0.28;
+const K_BUL = q => { if (!q.dead) return true; freeTrail(q.trail); q.trail = null; return false; };
 function drawRibbon(q, S, rp, lead, many) {
-  const tr = q.trail; if (!tr.length) return;
-  const pts = [{ x: q.x, y: q.y }].concat(tr);
-  let D = 0; for (let i = 1; i < pts.length; i++) D += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  const tr = q.trail; if (!tr || !tr.n) return;
+  // point 0 is the projectile itself, then the trail from newest to oldest
+  const PX = i => i === 0 ? q.x : tr.x[(tr.h - i + 1 + TRN) % TRN], PY = i => i === 0 ? q.y : tr.y[(tr.h - i + 1 + TRN) % TRN], np = tr.n + 1;
+  let D = 0; for (let i = 1; i < np; i++) D += hyp(PX(i) - PX(i - 1), PY(i) - PY(i - 1));
   if (D < 2 * P) return;
   if (R.fx >= 2 && !lead) return;   // adaptive quality: on slow phones only the leader's throws keep a ribbon
   const step = (lead && !many && R.fx < 1 ? 1 : 2) * P, w0 = S.w * (lead ? 1 : 0.7) * ((q.sc || 1) >= 1.5 ? 1.5 : 1);
-  const edge = rp[rp.length - 1], samples = [];
-  let d = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const A = pts[i - 1], B = pts[i], seg = Math.hypot(B.x - A.x, B.y - A.y); if (seg < 0.01) continue;
-    const nx = -(B.y - A.y) / seg, ny = (B.x - A.x) / seg;
-    for (let s0 = 0; s0 < seg; s0 += step) {
+  const edge = rp[rp.length - 1]; let ns = 0, d = 0;
+  for (let i = 1; i < np && ns < 1023; i++) {
+    const ax = PX(i - 1), ay = PY(i - 1), bx = PX(i), by = PY(i), seg = hyp(bx - ax, by - ay); if (seg < 0.01) continue;
+    const nx = -(by - ay) / seg, ny = (bx - ax) / seg;
+    for (let s0 = 0; s0 < seg && ns < 1023; s0 += step) {
       const t = (d + s0) / D; if (t > 1) break;
-      const j = S.jitter && t > 0.08 ? Math.round(rand(-1.5, 1.5)) * P : 0;
-      samples.push(t, snap(A.x + (B.x - A.x) * s0 / seg + nx * j), snap(A.y + (B.y - A.y) * s0 / seg + ny * j));
+      const j = S.jitter && t > 0.08 ? Math.round(Math.sin(ns * 12.9898 + q.age * 37) * 1.5) * P : 0;   // a fixed jitter per sample: both passes agree
+      SAMP[ns * 3] = t; SAMP[ns * 3 + 1] = snap(ax + (bx - ax) * s0 / seg + nx * j); SAMP[ns * 3 + 2] = snap(ay + (by - ay) * s0 / seg + ny * j); ns++;
     }
     d += seg;
   }
+  const samples = SAMP, sl = ns * 3;
   const k = lead ? 1 : 0.6;
-  for (let i = 0; i < samples.length; i += 3) {   // edge
+  for (let i = 0; i < sl; i += 3) {   // edge
     const t = samples[i], w = Math.max(1, Math.round(w0 * Math.pow(1 - t, 0.75))) + 2;
     ctx.globalAlpha = 0.45 * Math.pow(1 - t, 1.4) * k;
     prect(samples[i + 1] - Math.floor(w / 2) * P, samples[i + 2] - Math.floor(w / 2) * P, w * P, w * P, edge);
   }
   if (S.add) ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < samples.length; i += 3) {   // core
+  for (let i = 0; i < sl; i += 3) {   // core
     const t = samples[i], w = Math.max(1, Math.round(w0 * Math.pow(1 - t, 0.75)));
     ctx.globalAlpha = (S.add ? 0.8 : 0.95) * Math.pow(1 - t, 1.1) * k;
     prect(samples[i + 1] - Math.floor(w / 2) * P, samples[i + 2] - Math.floor(w / 2) * P, w * P, w * P, ramp(rp, t));
@@ -1246,11 +1294,11 @@ function impactFx(q, x, y, big) {
   if (save.eco) return;
   const S = pstyle(q.g), budget = R.fx >= 2 ? 0.35 : R.fx >= 1 ? 0.6 : 1, lead = !q.from || q.from.i === 0 || q.special;
   const loud = big || q.crit, calm = loud ? 1 : clamp(1.4 - R.hd / 12, 0.25, 1);
-  if (R.parts.length < 185 && (loud || lead || calm > 0.6)) R.parts.push({ k: 'flash', x, y, r: (big ? 9 : q.crit ? 6 : 4) * P, col: S.ramp[1], life: 0.06, max: 0.06 });
+  if (R.parts.length < 185 && (loud || lead || calm > 0.6)) R.parts.push(mkPart({ k: 'flash', x, y, r: (big ? 9 : q.crit ? 6 : 4) * P, col: S.ramp[1], life: 0.06, max: 0.06 }));
   const n = Math.round((S.sparks + (q.crit ? 4 : 0) + (big ? 4 : 0)) * budget * (lead ? 1 : 0.5) * calm);
   for (let i = 0; i < n && R.parts.length < 195; i++) {
     const a = q.a + Math.PI + rand(-1.2, 1.2) + (Math.random() < 0.35 ? Math.PI : 0), sp = rand(120, 320) * U * (big ? 1.3 : 1);
-    R.parts.push({ k: 'streak', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: rand(3, 6) * P, ramp: S.ramp, life: rand(0.16, 0.3), max: 0.3, add: S.add });
+    R.parts.push(mkPart({ k: 'streak', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: rand(3, 6) * P, ramp: S.ramp, life: rand(0.16, 0.3), max: 0.3, add: S.add }));
   }
   if (S.ring && (big || q.crit || lead) && gate(0.05)) vfx('ring', q.pg || S.ring, x, y, big ? 0.8 : 0.5, 0.25);
 }
@@ -1258,8 +1306,8 @@ function impactFx(q, x, y, big) {
 function muzzleFx(q) {
   if (save.eco || R.fx >= 2 || R.parts.length > 170) return;
   const S = pstyle(q.g);
-  R.parts.push({ k: 'flash', x: q.x, y: q.y, r: 4 * P, col: S.ramp[1], life: 0.06, max: 0.06 });
-  for (let i = 0; i < 2; i++) { const a = q.a + rand(-0.5, 0.5), sp = rand(80, 160) * U; R.parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: 3 * P, ramp: S.ramp, life: 0.12, max: 0.12, add: S.add }); }
+  R.parts.push(mkPart({ k: 'flash', x: q.x, y: q.y, r: 4 * P, col: S.ramp[1], life: 0.06, max: 0.06 }));
+  for (let i = 0; i < 2; i++) { const a = q.a + rand(-0.5, 0.5), sp = rand(80, 160) * U; R.parts.push(mkPart({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: 3 * P, ramp: S.ramp, life: 0.12, max: 0.12, add: S.add })); }
 }
 function hitFx(q, t, lethal) {
   const g = q.g, x = q.x, y = q.y;
@@ -1297,10 +1345,10 @@ function hitFx(q, t, lethal) {
 // spread the squad's fire: prefer the nearest enemy that is not already going to die from shots in the air
 function nearestTarget(h) {
   if (R.boss && R.boss.arrive >= 1) return R.boss;
-  let best = null, bd = 1e9, any = null, ad = 1e9;
-  for (const e of R.en) {
-    if (e.dead || e.y < enemyBox().y0 - 10 * U) continue;
-    const d = Math.hypot(e.x - h.x, e.y - h.y);
+  let best = null, bd = 1e9, any = null, ad = 1e9; const top = enemyBox().y0 - 10 * U;
+  for (let _i8 = 0; _i8 < R.en.length; _i8++) { const e = R.en[_i8];
+    if (e.dead || e.y < top) continue;
+    const d = hyp(e.x - h.x, e.y - h.y);
     if (d < ad) { ad = d; any = e; }
     const dd = e.vr === 'healer' ? d * 0.45 : d;   // healers are shot first
     if ((e.pend || 0) < e.hp && dd < bd) { bd = dd; best = e; }
@@ -1337,7 +1385,7 @@ function throwNow(h) {
     const tk = tg[k % tg.length];
     let a = (k < tg.length ? Math.atan2(aimY(tk) - o.y, tk.x - o.x) : h.ang) + (ns > 1 ? (k - (ns - 1) / 2) * (g.spread || 0.14) : 0);
     if (g.curve) a += (h.slot % 2 ? 1 : -1) * g.curve * 0.7;   // a steady arc per ninja (left / right), not a random swerve
-    R.bul.push({ x: o.x, y: o.y, a, sp: g.sp * U, tgt: tk, dmg, crit, g, age: rand(0, 1), life: g.boomer ? 2.4 : 1.3, trail: [], tt: 0,
+    R.bul.push({ x: o.x, y: o.y, a, sp: g.sp * U, tgt: tk, dmg, crit, g, age: rand(0, 1), life: g.boomer ? 2.4 : 1.3, trail: newTrail(), tt: 0,
       hits: new Set(), pierce: (g.pierce || 0) + (evolved() && g.pierce ? 1 : 0) + modAdd('pierce'), bounce: (g.bounce || 0) + (evolved() && g.bounce ? 1 : 0) + modAdd('bounce'), sc: (g.sc || 1) * (evolved() && h.i === 0 && (g.sc || 1) >= 1 && (AF[`p_${g.spr}_0`] || [0, 0, 99])[2] <= 18 ? 1.5 : 1), home: true, from: h, dist: 0, back: false, wob: rand(0, 6), settled: false });
     if (tk !== R.boss) tk.pend = (tk.pend || 0) + dmg;
     runHooks('shot', R.bul[R.bul.length - 1]);
@@ -1434,7 +1482,7 @@ function castSpecial() {
   } else if (sp === 'galaxy') {
     for (let i = 0; i < 3; i++) {
       const a = -Math.PI / 2 + (i - 1) * 0.7, tgt = pick(T);
-      R.bul.push({ x: L0.x, y: L0.y - 10 * P, a, sp: 700 * U, tgt, dmg: specDmg(0.3), crit: false, g, age: rand(0, 1), life: 2.6, trail: [], tt: 0, hits: new Set(), pierce: 0, bounce: 0, home: true, from: L0, dist: 0, back: false, wob: 0, settled: true, sc: 2, special: 1 });
+      R.bul.push({ x: L0.x, y: L0.y - 10 * P, a, sp: 700 * U, tgt, dmg: specDmg(0.3), crit: false, g, age: rand(0, 1), life: 2.6, trail: newTrail(), tt: 0, hits: new Set(), pierce: 0, bounce: 0, home: true, from: L0, dist: 0, back: false, wob: 0, settled: true, sc: 2, special: 1 });
     }
     sfx('throw_magic', 0); sfx('magic', 0);
   } else if (sp === 'bloom') {
@@ -1503,7 +1551,7 @@ function updateSpecs(dt) {
       if (sp.t > sp.tele + 0.22) sp.dead = true;
     }
   }
-  R.specs = R.specs.filter(sp => !sp.dead);
+  prune(R.specs, K_ALIVE);
 }
 function drawSpecs(t) {
   for (const sp of R.specs) {
@@ -1789,7 +1837,7 @@ function bossAttack(b, kind) {
     const n = rage ? 4 : 3, pool = biome().pool;
     for (let i = 0; i < n; i++) {
       const type = pick(pool), d = EDEF[type], x = clamp(b.x + (i - (n - 1) / 2) * 50 * U, 70 * U, W - 70 * U), y = b.y + rand(10, 40) * U, hp = enemyHp() * 1.5;
-      R.en.push({ id: R.nextId++, type, d, x, y, lane: (x - W / 2) / F.pathW, hp, maxHp: hp, sp: 90 * U, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: !!d.ranged, stopped: false, atk: rand(1.5, 2.5), wind: 0, dir: 'd', sc: 1, gold: 0.5, summoned: true });
+      R.en.push(mkEnemy({ id: R.nextId++, type, d, x, y, lane: (x - W / 2) / F.pathW, hp, maxHp: hp, sp: 90 * U, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: !!d.ranged, stopped: false, atk: rand(1.5, 2.5), wind: 0, dir: 'd', sc: 1, gold: 0.5, summoned: true }));
       puff(x, y, 2); vfx('ring', 'magic', x, y - 6 * P, 0.5, 0.3);
     }
     sfx('elite', 0);
@@ -1889,41 +1937,18 @@ function updateEnemyShots(dt) {
       }
     }
   }
-  R.eb = R.eb.filter(p => !p.dead);
+  prune(R.eb, K_ALIVE);
   if (sq.ko > 0) R.eb.length = 0;
 }
 
 // ================================================================ update
 const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
-function update(dt) {
-  R.t += dt;
-  updateSquad(dt);
-  const ko = R.sq.ko > 0;
-  if (R.lobGap > 0) R.lobGap -= dt;
-  if (R.retryT > 0) R.retryT -= dt;
-  R.waveT += dt;
-  if (R.comboT > 0) R.comboT -= dt; if (R.comboPop > 0) R.comboPop -= dt; if (R.coinT > 0) R.coinT -= dt; else R.coinN = 0; if (R.buyT > 0) R.buyT -= dt; else R.buyN = 0;
-  if (R.ultT > 0) { R.ultT -= dt; if (Math.random() < 0.5) for (const h of R.heroes) if (Math.random() < 0.3) fx('fx_aura', h.x, h.y, 0.5, 0.3, 1); if (R.ultT <= 0) uiKey = ''; }
-  // the march: scroll the world while advancing, then hold for the wave
-  if (!R.boss) {
-    if (R.phase === 'advance' && !ko) {
-      const d = R.advSpd * dt; R.cam += d; R.advLeft -= d;
-      for (const m of R.amb) m.y += d;
-      for (const dc of R.decals) dc.y += d;
-      for (const p of R.parts) if (p.k === 'bit' || p.k === 'anim') p.y += d;
-      if (R.advLeft <= 0) {
-        if (save.bossReady && R.retryT <= 0 && !R.mode && $('panel').classList.contains('hidden') && !(window.SS && window.SS.busy && window.SS.busy())) startBoss();   // not behind an open menu
-        else startWave();
-      }
-    } else if (R.phase === 'fight' && !ko) {
-      if (R.toSpawn > 0) { R.spawnT -= dt; if (R.spawnT <= 0) { const k = Math.min(R.toSpawn, R.horde ? 3 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3)); for (let i = 0; i < k; i++) spawnEnemy(); R.toSpawn -= k; R.spawnT = R.horde ? rand(0.12, 0.22) : rand(0.3, 0.55); } }   // packs of 2-4 (hordes 3-5), so the field fills up
-      else if (R.en.length <= 2 && !R.eb.length && R.toSpawn <= 0 && (R.en.length === 0 || R.waveT > 4)) startAdvance(rand(110, 170) * U, 160 * U);
-    }
-  }
-  const L0 = R.heroes[0];
+// the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
+// rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
+function updateEnemies(dt, ko, L0) {
   let lunging = 0; for (const e of R.en) if (!e.dead && (e.lw > 0 || e.lunge > 0)) lunging++;
-  for (const e of R.en) {
+  for (let _i1 = 0; _i1 < R.en.length; _i1++) { const e = R.en[_i1];
     if (e.dead) continue;
     e.age += dt; e.anim += dt; if (e.flash > 0) e.flash -= dt; if (e.flashCd > 0) e.flashCd -= dt; if (e.sqT > 0) e.sqT -= dt;
     if (e.treasure) {
@@ -1953,9 +1978,9 @@ function update(dt) {
         if (e.lt > 2.2 && lunging < Math.min(4, 2 + Math.floor(save.stage / 10))) { e.lw = 0.5; e.lt = 0; lunging++; }
       }
     }
-    const goal = e.rush ? { x: R.sq.x, y: R.sq.y - 4 * P } : enemyGoal(e);
+    const goal = e.rush ? (GOAL.x = R.sq.x, GOAL.y = R.sq.y - 4 * P, GOAL) : enemyGoal(e);
     if (e.rush && !ko) { e.hitT = (e.hitT || 0) - dt; if (e.hitT <= 0 && Math.hypot(e.x - R.sq.x, (e.y - R.sq.y) * 1.3) < 26 * U * (e.sc || 1)) { e.hitT = 0.8; hurtSquad(e.dmg || hpBase() * 0.05, e.x, e.y - 8 * P); if (e.lunge) { e.rush = false; e.kb = 120 * U; } } }
-    const dx = goal.x - e.x, dy = goal.y - e.y, d = Math.hypot(dx, dy);
+    const dx = goal.x - e.x, dy = goal.y - e.y, d = hyp(dx, dy);
     if (e.vr === 'runner' && !e.stopped && Math.random() < 0.15) part({ k: 'anim', a: 'fx_smoke', x: e.x, y: e.y + 2 * P, s: 0.5, life: 0.25, max: 0.25, ay: 1, alpha: 0.35 });
     if (e.rush ? d > 4 * U : e.stopped ? d > 30 * U : d > 6 * U) { e.stopped = false; const m = Math.min(d, (e.lunge ? Math.max(e.sp * 2.6, 300 * U) : e.sp) * (e.slow > 0 ? 0.45 : 1) * dt); e.x += dx / d * m; e.y += dy / d * m; }
     else e.stopped = true;
@@ -1963,49 +1988,23 @@ function update(dt) {
     if (e.knock > 0) { const eb = enemyBox(); e.x = clamp(e.x + e.kx * e.knock, eb.x0 - 20 * U, eb.x1 + 20 * U); e.y = Math.max(e.y + e.ky * e.knock, Math.min(e.y, eb.y0 + 20 * U)); e.knock *= 0.5; if (e.knock < 0.3) e.knock = 0; }
     if (e.kb > 0) {
       const ax = e.x - R.sq.x, ay = e.y - R.sq.y, n = Math.hypot(ax, ay) || 1, m = Math.min(e.kb, 700 * U * dt);
-      const p = clampBox({ x: e.x + ax / n * m, y: e.y + ay / n * m }, enemyBox()); e.x = p.x; e.y = p.y; e.kb -= m;
+      const eb = enemyBox(); e.x = clamp(e.x + ax / n * m, eb.x0, eb.x1); e.y = clamp(e.y + ay / n * m, eb.y0, eb.y1); e.kb -= m;
     }
-    for (const o of R.en) {
+    for (let _i2 = 0; _i2 < R.en.length; _i2++) { const o = R.en[_i2];
       if (o === e || o.dead) continue;
-      const sx = e.x - o.x, sy = e.y - o.y, sd = Math.hypot(sx, sy);
-      if (sd < 46 * U && sd > 0.01) { const push = (46 * U - sd) * 0.5 * Math.min(1, dt * 8); e.x += sx / sd * push; e.y += sy / sd * push; }
+      const sx = e.x - o.x, sy = e.y - o.y, rr = 46 * U;
+      if (sx > rr || sx < -rr || sy > rr || sy < -rr) continue;
+      const sd = Math.sqrt(sx * sx + sy * sy);
+      if (sd < rr && sd > 0.01) { const push = (rr - sd) * 0.5 * Math.min(1, dt * 8); e.x += sx / sd * push; e.y += sy / sd * push; }
     }
     if (e.ranged && e.stopped && !ko) {
       if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { lob(e); e.atk = rand(3, 4); } }
       else { e.atk -= dt; if (e.atk <= 0 && R.lobGap <= 0 && R.eb.length < 3 + Math.floor(save.stage / 2)) { e.wind = 0.4; R.lobGap = 0.8; } }
     }
   }
-  const b = R.boss;
-  if (b) {
-    b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt; bossActs(b, dt);
-    if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40, -352, b.arrive) * U, 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); b.act = { k: 'intro', t: 0, dur: 2.1 }; b.land = 0.3; emote(b, 'star'); } }
-    else {
-      b.t -= dt;
-      if (b.t <= 0) {
-        const mon = window.SS && window.SS.mon;
-        if (!b.cont && !b.ex && !R.psave && mon && mon.canContinue() && b.hp < b.maxHp * 0.6) {   // never behind the power-save screen   // only offered when the win is in reach
-          b.cont = true; b.t = 0; R.paused = true;
-          mon.offerContinue(ok => { R.paused = false; last = performance.now(); if (ok && R.boss === b) { b.t = 15; banner('+15 SN!', 'Bitir şunu!'); sfx('skill', 0); uiKey = ''; } else if (R.boss === b) bossFail(); });
-        } else bossFail();
-      } else if (!ko) updateBossAI(b, dt);
-    }
-  }
-  if (R.leavingBoss) {
-    const lb = R.leavingBoss; lb.anim += dt; bossActs(lb, dt);
-    if (lb.party > 0) lb.party -= dt;   // the victory dance first, then off it goes
-    else { lb.leaving += dt; lb.x += F.dir.x * 300 * U * dt; lb.y += F.dir.y * 300 * U * dt; if (lb.leaving > 2) R.leavingBoss = null; }
-  }
-  if (R.emos.length) { for (const e of R.emos) { e.life -= dt; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= Math.pow(0.3, dt); } R.emos = R.emos.filter(e => e.life > 0); }
-  // throws you can follow: past VIS_RATE a ninja does not throw more often, each throw carries the extra rate as
-  // damage instead (same damage per second, a readable rhythm instead of a blur of blades); Fırtına lifts the cap
-  const rate = fireRate(), vis = Math.min(rate, R.ultT > 0 ? 9 : VIS_RATE);
-  for (const h of R.heroes) {
-    h.fireT -= dt; if (h.recoil > 0) h.recoil -= dt; if (h.empty > 0) h.empty -= dt;
-    if (h.wind > 0) { h.wind -= dt; if (h.wind <= 0 && !ko) throwNow(h); }
-    const tgt = ko ? null : nearestTarget(h);
-    if (tgt && h.fireT <= 0 && !(h.wind > 0)) { h.fireT = 1 / vis; h.over = rate / vis; fire(h, tgt); }
-  }
-  for (const q of R.bul) {
+}
+function updateBullets(dt) {
+  for (let _i3 = 0; _i3 < R.bul.length; _i3++) { const q = R.bul[_i3];
     q.life -= dt; q.age += dt; q.tt -= dt;
     const g = q.g;
     if (q.tt <= 0) {   // trail: ghost copies + element motes
@@ -2029,14 +2028,10 @@ function update(dt) {
       } else if (alive) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * 5);
     } else if (alive && q.home) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * (g.curve ? 7 : g.shots > 1 ? 7 : 16));
     q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt;
-    { const tr = q.trail, h0 = tr[0];   // ribbon points: a new one every ~2 px, trimmed to the style's length
-      if (!h0 || Math.hypot(q.x - h0.x, q.y - h0.y) > 2 * U) tr.unshift({ x: q.x, y: q.y });
-      const max = pstyle(g).len * U; let d = 0;
-      for (let i = 1; i < tr.length; i++) { d += Math.hypot(tr[i].x - tr[i - 1].x, tr[i].y - tr[i - 1].y); if (d > max) { tr.length = i + 1; break; } }
-      if (tr.length > 80) tr.length = 80; }
+    trailPush(q.trail, q.x, q.y, pstyle(g).len * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
     if (g.wobble) { const w = Math.cos(q.age * 16 + q.wob) * 70 * U * dt; q.x -= Math.sin(q.a) * w; q.y += Math.cos(q.a) * w; }
     if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss) && Math.hypot(R.boss.x - q.x, aimY(R.boss) - q.y) < 60 * U) onHit(q, R.boss);
-    if (!q.dead) for (const c of R.en) {
+    if (!q.dead) for (let _i4 = 0; _i4 < R.en.length; _i4++) { const c = R.en[_i4];
       if (c.dead || q.hits.has(c)) continue;
       if (Math.hypot(c.x - q.x, aimY(c) - q.y) < 20 * U * (c.sc || 1)) { onHit(q, c); if (q.dead) break; }
     }
@@ -2044,35 +2039,97 @@ function update(dt) {
     if (q.life <= 0 || q.x > W + 100 || q.x < -100 || q.y < -100 || q.y > H + 100) q.dead = true;
     if (q.dead && !q.settled && q.tgt && q.tgt !== R.boss) { q.settled = true; q.tgt.pend = Math.max(0, (q.tgt.pend || 0) - q.dmg); }
   }
-  for (const c of R.corpses) c.t += dt; R.corpses = R.corpses.filter(c => c.t < 0.28);
-  if (R.bossDie && (R.bossDie.t += dt) > 0.9) R.bossDie = null;
-  if (R.hd) R.hd *= Math.exp(-dt * 4);
-  for (const w of R.swish) w.life -= dt; R.swish = R.swish.filter(w => w.life > 0);
-  for (const g of R.ghosts) g.life -= dt; R.ghosts = R.ghosts.filter(g => g.life > 0);
-  { const L0 = R.heroes[0]; R.ghostT -= dt;   // afterimages while you steer the squad fast
-    if (L0 && R.manual && !save.eco && Math.hypot(R.sq.vx, R.sq.vy) > 150 * U && R.ghostT <= 0) { R.ghostT = 0.045; for (const h of R.heroes) R.ghosts.push({ n: `h_${h.id}_${h.dir}${Math.floor(h.walk) % 4}`, x: h.x, y: h.y, life: 0.18 }); } }
-  for (const b of R.bolts) b.life -= dt;
-  R.bolts = R.bolts.filter(b => b.life > 0);
-  for (const d of R.decals) d.life -= dt;
-  R.decals = R.decals.filter(d => d.life > 0);
-  updateSpecs(dt);
-  if (evolved() && !ko && (R.en.length || (R.boss && R.boss.arrive >= 1))) { R.specT -= dt; if (R.specT <= 0) R.specT = castSpecial() ? 5.5 : 1; }
-  if (R.cheerT > 0) R.cheerT -= dt;
-  updateEnemyShots(dt);
-  for (const p of R.parts) {
+}
+function updateFx(dt) {
+  for (let _i5 = 0; _i5 < R.parts.length; _i5++) { const p = R.parts[_i5];
     p.life -= dt;
     if (p.k === 'bit') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * U * dt; p.vx *= 0.98; }
     else if (p.k === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.pow(0.02, dt); p.vx *= k; p.vy *= k; }
     else if (p.k === 'float') { p.x += p.vx * dt; p.y += p.vy * dt; }
   }
-  for (const t of R.txt) { t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= (t.kind === 'money' ? 40 : 30) * U * dt * (0.4 + 1.8 * k * k); }
-  for (const m of R.coins) {
+  for (let _i6 = 0; _i6 < R.txt.length; _i6++) { const t = R.txt[_i6]; t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= (t.kind === 'money' ? 40 : 30) * U * dt * (0.4 + 1.8 * k * k); }
+  for (let _i7 = 0; _i7 < R.coins.length; _i7++) { const m = R.coins[_i7];
     m.t += dt;
     if (m.t < 0.4) { m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 600 * U * dt; }
     else { const dx = F.wallet.x - m.x, dy = F.wallet.y - m.y, d = Math.hypot(dx, dy), sp = (700 + m.t * 900) * U; if (d < 16) { m.dead = true; R.walletPop = 0.12; R.coinT = 0.5; sfx('tick', 0.03, F.wallet.x, PENTA[Math.min(R.coinN++, PENTA.length - 1)] + 7); } else { const k = Math.min(d, sp * dt); m.x += dx / d * k; m.y += dy / d * k; } }
   }
-  R.en = R.en.filter(e => !e.dead); R.bul = R.bul.filter(q => !q.dead); R.parts = R.parts.filter(p => p.life > 0);
-  R.txt = R.txt.filter(t => t.life > 0); R.coins = R.coins.filter(m => !m.dead);
+}
+function update(dt) {
+  R.t += dt;
+  updateSquad(dt);
+  const ko = R.sq.ko > 0;
+  if (R.lobGap > 0) R.lobGap -= dt;
+  if (R.retryT > 0) R.retryT -= dt;
+  R.waveT += dt;
+  if (R.comboT > 0) R.comboT -= dt; if (R.comboPop > 0) R.comboPop -= dt; if (R.coinT > 0) R.coinT -= dt; else R.coinN = 0; if (R.buyT > 0) R.buyT -= dt; else R.buyN = 0;
+  if (R.ultT > 0) { R.ultT -= dt; if (Math.random() < 0.5) for (const h of R.heroes) if (Math.random() < 0.3) fx('fx_aura', h.x, h.y, 0.5, 0.3, 1); if (R.ultT <= 0) uiKey = ''; }
+  // the march: scroll the world while advancing, then hold for the wave
+  if (!R.boss) {
+    if (R.phase === 'advance' && !ko) {
+      const d = R.advSpd * dt; R.cam += d; R.advLeft -= d;
+      for (const m of R.amb) m.y += d;
+      for (const dc of R.decals) dc.y += d;
+      for (const p of R.parts) if (p.k === 'bit' || p.k === 'anim') p.y += d;
+      if (R.advLeft <= 0) {
+        if (save.bossReady && R.retryT <= 0 && !R.mode && $('panel').classList.contains('hidden') && !(window.SS && window.SS.busy && window.SS.busy())) startBoss();   // not behind an open menu
+        else startWave();
+      }
+    } else if (R.phase === 'fight' && !ko) {
+      if (R.toSpawn > 0) { R.spawnT -= dt; if (R.spawnT <= 0) { const k = Math.min(R.toSpawn, R.horde ? 3 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3)); for (let i = 0; i < k; i++) spawnEnemy(); R.toSpawn -= k; R.spawnT = R.horde ? rand(0.12, 0.22) : rand(0.3, 0.55); } }   // packs of 2-4 (hordes 3-5), so the field fills up
+      else if (R.en.length <= 2 && !R.eb.length && R.toSpawn <= 0 && (R.en.length === 0 || R.waveT > 4)) startAdvance(rand(110, 170) * U, 160 * U);
+    }
+  }
+  const L0 = R.heroes[0];
+  updateEnemies(dt, ko, L0);
+  const b = R.boss;
+  if (b) {
+    b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt; bossActs(b, dt);
+    if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40, -352, b.arrive) * U, 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); b.act = { k: 'intro', t: 0, dur: 2.1 }; b.land = 0.3; emote(b, 'star'); } }
+    else {
+      b.t -= dt;
+      if (b.t <= 0) {
+        const mon = window.SS && window.SS.mon;
+        if (!b.cont && !b.ex && !R.psave && mon && mon.canContinue() && b.hp < b.maxHp * 0.6) {   // never behind the power-save screen   // only offered when the win is in reach
+          b.cont = true; b.t = 0; R.paused = true;
+          mon.offerContinue(ok => { R.paused = false; last = performance.now(); if (ok && R.boss === b) { b.t = 15; banner('+15 SN!', 'Bitir şunu!'); sfx('skill', 0); uiKey = ''; } else if (R.boss === b) bossFail(); });
+        } else bossFail();
+      } else if (!ko) updateBossAI(b, dt);
+    }
+  }
+  if (R.leavingBoss) {
+    const lb = R.leavingBoss; lb.anim += dt; bossActs(lb, dt);
+    if (lb.party > 0) lb.party -= dt;   // the victory dance first, then off it goes
+    else { lb.leaving += dt; lb.x += F.dir.x * 300 * U * dt; lb.y += F.dir.y * 300 * U * dt; if (lb.leaving > 2) R.leavingBoss = null; }
+  }
+  if (R.emos.length) { for (const e of R.emos) { e.life -= dt; e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= Math.pow(0.3, dt); } prune(R.emos, K_LIFE); }
+  // throws you can follow: past VIS_RATE a ninja does not throw more often, each throw carries the extra rate as
+  // damage instead (same damage per second, a readable rhythm instead of a blur of blades); Fırtına lifts the cap
+  const rate = fireRate(), vis = Math.min(rate, R.ultT > 0 ? 9 : VIS_RATE);
+  for (const h of R.heroes) {
+    h.fireT -= dt; if (h.recoil > 0) h.recoil -= dt; if (h.empty > 0) h.empty -= dt;
+    if (h.wind > 0) { h.wind -= dt; if (h.wind <= 0 && !ko) throwNow(h); }
+    const tgt = ko ? null : nearestTarget(h);
+    if (tgt && h.fireT <= 0 && !(h.wind > 0)) { h.fireT = 1 / vis; h.over = rate / vis; fire(h, tgt); }
+  }
+  updateBullets(dt);
+  for (const c of R.corpses) c.t += dt; prune(R.corpses, K_CORPSE);
+  if (R.bossDie && (R.bossDie.t += dt) > 0.9) R.bossDie = null;
+  if (R.hd) R.hd *= Math.exp(-dt * 4);
+  for (const w of R.swish) w.life -= dt; prune(R.swish, K_LIFE);
+  for (const g of R.ghosts) g.life -= dt; prune(R.ghosts, K_LIFE);
+  { const L0 = R.heroes[0]; R.ghostT -= dt;   // afterimages while you steer the squad fast
+    if (L0 && R.manual && !save.eco && Math.hypot(R.sq.vx, R.sq.vy) > 150 * U && R.ghostT <= 0) { R.ghostT = 0.045; for (const h of R.heroes) R.ghosts.push({ n: `h_${h.id}_${h.dir}${Math.floor(h.walk) % 4}`, x: h.x, y: h.y, life: 0.18 }); } }
+  for (const b of R.bolts) b.life -= dt;
+  prune(R.bolts, K_LIFE);
+  for (const d of R.decals) d.life -= dt;
+  prune(R.decals, K_LIFE);
+  updateSpecs(dt);
+  if (evolved() && !ko && (R.en.length || (R.boss && R.boss.arrive >= 1))) { R.specT -= dt; if (R.specT <= 0) R.specT = castSpecial() ? 5.5 : 1; }
+  if (R.cheerT > 0) R.cheerT -= dt;
+  updateEnemyShots(dt);
+  updateFx(dt);
+  prune(R.en, K_ALIVE); prune(R.bul, K_BUL); prune(R.parts, K_PART);
+  prune(R.txt, K_LIFE); prune(R.coins, K_ALIVE);
   if (R.shake > 0) R.shake = Math.max(0, R.shake - dt * 30);
   if (R.kickX || R.kickY) { const k = Math.pow(0.0005, dt); R.kickX = Math.abs(R.kickX * k) < 0.3 ? 0 : R.kickX * k; R.kickY = Math.abs(R.kickY * k) < 0.3 ? 0 : R.kickY * k; }
   if (R.flash > 0) R.flash = Math.max(0, R.flash - dt * 2);
@@ -2085,48 +2142,10 @@ function update(dt) {
 }
 
 // ================================================================ drawing (all in CSS px; the canvas transform maps to low-res pixels)
-function render() {
-  ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = INK; ctx.fillRect(0, 0, W + L, H + L);
-  const sh = Math.round(R.shake / P), sx = (sh ? Math.round(rand(-sh, sh)) * P : 0) + Math.round((R.kickX || 0) / P) * P, sy = (sh ? Math.round(rand(-sh, sh)) * P : 0) + Math.round((R.kickY || 0) / P) * P;
-  ctx.translate(sx, sy);
-  const t = R.t;
-  drawGroundTiles();
-  drawGround(t);
-  for (const d of R.decals) { ctx.globalAlpha = Math.min(1, d.life * 2); spr(d.f, d.x, d.y, d.sc, 0.5, 0.5, false, d.rot); }
-  ctx.globalAlpha = 1;
-  for (const g of R.ghosts) { ctx.globalAlpha = g.life / 0.18 * 0.35; spr(g.n, g.x, g.y, HS, 0.5, 1, false, 0, '#fce2ca'); }
-  for (const c of R.corpses) {   // white pop, then a rising fade
-    const k = c.t / 0.28; ctx.globalAlpha = c.t < 0.06 ? 1 : 1 - k;
-    spr(c.n, c.x, c.y - k * 10 * P, c.sc * (1 + 0.35 * Math.sqrt(k)), 0.5, 1, false, 0, c.t < 0.06 ? '#ffffff' : '#fce2ca');
-  }
-  ctx.globalAlpha = 1;
-  if (R.bossDie) {
-    const d = R.bossDie, k = d.t / 0.9, n = AN['b_' + d.key] || 1, name = `b_${d.key}_${Math.floor(d.anim * 7) % n}`;
-    const hold = k < 0.3, jx = hold || k < 0.55 ? Math.round(rand(-2, 2)) * P : 0, f = hold ? 0 : (k - 0.3) / 0.7;
-    ctx.globalAlpha = 1 - f * f;
-    spr(name, d.x + jx, d.y - f * 16 * P, 1 + 0.3 * f, 0.5, 1, false, 0, hold ? (Math.floor(d.t * 40) % 2 ? '#ffffff' : undefined) : '#fce2ca');
-    ctx.globalAlpha = 1;
-  }
-  const list = [];
-  for (const e of R.en) list.push({ y: e.y, k: 0, o: e });
-  if (R.boss) list.push({ y: R.boss.y, k: 1, o: R.boss });
-  if (R.leavingBoss) list.push({ y: R.leavingBoss.y, k: 1, o: R.leavingBoss });
-  for (const h of R.heroes) list.push({ y: h.y, k: 2, o: h });
-  list.sort((a, b) => a.y - b.y);
-  ctx.globalAlpha = 0.8;
-  for (const bb of [R.boss, R.leavingBoss]) if (bb) bb.pose = bossPose(bb);   // this frame's dance pose (bossPose)
-  for (const it of list) {
-    if (it.k === 1) {   // boss: soft two-step pixel ellipse sized to the sprite, shrinking while it is airborne or hopping
-      const o = it.o, f = AF[`b_${o.key}_0`], lift = (o.z || 0) + Math.max(0, -(o.pose ? o.pose.dy : 0)), w = (f ? f[2] : 50) * P * 0.36 * (1 - Math.min(0.5, lift / (180 * U)));
-      ctx.fillStyle = 'rgba(19,27,27,0.22)'; ellipse(snap(o.x), snap(o.y + P), w, w * 0.32); ctx.fill();
-      ctx.fillStyle = 'rgba(19,27,27,0.25)'; ellipse(snap(o.x), snap(o.y + P), w * 0.72, w * 0.22); ctx.fill();
-    } else spr('shadow', it.o.x, it.o.y + P, it.k === 2 ? HS : it.o.sc || 1, 0.5, 0.5);
-  }
-  ctx.globalAlpha = 1;
-  for (const it of list) {
-    const o = it.o;
-    if (it.k === 0) {
+// render()'s hot loops, each in its own function (see updateEnemies)
+function drawEntities(list, t) {
+  for (let _i9 = 0; _i9 < list.length; _i9++) { const o = list[_i9];
+    if (o._rk === 0) {
       const fly = o.d.fly, n = Math.floor(o.anim * (o.stopped ? 4 : 8)) % 4;
       const name = `m_${o.type}_${o.dir}${n}`, lift = fly ? (5 + (Math.floor(t * 3 + o.id) % 2)) * P : 0;
       if (o.age < 0.2) ctx.globalAlpha = o.age / 0.2;
@@ -2144,7 +2163,7 @@ function render() {
       if (o.burn > 0) spr(`q_Fire_${Math.floor(t * 10 + o.id) % (AN.q_Fire || 1)}`, o.x + 3 * P, o.y - lift - 15 * P * es, 1, 0.5, 1);
       if (o.lw > 0) btext('!', o.x, o.y - lift - (16 * es + 10) * P + (Math.floor(t * 12) % 2) * P, 'r', 1.2);
       if (o.hp < o.maxHp || o.elite || o.treasure) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
-    } else if (it.k === 1) {
+    } else if (o._rk === 1) {
       const n = AN['b_' + o.key] || 1, name = `b_${o.key}_${Math.floor(o.anim * (o.rage ? 11 : 7)) % n}`, by = o.y - (o.z || 0);
       const ps = o.pose || { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 };   // the dance / acting transform, around the feet
       if (dancing(o) && !save.eco) {
@@ -2189,6 +2208,104 @@ function render() {
       ctx.globalAlpha = 1;
     }
   }
+}
+function drawBullets() {
+  const many = R.bul.length > 24;
+  for (let _i12 = 0; _i12 < R.bul.length; _i12++) { const q = R.bul[_i12];
+    const g = q.g, S = pstyle(g), n = AN['p_' + g.spr] || 1, sc = (q.sc || g.sc || 1) * (S.sc || 1);
+    const cosT = save.cos && save.cos.trail, tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null;
+    const rp = tint ? ['#ffffff', tint, tint, '#46402e'] : S.ramp;
+    const lead = q.special || !q.from || q.from.i === 0 || R.bul.length < 10;   // visual hierarchy: the leader's throws are the loud ones
+    if (!save.eco) drawRibbon(q, S, rp, lead, many);
+    if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
+      spr(`vx_glow${q.special || evolved() || sc >= 1.5 ? 40 : 24}_${q.pg || cosT || g.glow || 'gold'}`, q.x, q.y, 1, 0.5, 0.5);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+    const pn = pName(g.spr, q.age, q.a);
+    if (pn) spr(pn, q.x, q.y, (q.sc || g.sc || 1) / (g.sc || 1), 0.5, 0.5);
+    else {
+      const name = g.spin ? `p_${g.spr}_${Math.floor(q.age * 20) % n}` : `p_${g.spr}_${Math.floor(q.age * 12) % n}`;
+      spr(name, q.x, q.y, sc, 0.5, 0.5, false, g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8));
+    }
+  }
+}
+function drawParts() {
+  for (let _i10 = 0; _i10 < R.parts.length; _i10++) { const p = R.parts[_i10];
+    const a = clamp(p.life / p.max, 0, 1);
+    if (p.k === 'flash') {   // one-frame white-hot pop
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
+      pdisk(p.x, p.y, p.r * (0.6 + 0.4 * a), '#ffffff'); pdisk(p.x, p.y, p.r * (1.1 + 0.5 * (1 - a)), hexA(p.col, 0.45));
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
+    }
+    if (p.k === 'streak') {   // a spark: short pixel line along its motion, hot head, cooling tail
+      const v = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / v, uy = p.vy / v, len = Math.max(P, p.len * a), m = Math.ceil(len / P);
+      if (p.add) ctx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < m; k++) { ctx.globalAlpha = a * (1 - k / (m + 1)); prect(snap(p.x - ux * k * P) - P / 2, snap(p.y - uy * k * P) - P / 2, P, P, ramp(p.ramp, (1 - a) * 0.6 + k / m * 0.4)); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
+    }
+    if (p.k === 'anim') {
+      const n = AN[p.a] || 1, f = Math.min(n - 1, Math.floor((1 - a) * n));
+      if (p.alpha) ctx.globalAlpha = p.alpha;
+      spr(`${p.a}_${f}`, p.x, p.y, p.s, 0.5, p.ay);
+      ctx.globalAlpha = 1;
+    } else { ctx.globalAlpha = Math.min(1, a * 2); spr(p.f, p.x, p.y, 1, 0.5, 0.5, p.flip); ctx.globalAlpha = 1; }
+  }
+}
+function drawTexts() {
+  for (let _i11 = 0; _i11 < R.txt.length; _i11++) { const tx = R.txt[_i11];
+    ctx.globalAlpha = Math.min(1, tx.life * 4);
+    const big = tx.kind === 'crit';
+    if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
+    else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
+    // pop: born (or hit again) a size larger, snapping back in a few frames
+    const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
+    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
+  }
+}
+const RL = [], BYY = (a, b) => a.y - b.y;   // render(): the draw-order list and its sort
+function render() {
+  ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W + L, H + L);
+  const sh = Math.round(R.shake / P), sx = (sh ? Math.round(rand(-sh, sh)) * P : 0) + Math.round((R.kickX || 0) / P) * P, sy = (sh ? Math.round(rand(-sh, sh)) * P : 0) + Math.round((R.kickY || 0) / P) * P;
+  ctx.translate(sx, sy);
+  const t = R.t;
+  drawGroundTiles();
+  drawGround(t);
+  for (const d of R.decals) { ctx.globalAlpha = Math.min(1, d.life * 2); spr(d.f, d.x, d.y, d.sc, 0.5, 0.5, false, d.rot); }
+  ctx.globalAlpha = 1;
+  for (const g of R.ghosts) { ctx.globalAlpha = g.life / 0.18 * 0.35; spr(g.n, g.x, g.y, HS, 0.5, 1, false, 0, '#fce2ca'); }
+  for (const c of R.corpses) {   // white pop, then a rising fade
+    const k = c.t / 0.28; ctx.globalAlpha = c.t < 0.06 ? 1 : 1 - k;
+    spr(c.n, c.x, c.y - k * 10 * P, c.sc * (1 + 0.35 * Math.sqrt(k)), 0.5, 1, false, 0, c.t < 0.06 ? '#ffffff' : '#fce2ca');
+  }
+  ctx.globalAlpha = 1;
+  if (R.bossDie) {
+    const d = R.bossDie, k = d.t / 0.9, n = AN['b_' + d.key] || 1, name = `b_${d.key}_${Math.floor(d.anim * 7) % n}`;
+    const hold = k < 0.3, jx = hold || k < 0.55 ? Math.round(rand(-2, 2)) * P : 0, f = hold ? 0 : (k - 0.3) / 0.7;
+    ctx.globalAlpha = 1 - f * f;
+    spr(name, d.x + jx, d.y - f * 16 * P, 1 + 0.3 * f, 0.5, 1, false, 0, hold ? (Math.floor(d.t * 40) % 2 ? '#ffffff' : undefined) : '#fce2ca');
+    ctx.globalAlpha = 1;
+  }
+  // draw order by height on screen: one list reused every frame, each entry the thing itself (_rk = enemy 0,
+  // boss 1, ninja 2) - it used to be a new array of new wrapper objects every frame
+  const list = RL; list.length = 0;
+  for (const e of R.en) { e._rk = 0; list.push(e); }
+  if (R.boss) { R.boss._rk = 1; list.push(R.boss); }
+  if (R.leavingBoss) { R.leavingBoss._rk = 1; list.push(R.leavingBoss); }
+  for (const h of R.heroes) { h._rk = 2; list.push(h); }
+  list.sort(BYY);
+  ctx.globalAlpha = 0.8;
+  if (R.boss) R.boss.pose = bossPose(R.boss); if (R.leavingBoss) R.leavingBoss.pose = bossPose(R.leavingBoss);   // this frame's dance pose
+  for (const o of list) {
+    if (o._rk === 1) {   // boss: soft two-step pixel ellipse sized to the sprite, shrinking while it is airborne or hopping
+      const f = AF[`b_${o.key}_0`], lift = (o.z || 0) + Math.max(0, -(o.pose ? o.pose.dy : 0)), w = (f ? f[2] : 50) * P * 0.36 * (1 - Math.min(0.5, lift / (180 * U)));
+      ctx.fillStyle = 'rgba(19,27,27,0.22)'; ellipse(snap(o.x), snap(o.y + P), w, w * 0.32); ctx.fill();
+      ctx.fillStyle = 'rgba(19,27,27,0.25)'; ellipse(snap(o.x), snap(o.y + P), w * 0.72, w * 0.22); ctx.fill();
+    } else spr('shadow', o.x, o.y + P, o._rk === 2 ? HS : o.sc || 1, 0.5, 0.5);
+  }
+  ctx.globalAlpha = 1;
+  drawEntities(list, t);
   for (const e of R.emos) { ctx.globalAlpha = Math.min(1, e.life / e.max * 2.5); drawEmo(e.k, e.x, e.y); }
   ctx.globalAlpha = 1;
   drawShots(t);
@@ -2209,57 +2326,11 @@ function render() {
     }
   }
   // thrown weapons: ribbon trail + glow + sprite (never freely rotated: spin = frame flip, else 16 directions)
-  const many = R.bul.length > 24;
-  for (const q of R.bul) {
-    const g = q.g, S = pstyle(g), n = AN['p_' + g.spr] || 1, sc = (q.sc || g.sc || 1) * (S.sc || 1);
-    const cosT = save.cos && save.cos.trail, tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null;
-    const rp = tint ? ['#ffffff', tint, tint, '#46402e'] : S.ramp;
-    const lead = q.special || !q.from || q.from.i === 0 || R.bul.length < 10;   // visual hierarchy: the leader's throws are the loud ones
-    if (!save.eco) drawRibbon(q, S, rp, lead, many);
-    if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
-      spr(`vx_glow${q.special || evolved() || sc >= 1.5 ? 40 : 24}_${q.pg || cosT || g.glow || 'gold'}`, q.x, q.y, 1, 0.5, 0.5);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    }
-    const pn = pName(g.spr, q.age, q.a);
-    if (pn) spr(pn, q.x, q.y, (q.sc || g.sc || 1) / (g.sc || 1), 0.5, 0.5);
-    else {
-      const name = g.spin ? `p_${g.spr}_${Math.floor(q.age * 20) % n}` : `p_${g.spr}_${Math.floor(q.age * 12) % n}`;
-      spr(name, q.x, q.y, sc, 0.5, 0.5, false, g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8));
-    }
-  }
-  for (const p of R.parts) {
-    const a = clamp(p.life / p.max, 0, 1);
-    if (p.k === 'flash') {   // one-frame white-hot pop
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
-      pdisk(p.x, p.y, p.r * (0.6 + 0.4 * a), '#ffffff'); pdisk(p.x, p.y, p.r * (1.1 + 0.5 * (1 - a)), hexA(p.col, 0.45));
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
-    }
-    if (p.k === 'streak') {   // a spark: short pixel line along its motion, hot head, cooling tail
-      const v = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / v, uy = p.vy / v, len = Math.max(P, p.len * a), m = Math.ceil(len / P);
-      if (p.add) ctx.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < m; k++) { ctx.globalAlpha = a * (1 - k / (m + 1)); prect(snap(p.x - ux * k * P) - P / 2, snap(p.y - uy * k * P) - P / 2, P, P, ramp(p.ramp, (1 - a) * 0.6 + k / m * 0.4)); }
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
-    }
-    if (p.k === 'anim') {
-      const n = AN[p.a] || 1, f = Math.min(n - 1, Math.floor((1 - a) * n));
-      if (p.alpha) ctx.globalAlpha = p.alpha;
-      spr(`${p.a}_${f}`, p.x, p.y, p.s, 0.5, p.ay);
-      ctx.globalAlpha = 1;
-    } else { ctx.globalAlpha = Math.min(1, a * 2); spr(p.f, p.x, p.y, 1, 0.5, 0.5, p.flip); ctx.globalAlpha = 1; }
-  }
+  drawBullets(); drawParts();
   runHooks('light', ctx);   // lighting / weather layer (features/visuals.js), drawn under the HUD-like overlays
   drawSquadHp();
   for (const m of R.coins) spr(`coin_${Math.floor(m.t * 10 + m.ph) % 4}`, m.x, m.y, 1, 0.5, 0.5);
-  for (const tx of R.txt) {
-    ctx.globalAlpha = Math.min(1, tx.life * 4);
-    const big = tx.kind === 'crit';
-    if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
-    else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
-    // pop: born (or hit again) a size larger, snapping back in a few frames
-    const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
-    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
-  }
+  drawTexts();
   ctx.globalAlpha = 1;
   if (R.combo >= 4 && R.comboT > 0) {
     ctx.globalAlpha = Math.min(1, R.comboT * 2);
@@ -2650,20 +2721,19 @@ function startPreview(canvas, gi) {
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; t += dt;
     next -= dt; if (hero.atk > 0) hero.atk -= dt; if (hero.recoil > 0) hero.recoil -= dt; if (flash > 0) flash -= dt;
     if (next <= 0) { hero.atk = 0.2; hero.wind = 0.07; next = 1.1; }
-    if (hero.wind > 0) { hero.wind -= dt; if (hero.wind <= 0) { hero.recoil = 0.09; for (let k = 0; k < g.shots; k++) shots.push({ x: hero.x + 7 * P, y: hero.y - 8 * P, a: (g.shots > 1 ? (k - (g.shots - 1) / 2) * 0.12 : 0) + (g.curve ? -0.5 : 0), age: 0, trail: [] }); } }
+    if (hero.wind > 0) { hero.wind -= dt; if (hero.wind <= 0) { hero.recoil = 0.09; for (let k = 0; k < g.shots; k++) shots.push({ x: hero.x + 7 * P, y: hero.y - 8 * P, a: (g.shots > 1 ? (k - (g.shots - 1) / 2) * 0.12 : 0) + (g.curve ? -0.5 : 0), age: 0, trail: newTrail() }); } }
     for (const q of shots) {
       q.age += dt;
       q.a = turn(q.a, Math.atan2(GY - 8 * P - q.y, 250 - q.x), dt * (g.curve ? 6 : 12));
       q.x += Math.cos(q.a) * g.sp * 0.5 * dt; q.y += Math.sin(q.a) * g.sp * 0.5 * dt;
-      { const tr = q.trail, h0 = tr[0]; if (!h0 || Math.hypot(q.x - h0.x, q.y - h0.y) > 2 * U) tr.unshift({ x: q.x, y: q.y });
-        let d = 0; for (let i = 1; i < tr.length; i++) { d += Math.hypot(tr[i].x - tr[i - 1].x, tr[i].y - tr[i - 1].y); if (d > PS.len * 0.7 * U) { tr.length = i + 1; break; } } }
+      trailPush(q.trail, q.x, q.y, PS.len * 0.7 * U);
       if (g.wobble) q.y += Math.cos(q.age * 16) * 40 * dt;
       if (q.x > 244) { q.dead = true; flash = 0.08; const fxn = { cut: 'fx_cut', claw: 'fx_claw', star: 'fx_spark', ice: 'fx_ice', fire: 'fx_flam', thunder: 'fx_thunder' }[g.hit] || 'fx_spark';
         parts.push({ a: fxn, x: q.x, y: q.y, life: 0.3, max: 0.3, s: 0.5 }); if (g.boom) parts.push({ a: 'fx_circle', x: q.x, y: q.y, life: 0.3, max: 0.3, s: 1 });
         parts.push({ k: 'flash', x: q.x, y: q.y, r: 6 * P, life: 0.07, max: 0.07 });
         for (let i = 0; i < PS.sparks; i++) { const a = Math.PI + rand(-1.2, 1.2) + (Math.random() < 0.35 ? Math.PI : 0), sp = rand(90, 220) * U; parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.18, 0.3), max: 0.3 }); } }
     }
-    shots = shots.filter(q => !q.dead);
+    prune(shots, K_BUL);
     for (const p of parts) { p.life -= dt; if (p.k === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.pow(0.02, dt); p.vx *= k; p.vy *= k; } } parts = parts.filter(p => p.life > 0);
     // draw with the shared sprite code on the preview canvas
     const keep = ctx; ctx = pc;
@@ -2861,7 +2931,13 @@ function adapt(ms) {
   if (fxEma > 21 && R.fx < 2) { R.fx++; fxGood = 0; }
   else if (fxEma < 15 && R.fx > 0) { if ((fxGood += 2.5) > 25) { R.fx--; fxGood = 0; } }
 }
+// high-refresh screens (120 / 144 Hz): the game updates and draws every other display frame (60 / 72 a second) - the
+// same picture for half the work, heat and battery. The display's rate is measured from the first 40 frames; the
+// "Yüksek" graphics setting keeps every frame.
+let skipN = 1, skipK = 0; const hzT = [];
 function frame(now) {
+  if (hzT.length < 40) { hzT.push(now); if (hzT.length === 40) { const d = []; for (let i = 1; i < 40; i++) d.push(hzT[i] - hzT[i - 1]); d.sort((a, b) => a - b); skipN = d[19] > 0 && d[19] < 10 ? 2 : 1; } }
+  if (skipN > 1 && save.gfx !== 'high' && (++skipK % skipN)) { requestAnimationFrame(frame); return; }
   adapt(now - last);
   let dt = Math.min(1 / 20, (now - last) / 1000); last = now;
   if (R.stop > 0) { R.stop -= dt; dt *= 0.12; }
@@ -2931,7 +3007,7 @@ window.SS = {
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
-  loot: (icon, text, id) => lootAdd(icon, text, id), get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
+  mkPart, mkEnemy, loot: (icon, text, id) => lootAdd(icon, text, id), get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
   get U() { return U; }, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get P() { return P; },
   refreshUI() { uiKey = ''; }, get sounds() { return Object.keys(SND); }, get music() { return musicKey; },
 };

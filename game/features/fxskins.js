@@ -38,7 +38,7 @@
   // ---------------- effects (all gated by the effect budget and the graphics quality)
   const busy = () => save.eco || R.fx >= 2 || R.parts.length > 150;
   const frame = (base) => `${base}_${Math.floor(Math.random() * (SS.AN[base] || 1))}`;
-  function mote(s, x, y, vx, vy, life) { if (R.parts.length < 190) R.parts.push({ k: 'float', f: frame(s.part), x, y, vx, vy, life, max: life }); }
+  function mote(s, x, y, vx, vy, life) { if (R.parts.length < 190) R.parts.push(SS.mkPart ? SS.mkPart({ k: 'float', f: frame(s.part), x, y, vx, vy, life, max: life }) : { k: 'float', f: frame(s.part), x, y, vx, vy, life, max: life }); }
   let flashT = 0, killT = 0;
   SS.HOOKS.shot.push(q => {
     const s = skin(); if (!s || !q) return;
