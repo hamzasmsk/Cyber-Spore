@@ -878,35 +878,61 @@ function bossDie(b) { if (b) R.bossDie = { key: b.key, x: b.x, y: b.y - (b.z || 
 // feet, worked out per frame from the beat (beatNow) and the boss's state.
 const DANCE = { GiantSlime2: 'jelly', GiantFrog: 'hop', GiantBamboo: 'sway', GiantRacoon: 'stomp', DemonCyclop: 'spin',
   GiantRacoonGold: 'strut', GiantSpirit: 'float', TenguBlue: 'glide', GiantFlam: 'flame', TenguRed: 'headbang' };
+// choreography for a dance break (one step per beat, then again from the top): 'sig' = the boss's own move,
+// L / R = a side step leaning that way, spin = a full turn, hop = a big jump, pose = the finishing freeze
+const ROUTINE = {
+  GiantSlime2: ['sig', 'L', 'R', 'pose'], GiantFrog: ['hop', 'hop', 'spin', 'pose'], GiantBamboo: ['sig', 'L', 'R', 'pose'],
+  GiantRacoon: ['sig', 'sig', 'sig', 'pose'], DemonCyclop: ['hop', 'spin', 'hop', 'pose'], GiantRacoonGold: ['L', 'R', 'spin', 'pose'],
+  GiantSpirit: ['sig', 'spin', 'sig', 'pose'], TenguBlue: ['sig', 'sig', 'spin', 'pose'], GiantFlam: ['sig', 'hop', 'sig', 'pose'],
+  TenguRed: ['sig', 'sig', 'spin', 'pose'],
+};
 function beatNow() {
   const c = beatClock(); let spb = c.spb; if (c.bpm > 125) spb *= 2;   // fast songs: one dance step every other beat
   const t = AC && AC.state === 'running' ? c.t : R.t, x = t / spb, n = Math.floor(x);
   return { n, p: x - n, spb };
 }
+// a pose: dx / dy (CSS px), sx / sy (scale), rot (a lean, drawn as a pixel shear: top rows slide, the feet stay),
+// wave(v) = extra sideways shift in art pixels for the row at height v (0 top .. 1 feet): the body bends
 function dancePose(style, p, n, A) {
-  const s = Math.sin, PI = Math.PI, bump = Math.abs(s(PI * p)), land = Math.max(0, 1 - p * 5), o = { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 };
+  const s = Math.sin, PI = Math.PI, bump = Math.abs(s(PI * p)), land = Math.max(0, 1 - p * 5), T = R.t, o = { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, wave: null };
   switch (style) {
-    case 'jelly': o.dy = -5 * P * A * bump; o.sx = 1 + 0.13 * A * Math.cos(2 * PI * p); o.sy = 1 - 0.13 * A * Math.cos(2 * PI * p); break;
+    case 'jelly': o.dy = -5 * P * A * bump; o.sx = 1 + 0.13 * A * Math.cos(2 * PI * p); o.sy = 1 - 0.13 * A * Math.cos(2 * PI * p); o.wave = v => 2.6 * A * s(2 * PI * p + v * 5); break;   // a ripple runs through the jelly
     case 'hop': o.dy = -11 * P * A * bump; o.sx = 1 + 0.16 * A * land - 0.05 * A * bump; o.sy = 1 - 0.16 * A * land + 0.08 * A * bump; break;
-    case 'sway': { const w = s(PI * (n + p)); o.rot = 0.11 * A * w; o.dx = 5 * P * A * w; o.dy = -2 * P * A * bump; break; }
-    case 'stomp': { const side = n % 2 ? 1 : -1; o.rot = 0.08 * A * side * (1 - p); o.dy = -5 * P * A * s(PI * Math.min(1, p * 1.4)); o.sx = 1 + 0.14 * A * land; o.sy = 1 - 0.12 * A * land; break; }
-    case 'spin': o.dy = -6 * P * A * bump; if (A >= 0.9 ? n % 2 === 1 : false) o.sx = Math.cos(2 * PI * p); else { o.sx = 1 + 0.08 * A * land; o.sy = 1 - 0.08 * A * land; } break;
-    case 'strut': { const w = s(PI * (n + p)); o.rot = 0.09 * A * w; o.dx = 6 * P * A * w; o.dy = -3 * P * A * bump; if (n % 4 >= 2 && A >= 0.9) o.sx = -1; break; }
-    case 'float': { const w = s(PI * (n + p) / 2); o.dy = -7 * P * A * (0.5 + 0.5 * w); o.rot = 0.06 * A * s(PI * (n + p)); o.sx = o.sy = 1 + 0.04 * A * w; break; }
-    case 'glide': { const w = s(PI * (n + p) / 2), v = Math.cos(PI * (n + p) / 2); o.dx = 12 * P * A * w; o.dy = -2 * P * A * bump; if (A >= 0.9) o.sx = v > 0 ? -1 : 1; break; }   // moonwalk: faces away from the slide
-    case 'flame': { const f = Math.abs(s(2 * PI * p)); o.sy = 1 + 0.16 * A * f; o.sx = 1 - 0.08 * A * f; o.rot = 0.05 * A * s(PI * (n + p)); o.dy = -2 * P * A * bump; break; }
-    case 'headbang': { const k = (1 - p) * (1 - p); o.rot = 0.16 * A * k; o.dy = 4 * P * A * k; o.sx = 1 + 0.1 * A * k; o.sy = 1 - 0.08 * A * k; break; }
+    case 'sway': { const w = s(PI * (n + p)); o.rot = 0.08 * A * w; o.dx = 4 * P * A * w; o.dy = -2 * P * A * bump; o.wave = v => 7 * A * w * (1 - v) * (1 - v); break; }   // the crown bends further than the trunk
+    case 'stomp': { const side = n % 2 ? 1 : -1; o.rot = 0.1 * A * side * (1 - p); o.dy = -5 * P * A * s(PI * Math.min(1, p * 1.4)); o.sx = 1 + 0.14 * A * land; o.sy = 1 - 0.12 * A * land; break; }
+    case 'spin': o.dy = -6 * P * A * bump; o.sx = 1 + 0.08 * A * land; o.sy = 1 - 0.08 * A * land; break;
+    case 'strut': { const w = s(PI * (n + p)); o.rot = 0.1 * A * w; o.dx = 6 * P * A * w; o.dy = -3 * P * A * bump; if (n % 4 >= 2 && A >= 0.9) o.sx = -1; break; }
+    case 'float': { const w = s(PI * (n + p) / 2); o.dy = -7 * P * A * (0.5 + 0.5 * w); o.rot = 0.05 * A * s(PI * (n + p)); o.sx = o.sy = 1 + 0.04 * A * w; o.wave = v => 3.2 * A * s(T * 5 + v * 6) * v * v; break; }   // the ghost's tail waves
+    case 'glide': { const w = s(PI * (n + p) / 2), v0 = Math.cos(PI * (n + p) / 2); o.dx = 12 * P * A * w; o.dy = -2 * P * A * bump; if (A >= 0.9) o.sx = v0 > 0 ? -1 : 1; o.wave = v => 1.4 * A * s(T * 7 + v * 4); break; }   // moonwalk: faces away from the slide
+    case 'flame': { const f = Math.abs(s(2 * PI * p)); o.sy = 1 + 0.16 * A * f; o.sx = 1 - 0.08 * A * f; o.dy = -2 * P * A * bump; o.wave = v => (1 + 2.4 * A) * s(T * 13 + v * 9) * (1 - v); break; }   // flames lick at the top
+    case 'headbang': { const k = (1 - p) * (1 - p); o.rot = 0.18 * A * k; o.dy = 4 * P * A * k; o.sx = 1 + 0.1 * A * k; o.sy = 1 - 0.08 * A * k; break; }
   }
+  return o;
+}
+// one step of a routine on top of the boss's own style
+function stepPose(step, style, p, n, A) {
+  const s = Math.sin, PI = Math.PI, bump = Math.abs(s(PI * p)), land = Math.max(0, 1 - p * 5), ease = 1 - (1 - p) * (1 - p);
+  if (step === 'sig') return dancePose(style, p, n, A);
+  const o = dancePose(style, p, n, A * 0.35);   // the style still shimmers under every step
+  if (step === 'L' || step === 'R') { const d = step === 'L' ? -1 : 1; o.dx += d * 9 * P * A * s(PI * ease * 0.5); o.rot += d * 0.14 * A * s(PI * p); o.dy -= 4 * P * A * bump; o.sx *= 1 + 0.08 * A * land; o.sy *= 1 - 0.08 * A * land; }
+  else if (step === 'spin') { o.sx *= Math.cos(2 * PI * ease); o.dy -= 8 * P * A * bump; }
+  else if (step === 'hop') { o.dy -= 16 * P * A * bump; o.sx *= 1 + 0.18 * A * land - 0.06 * A * bump; o.sy *= 1 - 0.18 * A * land + 0.1 * A * bump; }
+  else if (step === 'pose') { const k = Math.min(1, p * 6); o.sx *= 1 - 0.06 * k; o.sy *= 1 + 0.12 * k; o.dy -= 5 * P * k; o.rot = 0; o.wave = null; o.posed = true; }   // the freeze
   return o;
 }
 const dancing = b => b.act && ((b.act.k === 'intro' && b.act.t > 0.5) || b.act.k === 'break' || b.act.k === 'party');
 function bossPose(b) {
-  const bt = beatNow(), act = b.act;
+  const bt = beatNow(), act = b.act, style = DANCE[b.key] || 'jelly';
   let A = 0.22;   // a light groove all fight long
   if (b.arrive < 1) A = 0.5;   // marching in
   if (dancing(b)) A = act.k === 'party' ? 1.5 : act.k === 'break' ? 1.35 : 1.15;   // the real dance: big moves
   if (b.tele > 0 || b.dash || b.leap || save.eco) A = save.eco ? 0 : A * 0.2;
-  const o = dancePose(DANCE[b.key] || 'jelly', bt.p, bt.n, A);
+  let o;
+  if (dancing(b) && !save.eco) {   // follow the routine: one step per beat from where the dance began
+    if (act.n0 === undefined) act.n0 = bt.n;
+    const rt = ROUTINE[b.key] || ['sig', 'sig', 'spin', 'pose'], i = bt.n - act.n0;
+    o = stepPose(rt[((i % rt.length) + rt.length) % rt.length], style, bt.p, bt.n, A); o.step = i;
+  } else o = dancePose(style, bt.p, bt.n, A);
   if (act && act.k === 'intro' && act.t < 0.5) { const k = Math.sin(Math.PI * act.t / 0.5); o.sx *= 1 + 0.16 * k; o.sy *= 1 + 0.2 * k; o.dx += rand(-1.5, 1.5) * P * k; }   // the roar
   if (act && act.k === 'angry') { const k = 1 - act.t / act.dur; o.sx *= 1 + 0.12 * k; o.sy *= 1 + 0.12 * k; o.dx += rand(-2, 2) * P * k; }   // rage: swell and tremble
   if (act && act.k === 'turn') { const k = act.t / act.dur; o.sx *= Math.cos(6 * Math.PI * k); o.dy -= 12 * P * Math.sin(Math.PI * k); }   // phase two: three turns in the air
@@ -914,19 +940,55 @@ function bossPose(b) {
   if (b.rel > 0) { const k = b.rel / 0.25; o.sx *= 1 - 0.08 * k; o.sy *= 1 + 0.16 * k; }   // ...and spring out
   if (b.dash) { const k = b.dash.t < 0.55 ? 1 : 0.4; o.sx *= 1 - 0.08 * k; o.sy *= 1 + 0.12 * k; }   // stretched in the rush
   if (b.land > 0) { const k = b.land / 0.3; o.sx *= 1 + 0.2 * k; o.sy *= 1 - 0.18 * k; }   // landing from a leap
-  if (b.wob > 0) { const w = Math.sin(R.t * 42) * b.wob; o.sx *= 1 + 0.08 * w; o.sy *= 1 - 0.08 * w; }   // jelly ripple after a hard hit
+  if (b.wob > 0) { const w = Math.sin(R.t * 42) * b.wob, w0 = o.wave; o.sx *= 1 + 0.08 * w; o.sy *= 1 - 0.08 * w; o.wave = v => (w0 ? w0(v) : 0) + 2.5 * b.wob * Math.sin(R.t * 42 + v * 7); }   // jelly ripple after a hard hit
   if (b.hp < b.maxHp * 0.2 && !b.leaving && !b.party) o.dx += Math.sin(R.t * 60) * P * 0.5;   // nearly beaten: nervous
   return o;
+}
+// a boss frame drawn in 2-art-pixel strips, each slid sideways by the pose's lean (a shear: the feet stay, the top
+// leans, pixels stay square) plus its wave: the body bends instead of the whole picture tilting
+function sprBend(name, x, y, tint, lean, wave) {
+  const f = AF[name]; if (!f) return;
+  if (!lean && !wave) { spr(name, x, y, 1, 0.5, 1, false, 0, tint); return; }
+  const src = tint ? tinted(name, tint) : atlasImg, sx = tint ? 0 : f[0], sy = tint ? 0 : f[1], w = f[2], h = f[3];
+  for (let r = 0; r < h; r += 2) {
+    const hh = Math.min(2, h - r), v = (r + hh / 2) / h, off = Math.round(lean * (1 - v) + (wave ? wave(v) : 0)) * P;
+    ctx.drawImage(src, sx, sy + r, w, hh, snap(x - w * P / 2 + off), snap(y - h * P + r * P), w * P, hh * P);
+  }
+}
+function outlineBend(name, x, y, col, a, lean, wave) {
+  const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a;
+  for (const [ox, oy] of [[-P, 0], [P, 0], [0, -P], [0, P]]) sprBend(name, x + ox, y + oy, col, lean, wave);
+  ctx.globalAlpha = ga;
 }
 // per-frame acting timers, the beat-driven notes and the sweat drops
 function bossActs(b, dt) {
   if (b.act) { b.act.t += dt; if (b.act.t >= b.act.dur) b.act = null; }
   if (b.wob > 0) b.wob = Math.max(0, b.wob - dt * 2.2);
   if (b.rel > 0) b.rel -= dt; if (b.land > 0) b.land -= dt;
-  const bt = beatNow();
+  const bt = beatNow(), dz = dancing(b) && !save.eco;
+  if (dz && b.act.n0 === undefined) b.act.n0 = bt.n;
+  const rt = ROUTINE[b.key] || ['sig'], step = dz ? rt[(((bt.n - b.act.n0) % rt.length) + rt.length) % rt.length] : '';
   if (bt.n !== b.beat) {
     b.beat = bt.n;
-    if (dancing(b)) { emote(b, b.act.k === 'party' && bt.n % 2 ? 'heart' : 'note'); if (DANCE[b.key] === 'stomp' && R.boss === b) { R.shake = Math.max(R.shake, 2); puff(b.x + rand(-20, 20) * U, b.y, 1); } }
+    if (dz) {
+      const px = b.x + (b.pose ? b.pose.dx : 0), mid = b.y - bossH(b) * 0.5;
+      if (step === 'pose') {   // the finishing freeze: a flash of light, stars, a small camera punch
+        vfx('burst', b.act.k === 'party' ? 'magic' : 'gold', px, mid, 1.2, 0.35); vfx('ring', 'gold', px, b.y - 2 * P, 1.4, 0.4);
+        for (let i = 0; i < 3; i++) emote(b, b.act.k === 'party' ? 'heart' : 'star');
+        if (R.boss === b) { R.kickY = -2 * P; R.flash = Math.max(R.flash, 0.08); }
+      } else emote(b, b.act.k === 'party' && bt.n % 2 ? 'heart' : 'note');
+      if (step === 'hop' || (step === 'sig' && (DANCE[b.key] === 'stomp' || DANCE[b.key] === 'hop'))) {   // feet hit the floor: dust both sides
+        puff(px - 18 * U, b.y, 1); puff(px + 18 * U, b.y, 1);
+        if (DANCE[b.key] === 'stomp' && R.boss === b) R.shake = Math.max(R.shake, 2);
+      }
+    }
+  }
+  // afterimages: while spinning, rushing or leaping, leave a fading silhouette every few hundredths of a second
+  b.ghosts = (b.ghosts || []).filter(g => (g.life -= dt) > 0);
+  if (!save.eco && (b.dash || b.leap || step === 'spin' || (b.act && b.act.k === 'turn')) && (b.ghT = (b.ghT || 0) - dt) <= 0 && b.pose) {
+    b.ghT = 0.05; const ps = b.pose;
+    b.ghosts.push({ name: `b_${b.key}_${Math.floor(b.anim * 7) % (AN['b_' + b.key] || 1)}`, x: b.x + ps.dx, y: b.y - (b.z || 0) + ps.dy, sx: ps.sx, sy: ps.sy, life: 0.26, col: b.rage ? '#ff9aa0' : '#fce2ca' });
+    if (b.ghosts.length > 6) b.ghosts.shift();
   }
   if (b.hp < b.maxHp * 0.25 && !b.party && !b.leaving) { b.sweatT = (b.sweatT || 0) - dt; if (b.sweatT <= 0) { b.sweatT = 1.3; emote(b, 'sweat'); } }
 }
@@ -2089,17 +2151,22 @@ function render() {
         const bt = beatNow(), col = ['magic', 'gold', 'ice', 'sakura'][((bt.n % 4) + 4) % 4];
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 + 0.3 * (1 - bt.p);
         ctx.save(); ctx.translate(o.x + ps.dx, o.y + P); ctx.scale(1, 0.38); spr(`vx_glow40_${col}`, 0, 0, 1.8, 0.5, 0.5); ctx.restore();   // a flat spot on the floor
-        ctx.globalAlpha *= 0.6; spr(`vx_glow40_${col}`, o.x + ps.dx, o.y - bossH(o) * 0.45 + ps.dy, 1.1, 0.5, 0.5);   // and a soft halo behind the boss
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       }
-      ctx.save(); ctx.translate(o.x + ps.dx, by + ps.dy); if (ps.rot) ctx.rotate(ps.rot); ctx.scale(ps.sx, ps.sy); ctx.translate(-o.x, -by);
+      // afterimages of a spin, a charge or a leap: fading silhouettes in the boss's last places
+      if (o.ghosts && o.ghosts.length && R.fx < 2) for (const gh of o.ghosts) {
+        ctx.save(); ctx.globalAlpha = 0.32 * gh.life / 0.26; ctx.translate(gh.x, gh.y); ctx.scale(gh.sx, gh.sy); spr(gh.name, 0, 0, 1, 0.5, 1, false, 0, gh.col); ctx.restore();
+      }
+      const low = R.fx >= 2, fh = AF[name] ? AF[name][3] : 40, lean = low ? 0 : Math.tan(ps.rot || 0) * fh, wv = low ? null : ps.wave;   // lean: art pixels the top row slides (slow phones: whole-sprite moves only)
+      ctx.save(); ctx.translate(o.x + ps.dx, by + ps.dy); ctx.scale(ps.sx, ps.sy); ctx.translate(-o.x, -by);
       ctx.globalAlpha = o.leaving && !(o.party > 0) ? Math.max(0, 1 - o.leaving / 2) : 1;
-      if (o.p2 && !o.leaving) outline(name, o.x, by, Math.floor(t * 8) % 2 ? '#d3a2c0' : '#a5608b', 1, 1);
-      else if (o.rage && !o.leaving) outline(name, o.x, by, Math.floor(t * 6) % 2 ? '#e0394c' : '#8f3e56', 1, 0.85);
-      spr(name, o.x, by);
-      if (o.flash > 0) { ctx.globalAlpha *= 0.55; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#ffffff'); }
-      else if (o.rage && Math.floor(t * 3) % 2) { ctx.globalAlpha = 0.22; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#e0394c'); }
-      if (o.tele > 0 && Math.floor(t * 12) % 2) { ctx.globalAlpha = 0.45; spr(name, o.x, by, 1, 0.5, 1, false, 0, '#e0394c'); }
+      if (ps.posed) outlineBend(name, o.x, by, Math.floor(t * 12) % 2 ? '#ffffff' : '#ffe18d', 1, lean, wv);   // the finishing pose shines
+      else if (o.p2 && !o.leaving) outlineBend(name, o.x, by, Math.floor(t * 8) % 2 ? '#d3a2c0' : '#a5608b', 1, lean, wv);
+      else if (o.rage && !o.leaving) outlineBend(name, o.x, by, Math.floor(t * 6) % 2 ? '#e0394c' : '#8f3e56', 0.85, lean, wv);
+      sprBend(name, o.x, by, null, lean, wv);
+      if (o.flash > 0) { ctx.globalAlpha *= 0.55; sprBend(name, o.x, by, '#ffffff', lean, wv); }
+      else if (o.rage && Math.floor(t * 3) % 2) { ctx.globalAlpha = 0.22; sprBend(name, o.x, by, '#e0394c', lean, wv); }
+      if (o.tele > 0 && Math.floor(t * 12) % 2) { ctx.globalAlpha = 0.45; sprBend(name, o.x, by, '#e0394c', lean, wv); }
       ctx.restore(); ctx.globalAlpha = 1;
     } else {
       const sq = R.sq, ko = sq.ko > 0;
