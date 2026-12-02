@@ -82,13 +82,16 @@
     btn.classList.toggle('fa-cool', !a && cd);
     btn.classList.toggle('ready', !a && !cd);
     btn.classList.toggle('fa-rate', !a && r);
-    if (a) { lbl.textContent = mmss(b.adEnd - t); lbar.style.width = ((b.adEnd - t) / AD_DUR * 100).toFixed(1) + '%'; }
-    else if (r) { lbl.textContent = mmss(b.rateEnd - t); lbar.style.width = ((b.rateEnd - t) / RATE_DUR * 100).toFixed(1) + '%'; }
-    else if (cd) { lbl.textContent = mmss(b.adCd - t); lbar.style.width = '0%'; }
-    else { lbl.textContent = 'Boost'; lbar.style.width = '0%'; }
+    // written only when the text or width changes: rewriting the same text a few times a second dirtied the page's
+    // layout and styles during the fight for nothing
+    const put = (e, v) => { if (e.textContent !== v) e.textContent = v; }, wid = v => { if (lbar.style.width !== v) lbar.style.width = v; };
+    if (a) { put(lbl, mmss(b.adEnd - t)); wid(((b.adEnd - t) / AD_DUR * 100).toFixed(1) + '%'); }
+    else if (r) { put(lbl, mmss(b.rateEnd - t)); wid(((b.rateEnd - t) / RATE_DUR * 100).toFixed(1) + '%'); }
+    else if (cd) { put(lbl, mmss(b.adCd - t)); wid('0%'); }
+    else { put(lbl, 'Boost'); wid('0%'); }
     const free = SS.mon && SS.mon.mode === 'free';   // closed-test build: no ads, so no AD badge
-    badge.style.display = a || (!cd && !free) ? '' : 'none';
-    badge.textContent = a ? 'x2' : 'AD';
+    const bd = a || (!cd && !free) ? '' : 'none'; if (badge.style.display !== bd) badge.style.display = bd;
+    put(badge, a ? 'x2' : 'AD');
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {
       if (refs.state !== stateKey()) open();
       else {

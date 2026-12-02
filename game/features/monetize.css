@@ -102,7 +102,7 @@
 .ps-cell.epic{background:#f3e3ee;box-shadow:inset 0 0 0 2px var(--purple)}
 .ps-cell.epic .ps-ico{background:var(--purple);clip-path:var(--notch)}
 .ps-cell.epic .ps-ico img{width:24px;height:24px}
-.ps-cell.ready{animation:psReady 1s steps(2) infinite}
+html.bm .ps-cell.ready{filter:brightness(1.08)}
 @keyframes psReady{50%{filter:brightness(1.08)}}
 .ps-lock{position:absolute;right:3px;top:3px;width:12px!important;height:12px!important}
 .ps-cell.got span::before{content:"✓ ";color:var(--green)}

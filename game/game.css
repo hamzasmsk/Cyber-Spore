@@ -76,7 +76,7 @@ h2,h3,h4{margin:0;font-weight:700}
 .chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 4px;background:rgba(19,27,27,.8);clip-path:var(--notch);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(252,226,202,.12)}
 .chip img{width:26px;height:26px;object-fit:contain}
 .chip b{font-size:18px;color:var(--cream);text-shadow:var(--o-sm);font-variant-numeric:tabular-nums}
-.chip.gems img{animation:gemGlint 5s steps(1) infinite}@keyframes gemGlint{0%,100%{filter:none}92%{filter:brightness(1.45) saturate(1.2)}95%{filter:brightness(1.9)}98%{filter:brightness(1.3)}}
+html.gl .chip.gems img{filter:brightness(1.6) saturate(1.2)}@keyframes gemGlint{0%,100%{filter:none}92%{filter:brightness(1.45) saturate(1.2)}95%{filter:brightness(1.9)}98%{filter:brightness(1.3)}}
 .chip.gems.gpop{animation:chipPop .35s steps(3)}@keyframes chipPop{0%{transform:scale(1.18)}100%{transform:scale(1)}}
 
 /* ---------------- panels: wood frame + parchment ---------------- */
@@ -171,7 +171,7 @@ h2,h3,h4{margin:0;font-weight:700}
 .nodes::before{content:"";position:absolute;left:14px;right:18px;top:50%;height:9px;margin-top:-4px;background:var(--ink2);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
 .node{position:relative;z-index:1;width:24px;height:24px;display:grid;place-items:center;background:var(--sage2);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink);font-size:12px;color:var(--ink)}
 .node.done{background:var(--gold);box-shadow:inset 0 0 0 3px var(--ink),inset 0 -6px 0 #d78b4a}
-.node.cur{background:var(--cream);animation:blink 1s steps(2) infinite}
+.node.cur{background:var(--cream)}html.bm .node.cur{background:var(--gold2)}
 @keyframes blink{50%{background:var(--gold2)}}
 .node.boss{width:38px;height:38px;padding:3px;background:var(--ink)}
 .node.boss img{width:32px;height:32px}
@@ -187,9 +187,8 @@ h2,h3,h4{margin:0;font-weight:700}
 .bossbar i{position:absolute;inset:3px auto 3px 3px;width:100%;max-width:calc(100% - 6px);background:var(--red);box-shadow:inset 0 3px 0 #ef9597;transition:width .15s steps(3)}
 .bossbar span{position:relative;display:block;text-align:center;font-size:13px;line-height:22px;color:var(--cream);text-shadow:var(--o-sm)}
 .btimer{min-width:42px;height:32px;padding:0 6px;background:var(--wood2);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink);font-size:18px;line-height:32px;text-align:center;color:var(--cream);text-shadow:var(--o-sm)}
-.btimer.low{background:var(--red);animation:blink2 .5s steps(2) infinite}
+.btimer.low{background:var(--red)}html.bf .btimer.low{background:#8f3e56}
 .btimer.urgent{background:var(--red)}.btimer.urgent.tk{animation:tkPop .4s steps(4)}
-.btimer.low.urgent.tk{animation:tkPop .4s steps(4),blink2 .5s steps(2) infinite}
 @keyframes tkPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
 @keyframes blink2{50%{background:#8f3e56}}
 
@@ -205,7 +204,7 @@ h2,h3,h4{margin:0;font-weight:700}
 .sbtn.ready{animation:pulse .8s steps(2) infinite}
 .sbtn.ready img{background:var(--gold2)}
 .sbtn.locked img{filter:grayscale(1) brightness(.75)}
-.sbtn .dot{position:absolute;top:-3px;right:0;width:11px;height:11px;background:var(--red);box-shadow:inset 0 0 0 2px var(--ink);animation:blink2 1s steps(2) infinite}
+.sbtn .dot{position:absolute;top:-3px;right:0;width:11px;height:11px;background:var(--red);box-shadow:inset 0 0 0 2px var(--ink)}html.bm .sbtn .dot{background:#8f3e56}
 
 /* upgrade tray: three wood-framed parchment cards */
 .cards{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
@@ -258,7 +257,7 @@ h2,h3,h4{margin:0;font-weight:700}
 .pill.on{background:var(--green)}
 .pill.boss.locked{opacity:.55}
 .pill.boss.locked img{filter:grayscale(1)}
-.pill.boss.ready{background:var(--red);animation:blink2 .9s steps(2) infinite}
+.pill.boss.ready{background:var(--red)}html.bm .pill.boss.ready{background:#8f3e56}
 .pill.boss.bm-on span{display:none}.bm-tag{font-style:normal;font-size:11px;line-height:17px;padding:0 4px;clip-path:var(--notch);color:var(--cream);text-shadow:var(--o-sm);white-space:nowrap}
 .bm-tag.easy{background:var(--green)}.bm-tag.ok{background:#c98a1c}.bm-tag.hard{background:#5a1420}
 .pill:active{transform:translateY(2px)}
@@ -268,7 +267,7 @@ h2,h3,h4{margin:0;font-weight:700}
 #ctrl i{width:8px;height:8px;background:var(--green)}
 #ctrl.manual i{background:var(--gold2)}
 #ctrl.manual{color:var(--gold2)}
-#hint{position:absolute;left:70px;right:70px;bottom:calc(166px + var(--safe-b));text-align:center;font-size:13px;color:var(--cream);text-shadow:var(--o-sm);animation:blink3 1.6s steps(2) infinite}
+#hint{position:absolute;left:70px;right:70px;bottom:calc(166px + var(--safe-b));text-align:center;font-size:13px;color:var(--cream);text-shadow:var(--o-sm)}html.bs #hint{opacity:.6}
 #hint.gone{display:none}
 @keyframes blink3{50%{opacity:.6}}
 .row-card .ico.tile{background:var(--ink);padding:0}
@@ -292,9 +291,9 @@ h2,h3,h4{margin:0;font-weight:700}
 #tut{position:fixed;z-index:6;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:bob 0.8s steps(2) infinite}
 #tut span{padding:4px 8px 5px;background:var(--gold2);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink);font-size:14px;color:var(--ink);white-space:nowrap}
 #tut b{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:9px solid var(--ink);margin-top:-1px}
-@keyframes bob{50%{margin-top:-6px}}
+@keyframes bob{50%{transform:translate(-50%,calc(-100% - 6px))}}
 /* red "something to do" marker on side tiles */
-.sbtn.notify::after{content:"";position:absolute;top:-3px;right:1px;width:11px;height:11px;background:var(--red);box-shadow:inset 0 0 0 2px var(--ink);animation:blink2 1s steps(2) infinite;z-index:3}
+.sbtn.notify::after{content:"";position:absolute;top:-3px;right:1px;width:11px;height:11px;background:var(--red);box-shadow:inset 0 0 0 2px var(--ink);z-index:3}html.bm .sbtn.notify::after{background:#8f3e56}
 /* volume sliders (settings) */
 .vol{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--paper3);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink),inset 0 -6px 0 var(--paper2);color:var(--dark);font-size:15px}
 .vol img{width:28px;height:28px}
@@ -383,15 +382,15 @@ html.uiz .ps-list{max-height:calc(var(--uih) * .42)}
 .bossbar i{transition:width .12s steps(2);box-shadow:none;
   background:linear-gradient(#ffb0b6 0 2px,#ff5a68 2px 45%,#e0394c 45% calc(100% - 3px),#8f2233 calc(100% - 3px));
   -webkit-mask:linear-gradient(#000,#000);z-index:1}
-.bossbar i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 4px,transparent 4px 12px);animation:bbStripe 1s linear infinite}
+.bossbar i::after{content:"";position:absolute;inset:0 0 0 -17px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 4px,transparent 4px 12px);animation:bbStripe 1s linear infinite}
 .bossbar i::before{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;background:#ffd6d9}
-@keyframes bbStripe{from{background-position:0 0}to{background-position:17px 0}}
+@keyframes bbStripe{to{transform:translateX(17px)}}
 .bossbar em{position:absolute;left:calc(3px + (100% - 6px) * .3);top:0;bottom:0;width:2px;background:var(--ink);z-index:2;font-style:normal}
 .bossbar em::after{content:"";position:absolute;left:-3px;top:-4px;border:4px solid transparent;border-top-color:#ffe18d}
 .bossbar span{z-index:4;line-height:24px}
 .bossbar::after{content:"";position:absolute;inset:3px;z-index:2;pointer-events:none;
   background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(19,27,27,.45) calc(10% - 1px) 10%);-webkit-mask:linear-gradient(#000 0 3px,transparent 3px calc(100% - 3px),#000 calc(100% - 3px))}
-#bossHud.p2 .bossbar i{background:linear-gradient(#ffe18d 0 2px,#ff7a2e 2px 45%,#e0394c 45% calc(100% - 3px),#6b1f2a calc(100% - 3px));animation:bbHot .5s steps(2) infinite}
+#bossHud.p2 .bossbar i{background:linear-gradient(#ffe18d 0 2px,#ff7a2e 2px 45%,#e0394c 45% calc(100% - 3px),#6b1f2a calc(100% - 3px))}html.bf #bossHud.p2 .bossbar i{filter:brightness(1.25)}
 #bossHud.p2 .bossbar em{display:none}
 @keyframes bbHot{50%{filter:brightness(1.25)}}
 
@@ -413,7 +412,7 @@ html.uiz .ps-list{max-height:calc(var(--uih) * .42)}
 @keyframes lvPop{0%{transform:scale(1.4);background:var(--gold);color:var(--ink)}100%{transform:scale(1)}}
 @keyframes lvPopB{0%{color:var(--ink)}}
 /* the purchase that helps against the boss that just got away (game.js bossTip) */
-.boss-hint{position:relative;box-shadow:0 0 0 3px var(--gold2),0 0 14px 2px rgba(255,225,141,.55)!important;animation:bossHint 1s steps(2) infinite}
+.boss-hint{position:relative;box-shadow:0 0 0 3px var(--gold2),0 0 14px 2px rgba(255,225,141,.55)!important}html.bm .boss-hint{box-shadow:0 0 0 3px var(--gold),0 0 4px 0 rgba(255,225,141,.3)!important}
 @keyframes bossHint{50%{box-shadow:0 0 0 3px var(--gold),0 0 4px 0 rgba(255,225,141,.3)}}
 .ucard.ko-hint{animation:koHint .5s steps(2) 5;box-shadow:0 0 0 4px var(--gold2)}
 @keyframes koHint{50%{transform:translateY(-6px)}}

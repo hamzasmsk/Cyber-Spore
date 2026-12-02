@@ -32,7 +32,7 @@
 .fa-rew img{width:18px;height:18px;object-fit:contain}
 
 /* side button: claimable dot (core .dot) blinks calmly, tile turns gold */
-.sbtn .fa-dot{display:block;animation:blink2 1.6s steps(2) infinite}
+.sbtn .fa-dot{display:block}html.bs .sbtn .fa-dot{background:#8f3e56}
 .sbtn.fa-glow img{background:var(--gold2)}
 
 /* ---------- boost side button ---------- */

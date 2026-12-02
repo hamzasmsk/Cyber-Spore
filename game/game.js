@@ -109,6 +109,12 @@ function tinted(name, color) {
   byName.set(key, c); return c;
 }
 // draw frame `name` at (x, y) in CSS px; sc = art scale (multiples of 0.5 stay pixel-perfect)
+// sprite names without a new string per sprite per frame: the same few hundred names come round every frame, and
+// building them with templates was the largest share of the garbage left. nm('m_Slime_d', 2) -> 'm_Slime_d2' and
+// pj('b_', key) -> 'b_' + key are made once and kept (both sets are bounded by the atlas).
+const NM = new Map(), PJ = new Map();
+function nm(pre, i) { let a = NM.get(pre); if (a === undefined) { a = []; NM.set(pre, a); } let s = a[i]; if (s === undefined) { s = pre + i; a[i] = s; } return s; }
+function pj(a, b) { let m = PJ.get(a); if (m === undefined) { m = new Map(); PJ.set(a, m); } let s = m.get(b); if (s === undefined) { s = a + b; m.set(b, s); } return s; }
 function spr(name, x, y, sc = 1, ax = 0.5, ay = 1, flip = false, rot = 0, tint = null) {
   const f = AF[name]; if (!f) return;
   const k = P * sc, w = f[2] * k, h = f[3] * k;
@@ -129,10 +135,11 @@ const frameH = name => (AF[name] ? AF[name][3] : 16) * P;
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function prect(x, y, w, h, col) { ctx.fillStyle = col; const X = snap(x), Y = snap(y); ctx.fillRect(X, Y, snap(x + w) - X, snap(y + h) - Y); }
 // bitmap numbers from the pack's 8x8 font (outlined glyphs baked in colours w, y, r, o)
-function textW(s, sc) { let w = 0; for (const ch of s) { const f = AF[`gw_${ch.charCodeAt(0)}`]; w += (f ? f[2] - 1 : 3) * P * sc; } return w + P * sc; }
+function textW(s, sc) { let w = 0; for (let i = 0; i < s.length; i++) { const f = AF[nm('gw_', s.charCodeAt(i))]; w += (f ? f[2] - 1 : 3) * P * sc; } return w + P * sc; }
 function btext(s, x, y, col = 'w', sc = 1) {
   let cx = x - textW(s, sc) / 2;
-  for (const ch of s) { const n = `g${col}_${ch.charCodeAt(0)}`, f = AF[n]; if (f) { spr(n, cx, y, sc, 0, 0.5); cx += (f[2] - 1) * P * sc; } else cx += 3 * P * sc; }
+  const pre = pj(pj('g', col), '_');
+  for (let i = 0; i < s.length; i++) { const n = nm(pre, s.charCodeAt(i)), f = AF[n]; if (f) { spr(n, cx, y, sc, 0, 0.5); cx += (f[2] - 1) * P * sc; } else cx += 3 * P * sc; }
 }
 
 // ================================================================ data
@@ -769,10 +776,10 @@ function sway(d, y) {
   const f = AF[d.n]; if (!f) return;
   const gust = Math.sin(R.t * 0.7) * 0.6 + Math.sin(R.t * 0.23 + 1.7) * 0.5, ph = d.x * 0.013 + d.y * 0.007;
   const top = Math.round((Math.sin(R.t * 1.6 + ph) * 0.6 + gust) * (f[3] > 24 ? 1 : 0.6));
-  const w = f[2] * P, h = f[3] * P, x0 = snap(d.x - w / 2), y0 = snap(y - h), cut = [0, Math.floor(f[3] * 0.35), Math.floor(f[3] * 0.65), f[3]];
+  const w = f[2] * P, h = f[3] * P, x0 = snap(d.x - w / 2), y0 = snap(y - h), c1 = Math.floor(f[3] * 0.35), c2 = Math.floor(f[3] * 0.65);
   ctx.save(); if (d.flip) { ctx.translate(snap(d.x) * 2, 0); ctx.scale(-1, 1); }
   for (let i = 0; i < 3; i++) {
-    const off = i === 0 ? top : i === 1 ? Math.round(top / 2) : 0, sy = cut[i], sh = cut[i + 1] - sy; if (sh <= 0) continue;
+    const off = i === 0 ? top : i === 1 ? Math.round(top / 2) : 0, sy = i === 0 ? 0 : i === 1 ? c1 : c2, sh = (i === 0 ? c1 : i === 1 ? c2 : f[3]) - sy; if (sh <= 0) continue;
     ctx.drawImage(atlasImg, f[0], f[1] + sy, f[2], sh, x0 + off * P * (d.flip ? -1 : 1), y0 + sy * P, w, sh * P);
   }
   ctx.restore();
@@ -1116,7 +1123,7 @@ function damage(target, dmg, crit, isBoss) {
   const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
   // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
   const tx = !crit && target.dmgT && target.dmgT.life > target.dmgT.max - 0.35 && R.txt.includes(target.dmgT) ? target.dmgT : null;
-  if (tx) { tx.v += dmg; tx.s = fmt(tx.v); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
+  if (tx) { tx.v += dmg; tx.s = tx.d = fmt(tx.v); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
   else if (crit || isBoss || (R.hd || 0) < 14) { const t = addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg'); if (t && !crit) { t.v = dmg; t.dx = t.x - target.x; target.dmgT = t; } }   // a dense fight shows only crits and boss hits
   if (target.hp <= 0) { if (isBoss) bossWin(); else kill(target); }
 }
@@ -1154,7 +1161,13 @@ function addMoney(v, x, y, n) {
   }
   sfx('coin');
 }
-function addText(x, y, s, kind) { if (kind === 'dmg' && R.txt.length > 10) return null; if (kind === 'crit' && R.txt.filter(t => t.kind === 'crit').length > 2) return null; if (R.txt.length > 50) R.txt.shift(); const t = { x, y, s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09 }; R.txt.push(t); return t; }
+function addText(x, y, s, kind) {
+  if (kind === 'dmg' && R.txt.length > 10) return null;
+  if (kind === 'crit') { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'crit') c++; if (c > 2) return null; }
+  if (R.txt.length > 50) R.txt.shift();
+  const t = { x, y, s, d: kind === 'crit' ? s + '!' : kind === 'money' ? '+' + s : s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09, v: 0, dx: 0 };   // d: the text as drawn
+  R.txt.push(t); return t;
+}
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
 const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110 / Math.max(1, R.parts.length));
 // Every enemy and every particle is built from one template with all fields in one order. Objects of many shapes
@@ -1220,11 +1233,12 @@ const pstyle = g => PSTYLE[g.spr] || PSTYLE.Shuriken;
 // pixels stay clean at every angle) or spin steps. Returns the frame name, or null to fall back to the pack sprite.
 const SPIN_FPS = { Shuriken: 26, ShurikenMagic: 20, BigEnergyBall: 10, Plasma: 26 };
 function pName(base, age, ang) {
-  const nS = AN['pps_' + base]; if (nS) return `pps_${base}_${Math.floor(age * (SPIN_FPS[base] || 20)) % nS}`;
-  const nD = AN['ppd_' + base]; if (nD) { const d = ((Math.round(ang / (TAU / 16)) % 16) + 16) % 16; return `ppd_${base}_${d}_${Math.floor(age * 12) % nD}`; }
+  const nS = AN[pj('pps_', base)]; if (nS) return nm(pj(pj('pps_', base), '_'), Math.floor(age * (SPIN_FPS[base] || 20)) % nS);
+  const nD = AN[pj('ppd_', base)]; if (nD) { const d = ((Math.round(ang / (TAU / 16)) % 16) + 16) % 16; return nm(pj(nm(pj(pj('ppd_', base), '_'), d), '_'), Math.floor(age * 12) % nD); }
   return null;
 }
-const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const HXA = new Map();   // colour + alpha -> css string, made once (called per particle per frame)
+const hexA = (h, a) => { let m = HXA.get(h); if (m === undefined) { m = new Map(); HXA.set(h, m); } let s = m.get(a); if (s === undefined) { const n = parseInt(h.slice(1), 16); s = `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; m.set(a, s); } return s; };
 const ramp = (r, t) => r[Math.min(r.length - 1, Math.max(0, Math.floor(t * r.length)))];
 // a filled disk on the pixel grid (rows of whole pixels, so it stays crisp)
 function pdisk(x, y, r, col) {
@@ -1373,14 +1387,26 @@ function fire(h, tgt) {
   const dx = tgt.x - hx; h.dir = Math.abs(dx) < 6 * P && (h.dir === 'l' || h.dir === 'r') ? h.dir : dx < 0 ? 'l' : 'r';
   h.atk = 0.2; h.wind = 0.07;
 }
+// the k enemies nearest to the hand (besides the main target), nearest first, into TG[1..]: a short insertion list
+const TG = [], TGD = [];
+function nearestFew(t, o, k) {
+  const y0 = enemyBox().y0 - 10 * U; TGD.length = 1; TGD[0] = 0;
+  for (let i = 0; i < R.en.length; i++) {
+    const e = R.en[i]; if (e === t || e.dead || e.y <= y0) continue;
+    const dx = e.x - o.x, dy = e.y - o.y, d = dx * dx + dy * dy;
+    let j = TG.length; if (j > k && d >= TGD[j - 1]) continue;
+    if (j <= k) { TG.push(e); TGD.push(d); } else { TG[j - 1] = e; TGD[j - 1] = d; }
+    j = TG.length - 1; while (j > 1 && TGD[j - 1] > d) { TG[j] = TG[j - 1]; TGD[j] = TGD[j - 1]; j--; } TG[j] = e; TGD[j] = d;
+  }
+}
 function throwNow(h) {
   let t = h.pt;
   if (!t || t.dead || (t !== R.boss && !R.en.includes(t))) { t = nearestTarget(h); if (!t) return; }
   const g = GUNS[save.gun], o = handPos(h);
   h.ang = Math.atan2(aimY(t) - o.y, t.x - o.x); h.recoil = 0.09; h.empty = 0.16;
   const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * (h.i > 0 ? supportDmg(h.i) : heroMul(0)) * (crit ? 3 + modAdd('critDmg') : 1) * (h.over || 1), dmg = total / base;
-  let tg = [t];
-  if (ns > 1 && t !== R.boss) tg = tg.concat(R.en.filter(e => e !== t && !e.dead && e.y > enemyBox().y0 - 10 * U).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y)).slice(0, ns - 1));
+  const tg = TG; tg.length = 1; tg[0] = t;
+  if (ns > 1 && t !== R.boss) nearestFew(t, o, ns - 1);
   for (let k = 0; k < ns; k++) {
     const tk = tg[k % tg.length];
     let a = (k < tg.length ? Math.atan2(aimY(tk) - o.y, tk.x - o.x) : h.ang) + (ns > 1 ? (k - (ns - 1) / 2) * (g.spread || 0.14) : 0);
@@ -1684,7 +1710,8 @@ function aiSteer() {
   // columns (beam / charge): step sideways out of the marked lane, toward the roomier side
   const lane = b && ((b.tele > 0 && (b.teleK === 'beam' || b.teleK === 'charge')) || b.dash) ? b.lineX : null;
   const beam = R.eb.find(p => p.k === 'beam');
-  for (const lx of [lane, beam ? beam.x : null]) {
+  for (let li = 0; li < 2; li++) {   // the lane and the beam, without an array per frame
+    const lx = li === 0 ? lane : beam ? beam.x : null;
     if (lx === null || lx === undefined) continue;
     const dx = sq.x - lx; if (Math.abs(dx) < 75 * U) { const dir = Math.abs(dx) > 4 * U ? Math.sign(dx) : (lx < W / 2 ? 1 : -1); vx += (dir * 3.5 * (1 - Math.abs(dx) / (75 * U)) + dir * 0.6) * AI_DODGE; }
   }
@@ -2012,7 +2039,7 @@ function updateBullets(dt) {
       const S = pstyle(g);
       if (!save.eco && S.motes && Math.random() < S.mp) {
         const set = S.motes, m = AN[set] || 1;
-        part({ k: 'float', f: `${set}_${Math.floor(Math.random() * m)}`, x: q.x + rand(-4, 4) * U, y: q.y + rand(-4, 4) * U, vx: rand(-20, 20) * U, vy: (set === 'q_Fire' ? rand(-50, -15) : rand(-20, 20)) * U, life: 0.35, max: 0.35 });
+        part({ k: 'float', f: nm(pj(set, '_'), Math.floor(Math.random() * m)), x: q.x + rand(-4, 4) * U, y: q.y + rand(-4, 4) * U, vx: rand(-20, 20) * U, vy: (set === 'q_Fire' ? rand(-50, -15) : rand(-20, 20)) * U, life: 0.35, max: 0.35 });
       }
     }
     const t = q.tgt, alive = t && !t.dead && (t === R.boss || R.en.includes(t));
@@ -2022,7 +2049,7 @@ function updateBullets(dt) {
       if (q.back) {
         const h = q.from, dx = h.x - q.x, dy = h.y - 12 * P - q.y;
         // turn harder the closer it gets, so a returning blade lands in the hand instead of orbiting the squad
-        const dd = Math.hypot(dx, dy);
+        const dd = hyp(dx, dy);
         q.a = turn(q.a, Math.atan2(dy, dx), dt * (9 + 40 * Math.max(0, 1 - dd / (160 * U)))); q.sp = Math.min(q.sp * (1 + dt * 1.5), 1100 * U);
         if (dd < 30 * U || !R.heroes.includes(h) || (q.back && q.life < 0.6)) { q.dead = true; fx('fx_spark', q.x, q.y, 0.5, 0.15); }
       } else if (alive) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * 5);
@@ -2030,10 +2057,11 @@ function updateBullets(dt) {
     q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt;
     trailPush(q.trail, q.x, q.y, pstyle(g).len * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
     if (g.wobble) { const w = Math.cos(q.age * 16 + q.wob) * 70 * U * dt; q.x -= Math.sin(q.a) * w; q.y += Math.cos(q.a) * w; }
-    if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss) && Math.hypot(R.boss.x - q.x, aimY(R.boss) - q.y) < 60 * U) onHit(q, R.boss);
+    if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss)) { const bx = R.boss.x - q.x, by = aimY(R.boss) - q.y, br = 60 * U; if (bx * bx + by * by < br * br) onHit(q, R.boss); }
     if (!q.dead) for (let _i4 = 0; _i4 < R.en.length; _i4++) { const c = R.en[_i4];
       if (c.dead || q.hits.has(c)) continue;
-      if (Math.hypot(c.x - q.x, aimY(c) - q.y) < 20 * U * (c.sc || 1)) { onHit(q, c); if (q.dead) break; }
+      const cx = c.x - q.x, cy = aimY(c) - q.y, cr = 20 * U * (c.sc || 1);   // squared distances: this runs bullets x enemies times a frame
+      if (cx * cx + cy * cy < cr * cr) { onHit(q, c); if (q.dead) break; }
     }
     if (!q.dead && g.stick && !alive && !g.boomer) { q.fall = (q.fall || 0) + dt; if (q.fall > 0.2) { q.dead = true; stickDecal(q); } }
     if (q.life <= 0 || q.x > W + 100 || q.x < -100 || q.y < -100 || q.y > H + 100) q.dead = true;
@@ -2118,7 +2146,7 @@ function update(dt) {
   for (const w of R.swish) w.life -= dt; prune(R.swish, K_LIFE);
   for (const g of R.ghosts) g.life -= dt; prune(R.ghosts, K_LIFE);
   { const L0 = R.heroes[0]; R.ghostT -= dt;   // afterimages while you steer the squad fast
-    if (L0 && R.manual && !save.eco && Math.hypot(R.sq.vx, R.sq.vy) > 150 * U && R.ghostT <= 0) { R.ghostT = 0.045; for (const h of R.heroes) R.ghosts.push({ n: `h_${h.id}_${h.dir}${Math.floor(h.walk) % 4}`, x: h.x, y: h.y, life: 0.18 }); } }
+    if (L0 && R.manual && !save.eco && Math.hypot(R.sq.vx, R.sq.vy) > 150 * U && R.ghostT <= 0) { R.ghostT = 0.045; for (const h of R.heroes) R.ghosts.push({ n: pj(pj(pj(pj('h_', h.id), '_'), h.dir), Math.floor(h.walk) % 4), x: h.x, y: h.y, life: 0.18 }); } }
   for (const b of R.bolts) b.life -= dt;
   prune(R.bolts, K_LIFE);
   for (const d of R.decals) d.life -= dt;
@@ -2143,11 +2171,12 @@ function update(dt) {
 
 // ================================================================ drawing (all in CSS px; the canvas transform maps to low-res pixels)
 // render()'s hot loops, each in its own function (see updateEnemies)
+const NOPOSE = Object.freeze({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 });
 function drawEntities(list, t) {
   for (let _i9 = 0; _i9 < list.length; _i9++) { const o = list[_i9];
     if (o._rk === 0) {
       const fly = o.d.fly, n = Math.floor(o.anim * (o.stopped ? 4 : 8)) % 4;
-      const name = `m_${o.type}_${o.dir}${n}`, lift = fly ? (5 + (Math.floor(t * 3 + o.id) % 2)) * P : 0;
+      const name = nm(pj(pj('m_', o.type), pj('_', o.dir)), n), lift = fly ? (5 + (Math.floor(t * 3 + o.id) % 2)) * P : 0;
       if (o.age < 0.2) ctx.globalAlpha = o.age / 0.2;
       const es = o.sc || 1, sq = o.sqT > 0 && !save.eco;
       if (sq) { const q = o.sqT / 0.1; ctx.save(); ctx.translate(o.x, o.y - lift); ctx.scale(1 + 0.14 * q, 1 - 0.12 * q); ctx.translate(-o.x, -(o.y - lift)); }
@@ -2160,16 +2189,16 @@ function drawEntities(list, t) {
       if (o.slow > 0) { ctx.globalAlpha = 0.5; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#b8dce5'); }
       if (sq) ctx.restore();
       ctx.globalAlpha = 1;
-      if (o.burn > 0) spr(`q_Fire_${Math.floor(t * 10 + o.id) % (AN.q_Fire || 1)}`, o.x + 3 * P, o.y - lift - 15 * P * es, 1, 0.5, 1);
+      if (o.burn > 0) spr(nm('q_Fire_', Math.floor(t * 10 + o.id) % (AN.q_Fire || 1)), o.x + 3 * P, o.y - lift - 15 * P * es, 1, 0.5, 1);
       if (o.lw > 0) btext('!', o.x, o.y - lift - (16 * es + 10) * P + (Math.floor(t * 12) % 2) * P, 'r', 1.2);
       if (o.hp < o.maxHp || o.elite || o.treasure) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
     } else if (o._rk === 1) {
-      const n = AN['b_' + o.key] || 1, name = `b_${o.key}_${Math.floor(o.anim * (o.rage ? 11 : 7)) % n}`, by = o.y - (o.z || 0);
-      const ps = o.pose || { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 };   // the dance / acting transform, around the feet
+      const n = AN[pj('b_', o.key)] || 1, name = nm(pj(pj('b_', o.key), '_'), Math.floor(o.anim * (o.rage ? 11 : 7)) % n), by = o.y - (o.z || 0);
+      const ps = o.pose || NOPOSE;   // the dance / acting transform, around the feet
       if (dancing(o) && !save.eco) {
         const bt = beatNow(), col = ['magic', 'gold', 'ice', 'sakura'][((bt.n % 4) + 4) % 4];
         ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22 + 0.3 * (1 - bt.p);
-        ctx.save(); ctx.translate(o.x + ps.dx, o.y + P); ctx.scale(1, 0.38); spr(`vx_glow40_${col}`, 0, 0, 1.8, 0.5, 0.5); ctx.restore();   // a flat spot on the floor
+        ctx.save(); ctx.translate(o.x + ps.dx, o.y + P); ctx.scale(1, 0.38); spr(pj('vx_glow40_', col), 0, 0, 1.8, 0.5, 0.5); ctx.restore();   // a flat spot on the floor
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       }
       // afterimages of a spin, a charge or a leap: fading silhouettes in the boss's last places
@@ -2191,7 +2220,7 @@ function drawEntities(list, t) {
       const sq = R.sq, ko = sq.ko > 0;
       const hop = (R.ultT > 0 || R.cheerT > 0) && sq.ko <= 0;
       const fr = o.atk > 0 ? 'a' : hop ? 'j' : o.moving ? String(Math.floor(o.walk) % 4) : '0';
-      const name = `h_${o.id}_${R.cheerT > 0 && o.atk <= 0 ? 'd' : o.dir}${fr}`;
+      const name = pj(pj(pj(pj('h_', o.id), '_'), R.cheerT > 0 && o.atk <= 0 ? 'd' : o.dir), fr);
       const idle = fr === '0' && R.cheerT <= 0;
       const lift = hop ? Math.round(Math.abs(Math.sin(t * 7 + o.ph)) * 6) * P : idle && Math.floor(t * 1.6 + o.ph) % 2 ? P * HS : 0;
       // recoil: one art pixel back, away from the throw
@@ -2209,23 +2238,24 @@ function drawEntities(list, t) {
     }
   }
 }
+const TRAMP = new Map(), tramp = c => { let r = TRAMP.get(c); if (r === undefined) { r = ['#ffffff', c, c, '#46402e']; TRAMP.set(c, r); } return r; };   // trail colour ramps, one per colour
 function drawBullets() {
   const many = R.bul.length > 24;
   for (let _i12 = 0; _i12 < R.bul.length; _i12++) { const q = R.bul[_i12];
-    const g = q.g, S = pstyle(g), n = AN['p_' + g.spr] || 1, sc = (q.sc || g.sc || 1) * (S.sc || 1);
+    const g = q.g, S = pstyle(g), n = AN[pj('p_', g.spr)] || 1, sc = (q.sc || g.sc || 1) * (S.sc || 1);
     const cosT = save.cos && save.cos.trail, tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null;
-    const rp = tint ? ['#ffffff', tint, tint, '#46402e'] : S.ramp;
+    const rp = tint ? tramp(tint) : S.ramp;
     const lead = q.special || !q.from || q.from.i === 0 || R.bul.length < 10;   // visual hierarchy: the leader's throws are the loud ones
     if (!save.eco) drawRibbon(q, S, rp, lead, many);
     if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
-      spr(`vx_glow${q.special || evolved() || sc >= 1.5 ? 40 : 24}_${q.pg || cosT || g.glow || 'gold'}`, q.x, q.y, 1, 0.5, 0.5);
+      spr(pj(q.special || evolved() || sc >= 1.5 ? 'vx_glow40_' : 'vx_glow24_', q.pg || cosT || g.glow || 'gold'), q.x, q.y, 1, 0.5, 0.5);
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
     const pn = pName(g.spr, q.age, q.a);
     if (pn) spr(pn, q.x, q.y, (q.sc || g.sc || 1) / (g.sc || 1), 0.5, 0.5);
     else {
-      const name = g.spin ? `p_${g.spr}_${Math.floor(q.age * 20) % n}` : `p_${g.spr}_${Math.floor(q.age * 12) % n}`;
+      const name = nm(pj(pj('p_', g.spr), '_'), Math.floor(q.age * (g.spin ? 20 : 12)) % n);
       spr(name, q.x, q.y, sc, 0.5, 0.5, false, g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8));
     }
   }
@@ -2239,7 +2269,7 @@ function drawParts() {
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
     }
     if (p.k === 'streak') {   // a spark: short pixel line along its motion, hot head, cooling tail
-      const v = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / v, uy = p.vy / v, len = Math.max(P, p.len * a), m = Math.ceil(len / P);
+      const v = hyp(p.vx, p.vy) || 1, ux = p.vx / v, uy = p.vy / v, len = Math.max(P, p.len * a), m = Math.ceil(len / P);
       if (p.add) ctx.globalCompositeOperation = 'lighter';
       for (let k = 0; k < m; k++) { ctx.globalAlpha = a * (1 - k / (m + 1)); prect(snap(p.x - ux * k * P) - P / 2, snap(p.y - uy * k * P) - P / 2, P, P, ramp(p.ramp, (1 - a) * 0.6 + k / m * 0.4)); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
@@ -2247,7 +2277,7 @@ function drawParts() {
     if (p.k === 'anim') {
       const n = AN[p.a] || 1, f = Math.min(n - 1, Math.floor((1 - a) * n));
       if (p.alpha) ctx.globalAlpha = p.alpha;
-      spr(`${p.a}_${f}`, p.x, p.y, p.s, 0.5, p.ay);
+      spr(nm(pj(p.a, '_'), f), p.x, p.y, p.s, 0.5, p.ay);
       ctx.globalAlpha = 1;
     } else { ctx.globalAlpha = Math.min(1, a * 2); spr(p.f, p.x, p.y, 1, 0.5, 0.5, p.flip); ctx.globalAlpha = 1; }
   }
@@ -2260,10 +2290,10 @@ function drawTexts() {
     else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
     // pop: born (or hit again) a size larger, snapping back in a few frames
     const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
-    btext(big ? tx.s + '!' : tx.kind === 'money' ? '+' + tx.s : tx.s, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
+    btext(tx.d, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
   }
 }
-const RL = [], BYY = (a, b) => a.y - b.y;   // render(): the draw-order list and its sort
+const RL = [];   // render(): the draw-order list, reused
 function render() {
   ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = INK; ctx.fillRect(0, 0, W + L, H + L);
@@ -2294,7 +2324,7 @@ function render() {
   if (R.boss) { R.boss._rk = 1; list.push(R.boss); }
   if (R.leavingBoss) { R.leavingBoss._rk = 1; list.push(R.leavingBoss); }
   for (const h of R.heroes) { h._rk = 2; list.push(h); }
-  list.sort(BYY);
+  for (let i = 1; i < list.length; i++) { const v = list[i], y = v.y; let j = i - 1; while (j >= 0 && list[j].y > y) { list[j + 1] = list[j]; j--; } list[j + 1] = v; }
   ctx.globalAlpha = 0.8;
   if (R.boss) R.boss.pose = bossPose(R.boss); if (R.leavingBoss) R.leavingBoss.pose = bossPose(R.leavingBoss);   // this frame's dance pose
   for (const o of list) {
@@ -2329,7 +2359,7 @@ function render() {
   drawBullets(); drawParts();
   runHooks('light', ctx);   // lighting / weather layer (features/visuals.js), drawn under the HUD-like overlays
   drawSquadHp();
-  for (const m of R.coins) spr(`coin_${Math.floor(m.t * 10 + m.ph) % 4}`, m.x, m.y, 1, 0.5, 0.5);
+  for (let i = 0; i < R.coins.length; i++) { const m = R.coins[i]; spr(nm('coin_', Math.floor(m.t * 10 + m.ph) % 4), m.x, m.y, 1, 0.5, 0.5); }
   drawTexts();
   ctx.globalAlpha = 1;
   if (R.combo >= 4 && R.comboT > 0) {
@@ -2351,12 +2381,13 @@ function render() {
   drawJoystick();
 }
 // colour grade: a soft per-region light, plus stepped dark bands behind the HUD and the card tray for legibility
+const GR_TOP = [[0, 70, 'rgba(19,27,27,0.32)'], [70, 120, 'rgba(19,27,27,0.22)'], [120, 150, 'rgba(19,27,27,0.12)'], [150, 170, 'rgba(19,27,27,0.05)']];
+const GR_BOT = [[0, 'rgba(19,27,27,0.06)'], [12, 'rgba(19,27,27,0.14)'], [24, 'rgba(19,27,27,0.24)']];
 function grade() {
   if (!save.eco) { ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.3; ctx.fillStyle = biome().tint; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-  const steps = [[0, 0.32], [70, 0.22], [120, 0.12], [150, 0.05]];
-  for (let i = 0; i < steps.length; i++) { const y0 = steps[i][0], y1 = i + 1 < steps.length ? steps[i + 1][0] : 170; prect(0, y0, W, y1 - y0, `rgba(19,27,27,${steps[i][1]})`); }
+  for (let i = 0; i < GR_TOP.length; i++) { const g = GR_TOP[i]; prect(0, g[0], W, g[1] - g[0], g[2]); }
   const b0 = H - 175;
-  [[0, 0.06], [12, 0.14], [24, 0.24]].forEach(([o, a]) => prect(0, b0 + o, W, 12, `rgba(19,27,27,${a})`));
+  for (let i = 0; i < GR_BOT.length; i++) prect(0, b0 + GR_BOT[i][0], W, 12, GR_BOT[i][1]);
   prect(0, b0 + 36, W, H - b0 - 36, 'rgba(19,27,27,0.32)');
 }
 // weapon in hand, always: bow / wand / book, or the blade that is thrown next (it leaves the hand on the throw
@@ -2396,9 +2427,10 @@ function drawFist(x, y) {
   prect(x0, y0, 3 * q, 3 * q, '#3d3247'); prect(x0, y0, 2 * q, q, '#5e5070');
 }
 // enemy health: ink frame with cut corners, dark trough, two-tone fill with a top highlight, white damage trail
+const BAR_GOLD = ['#9c6a24', '#f1c471', '#fff2c2'], BAR_RED = ['#8f2233', '#e0394c', '#ff9aa0'];
 function drawBar(cx, y, w, f, col = '#e0394c', lag = 0, th = 4) {
   const pw = w * P, x = snap(cx - pw / 2), Q = P / 2, gold = col === '#f1c471';
-  const fill = gold ? ['#9c6a24', '#f1c471', '#fff2c2'] : ['#8f2233', '#e0394c', '#ff9aa0'];
+  const fill = gold ? BAR_GOLD : BAR_RED;
   prect(x + Q, y, pw - 2 * Q, th * P, INK); prect(x, y + Q, pw, th * P - 2 * Q, INK);
   const ix = x + Q * 2, iy = y + Q * 2, iw = pw - Q * 4, ih = th * P - Q * 4;
   prect(ix, iy, iw, ih, '#241c1a');
@@ -2415,7 +2447,7 @@ function drawAmbient(t) {
   for (const m of R.amb) {
     m.y += (upward ? -14 : 16) * m.s / 60; m.x += Math.sin(t * 0.8 + m.ph) * 0.35;
     if (m.y > H + 10) { m.y = -10; m.x = Math.random() * W; } if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
-    spr(`${b.amb}_${(m.f + Math.floor(t * 3 + m.ph)) % n}`, m.x, m.y, 1, 0.5, 0.5);
+    spr(nm(pj(b.amb, '_'), (m.f + Math.floor(t * 3 + m.ph)) % n), m.x, m.y, 1, 0.5, 0.5);
   }
   ctx.globalAlpha = 1;
 }
@@ -2585,43 +2617,48 @@ function ctrlBadge() {   // the Otomatik badge was removed: the squad just follo
   c.querySelector('span').textContent = R.manual ? 'Kontrol sende' : 'Otomatik';
   if (R.manual) { $('hint').classList.add('gone'); try { localStorage.setItem('ss_hint', '1'); } catch (e) { /* ignore */ } }
 }
+// HUD writes only when a value changes: rewriting the same text, width or image several times a second dirtied the
+// page's styles and layout for nothing (and an <img> given its src again may decode and fire load once more)
+const putT = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
+const putW = (e, v) => { if (e && e.style.width !== v) e.style.width = v; };
+const putSrc = (e, v) => { if (e && e.getAttribute('src') !== v) e.src = v; };
 function updateUI(dt) {
   uiT -= dt; if (uiT > 0 && uiKey) return; uiT = 0.12;
   const key = [Math.floor(save.money), save.gems, R.bossFails, save.stage, save.sub, save.kills, save.bossReady, !!R.boss, R.boss ? Math.ceil(R.boss.hp) : 0, R.boss ? Math.ceil(R.boss.t) : 0, save.lv.power, save.lv.speed, save.lv.money, save.gun, save.team, save.auto, save.sound, R.phase].join('|');
   if (key === uiKey) return; uiKey = key;
-  $('money').textContent = fmt(save.money);
+  putT($('money'), fmt(save.money));
   if (save.gems > (R.gemsShown ?? save.gems)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops
-  R.gemsShown = save.gems; $('gems').textContent = fmt(save.gems);
-  $('stageLbl').textContent = `${biome().name} · ${save.stage}-${save.sub}`;
+  R.gemsShown = save.gems; putT($('gems'), fmt(save.gems));
+  putT($('stageLbl'), `${biome().name} · ${save.stage}-${save.sub}`);
   const pct = save.bossReady ? 100 : Math.round(save.kills / KILLS_PER_SUB * 100);
-  $('subFill').style.width = pct + '%'; $('subPct').textContent = save.bossReady ? 'BOSS HAZIR' : pct + '%';
+  putW($('subFill'), pct + '%'); putT($('subPct'), save.bossReady ? 'BOSS HAZIR' : pct + '%');
   const nodes = $('nodes');
   if (!nodes.children.length) { for (let i = 1; i <= SUBS; i++) { const n = document.createElement('div'); n.className = 'node' + (i === SUBS ? ' boss' : ''); if (i === SUBS) n.innerHTML = '<img alt="">'; else n.textContent = i; nodes.appendChild(n); } }
   Array.from(nodes.children).forEach((n, i) => {
     n.classList.toggle('done', i + 1 < save.sub);
     n.classList.toggle('cur', i + 1 === save.sub && i + 1 < SUBS);
-    if (i + 1 === SUBS) n.querySelector('img').src = `assets/ui/boss_${bossKey()}.png`;
+    if (i + 1 === SUBS) putSrc(n.querySelector('img'), `assets/ui/boss_${bossKey()}.png`);
   });
   for (const c of cards) {
     const k = c.dataset.up, lv = save.lv[k], plan = buyPlan(k), cost = plan.cost, maxed = k === 'speed' && stat.speed(lv) >= SPEED_CAP;
-    const bx = c.querySelector('.bx'); if (bx) bx.textContent = !maxed && (save.buyX || 1) !== 1 ? '+' + plan.n : '';
-    c.querySelector('.lv').textContent = lv;
-    c.querySelector('.val').textContent = k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) + '/sn' : 'x' + fmt(moneyMul());
-    c.querySelector('.cost b').textContent = maxed ? 'MAKS' : fmt(cost);
+    const bx = c.querySelector('.bx'); if (bx) putT(bx, !maxed && (save.buyX || 1) !== 1 ? '+' + plan.n : '');
+    putT(c.querySelector('.lv'), String(lv));
+    putT(c.querySelector('.val'), k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) + '/sn' : 'x' + fmt(moneyMul()));
+    putT(c.querySelector('.cost b'), maxed ? 'MAKS' : fmt(cost));
     c.classList.toggle('cant', maxed || save.money < cost);
-    c.querySelector('.cost').style.setProperty('--p', maxed ? 0 : Math.min(1, save.money / cost).toFixed(3));   // how close the next buy is
+    { const ce = c.querySelector('.cost'), pv = maxed ? '0' : Math.min(1, save.money / cost).toFixed(3); if (ce.style.getPropertyValue('--p') !== pv) ce.style.setProperty('--p', pv); }   // how close the next buy is
   }
   const bb = $('bossBtn');
   bb.classList.toggle('ready', save.bossReady && !R.boss); bb.classList.toggle('locked', !save.bossReady);
-  $('bossBtnImg').src = `assets/ui/boss_${bossKey()}.png`;
+  putSrc($('bossBtnImg'), `assets/ui/boss_${bossKey()}.png`);
   if (R.boss) {
     const bf = Math.max(0, R.boss.hp / R.boss.maxHp * 100) + '%';
-    $('bossFill').style.width = bf; $('bossLag').style.width = bf;   // the lag bar follows late (CSS transition delay): a damage trail
+    putW($('bossFill'), bf); putW($('bossLag'), bf);   // the lag bar follows late (CSS transition delay): a damage trail
     $('bossHud').classList.toggle('p2', !!R.boss.p2);
-    $('bossHpTxt').textContent = fmt(Math.max(0, R.boss.hp));
-    const bt = $('bossTime'); bt.textContent = Math.max(0, Math.ceil(R.boss.t)); bt.classList.toggle('low', R.boss.t < 8);
+    putT($('bossHpTxt'), fmt(Math.max(0, R.boss.hp)));
+    const bt = $('bossTime'); putT(bt, String(Math.max(0, Math.ceil(R.boss.t)))); bt.classList.toggle('low', R.boss.t < 8);
   }
-  const gi = document.querySelector('.gunico'); if (gi) gi.src = `assets/ui/wi_${GUNS[save.gun].spr}.png`;
+  const gi = document.querySelector('.gunico'); if (gi) putSrc(gi, `assets/ui/wi_${GUNS[save.gun].spr}.png`);
   // ultimate meter
   // red "something to do" dots: affordable weapon, team member, rebirth worth taking
   const note = (sel, on) => { const b = document.querySelector(sel); if (b) b.classList.toggle('notify', !!on); };
@@ -2750,7 +2787,7 @@ function startPreview(canvas, gi) {
       else if (hero.wind > 0) spr(`p_${g.spr}_0`, hx + 7 * P, hero.y - 8 * P, 0.5, 0.5, 0.5, false, g.spin ? 0 : -(g.ori || 0));
       const n = AN['p_' + g.spr] || 1;
       for (const q of shots) {
-        const name = g.spin ? `p_${g.spr}_${Math.floor(q.age * 20) % n}` : `p_${g.spr}_${Math.floor(q.age * 12) % n}`;
+        const name = nm(pj(pj('p_', g.spr), '_'), Math.floor(q.age * (g.spin ? 20 : 12)) % n);
         const rot = g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8);
         drawRibbon(q, PS, PS.ramp, true, false);
         if (PS.add) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; spr(`vx_glow24_${g.glow || 'gold'}`, q.x, q.y, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
@@ -2950,6 +2987,12 @@ function frame(now) {
   if (saveT > 5) { saveT = 0; persist(); }
   requestAnimationFrame(frame);
 }
+// interface blinking (notification dots, the current stage node, the boss timer, hint rings, the gem glint): as CSS
+// step animations they made the browser recompute the page's styles on every frame of the fight. One shared clock
+// flips classes on <html> instead, only when they change (game.css / features/*.css: html.bf / .bm / .bs / .gl):
+// bf every 0.25 s, bm every 0.5 s, bs every 0.75 s, gl a short glint every 5 s.
+{ let n = 0; const c = document.documentElement.classList;
+  setInterval(() => { if (document.hidden) return; n++; c.toggle('bf', n % 2 === 1); c.toggle('bm', n % 4 >= 2); c.toggle('bs', n % 6 >= 3); c.toggle('gl', n % 20 === 19); }, 250); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { persist(); for (const k in tracks) tracks[k].pause(); }
   else { last = performance.now(); if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }   // Android suspends the audio graph in the background: without this the game stayed silent until the next tap

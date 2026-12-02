@@ -66,7 +66,13 @@
   const current = () => GOALS.find(g => !G.done[g.id] && (!g.when || g.when()));
   const chip = SS.el('<button id="goal" class="goal"><img src="assets/ui/ic_goal.png" alt=""><span></span><b></b></button>');
   document.getElementById('ui').appendChild(chip);
-  let shown = null, foldT = 0;
+  let shown = null, foldT = 0, lastTxt = '', lastGems = -1;
+  // the chip's text and gem count are written only when they change: rebuilding the gem <img> twice a second made
+  // the page measure its layout again every time (interface image snapping) during the fight
+  const setChip = (txt, gems) => {
+    if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; }
+    if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/gem.png" alt="">${gems}` : ''; }
+  };
   // the full text stays a few seconds, then folds to the icon so the top of the field stays clear
   function unfold() { chip.classList.remove('mini'); clearTimeout(foldT); foldT = setTimeout(() => chip.classList.add('mini'), 6000); }
   unfold();
@@ -80,12 +86,10 @@
     const g = current();
     if (!g) {   // after the chain: an open-ended goal keeps the chip useful
       const nb = (save.best || 1) + 1;
-      chip.querySelector('span').textContent = `${nb}. bölüme ulaş`;
-      chip.querySelector('b').textContent = ''; shown = null; chip.onclick = () => { SS.sfx('click'); unfold(); }; return;
+      setChip(`${nb}. bölüme ulaş`, 0); shown = null; chip.onclick = () => { SS.sfx('click'); unfold(); }; return;
     }
     if (shown !== g.id) { shown = g.id; chip.classList.remove('new'); void chip.offsetWidth; chip.classList.add('new'); unfold(); }
-    chip.querySelector('span').textContent = g.txt;
-    chip.querySelector('b').innerHTML = `<img src="assets/ui/gem.png" alt="">${g.gems}`;
+    setChip(g.txt, g.gems);
     chip.onclick = () => {
       SS.sfx('click');
       if (chip.classList.contains('mini')) { unfold(); return; }   // first tap only shows the text
