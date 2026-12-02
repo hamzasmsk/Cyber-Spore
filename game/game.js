@@ -192,7 +192,7 @@ const GUNS = [
   { name: 'Kunai', glow: 'ink',   evo: { name: 'Kunai Yağmuru',   sp: 'rain',    desc: 'Gökten kunai yağar' },         mult: 2.5, cost: 5,    spr: 'Kunai',         ori: 0,  sc: 1,   shots: 1, sp: 1150, pierce: 1, stick: 1,
     trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit2', tags: ['Çok hızlı', 'Deler'] },
   { name: 'Üçlü Ok', glow: 'leaf',  evo: { name: 'Ok Yağmuru',      sp: 'volley',  desc: 'Kavisle düşen ok bulutu' },       mult: 6,   cost: 15,   spr: 'Arrow',         ori: 0,  sc: 1,   shots: 3, spread: 0.24, sp: 1100, stick: 1, held: 'wh_Bow',
-    trail: 'line', hit: 'cut', bits: 'q_Wood', snd: 'throw2', hsnd: 'hit3', tags: ['3 ok', 'Yay'] },
+    trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit3', tags: ['3 ok', 'Yay'] },
   { name: 'Büyük Kunai', glow: 'magic', evo: { name: 'Gölge Hattı',     sp: 'column',  desc: 'Ekranı boydan yaran dev kunai' },   mult: 15,  cost: 40,   spr: 'BigKunai',      ori: 0,  sc: 0.5, shots: 1, sp: 1000, pierce: 3, push: 1, stick: 1,
     trail: 'line', hit: 'claw', snd: 'shoot', hsnd: 'hit2', tags: ['4 düşman deler', 'İter'] },
   { name: 'Büyü Yıldızı', glow: 'magic', evo: { name: 'Galaksi',         sp: 'galaxy',  desc: 'Üç dev yıldız bumerang' },  mult: 40,  cost: 100,  spr: 'ShurikenMagic', spin: 1, sc: 1,   shots: 1, sp: 760,  boomer: 1, held: 'wh_Wand',
@@ -1178,7 +1178,7 @@ const EN_DEF = { id: 0, type: '', d: null, x: 0, y: 0, lane: 0, hp: 0, maxHp: 0,
   vx: 0, spark: 0, dead: false, half: false, pend: 0, lw: 0, lunge: 0, rush: false, lt: 0, hitT: 0, dmg: 0, slow: 0, burn: 0, burnD: 0, burnT: 0,
   hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0 };
 function mkEnemy(o) { return Object.assign(Object.assign({}, EN_DEF), o); }
-const P_DEF = { k: '', a: '', f: '', x: 0, y: 0, vx: 0, vy: 0, s: 1, life: 0, max: 1, ay: 0.5, alpha: 0, flip: false, len: 0, ramp: null, add: false, r: 0, col: '' };
+const P_DEF = { k: '', a: '', f: '', x: 0, y: 0, vx: 0, vy: 0, s: 1, life: 0, max: 1, ay: 0.5, alpha: 0, flip: false, len: 0, ramp: null, add: false, r: 0, col: '', ref: null, ox: 0, oy: 0 };
 const partPool = [];
 function mkPart(o) { const p = partPool.pop() || Object.assign({}, P_DEF); Object.assign(p, P_DEF); return Object.assign(p, o); }
 const K_PART = p => { if (p.life > 0) return true; if (partPool.length < 400) partPool.push(p); return false; };
@@ -1197,37 +1197,45 @@ function confetti(x, y, col, n) { bits(x, y, biome().bits, Math.min(8, n)); }
 // explosions (s >= 1: boss blows, specials) get the smoke, the light flash and the full shake
 function boom(x, y, s = 1) {
   const big = s >= 1;
-  if (!big && R.t - (R.boomT || 0) < 0.1) { fx('fx_circle', x, y, s * 0.8, 0.2); return; }
+  const burst = () => { if (R.parts.length < 192) R.parts.push(mkPart({ k: 'anim', a: 'sxc_fire', x, y, s: 1, life: 0.24, max: 0.24, ay: 0.5 })); };
+  if (!big && R.t - (R.boomT || 0) < 0.1) { burst(); return; }
   if (!big) R.boomT = R.t;
   if (R.flashes && R.flashes.length < (big ? 12 : 4)) R.flashes.push({ x, y, r: 70 * s, life: 0.25, max: 0.25 });   // light flash (features/visuals.js)
-  vfx('ring', 'fire', x, y, s, big ? 0.35 : 0.25);
-  fx('fx_circle', x, y, s, big ? 0.32 : 0.22);
-  if (big || R.parts.length < 90) part({ k: 'anim', a: 'fx_smoke', x, y: y + 6 * P * s, s, life: big ? 0.5 : 0.3, max: big ? 0.5 : 0.3, ay: 1, alpha: big ? 0.85 : 0.35 });
+  if (big) { vfx('ring', 'fire', x, y, s, 0.35); fx('fx_circle', x, y, s, 0.32); part({ k: 'anim', a: 'fx_smoke', x, y: y + 6 * P * s, s, life: 0.5, max: 0.5, ay: 1, alpha: 0.85 }); }
+  else { burst(); fx('fx_circle', x, y, 1, 0.22); }   // small blasts: art-pixel burst and ring, no smoke
   bits(x, y, 'q_Fire', big ? 4 : 2);
   if (big) { R.shake = Math.max(R.shake, 4); sfx('boom'); }
   else if (R.t - (R.boomS || 0) > 0.3) { R.boomS = R.t; R.shake = Math.max(R.shake, 1.5); sfx('boom'); }
 }
 // ================================================================ projectile look (per weapon)
-// Every throw is drawn in layers: a tapered ribbon trail with the weapon's own colour ramp (head = hot core,
-// tail = dark edge), an additive glow for energy weapons, element motes, then the sprite. Impacts get a one-frame
-// white flash, outward spark streaks in the same ramp and, for heavy weapons, a shock ring. Budgeted by R.fx.
-// ramp: head -> tail colours; w: ribbon width at the head (art px); len: trail length (CSS px at U=1);
-// add: additive blend; motes: particle set left behind; sparks: impact streak count; ring: impact ring palette
+// A throw is drawn in layers, all on the art-pixel grid: a soft ground shadow (it flies at hand height), a crisp
+// streak in hard colour bands, two afterimages of the projectile itself (speed and spin), an additive glow for
+// energy weapons, the sprite, and a glint on steel. The release flash, the impact spark (aimed by the throw's
+// direction) and the crit burst are hand-set pixel frames (tools/shotfx.py) shown at scale 1. A spent shuriken is
+// knocked off spinning, a kunai or arrow stays in the enemy for a moment. Budgeted by R.fx and the hit density.
+// ramp: streak colours, white-hot core first, darkest (edge) last; w: streak width at the head (art px, 1-3);
+// len: streak length (CSS px at U=1); add: additive light (energy); motes: particles shed in flight (elements);
+// pal: spark palette (tools/shotfx.py); ghost: afterimage colour; spent: after the last hit ('tumble' / 'stick');
+// glint: steel shine; sparks: debris pixels on impact
 const PSTYLE = {
-  Shuriken:      { ramp: ['#ffffff', '#ffe18d', '#f2a93b', '#b0601e'], w: 4, len: 54, add: false, motes: 'q_Spark', mp: 0.15, sparks: 6, sc: 1 },
-  Kunai:         { ramp: ['#ffffff', '#cfe8ff', '#6fa8dc', '#2d4f8c'], w: 3, len: 80, add: false, sparks: 5, sc: 1.5, cut: 1 },
-  Arrow:         { ramp: ['#ffffff', '#ffe9b3', '#e0a040', '#8a4f1e'], w: 3, len: 70, add: false, sparks: 4, sc: 1.5 },
-  BigKunai:      { ramp: ['#ffffff', '#f2d6f0', '#c98ae0', '#6b3fa0'], w: 5, len: 90, add: true, sparks: 9, ring: 'magic', sc: 0.75 },
-  ShurikenMagic: { ramp: ['#ffffff', '#ffe1f4', '#d3a2c0', '#8a5cf0'], w: 4, len: 64, add: true, motes: 'q_Spark', mp: 0.6, sparks: 8, sc: 1 },
-  IceSpike:      { ramp: ['#ffffff', '#d9fbff', '#8feff1', '#3b8fb0'], w: 3, len: 70, add: true, motes: 'q_Snow', mp: 0.5, sparks: 8, ring: 'ice', sc: 1.25 },
-  Fireball:      { ramp: ['#fff8d0', '#ffe18d', '#ff9554', '#d14b34', '#6b3a3a'], w: 6, len: 64, add: true, motes: 'q_Fire', mp: 0.7, sparks: 10, sc: 1.25 },
-  BigEnergyBall: { ramp: ['#ffffff', '#d9fbff', '#8feff1', '#6fb6ff', '#3b3aa6'], w: 6, len: 60, add: true, jitter: 1, motes: 'q_Spark', mp: 0.5, sparks: 10, ring: 'ice', sc: 1 },
-  Plasma:        { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#ff4fb0'], w: 4, len: 56, add: true, motes: 'fxp_bit', mp: 0.4, sparks: 8, sc: 1 },
-  Laser:         { ramp: ['#ffffff', '#ffd6ef', '#ff4fb0', '#7a1f5c'], w: 4, len: 150, add: true, sparks: 6, sc: 1, cut: 1 },
-  Katana:        { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#1b5f8c'], w: 3, len: 34, add: true, motes: 'fxp_bit', mp: 0.3, sparks: 9, ring: 'neon', sc: 1 },
-  Rail:          { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#1b5f8c'], w: 3, len: 130, add: true, sparks: 6, sc: 1 },
-  Drone:         { ramp: ['#ffffff', '#ffd6ef', '#ff4fb0', '#7a1f5c'], w: 3, len: 60, add: true, motes: 'fxp_bit', mp: 0.25, sparks: 7, sc: 1 },
+  Shuriken:      { ramp: ['#ffffff', '#e6eeff', '#9fb3d6', '#56688f'], w: 2, len: 46, add: false, sparks: 3, sc: 1, pal: 'steel', ghost: '#cfdcf5', spent: 'tumble', glint: 1 },
+  Kunai:         { ramp: ['#ffffff', '#cfe8ff', '#6fa8dc', '#2d4f8c'], w: 2, len: 70, add: false, sparks: 3, sc: 1.5, cut: 1, pal: 'steel', ghost: '#cfe8ff', spent: 'stick', glint: 1 },
+  Arrow:         { ramp: ['#ffffff', '#fff1cc', '#d9b27a', '#7a4f1e'], w: 1, len: 64, add: false, sparks: 2, sc: 1.5, pal: 'wood', ghost: '#fff1cc', spent: 'stick' },
+  BigKunai:      { ramp: ['#ffffff', '#f2d6f0', '#c98ae0', '#6b3fa0'], w: 3, len: 84, add: true, sparks: 4, sc: 0.75, pal: 'magic', ghost: '#e8c8f5', spent: 'stick', glint: 1 },
+  ShurikenMagic: { ramp: ['#ffffff', '#ffe1f4', '#d3a2c0', '#8a5cf0'], w: 2, len: 56, add: true, motes: 'q_Spark', mp: 0.3, sparks: 4, sc: 1, pal: 'magic', ghost: '#ffd1f0' },
+  IceSpike:      { ramp: ['#ffffff', '#d9fbff', '#8feff1', '#3b8fb0'], w: 2, len: 64, add: true, motes: 'q_Snow', mp: 0.3, sparks: 4, sc: 1.25, pal: 'ice', ghost: '#bdf2ff' },
+  Fireball:      { ramp: ['#fff8d0', '#ffe18d', '#ff9554', '#d14b34', '#6b3a3a'], w: 3, len: 56, add: true, motes: 'q_Fire', mp: 0.25, sparks: 4, sc: 1.25, pal: 'fire', ghost: '#ffd56a' },
+  BigEnergyBall: { ramp: ['#ffffff', '#d9fbff', '#8feff1', '#6fb6ff', '#3b3aa6'], w: 3, len: 56, add: true, jitter: 1, motes: 'q_Spark', mp: 0.3, sparks: 4, sc: 1, pal: 'spirit', ghost: '#a6e4ff' },
+  Plasma:        { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#ff4fb0'], w: 2, len: 50, add: true, motes: 'fxp_bit', mp: 0.1, sparks: 4, sc: 1, pal: 'neon', ghost: '#a2f4ff' },
+  Laser:         { ramp: ['#ffffff', '#ffd6ef', '#ff4fb0', '#7a1f5c'], w: 2, len: 130, add: true, sparks: 3, sc: 1, cut: 1, pal: 'laser', ghost: '#ffb3df' },
+  Katana:        { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#1b5f8c'], w: 2, len: 34, add: true, motes: 'fxp_bit', mp: 0.2, sparks: 4, sc: 1, pal: 'neon', ghost: '#a8f6ff' },
+  Rail:          { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#1b5f8c'], w: 2, len: 120, add: true, sparks: 3, sc: 1, pal: 'neon', ghost: '#a8f6ff' },
+  Drone:         { ramp: ['#ffffff', '#ffd6ef', '#ff4fb0', '#7a1f5c'], w: 2, len: 56, add: true, motes: 'fxp_bit', mp: 0.2, sparks: 3, sc: 1, pal: 'laser', ghost: '#ffb3df' },
 };
+// cosmetic trails (Ninja Yolu / costumes) recolour the spark too
+const COS_PAL = { gold: 'gold', magic: 'magic', fire: 'fire', ice: 'ice', leaf: 'wood', ink: 'steel', neon: 'neon', laser: 'laser', dragon: 'fire', lotus: 'spirit', sakura: 'magic', moon: 'spirit' };
+const sparkPal = q => { const c = q.pg || (save.cos && save.cos.trail); return (c && COS_PAL[c]) || pstyle(q.g).pal || 'steel'; };
+const D8 = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;   // shot angle -> one of the 8 drawn directions
 const pstyle = g => PSTYLE[g.spr] || PSTYLE.Shuriken;
 // hand-lit projectile frames from tools/projectiles.py: 16 pre-drawn directions (no run-time rotation, so the
 // pixels stay clean at every angle) or spin steps. Returns the frame name, or null to fall back to the pack sprite.
@@ -1266,78 +1274,141 @@ const SAMP = new Float32Array(3 * 1024);   // ribbon samples, reused every frame
 function prune(a, keep) { let j = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (keep(v)) a[j++] = v; } a.length = j; }
 const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, K_CORPSE = c => c.t < 0.28;
 const K_BUL = q => { if (!q.dead) return true; freeTrail(q.trail); q.trail = null; return false; };
-function drawRibbon(q, S, rp, lead, many) {
+// flight streak along the trail, in hard pixels and solid colour bands (a smooth alpha fade read as a smudge):
+// head 2-3 px with a white core over a dark edge (readable on snow and sand), middle 1 px, tail broken dashes.
+// Energy styles add the core as light; electric ones jitter sideways.
+function drawStreak(q, S, rp, lead) {
   const tr = q.trail; if (!tr || !tr.n) return;
-  // point 0 is the projectile itself, then the trail from newest to oldest
   const PX = i => i === 0 ? q.x : tr.x[(tr.h - i + 1 + TRN) % TRN], PY = i => i === 0 ? q.y : tr.y[(tr.h - i + 1 + TRN) % TRN], np = tr.n + 1;
   let D = 0; for (let i = 1; i < np; i++) D += hyp(PX(i) - PX(i - 1), PY(i) - PY(i - 1));
-  if (D < 2 * P) return;
-  if (R.fx >= 2 && !lead) return;   // adaptive quality: on slow phones only the leader's throws keep a ribbon
-  const step = (lead && !many && R.fx < 1 ? 1 : 2) * P, w0 = S.w * (lead ? 1 : 0.7) * ((q.sc || 1) >= 1.5 ? 1.5 : 1);
-  const edge = rp[rp.length - 1]; let ns = 0, d = 0;
+  if (D < 3 * P) return;
+  if (R.fx >= 2 && !lead) return;   // adaptive quality: on slow phones only the leader's throws keep a streak
+  const step = (lead && R.bul.length <= 24 && R.fx < 1 ? 1 : 2) * P;   // a crowd of throws: every other pixel
+  let ns = 0, d = 0;
   for (let i = 1; i < np && ns < 1023; i++) {
     const ax = PX(i - 1), ay = PY(i - 1), bx = PX(i), by = PY(i), seg = hyp(bx - ax, by - ay); if (seg < 0.01) continue;
     const nx = -(by - ay) / seg, ny = (bx - ax) / seg;
     for (let s0 = 0; s0 < seg && ns < 1023; s0 += step) {
       const t = (d + s0) / D; if (t > 1) break;
-      const j = S.jitter && t > 0.08 ? Math.round(Math.sin(ns * 12.9898 + q.age * 37) * 1.5) * P : 0;   // a fixed jitter per sample: both passes agree
+      const j = S.jitter && t > 0.1 ? Math.round(Math.sin(ns * 12.9898 + q.age * 37) * 1.5) * P : 0;   // a fixed jitter per sample: every pass agrees
       SAMP[ns * 3] = t; SAMP[ns * 3 + 1] = snap(ax + (bx - ax) * s0 / seg + nx * j); SAMP[ns * 3 + 2] = snap(ay + (by - ay) * s0 / seg + ny * j); ns++;
     }
     d += seg;
   }
-  const samples = SAMP, sl = ns * 3;
-  const k = lead ? 1 : 0.6;
-  for (let i = 0; i < sl; i += 3) {   // edge
-    const t = samples[i], w = Math.max(1, Math.round(w0 * Math.pow(1 - t, 0.75))) + 2;
-    ctx.globalAlpha = 0.45 * Math.pow(1 - t, 1.4) * k;
-    prect(samples[i + 1] - Math.floor(w / 2) * P, samples[i + 2] - Math.floor(w / 2) * P, w * P, w * P, edge);
+  const sl = ns * 3, w0 = Math.max(1, Math.min(3, (S.w || 2) + ((q.sc || 1) >= 1.5 ? 1 : 0) - (lead ? 0 : 1))), edge = rp[rp.length - 1], k = lead ? 1 : 0.6;
+  const sq = (x, y, w, col) => prect(x - Math.floor(w / 2) * P, y - Math.floor(w / 2) * P, w * P, w * P, col);
+  ctx.globalAlpha = 0.45 * k;   // dark edge under the head
+  for (let i = 0; i < sl; i += 3) if (SAMP[i] < 0.42) sq(SAMP[i + 1], SAMP[i + 2], w0 + 2, edge);
+  ctx.globalAlpha = k;
+  for (let i = 0; i < sl; i += 3) {   // body: head band, 1 px middle, dashed tail
+    const t = SAMP[i];
+    if (t < 0.42) sq(SAMP[i + 1], SAMP[i + 2], w0, rp[1]);
+    else if (t < 0.72) sq(SAMP[i + 1], SAMP[i + 2], 1, rp[2]);
+    else if ((i / 3 & 3) < 2) sq(SAMP[i + 1], SAMP[i + 2], 1, rp[Math.min(3, rp.length - 1)]);
   }
-  if (S.add) ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < sl; i += 3) {   // core
-    const t = samples[i], w = Math.max(1, Math.round(w0 * Math.pow(1 - t, 0.75)));
-    ctx.globalAlpha = (S.add ? 0.8 : 0.95) * Math.pow(1 - t, 1.1) * k;
-    prect(samples[i + 1] - Math.floor(w / 2) * P, samples[i + 2] - Math.floor(w / 2) * P, w * P, w * P, ramp(rp, t));
+  if (w0 >= 2) {   // white-hot core line
+    if (S.add) ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < sl; i += 3) if (SAMP[i] < 0.3) sq(SAMP[i + 1], SAMP[i + 2], 1, rp[0]);
+    ctx.globalCompositeOperation = 'source-over';
   }
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1;
 }
-// impact: white flash + spark streaks thrown outward along the hit direction (+ ring for heavy weapons)
-// R.hd: recent hits (decays ~4x a second). The busier the field, the smaller each ordinary impact gets, so a late-game
-// stream of hits reads as many crisp sparks instead of a white haze; crits and heavy hits always keep their full burst.
+// a point `dist` behind the projectile along its trail, into TAP (reused); false if the trail is shorter
+const TAP = { x: 0, y: 0 };
+function trailAt(q, dist) {
+  const tr = q.trail; if (!tr || !tr.n) return false;
+  let px = q.x, py = q.y, d = 0;
+  for (let i = 1; i <= tr.n; i++) {
+    const k = (tr.h - i + 1 + TRN) % TRN, x = tr.x[k], y = tr.y[k], seg = hyp(x - px, y - py);
+    if (d + seg >= dist) { const f = seg > 0 ? (dist - d) / seg : 0; TAP.x = px + (x - px) * f; TAP.y = py + (y - py) * f; return true; }
+    d += seg; px = x; py = y;
+  }
+  return false;
+}
+// soft ground shadow: the throw flies at hand height, a dark oval on the ground under it gives it weight
+function shotShadow(q, big) {
+  const cx = snap(q.x), cy = snap(q.y + 11 * P), w = big ? 3 : 2;
+  prect(cx - (w - 1) * P, cy - P, (2 * w - 1) * P, P, INK); prect(cx - w * P, cy, (2 * w + 1) * P, P, INK); prect(cx - (w - 1) * P, cy + P, (2 * w - 1) * P, P, INK);
+}
+// one projectile: streak, afterimages, glow, sprite, glint. Also used by the weapon preview (q without from / sc).
+function drawShot(q, g, S, rp, lead, many, tint) {
+  const k = (q.sc || g.sc || 1) / (g.sc || 1), sc = (q.sc || g.sc || 1) * (S.sc || 1);
+  if (!save.eco) drawStreak(q, S, rp, lead);
+  // energy weapons leave luminous afterimages of themselves (added light, so they glow instead of muddying the
+  // ground); steel and wood stay a clean sprite over the streak
+  if (S.add && !save.eco && R.fx < 2 && (lead || !many)) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let j = 1; j <= (lead ? 2 : 1); j++) {
+      if (!trailAt(q, j * 8 * P * k)) break;
+      const gn = pName(g.spr, Math.max(0, q.age - j * 0.03), q.a);
+      if (gn) { ctx.globalAlpha = (j === 1 ? 0.4 : 0.18) * (lead ? 1 : 0.7); spr(gn, TAP.x, TAP.y, k, 0.5, 0.5, false, 0, tint || S.ghost || rp[1]); }
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow (energy weapons, cosmetic trails, specials)
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
+    spr(pj(q.special || evolved() || sc >= 1.5 ? 'vx_glow40_' : 'vx_glow24_', q.pg || (save.cos && save.cos.trail) || g.glow || 'gold'), q.x, q.y, 1, 0.5, 0.5);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  const pn = pName(g.spr, q.age, q.a);
+  if (pn) spr(pn, q.x, q.y, k, 0.5, 0.5);
+  else {
+    const n = AN[pj('p_', g.spr)] || 1, name = nm(pj(pj('p_', g.spr), '_'), Math.floor(q.age * (g.spin ? 20 : 12)) % n);
+    spr(name, q.x, q.y, sc, 0.5, 0.5, false, g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8));
+  }
+  if (S.glint && lead && !save.eco) {   // a steel blade catches the light now and then (on its lit, top-left side)
+    const ph = (q.age * 2.4 + (q.wob || 0)) % 1;
+    if (ph < 0.15) spr(nm('sxg_', Math.min(2, Math.floor(ph / 0.05))), q.x - 3 * P * k, q.y - 3 * P * k, 1, 0.5, 0.5);
+  }
+}
+// impact: the aimed spark (white-hot core, rays sprayed back toward the thrower), a crit burst for crits and heavy
+// hits, and a few hard debris pixels. R.hd: recent hits (decays ~4x a second): the busier the field, the fewer
+// ordinary sparks, so a late-game stream of hits stays a crisp sparkle instead of a haze; crits always get theirs.
 function impactFx(q, x, y, big) {
   R.hd = (R.hd || 0) + 1;
-  if (save.eco) return;
-  const S = pstyle(q.g), budget = R.fx >= 2 ? 0.35 : R.fx >= 1 ? 0.6 : 1, lead = !q.from || q.from.i === 0 || q.special;
+  const S = pstyle(q.g), pal = sparkPal(q), lead = !q.from || q.from.i === 0 || q.special;
   const loud = big || q.crit, calm = loud ? 1 : clamp(1.4 - R.hd / 12, 0.25, 1);
-  if (R.parts.length < 185 && (loud || lead || calm > 0.6)) R.parts.push(mkPart({ k: 'flash', x, y, r: (big ? 9 : q.crit ? 6 : 4) * P, col: S.ramp[1], life: 0.06, max: 0.06 }));
-  const n = Math.round((S.sparks + (q.crit ? 4 : 0) + (big ? 4 : 0)) * budget * (lead ? 1 : 0.5) * calm);
-  for (let i = 0; i < n && R.parts.length < 195; i++) {
-    const a = q.a + Math.PI + rand(-1.2, 1.2) + (Math.random() < 0.35 ? Math.PI : 0), sp = rand(120, 320) * U * (big ? 1.3 : 1);
-    R.parts.push(mkPart({ k: 'streak', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: rand(3, 6) * P, ramp: S.ramp, life: rand(0.16, 0.3), max: 0.3, add: S.add }));
+  if (R.parts.length < 192 && (loud || lead || Math.random() < calm)) R.parts.push(mkPart({ k: 'anim', a: nm(pj(pj('sxh_', pal), '_'), D8(q.a)), x, y, s: 1, life: 0.14, max: 0.14, ay: 0.5 }));
+  if (save.eco) return;
+  // crit burst: every heavy hit and the leader's crits; the squad's crits at most ~8 a second, so a crowd fight
+  // keeps a few bold flares instead of a field of them
+  if (loud && R.parts.length < 192 && (big || lead || R.t - (R.critFxT || 0) > 0.12)) {
+    if (!big && !lead) R.critFxT = R.t;
+    R.parts.push(mkPart({ k: 'anim', a: pj('sxc_', pal), x, y, s: 1, life: big ? 0.24 : 0.2, max: big ? 0.24 : 0.2, ay: 0.5 }));
   }
-  if (S.ring && (big || q.crit || lead) && gate(0.05)) vfx('ring', q.pg || S.ring, x, y, big ? 0.8 : 0.5, 0.25);
+  const budget = R.fx >= 2 ? 0.35 : R.fx >= 1 ? 0.6 : 1, n = Math.round((S.sparks + (loud ? 2 : 0)) * budget * (lead ? 1 : 0.5) * calm);
+  for (let i = 0; i < n && R.parts.length < 195; i++) {
+    const a = q.a + Math.PI + rand(-1.1, 1.1), sp = rand(150, 300) * U * (big ? 1.3 : 1);
+    R.parts.push(mkPart({ k: 'streak', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: rand(2, 4) * P, ramp: S.ramp, life: rand(0.12, 0.22), max: 0.22, add: S.add }));
+  }
 }
-// throw flash in the hand
+// release flash at the hand, aimed along the throw
 function muzzleFx(q) {
-  if (save.eco || R.fx >= 2 || R.parts.length > 170) return;
-  const S = pstyle(q.g);
-  R.parts.push(mkPart({ k: 'flash', x: q.x, y: q.y, r: 4 * P, col: S.ramp[1], life: 0.06, max: 0.06 }));
-  for (let i = 0; i < 2; i++) { const a = q.a + rand(-0.5, 0.5), sp = rand(80, 160) * U; R.parts.push(mkPart({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: 3 * P, ramp: S.ramp, life: 0.12, max: 0.12, add: S.add })); }
+  if (save.eco || R.fx >= 2 || R.parts.length > 180) return;
+  R.parts.push(mkPart({ k: 'anim', a: nm(pj(pj('sxr_', sparkPal(q)), '_'), D8(q.a)), x: q.x + Math.cos(q.a) * 3 * P, y: q.y + Math.sin(q.a) * 3 * P, s: 1, life: 0.1, max: 0.1, ay: 0.5 }));
+}
+// after its last hit a shuriken is knocked off spinning and falls away; a kunai or arrow stays in the enemy a moment
+// (it falls out when the enemy dies). Bosses only knock blades off. The leader's throws always, the squad's sometimes.
+function spentFx(q, c) {
+  const S = pstyle(q.g); if (!S.spent || save.eco || R.fx >= 2 || R.parts.length > 170) return;
+  if (!(!q.from || q.from.i === 0) && Math.random() < 0.6) return;
+  const k = (q.sc || q.g.sc || 1) / (q.g.sc || 1);
+  if (S.spent === 'stick' && c && c !== R.boss && !c.dead) {
+    R.parts.push(mkPart({ k: 'stuck', a: q.g.spr, x: q.x, y: q.y, ref: c, ox: q.x - c.x - Math.cos(q.a) * 5 * P * k, oy: q.y - c.y - Math.sin(q.a) * 5 * P * k, len: q.a, s: k, life: 0.4, max: 0.4 }));
+  } else {
+    const side = Math.random() < 0.5 ? -1 : 1;   // knocked back and off to one side, up, then down
+    R.parts.push(mkPart({ k: 'tumble', a: q.g.spr, x: q.x, y: q.y, vx: (-Math.cos(q.a) * rand(30, 70) + side * rand(90, 150)) * U, vy: -rand(210, 270) * U, len: q.a, s: k, r: q.age, flip: side < 0, life: 0.46, max: 0.46 }));
+  }
 }
 function hitFx(q, t, lethal) {
   const g = q.g, x = q.x, y = q.y;
   impactFx(q, x, y, t === R.boss || !!g.boom);
   switch (g.hit) {
-    case 'cut': fx('fx_cut', x, y); break;
-    case 'claw': fx('fx_claw', x, y); break;
-    case 'star': fx('fx_spark', x, y, 0.5, 0.2); if (Math.random() < busy()) fx('fx_circlew', x, y, 0.5, 0.2); break;
-    case 'ice': fx('fx_ice', x, y, 0.5, 0.4); bits(x, y, 'q_Snow', 3); break;
-    case 'fire': fx('fx_flam', x, y, 0.5, 0.3); break;
-    case 'thunder': fx('fx_thunder', x, y, 0.5, 0.3); fx('fx_circlew', x, y, 1, 0.25); break;
-    case 'plasma': if (gate(0.05)) vfx('burst', 'neon', x, y, 0.5, 0.2); bits(x, y, 'fxp_bit', 2); break;
-    case 'laser': fx('fx_cut', x, y); if (gate(0.06)) vfx('burst', 'laser', x, y, 0.5, 0.18); break;
-    case 'wave': fx('vx_slash_neon', x, y, 0.75, 0.25); bits(x, y, 'fxp_bit', 2); break;
-    case 'drone': vfx('ring', 'laser', x, y, 0.5, 0.25); break;
-    default: fx('fx_spark', x, y);
+    // the aimed pixel spark (impactFx) is every weapon's hit; the element adds its own touch on top
+    case 'ice': bits(x, y, 'q_Snow', 2); break;
+    case 'fire': bits(x, y, 'q_Fire', 1); break;
+    case 'thunder': fx('fx_thunder', x, y, 1, 0.22); break;
+    case 'plasma': case 'wave': if (q.crit) bits(x, y, 'fxp_bit', 2); break;
   }
   // weapon chips (arrow splinters): on crits, otherwise at most every 0.2 s - two per hit littered the field with wood
   if (g.bits && (q.crit || R.t - (R.bitsT || 0) > 0.2)) { R.bitsT = R.t; bits(x, y, g.bits, 1); }
@@ -1348,8 +1419,7 @@ function hitFx(q, t, lethal) {
     if (t === R.boss && R.t - (R.critStopT || 0) > 0.7) { R.critStopT = R.t; R.stop = Math.max(R.stop, 0.04); }
     R.kickX = Math.cos(q.a) * P * (t === R.boss ? 2 : 1); R.kickY = Math.sin(q.a) * P * (t === R.boss ? 2 : 1);
   }
-  if (q.crit) { fx('fx_cut', x + 4 * U, y - 4 * U, 1, 0.22); if (gate(0.06)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.22); }
-  else if (evolved() && gate(0.12)) vfx('burst', g.glow || 'gold', x, y, 0.5, 0.2);
+  if (!q.crit && evolved() && gate(0.12) && R.parts.length < 190) R.parts.push(mkPart({ k: 'anim', a: pj('sxc_', sparkPal(q)), x, y, s: 1, life: 0.2, max: 0.2, ay: 0.5 }));   // an evolved weapon's hits flare now and then
   if (g.boom) boom(x, y, t === R.boss ? 1 : 0.5); else if (!lethal) sfx(q.crit ? 'crit' : g.hsnd || 'hit', 0, x);
   if (onField(3) && t !== R.boss && Math.random() < 0.2 + 0.01 * (hlv(3) - 1)) {   // Bombacı perk: splash
     boom(x, y, 0.5);
@@ -1416,7 +1486,6 @@ function throwNow(h) {
     if (tk !== R.boss) tk.pend = (tk.pend || 0) + dmg;
     runHooks('shot', R.bul[R.bul.length - 1]);
   }
-  if (g.held === 'wh_Wand' || g.held === 'wh_Book') fx('fx_spark', o.x, o.y, 0.5, 0.15);
   if (h.i === 0 || Math.random() < 0.35) muzzleFx(R.bul[R.bul.length - 1]);
   if (!save.eco && R.swish.length < 10) R.swish.push({ x: o.x, y: o.y, a: h.ang, life: 0.14, col: TRAIL_COL[(save.cos && save.cos.trail) || g.glow] || '#fce2ca' });
   if (h.i === 0) sfx(g.snd || 'shoot', 0.18, o.x);   // only the captain's throw is heard: a squad firing at once was a wall of ticks
@@ -1446,9 +1515,10 @@ function onHit(q, c) {
   if (q.bounce > 0) {
     let best = null, bd = 190 * U;
     for (const e of R.en) { if (e.dead || q.hits.has(e)) continue; const d = Math.hypot(e.x - c.x, e.y - c.y); if (d < bd) { bd = d; best = e; } }
-    if (best) { q.bounce--; q.tgt = best; q.home = true; q.settled = true; q.a = Math.atan2(aimY(best) - q.y, best.x - q.x); q.life = Math.max(q.life, 0.7); fx('fx_spark', q.x, q.y, 0.5, 0.12); sfx('tick', 0, q.x, 12); return; }
+    if (best) { q.bounce--; q.tgt = best; q.home = true; q.settled = true; q.a = Math.atan2(aimY(best) - q.y, best.x - q.x); q.life = Math.max(q.life, 0.7); sfx('tick', 0, q.x, 12); return; }
   }
   if (q.pierce > 0) { q.pierce--; q.home = false; return; }
+  spentFx(q, c);
   q.dead = true;
 }
 function chainBolt(from, dmg, n) {
@@ -2074,6 +2144,12 @@ function updateFx(dt) {
     if (p.k === 'bit') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * U * dt; p.vx *= 0.98; }
     else if (p.k === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.pow(0.02, dt); p.vx *= k; p.vy *= k; }
     else if (p.k === 'float') { p.x += p.vx * dt; p.y += p.vy * dt; }
+    else if (p.k === 'tumble') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 1500 * U * dt; p.vx *= Math.pow(0.4, dt); p.r += dt; }
+    else if (p.k === 'stuck') {
+      const e = p.ref;
+      if (!e || e.dead) { p.k = 'tumble'; p.ref = null; p.vx = rand(-90, 90) * U; p.vy = -rand(150, 200) * U; p.r = 0; p.life = Math.min(p.life, 0.36); p.max = 0.46; }   // the enemy fell: the blade drops out
+      else { p.x = e.x + p.ox; p.y = e.y + p.oy; }
+    }
   }
   for (let _i6 = 0; _i6 < R.txt.length; _i6++) { const t = R.txt[_i6]; t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= (t.kind === 'money' ? 40 : 30) * U * dt * (0.4 + 1.8 * k * k); }
   for (let _i7 = 0; _i7 < R.coins.length; _i7++) { const m = R.coins[_i7];
@@ -2097,7 +2173,7 @@ function update(dt) {
       const d = R.advSpd * dt; R.cam += d; R.advLeft -= d;
       for (const m of R.amb) m.y += d;
       for (const dc of R.decals) dc.y += d;
-      for (const p of R.parts) if (p.k === 'bit' || p.k === 'anim') p.y += d;
+      for (const p of R.parts) if (p.k === 'bit' || p.k === 'anim' || p.k === 'tumble') p.y += d;
       if (R.advLeft <= 0) {
         if (save.bossReady && R.retryT <= 0 && !R.mode && $('panel').classList.contains('hidden') && !(window.SS && window.SS.busy && window.SS.busy())) startBoss();   // not behind an open menu
         else startWave();
@@ -2184,7 +2260,7 @@ function drawEntities(list, t) {
       else if (o.elite) outline(name, o.x, o.y - lift, '#e0394c', es, 0.9);
       else if (o.vr) outline(name, o.x, o.y - lift, VAR[o.vr].rim, es, 0.9);
       spr(name, o.x, o.y - lift, es);
-      if (o.flash > 0) { ctx.globalAlpha = 0.75; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = 1; }
+      if (o.flash > 0) { ctx.globalAlpha = 0.9; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = 1; }
       else if ((o.wind > 0 || o.lw > 0) && Math.floor(t * 16) % 2) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#fce2ca');
       if (o.slow > 0) { ctx.globalAlpha = 0.5; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#b8dce5'); }
       if (sq) ctx.restore();
@@ -2240,24 +2316,16 @@ function drawEntities(list, t) {
 }
 const TRAMP = new Map(), tramp = c => { let r = TRAMP.get(c); if (r === undefined) { r = ['#ffffff', c, c, '#46402e']; TRAMP.set(c, r); } return r; };   // trail colour ramps, one per colour
 function drawBullets() {
-  const many = R.bul.length > 24;
+  const many = R.bul.length > 24, cosT = save.cos && save.cos.trail;
+  if (!save.eco && R.bul.length) {   // ground shadows, one pass under everything thrown
+    ctx.globalAlpha = 0.28;
+    for (let i = 0; i < R.bul.length; i++) { const q = R.bul[i]; shotShadow(q, (q.sc || 1) >= 1.5 || pstyle(q.g).w >= 3); }
+    ctx.globalAlpha = 1;
+  }
   for (let _i12 = 0; _i12 < R.bul.length; _i12++) { const q = R.bul[_i12];
-    const g = q.g, S = pstyle(g), n = AN[pj('p_', g.spr)] || 1, sc = (q.sc || g.sc || 1) * (S.sc || 1);
-    const cosT = save.cos && save.cos.trail, tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null;
-    const rp = tint ? tramp(tint) : S.ramp;
+    const g = q.g, S = pstyle(g), tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null;
     const lead = q.special || !q.from || q.from.i === 0 || R.bul.length < 10;   // visual hierarchy: the leader's throws are the loud ones
-    if (!save.eco) drawRibbon(q, S, rp, lead, many);
-    if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
-      spr(pj(q.special || evolved() || sc >= 1.5 ? 'vx_glow40_' : 'vx_glow24_', q.pg || cosT || g.glow || 'gold'), q.x, q.y, 1, 0.5, 0.5);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    }
-    const pn = pName(g.spr, q.age, q.a);
-    if (pn) spr(pn, q.x, q.y, (q.sc || g.sc || 1) / (g.sc || 1), 0.5, 0.5);
-    else {
-      const name = nm(pj(pj('p_', g.spr), '_'), Math.floor(q.age * (g.spin ? 20 : 12)) % n);
-      spr(name, q.x, q.y, sc, 0.5, 0.5, false, g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8));
-    }
+    drawShot(q, g, S, tint ? tramp(tint) : S.ramp, lead, many, tint);
   }
 }
 function drawParts() {
@@ -2273,6 +2341,13 @@ function drawParts() {
       if (p.add) ctx.globalCompositeOperation = 'lighter';
       for (let k = 0; k < m; k++) { ctx.globalAlpha = a * (1 - k / (m + 1)); prect(snap(p.x - ux * k * P) - P / 2, snap(p.y - uy * k * P) - P / 2, P, P, ramp(p.ramp, (1 - a) * 0.6 + k / m * 0.4)); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue;
+    }
+    if (p.k === 'tumble' || p.k === 'stuck') {   // a spent blade: spinning off, or stuck in its enemy; blinks out at the end
+      const end = p.k === 'tumble' ? 0.3 : 0.25;
+      ctx.globalAlpha = a > end ? 1 : Math.floor(p.life * 30) % 2 ? 0.85 : 0.3;
+      const pn = p.k === 'tumble' ? pName(p.a, p.r * 0.6, p.len + p.r * 16 * (p.flip ? -1 : 1)) : pName(p.a, 0, p.len);
+      if (pn) spr(pn, p.x, p.y, p.s, 0.5, 0.5);
+      ctx.globalAlpha = 1; continue;
     }
     if (p.k === 'anim') {
       const n = AN[p.a] || 1, f = Math.min(n - 1, Math.floor((1 - a) * n));
@@ -2758,17 +2833,17 @@ function startPreview(canvas, gi) {
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; t += dt;
     next -= dt; if (hero.atk > 0) hero.atk -= dt; if (hero.recoil > 0) hero.recoil -= dt; if (flash > 0) flash -= dt;
     if (next <= 0) { hero.atk = 0.2; hero.wind = 0.07; next = 1.1; }
-    if (hero.wind > 0) { hero.wind -= dt; if (hero.wind <= 0) { hero.recoil = 0.09; for (let k = 0; k < g.shots; k++) shots.push({ x: hero.x + 7 * P, y: hero.y - 8 * P, a: (g.shots > 1 ? (k - (g.shots - 1) / 2) * 0.12 : 0) + (g.curve ? -0.5 : 0), age: 0, trail: newTrail() }); } }
+    if (hero.wind > 0) { hero.wind -= dt; if (hero.wind <= 0) { hero.recoil = 0.09; for (let k = 0; k < g.shots; k++) shots.push({ x: hero.x + 7 * P, y: hero.y - 8 * P, a: (g.shots > 1 ? (k - (g.shots - 1) / 2) * 0.12 : 0) + (g.curve ? -0.5 : 0), age: 0, trail: newTrail() });
+      parts.push({ a: nm(pj(pj('sxr_', PS.pal || 'steel'), '_'), 0), x: hero.x + 10 * P, y: hero.y - 8 * P, life: 0.1, max: 0.1, s: 1 }); } }
     for (const q of shots) {
       q.age += dt;
       q.a = turn(q.a, Math.atan2(GY - 8 * P - q.y, 250 - q.x), dt * (g.curve ? 6 : 12));
       q.x += Math.cos(q.a) * g.sp * 0.5 * dt; q.y += Math.sin(q.a) * g.sp * 0.5 * dt;
       trailPush(q.trail, q.x, q.y, PS.len * 0.7 * U);
       if (g.wobble) q.y += Math.cos(q.age * 16) * 40 * dt;
-      if (q.x > 244) { q.dead = true; flash = 0.08; const fxn = { cut: 'fx_cut', claw: 'fx_claw', star: 'fx_spark', ice: 'fx_ice', fire: 'fx_flam', thunder: 'fx_thunder' }[g.hit] || 'fx_spark';
-        parts.push({ a: fxn, x: q.x, y: q.y, life: 0.3, max: 0.3, s: 0.5 }); if (g.boom) parts.push({ a: 'fx_circle', x: q.x, y: q.y, life: 0.3, max: 0.3, s: 1 });
-        parts.push({ k: 'flash', x: q.x, y: q.y, r: 6 * P, life: 0.07, max: 0.07 });
-        for (let i = 0; i < PS.sparks; i++) { const a = Math.PI + rand(-1.2, 1.2) + (Math.random() < 0.35 ? Math.PI : 0), sp = rand(90, 220) * U; parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.18, 0.3), max: 0.3 }); } }
+      if (q.x > 244) { q.dead = true; flash = 0.08;
+        parts.push({ a: nm(pj(pj('sxh_', PS.pal || 'steel'), '_'), D8(q.a)), x: q.x, y: q.y, life: 0.16, max: 0.16, s: 1 }); if (g.boom) parts.push({ a: pj('sxc_', PS.pal || 'steel'), x: q.x, y: q.y, life: 0.24, max: 0.24, s: 1 });
+        for (let i = 0; i < PS.sparks; i++) { const a = q.a + Math.PI + rand(-1.1, 1.1), sp = rand(120, 240) * U; parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.12, 0.22), max: 0.22 }); } }
     }
     prune(shots, K_BUL);
     for (const p of parts) { p.life -= dt; if (p.k === 'streak') { p.x += p.vx * dt; p.y += p.vy * dt; const k = Math.pow(0.02, dt); p.vx *= k; p.vy *= k; } } parts = parts.filter(p => p.life > 0);
@@ -2785,19 +2860,11 @@ function startPreview(canvas, gi) {
       spr(`h_${hero.id}_r${fr}`, hx, hero.y);
       if (g.held) spr(g.held, hx + 7 * P, hero.y - 8 * P, 1, 0.5, 0.5, false, -Math.PI / 2);
       else if (hero.wind > 0) spr(`p_${g.spr}_0`, hx + 7 * P, hero.y - 8 * P, 0.5, 0.5, 0.5, false, g.spin ? 0 : -(g.ori || 0));
-      const n = AN['p_' + g.spr] || 1;
-      for (const q of shots) {
-        const name = nm(pj(pj('p_', g.spr), '_'), Math.floor(q.age * (g.spin ? 20 : 12)) % n);
-        const rot = g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8);
-        drawRibbon(q, PS, PS.ramp, true, false);
-        if (PS.add) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; spr(`vx_glow24_${g.glow || 'gold'}`, q.x, q.y, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-        const pn = pName(g.spr, q.age, q.a);
-        if (pn) spr(pn, q.x, q.y, 1, 0.5, 0.5); else spr(name, q.x, q.y, (g.sc || 1) * (PS.sc || 1), 0.5, 0.5, false, rot);
-      }
+      ctx.globalAlpha = 0.28; for (const q of shots) shotShadow(q, PS.w >= 3); ctx.globalAlpha = 1;
+      for (const q of shots) drawShot(q, g, PS, PS.ramp, true, false, null);
       for (const p of parts) {
         const a = p.life / p.max;
-        if (p.k === 'flash') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; pdisk(p.x, p.y, p.r, '#ffffff'); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; continue; }
-        if (p.k === 'streak') { const v = Math.hypot(p.vx, p.vy) || 1; for (let k = 0; k < 4; k++) { ctx.globalAlpha = a * (1 - k / 5); prect(snap(p.x - p.vx / v * k * P) - P / 2, snap(p.y - p.vy / v * k * P) - P / 2, P, P, ramp(PS.ramp, (1 - a) * 0.6 + k / 4 * 0.4)); } ctx.globalAlpha = 1; continue; }
+        if (p.k === 'streak') { const v = Math.hypot(p.vx, p.vy) || 1; for (let k = 0; k < 3; k++) { ctx.globalAlpha = a > 0.5 ? 1 : 0.6; prect(snap(p.x - p.vx / v * k * P) - P / 2, snap(p.y - p.vy / v * k * P) - P / 2, P, P, PS.ramp[Math.min(PS.ramp.length - 1, k + 1)]); } ctx.globalAlpha = 1; continue; }
         const nn = AN[p.a] || 1, f = Math.min(nn - 1, Math.floor((1 - p.life / p.max) * nn)); spr(`${p.a}_${f}`, p.x, p.y, p.s, 0.5, 0.5);
       }
     } finally { ctx = keep; }

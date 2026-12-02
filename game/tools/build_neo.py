@@ -11,6 +11,7 @@ Adds to assets/atlas.png + assets/atlas.js:
   fxp_petal_* fxp_ember_* fxp_bolt_* fxp_moon_0 fxp_bit_*            effect-skin particles
   vx_glow24/40_*, vx_burst_*, vx_ring_*  for neon, laser, dragon, lotus, sakura, moon
   vx_slash_moon / vx_slash_neon                                      crescent slash (6 frames)
+  sxh_* sxc_* sxr_* sxg_*                                            shot effects (tools/shotfx.py)
 and to assets/ui/: wi_Plasma.png ... wi_Drone.png (weapon icons), fxi_<skin>.png (effect skin icons, each its own motif), fxi_all.png, ic_neo.png.
 Style rules of the pack: 1 px ink outline (#131b1b), 3-tone ramps, hard pixels, dithered glow falloff.
 """
@@ -403,6 +404,9 @@ def main():
     # hand-lit projectiles for every weapon (16 directions / spin steps), see tools/projectiles.py
     import projectiles
     projectiles.make(add, anim)
+    # shot effects on the art-pixel grid: impact sparks, crit bursts, release flashes, glints (tools/shotfx.py)
+    import shotfx
+    shotfx.make(add, anim)
     slash('moon', VCOL['moon']); slash('neon', VCOL['neon'])
 
     # icons
