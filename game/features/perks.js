@@ -25,12 +25,13 @@
     { id: 'reaper', r: 'r', max: 3, name: 'Biçici', icon: 'ic_scythe', txt: 'Ölen düşman %20 şansla patlar, yanındakilere vurur', glow: 'leaf' },
     { id: 'execute', r: 'r', max: 2, name: 'İnfaz', icon: 'ic_execute', txt: 'Canı %10 altına düşen düşman anında ölür' },
     { id: 'second', r: 'r', max: 1, name: 'İkinci Rüzgar', icon: 'heart', txt: 'Nakavt olacakken bir kez yarım canla kalkar (her boss sonrası yenilenir)' },
-    { id: 'multi', r: 'e', max: 2, name: 'Çifte Bıçak', icon: 'ic_auto', txt: '+1 atış (%60 hasar)' },
+    { id: 'multi', r: 'l', max: 1, name: 'Çifte Bıçak', icon: 'ic_twin', txt: '+1 atış (%60 hasar)' },   // legendary: one of the three roads past 2 blades
     { id: 'chain', r: 'e', max: 3, name: 'Şimşek Zinciri', icon: 'ic_chain', txt: '%12 şansla zincir şimşek', glow: 'magic' },
     { id: 'blast', r: 'e', max: 3, name: 'Patlayan Uç', icon: 'ic_explosion', txt: '%12 şansla alan patlaması', glow: 'gold' },
     { id: 'orbit', r: 'e', max: 3, name: 'Dönen Bıçaklar', icon: 'ic_orbit', txt: 'Takımın etrafında 2 shuriken döner, yaklaşanı keser' },
   ];
-  const W8 = { c: 6, r: 3, e: 1.5 }, RNAME = { c: 'Sıradan', r: 'Nadir', e: 'Destansı' };
+  const W8 = { c: 6, r: 3, e: 1.5, l: 0.35 }, RNAME = { c: 'Sıradan', r: 'Nadir', e: 'Destansı', l: 'Efsanevi' };
+  const legendOpen = () => (save.rebirths || 0) >= 1 || (save.best || 0) >= 30;   // legendary cards only for seasoned players
   const byId = id => PERKS.find(p => p.id === id);
   if (!save.perks || typeof save.perks !== 'object') save.perks = {};
   const n = id => save.perks[id] || 0;
@@ -39,7 +40,6 @@
   // ---------------- effects
   const M = SS.MODS;
   M.dmg.push(() => 1 + 0.15 * n('sharp'));
-  M.dmg.push(() => n('multi') ? 1 / (1 + n('multi')) * (1 + 0.6 * n('multi')) : 1);   // extra blades hit at 60%
   M.rate.push(() => 1 + 0.08 * n('quick'));
   M.money.push(() => 1 + 0.2 * n('greed'));
   M.crit.push(() => 0.04 * n('crit'));
@@ -47,7 +47,7 @@
   M.taken.push(() => 1 - 0.12 * n('guard'));
   M.pierce.push(() => n('pierce'));
   M.bounce.push(() => n('bounce'));
-  M.shots.push(() => n('multi'));
+  M.shots.push(() => Math.min(1, n('multi')));   // the extra blade's 60% hit is applied where the throw is made (game.js)
   SS.HOOKS.kill.push(() => { const sq = SS.squad; if (n('leech') && sq && sq.ko <= 0) sq.hp = Math.min(sq.maxHp, sq.hp + sq.maxHp * 0.015 * n('leech')); });
   SS.HOOKS.shot.push(q => {   // tint the throw with the strongest elemental card so the build is visible
     if (!q) return; let best = null, bn = 0;
@@ -112,7 +112,7 @@
 
   // ---------------- the offer
   function roll(k) {
-    const pool = PERKS.filter(p => n(p.id) < p.max), out = [];
+    const pool = PERKS.filter(p => n(p.id) < p.max && (p.r !== 'l' || legendOpen())), out = [];
     while (out.length < k && pool.length) {
       const w = p => W8[p.r] * (p.r === 'c' ? 1 : 1 + 0.08 * total());   // longer runs see more rare / epic cards
       const sum = pool.reduce((a, p) => a + w(p), 0); let r = Math.random() * sum, i = 0;
@@ -162,7 +162,7 @@
     if (el) el.classList.add('chosen');
     SS.sfx('accept', 0); SS.sfx('magic', 0);
     const L0 = SS.leader;
-    if (L0) { SS.vfx('ring', p.glow || (p.r === 'e' ? 'magic' : p.r === 'r' ? 'ice' : 'gold'), L0.x, L0.y - 8 * SS.P, 1.5, 0.5); SS.vfx('burst', p.glow || 'gold', L0.x, L0.y - 10 * SS.P, 1, 0.4); }
+    if (L0) { SS.vfx('ring', p.glow || (p.r === 'l' ? 'gold' : p.r === 'e' ? 'magic' : p.r === 'r' ? 'ice' : 'gold'), L0.x, L0.y - 8 * SS.P, 1.5, 0.5); SS.vfx('burst', p.glow || 'gold', L0.x, L0.y - 10 * SS.P, 1, 0.4); }
     setTimeout(() => close(), 380);
   }
   function close(silent) {

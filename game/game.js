@@ -191,8 +191,8 @@ const GUNS = [
     trail: 'ghost', hit: 'spark', snd: 'shoot', hsnd: 'hit', tags: ['Kavisli', 'Seker'] },
   { name: 'Kunai', glow: 'ink',   evo: { name: 'Kunai Yağmuru',   sp: 'rain',    desc: 'Gökten kunai yağar' },         mult: 2.5, cost: 5,    spr: 'Kunai',         ori: 0,  sc: 1,   shots: 1, sp: 1150, pierce: 1, stick: 1,
     trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit2', tags: ['Çok hızlı', 'Deler'] },
-  { name: 'Üçlü Ok', glow: 'leaf',  evo: { name: 'Ok Yağmuru',      sp: 'volley',  desc: 'Kavisle düşen ok bulutu' },       mult: 6,   cost: 15,   spr: 'Arrow',         ori: 0,  sc: 1,   shots: 3, spread: 0.24, sp: 1100, stick: 1, held: 'wh_Bow',
-    trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit3', tags: ['3 ok', 'Yay'] },
+  { name: 'Çifte Ok', glow: 'leaf',  evo: { name: 'Ok Yağmuru',      sp: 'volley',  desc: 'Kavisle düşen ok bulutu' },       mult: 6,   cost: 15,   spr: 'Arrow',         ori: 0,  sc: 1,   shots: 2, spread: 0.2, sp: 1100, stick: 1, held: 'wh_Bow',
+    trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit3', tags: ['2 ok', 'Yay'] },
   { name: 'Büyük Kunai', glow: 'magic', evo: { name: 'Gölge Hattı',     sp: 'column',  desc: 'Ekranı boydan yaran dev kunai' },   mult: 15,  cost: 40,   spr: 'BigKunai',      ori: 0,  sc: 0.5, shots: 1, sp: 1000, pierce: 3, push: 1, stick: 1,
     trail: 'line', hit: 'claw', snd: 'shoot', hsnd: 'hit2', tags: ['4 düşman deler', 'İter'] },
   { name: 'Büyü Yıldızı', glow: 'magic', evo: { name: 'Galaksi',         sp: 'galaxy',  desc: 'Üç dev yıldız bumerang' },  mult: 40,  cost: 100,  spr: 'ShurikenMagic', spin: 1, sc: 1,   shots: 1, sp: 760,  boomer: 1, held: 'wh_Wand',
@@ -210,8 +210,8 @@ const GUNS = [
     trail: 'line', hit: 'laser', snd: 'throw2', hsnd: 'hit2', tags: ['Işık hızında', '5 düşman deler'] },
   { name: 'Enerji Katana', neo: 1, glow: 'neon', evo: { name: 'Kılıç Hattı', sp: 'column', desc: 'Ekranı boydan yaran enerji kesiği' }, mult: 20000, cost: 3800, spr: 'Katana', ori: 0, sc: 1, shots: 1, sp: 950, pierce: 6, push: 1, held: 'wh_Katana',
     trail: 'neon', hit: 'wave', snd: 'shoot', hsnd: 'hit2', tags: ['Enerji dalgası', '7 düşman deler', 'İter'] },
-  { name: 'Ray Yay', neo: 1, glow: 'neon', evo: { name: 'Ray Yağmuru', sp: 'volley', desc: 'Gökten düşen enerji okları' }, mult: 56000, cost: 5000, spr: 'Rail', ori: 0, sc: 1, shots: 3, spread: 0.2, sp: 1500, chain: 2, held: 'wh_NeoBow',
-    trail: 'line', hit: 'plasma', snd: 'throw2', hsnd: 'hit3', tags: ['3 ok', 'Zincir şimşek x2'] },
+  { name: 'Ray Yay', neo: 1, glow: 'neon', evo: { name: 'Ray Yağmuru', sp: 'volley', desc: 'Gökten düşen enerji okları' }, mult: 56000, cost: 5000, spr: 'Rail', ori: 0, sc: 1, shots: 2, spread: 0.16, sp: 1500, chain: 2, held: 'wh_NeoBow',
+    trail: 'line', hit: 'plasma', snd: 'throw2', hsnd: 'hit3', tags: ['2 ok', 'Zincir şimşek x2'] },
   { name: 'Drone Kunai', neo: 1, glow: 'laser', evo: { name: 'Sürü Protokolü', sp: 'galaxy', desc: 'Üç dev drone hedef avlar' }, mult: 160000, cost: 6500, spr: 'Drone', spin: 1, sc: 1, shots: 2, spread: 0.5, sp: 650, curve: 0.9, boom: 1,
     trail: 'neon', hit: 'drone', snd: 'throw_magic', hsnd: 'magic', tags: ['2 drone', 'Hedef avlar', 'Patlar'] },
 ];
@@ -298,7 +298,15 @@ if (typeof save.wbest !== 'number') save.wbest = save.gun;
 const star = i => clamp(save.wstar[i] || 1, 1, 5);
 const evolved = (i = save.gun) => star(i) >= 5;
 const starCost = (i, s) => Math.max(2, Math.round(Math.max(GUNS[i].cost, 5) * 0.35 * s));
-const shotsOf = g => g.shots + (star(GUNS.indexOf(g)) >= 3 ? 1 : 0);
+// projectiles per throw. A weapon throws 1, the twin weapons 2 - never more by themselves. Up to three extra blades
+// come only from long goals: this weapon's Uyanış (after Evrim, for a large gem price), the Soul Tree's Gölge Klonu
+// capstone and the legendary Çifte Bıçak card (both push into MODS.shots). Extra blades hit at 60%; never above 5.
+const SHOT_CAP = 5, EXTRA_HIT = 0.6;
+if (!Array.isArray(save.wawake)) save.wawake = [];
+const awakened = (i = save.gun) => !!save.wawake[i] && evolved(i);
+const awakeCost = i => Math.max(2000, GUNS[i].cost * 4);
+const shotsOf = g => g.shots;
+const shotCount = (g = GUNS[save.gun]) => Math.min(SHOT_CAP, g.shots + (awakened(GUNS.indexOf(g)) ? 1 : 0) + modAdd('shots'));
 const dmgPerShot = () => stat.power(save.lv.power) * GUNS[save.gun].mult * (1 + 0.3 * (star(save.gun) - 1)) * (evolved() ? 1.5 : 1) * rebirthMul() * modMul('dmg');
 const fireRate = () => stat.speed(save.lv.speed) * modMul('rate') * (R.ultT > 0 ? 3 : 1);
 const moneyMul = () => stat.money(save.lv.money) * rebirthMul() * modMul('money');
@@ -1345,18 +1353,22 @@ function drawShot(q, g, S, rp, lead, many, tint) {
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
+  const awk = q.from && awakened();
   if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow (energy weapons, cosmetic trails, specials)
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
-    spr(pj(q.special || evolved() || sc >= 1.5 ? 'vx_glow40_' : 'vx_glow24_', q.pg || (save.cos && save.cos.trail) || g.glow || 'gold'), q.x, q.y, 1, 0.5, 0.5);
+    spr(pj(q.special || sc >= 1.5 ? 'vx_glow40_' : 'vx_glow24_', q.pg || (save.cos && save.cos.trail) || g.glow || 'gold'), q.x, q.y, 1, 0.5, 0.5);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
   const pn = pName(g.spr, q.age, q.a);
+  if (pn && q.rim && !save.eco) {   // the captain's evolved blade: a one-pixel rim in the weapon's colour (gold once awakened)
+    const o = P * k; spr(pn, q.x - o, q.y, k, 0.5, 0.5, false, 0, q.rim); spr(pn, q.x + o, q.y, k, 0.5, 0.5, false, 0, q.rim); spr(pn, q.x, q.y - o, k, 0.5, 0.5, false, 0, q.rim); spr(pn, q.x, q.y + o, k, 0.5, 0.5, false, 0, q.rim);
+  }
   if (pn) spr(pn, q.x, q.y, k, 0.5, 0.5);
   else {
     const n = AN[pj('p_', g.spr)] || 1, name = nm(pj(pj('p_', g.spr), '_'), Math.floor(q.age * (g.spin ? 20 : 12)) % n);
     spr(name, q.x, q.y, sc, 0.5, 0.5, false, g.spin ? 0 : Math.round((q.a - (g.ori || 0)) / (Math.PI / 8)) * (Math.PI / 8));
   }
-  if (S.glint && lead && !save.eco) {   // a steel blade catches the light now and then (on its lit, top-left side)
+  if ((S.glint || awk) && lead && !save.eco) {   // a steel (or awakened) blade catches the light now and then (on its lit, top-left side)
     const ph = (q.age * 2.4 + (q.wob || 0)) % 1;
     if (ph < 0.15) spr(nm('sxg_', Math.min(2, Math.floor(ph / 0.05))), q.x - 3 * P * k, q.y - 3 * P * k, 1, 0.5, 0.5);
   }
@@ -1474,7 +1486,8 @@ function throwNow(h) {
   if (!t || t.dead || (t !== R.boss && !R.en.includes(t))) { t = nearestTarget(h); if (!t) return; }
   const g = GUNS[save.gun], o = handPos(h);
   h.ang = Math.atan2(aimY(t) - o.y, t.x - o.x); h.recoil = 0.09; h.empty = 0.16;
-  const base = shotsOf(g), ns = base + modAdd('shots'), crit = Math.random() < critChance(), total = dmgPerShot() * (h.i > 0 ? supportDmg(h.i) : heroMul(0)) * (crit ? 3 + modAdd('critDmg') : 1) * (h.over || 1), dmg = total / base;
+  const base = shotsOf(g), ns = shotCount(g), crit = Math.random() < critChance(), total = dmgPerShot() * (h.i > 0 ? supportDmg(h.i) : heroMul(0)) * (crit ? 3 + modAdd('critDmg') : 1) * (h.over || 1);
+  const dmg = total / base * (base + EXTRA_HIT * (ns - base)) / ns;   // the weapon's own blades share its hit; each extra adds 60% of one
   const tg = TG; tg.length = 1; tg[0] = t;
   if (ns > 1 && t !== R.boss) nearestFew(t, o, ns - 1);
   for (let k = 0; k < ns; k++) {
@@ -1482,12 +1495,12 @@ function throwNow(h) {
     let a = (k < tg.length ? Math.atan2(aimY(tk) - o.y, tk.x - o.x) : h.ang) + (ns > 1 ? (k - (ns - 1) / 2) * (g.spread || 0.14) : 0);
     if (g.curve) a += (h.slot % 2 ? 1 : -1) * g.curve * 0.7;   // a steady arc per ninja (left / right), not a random swerve
     R.bul.push({ x: o.x, y: o.y, a, sp: g.sp * U, tgt: tk, dmg, crit, g, age: rand(0, 1), life: g.boomer ? 2.4 : 1.3, trail: newTrail(), tt: 0,
-      hits: new Set(), pierce: (g.pierce || 0) + (evolved() && g.pierce ? 1 : 0) + modAdd('pierce'), bounce: (g.bounce || 0) + (evolved() && g.bounce ? 1 : 0) + modAdd('bounce'), sc: (g.sc || 1) * (evolved() && h.i === 0 && (g.sc || 1) >= 1 && (AF[`p_${g.spr}_0`] || [0, 0, 99])[2] <= 18 ? 1.5 : 1), home: true, from: h, dist: 0, back: false, wob: rand(0, 6), settled: false });
+      hits: new Set(), pierce: (g.pierce || 0) + (evolved() && g.pierce ? 1 : 0) + modAdd('pierce'), bounce: (g.bounce || 0) + (evolved() && g.bounce ? 1 : 0) + modAdd('bounce'), sc: g.sc || 1, rim: h.i === 0 ? (awakened() ? '#ffe18d' : evolved() ? TRAIL_COL[g.glow] || '#ffe18d' : null) : null, home: true, from: h, dist: 0, back: false, wob: rand(0, 6), settled: false });
     if (tk !== R.boss) tk.pend = (tk.pend || 0) + dmg;
     runHooks('shot', R.bul[R.bul.length - 1]);
   }
   if (h.i === 0 || Math.random() < 0.35) muzzleFx(R.bul[R.bul.length - 1]);
-  if (!save.eco && R.swish.length < 10) R.swish.push({ x: o.x, y: o.y, a: h.ang, life: 0.14, col: TRAIL_COL[(save.cos && save.cos.trail) || g.glow] || '#fce2ca' });
+  if (!save.eco && R.swish.length < 10) R.swish.push({ x: o.x, y: o.y, a: h.ang, life: 0.14, col: (save.cos && save.cos.trail && TRAIL_COL[save.cos.trail]) || pstyle(g).ramp[1] });   // the throw's smear in the weapon's own trail colour
   if (h.i === 0) sfx(g.snd || 'shoot', 0.18, o.x);   // only the captain's throw is heard: a squad firing at once was a wall of ticks
 }
 const turn = (a, want, k) => { let da = want - a; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU; return a + da * Math.min(1, k); };
@@ -1656,7 +1669,7 @@ function drawSpecs(t) {
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22; spr(`vx_glow40_${sp.glow || 'gold'}`, sp.x, sp.y, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       for (let i = 0; i < n; i++) {
         const a = sp.t * 7 + i / n * TAU, x = sp.x + Math.cos(a) * sp.rad, y = sp.y + Math.sin(a) * sp.rad * 0.7;
-        for (let k = 1; k <= 2; k++) { const a2 = a - k * 0.25; ctx.globalAlpha = 0.35 / k; spr(`p_${sp.spr || 'Shuriken'}_0`, sp.x + Math.cos(a2) * sp.rad, sp.y + Math.sin(a2) * sp.rad * 0.7, 1, 0.5, 0.5, false, 0, '#fce2ca'); }
+        for (let k = 1; k <= 2; k++) { const a2 = a - k * 0.25; ctx.globalAlpha = 0.35 / k; spr(pName(sp.spr || 'Shuriken', t - k * 0.04, 0) || `p_${sp.spr || 'Shuriken'}_0`, sp.x + Math.cos(a2) * sp.rad, sp.y + Math.sin(a2) * sp.rad * 0.7, 1, 0.5, 0.5, false, 0, '#fce2ca'); }
         ctx.globalAlpha = 1; { const pn = pName(sp.spr || 'Shuriken', t + i * 0.05, 0); spr(pn || `p_${sp.spr || 'Shuriken'}_${Math.floor(t * 20 + i) % 2}`, x, y, 1, 0.5, 0.5); }
       }
     } else if (sp.k === 'drop') {
@@ -1678,7 +1691,7 @@ function drawSpecs(t) {
       }
       const a = clamp(1 - (sp.life || 0) / 0.5, 0, 1);
       ctx.globalAlpha = a * 0.55; prect(sp.x - 9 * P, sp.y, 18 * P, H - sp.y, sp.col || '#d3a2c0'); ctx.globalAlpha = a; prect(sp.x - 3 * P, sp.y, 6 * P, H - sp.y, '#ffffff'); ctx.globalAlpha = 1;
-      { const b = sp.spr || 'p_BigKunai_0', pn = pName(b.replace(/^p_|_0$/g, ''), sp.t, -Math.PI / 2); if (pn) spr(pn, sp.x, sp.y, 1.5, 0.5, 0.5); else spr(b, sp.x, sp.y, 1, 0.5, 0.5, false, -Math.PI / 2); }
+      { const b = sp.spr || 'p_BigKunai_0', pn = pName(b.replace(/^p_|_0$/g, ''), sp.t, -Math.PI / 2); if (pn) spr(pn, sp.x, sp.y, 2, 0.5, 0.5); else spr(b, sp.x, sp.y, 1, 0.5, 0.5, false, -Math.PI / 2); }   // the giant blade at a whole 2x
     } else if (sp.k === 'bloom') {
       if (sp.t < sp.tele) { const k = sp.t / sp.tele; ctx.lineWidth = P; ctx.strokeStyle = Math.floor(t * 20) % 2 ? '#8feff1' : '#ffffff'; ellipse(sp.x, sp.y, 95 * U * k, 50 * U * k); ctx.stroke(); }
     } else if (sp.k === 'meteor') {
@@ -1690,8 +1703,8 @@ function drawSpecs(t) {
       }
       if (sp.t >= 0) {
         const mx = sp.x + (1 - u) * 160 * U, my = sp.y - 8 * P - (1 - u) * 420 * U;
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; spr('vx_glow40_fire', mx, my, 1.5, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-        spr(`p_Fireball_${Math.floor(t * 12) % 4}`, mx, my, 2, 0.5, 0.5, false, Math.round((Math.atan2(420, -160) - (-Math.PI / 4)) / (Math.PI / 8)) * (Math.PI / 8));
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; spr('vx_glow40_fire', mx, my, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        { const pn = pName('Fireball', t, Math.atan2(420, -160)); if (pn) spr(pn, mx, my, 2, 0.5, 0.5); else spr(`p_Fireball_${Math.floor(t * 12) % 4}`, mx, my, 2, 0.5, 0.5, false, Math.round((Math.atan2(420, -160) - (-Math.PI / 4)) / (Math.PI / 8)) * (Math.PI / 8)); }   // the hand-lit fireball, falling
         if (Math.random() < 0.7) part({ k: 'float', f: `q_Fire_${Math.floor(Math.random() * (AN.q_Fire || 1))}`, x: mx + rand(-6, 6) * U, y: my + rand(-6, 6) * U, vx: rand(10, 40) * U, vy: rand(-60, -20) * U, life: 0.4, max: 0.4 });
       }
     } else if (sp.k === 'strike') {
@@ -1714,7 +1727,7 @@ function useUlt() {
   if (R.ult < 1 || R.ultT > 0 || !R.sq || R.sq.ko > 0) return;
   R.ult = 0; R.ultT = 5; R.ultFull = 0; R.flash = 0.25; R.shake = 4;
   for (const h of R.heroes) { fx('fx_circlew', h.x, h.y - 8 * P, 1, 0.35); fx('fx_aura', h.x, h.y, 1, 0.4, 1); }
-  banner('FIRTINA!', '5 saniye x3 atış'); sfx('skill', 0); uiKey = ''; runHooks('ult');
+  banner('FIRTINA!', '5 saniye x3 atış hızı'); sfx('skill', 0); uiKey = ''; runHooks('ult');
   if (save.tut) save.tut.ult = true;
 }
 
@@ -2813,6 +2826,25 @@ function evolveMoment(g) {
   R.flash = 0.45; R.stop = 0.2; R.shake = 6; R.cheerT = 2; R.specT = 1.2;
   for (const h of R.heroes) { vfx('ring', g.glow || 'gold', h.x, h.y - 8 * P, 1.5, 0.6); vfx('burst', g.glow || 'gold', h.x, h.y - 10 * P, 1, 0.45); fx('fx_aura', h.x, h.y, 1, 0.6, 1); }
 }
+// Uyanış: the evolved weapon wakes up and throws one more blade - the biggest weapon moment in the game
+function awakenMoment(g) {
+  banner(`<img class="bimg" src="assets/ui/wi_${g.spr}.png" alt="">UYANIŞ!`, `${g.evo.name} · +1 atış`, 'win');
+  sfx('skill', 0); setTimeout(() => sfx('win', 0), 300); setTimeout(() => sfx('bonus', 0), 700);
+  R.flash = 0.55; R.stop = 0.25; R.shake = 8; R.cheerT = 2.4; R.specT = 1.4;
+  for (const h of R.heroes) { vfx('ring', 'gold', h.x, h.y - 8 * P, 1.8, 0.7); R.parts.push(mkPart({ k: 'anim', a: 'sxc_gold', x: h.x, y: h.y - 10 * P, s: 1, life: 0.3, max: 0.3, ay: 0.5 })); fx('fx_aura', h.x, h.y, 1, 0.7, 1); }
+}
+// Silahlar panel: how many blades a throw has now (5 pips: the weapon's own, extras in gold) and the three long
+// roads to more, each with its state; a tap on one says where it comes from
+function shotBlock(i) {
+  const g = GUNS[i], awk = awakened(i), clone = !!(window.SS && SS.tree && SS.tree.lv('clone')), card = modAdd('shots') - (clone ? 1 : 0) > 0;
+  const n = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots'));
+  const pips = [...Array(SHOT_CAP)].map((_, k) => `<i class="${k < g.shots ? 'on' : k < n ? 'on x' : ''}"></i>`).join('');
+  const src = [['awk', 'ic_awake', 'Uyanış', awk, `Evrim'den sonra silahı uyandır: ${fmt(awakeCost(i))} elmas`], ['clone', 'ic_clone', 'Gölge Klonu', clone, 'Ruh Ağacı: üç dalın son düğümü dolunca açılır'], ['card', 'ic_twin', 'Çifte Bıçak', card, 'Efsanevi kart: boss sonrası kartlarda nadiren çıkar']];
+  const b = el(`<div class="wshot"><div class="ws-top"><b>Atış</b><span class="ws-pips">${pips}</span><em>${n} / ${SHOT_CAP}</em></div>
+    <div class="ws-src">${src.map(([k, ic, t, ok]) => `<button class="${ok ? 'ok' : ''}" data-k="${k}"><img src="assets/ui/${ic}.png" alt="">${t}</button>`).join('')}</div></div>`);
+  b.querySelectorAll('.ws-src button').forEach((bt, k) => bt.onclick = () => { sfx('tick', 0); toast(src[k][3] ? `${src[k][2]} · +1 atış (%60 hasar)` : src[k][4]); });
+  return b;
+}
 function unlockMoment(g) {
   banner(`<img class="bimg" src="assets/ui/wi_${g.spr}.png" alt="">YENİ SİLAH`, g.name + ' · ' + g.tags.join(' · '), 'win');
   sfx('bonus', 0); setTimeout(() => sfx('skill', 0), 250);
@@ -2878,18 +2910,22 @@ const PANELS = {
     const sg = GUNS[show], evoTxt = evolved(show) ? `EVRİM: ${sg.evo.name}` : sg.tags.join(' · ');
     const pv = el(`<div class="wprev"><canvas></canvas><div class="wcap"><b>${evolved(show) ? sg.evo.name : sg.name}</b><span>${evoTxt}</span></div></div>`);
     body.appendChild(pv); startPreview(pv.querySelector('canvas'), show);
+    body.appendChild(shotBlock(show));
     GUNS.forEach((g, i) => {
       const owned = i <= save.wbest, next = i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i);
       const stars = owned ? `<div class="stars">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</div>` : '';
-      const nextTxt = !owned ? g.tags.join(' · ') : evo ? `<b class="evo">${g.evo.name}</b> · ${g.evo.desc}` : st === 2 ? `★3: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
+      const awk = awakened(i);
+      const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.name}</b> · ${g.evo.desc}` : evo ? `<b class="evo">${g.evo.name}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
       let btn;
       if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_luck.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/gem.png" alt="">${starCost(i, st)}</button>`;
-      else if (cur) btn = '<button class="btn purple off">EVRİM</button>';
+      else if (cur && !awk) btn = `<button class="btn yellow awk"><img src="assets/ui/gem.png" alt="">${fmt(awakeCost(i))}</button>`;
+      else if (cur) btn = '<button class="btn purple off">UYANMIŞ</button>';
       else if (owned) btn = '<button class="btn green eq">TAK</button>';
       else if (next) btn = `<button class="btn yellow buy"><img src="assets/ui/gem.png" alt="">${g.cost}</button>`;
       else btn = '<button class="btn grey off"><img src="assets/ui/lock.png" alt=""></button>';
-      const row = el(`<div class="row-card ${cur ? 'cur' : ''} ${owned || next ? '' : 'lock'} ${i === show ? 'sel' : ''} ${evo ? 'evolved' : ''}"><div class="ico tile"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
-        <div class="info"><h4>${evo ? g.evo.name : g.name}</h4>${stars}<p>Hasar x${fmt(g.mult)} · ${nextTxt}</p></div>${btn}</div>`);
+      const nsh = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots')), shot = `<span class="wsh ${nsh > g.shots ? 'up' : ''}">${nsh} atış</span>`;
+      const row = el(`<div class="row-card ${cur ? 'cur' : ''} ${owned || next ? '' : 'lock'} ${i === show ? 'sel' : ''} ${evo ? 'evolved' : ''} ${awk ? 'awake' : ''}"><div class="ico tile"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
+        <div class="info"><h4>${evo ? g.evo.name : g.name}</h4>${stars}<p>Hasar x${fmt(g.mult)} · ${shot} · ${nextTxt}</p></div>${btn}</div>`);
       row.querySelector('.ico').onclick = row.querySelector('.info').onclick = () => { sfx('tick', 0); PANELS.guns(i); };
       const b = row.querySelector('.btn');
       if (b.classList.contains('up')) b.onclick = () => {
@@ -2897,6 +2933,12 @@ const PANELS = {
         if (stone) save.inv.star--; else { if (save.gems < c) { sfx('no'); toast('Yeterli elmas yok'); return; } save.gems -= c; }
         save.wstar[i] = st + 1; persist(); uiKey = ''; runHooks('star');
         if (st + 1 >= 5) { closePanel(); evolveMoment(g); } else { sfx('buy', 0, undefined, PENTA[st + 2]); vfx('burst', g.glow || 'gold', W / 2, H / 2, 1, 0.3); PANELS.guns(i); }
+      };
+      if (b.classList.contains('awk')) b.onclick = () => {
+        const c = awakeCost(i);
+        if (save.gems < c) { sfx('no'); toast(`Uyanış için ${fmt(c)} elmas gerekir`); return; }
+        { const q = `Uyanış: ${fmt(c)} elmas. Her atışa +1 bıçak eklenir. Onaylıyor musun?`; if (!confirm(window.SS && SS.t ? SS.t(q) : q)) return; }
+        save.gems -= c; save.wawake[i] = true; persist(); uiKey = ''; runHooks('star'); closePanel(); awakenMoment(g);
       };
       if (b.classList.contains('eq')) b.onclick = () => { save.gun = i; persist(); uiKey = ''; sfx('accept', 0); PANELS.guns(i); };
       if (b.classList.contains('buy')) b.onclick = () => {
@@ -3114,6 +3156,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 }
 window.SS = {
   colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
+  shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

@@ -434,3 +434,22 @@ html.col canvas#c{box-shadow:0 0 0 3px var(--ink),0 0 40px rgba(0,0,0,.6)}
 .off-mine{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;padding:6px 10px;background:var(--paper3);clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--ink);font-size:14px;color:var(--dark)}
 .off-mine img{width:26px;height:26px;image-rendering:pixelated}
 .btn .off-left{margin-left:4px;font-size:11px;opacity:.75}
+/* weapon panel: blades per throw (game.js shotBlock) - 5 pips, the weapon's own in cream, extras in gold, and the three
+   long roads to more */
+.wshot{display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px;background:#2b2333;clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink),inset 0 -5px 0 #1f1926;color:var(--cream);flex:none}
+.ws-top{display:flex;align-items:center;gap:8px}
+.ws-top b{font-size:15px;color:var(--gold2);text-shadow:var(--o-sm);min-width:38px}
+.ws-pips{display:flex;gap:4px;flex:1}
+.ws-pips i{width:20px;height:12px;background:#151a22;box-shadow:inset 0 0 0 2px #3d3549}
+.ws-pips i.on{background:var(--cream);box-shadow:inset 0 0 0 2px var(--ink),inset 0 -3px 0 #c9b39c}
+.ws-pips i.on.x{background:var(--gold2);box-shadow:inset 0 0 0 2px var(--ink),inset 0 -3px 0 #d9a03c}
+.ws-top em{font-style:normal;font-size:15px;color:var(--cream);text-shadow:var(--o-sm)}
+.ws-src{display:flex;gap:5px}
+.ws-src button{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;min-height:28px;padding:0 4px 2px;border:0;font:inherit;font-size:11px;color:#a89fb3;background:#1d1824;clip-path:var(--notch);box-shadow:inset 0 0 0 2px #3d3549;cursor:pointer}
+.ws-src button img{width:16px;height:16px;opacity:.5;filter:grayscale(1)}
+.ws-src button.ok{color:var(--ink);background:var(--gold2);box-shadow:inset 0 0 0 2px var(--ink),inset 0 -3px 0 #d9a03c}
+.ws-src button.ok img{opacity:1;filter:none}
+.row-card .wsh{color:var(--dark)}
+.row-card .wsh.up{color:#b0761e}
+.row-card.awake .ico{background:linear-gradient(#ffe18d,#f1c471);box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px #fff3cf}
+

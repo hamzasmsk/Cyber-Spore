@@ -22,8 +22,8 @@
 .tr-node.can::after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;background:var(--red);box-shadow:0 0 0 2px var(--ink)}html.bm .tr-node.can::after{background:var(--gold2)}
 .tr-node.sel{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px var(--cream),inset 0 -5px 0 rgba(19,27,27,.25)}
 .tr-node:active{transform:translateY(2px)}
-.tr-cap{display:flex;justify-content:center;position:relative;padding-top:2px}
-.tr-cap::before{content:"Usta düğümü";position:absolute;left:0;right:0;top:-2px;text-align:center;font-size:11px;color:var(--muted)}
+.tr-cap{display:flex;justify-content:center;gap:22px;position:relative;padding-top:2px}
+.tr-cap-t{position:absolute;left:0;right:0;top:-2px;text-align:center;font-size:11px;color:var(--muted)}
 .tr-cap .tr-node{margin-top:12px;--c:var(--purple)}
 .tr-detail{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--paper3);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink),inset 0 -6px 0 var(--paper2);color:var(--dark)}
 .tr-detail .ico{width:48px;height:48px;flex:none;display:grid;place-items:center;background:var(--sage);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink)}
@@ -45,11 +45,12 @@
 .pk-card{--c:var(--sage2);position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 10px;border:0;cursor:pointer;font-family:inherit;color:var(--dark);
   background:var(--paper3);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px var(--c),inset 0 -10px 0 var(--c);animation:pkIn .28s cubic-bezier(.2,.9,.3,1.2) both}
 .pk-card.r{--c:var(--blue)}.pk-card.e{--c:var(--purple);background:#f7e8f1}
+.pk-card.l{--c:#c98a2e;background:#fff3cf;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px var(--gold2)}   /* legendary: gold rim */
 .pk-card:active{transform:translateY(3px)}
 .pk-card.chosen{animation:pkPick .38s steps(4) forwards}
 .pk-rar{font-size:10px;letter-spacing:.06em;color:var(--cream);background:var(--c);padding:0 5px 1px;margin-top:2px}
 .pk-ico{width:54px;height:54px;display:grid;place-items:center;background:var(--ink2);clip-path:var(--notch)}
-.pk-card.e .pk-ico{background:var(--purple)}.pk-card.r .pk-ico{background:var(--blue)}
+.pk-card.e .pk-ico{background:var(--purple)}.pk-card.r .pk-ico{background:var(--blue)}.pk-card.l .pk-ico{background:#c98a2e}
 .pk-ico img{width:40px;height:40px}
 .pk-card b{font-size:15px;line-height:1.05;color:var(--ink);text-align:center;min-height:32px;display:flex;align-items:center}
 .pk-card p{margin:0;font-size:12px;line-height:1.2;text-align:center;min-height:44px}

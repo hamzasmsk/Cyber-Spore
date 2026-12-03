@@ -411,11 +411,9 @@ def main():
 
     # icons
     nav, band = rgba('#24305e'), rgba('#2f3f7a')
-    icon('wi_Plasma', nav, band, plasma(0), rot=0, scale=1)
-    icon('wi_Laser', rgba('#3d1d4f'), rgba('#53275f'), laser(), rot=45, sparks=C['mg2'])
-    icon('wi_Katana', nav, band, katana_held(), rot=-45)
-    icon('wi_Rail', rgba('#1d3b4f'), rgba('#265066'), rail(), rot=45)
-    icon('wi_Drone', rgba('#2b3040'), rgba('#3a4152'), drone(0), rot=0, scale=1, sparks=C['rd'])
+    # every weapon icon (classic and Neo) in one style, showing the real projectile: tools/weapon_icons.py
+    import weapon_icons
+    weapon_icons.make()
     motif_icon('fxi_dragon', '#3a1a1a', '#ff7a2e', m_dragon); motif_icon('fxi_lotus', '#151a40', '#6fb6ff', m_lotus)
     motif_icon('fxi_sakura', '#3a1d33', '#f9a3c8', m_sakura); motif_icon('fxi_moon', '#1a1733', '#b9b4e6', m_moon)
     motif_icon('fxi_neon', '#0f1a2b', '#3fd0e8', m_neon); motif_icon('fxi_all', '#2b2333', '#ffe18d', m_all)

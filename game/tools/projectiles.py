@@ -322,14 +322,19 @@ def rail():
 
 
 def drone(t):
+    """Drone Kunai: a dark hunter-killer with a glowing kunai blade for a nose, two rotor arms (blurred discs that
+    flicker between frames), a cyan thruster at the tail and a blinking eye."""
     blink = 'red' if t < 0.5 else 'cyan'
     return [
-        {'ellipse': ((-1.0, -4.2), (2.6, 0.7)), 'mat': 'fwhite', 'shade': 'flat', 'v': 0.4 + 0.4 * t},
-        {'ellipse': ((-1.0, 4.2), (2.6, 0.7)), 'mat': 'fwhite', 'shade': 'flat', 'v': 0.8 - 0.4 * t},
-        {'poly': [(-1.6, -3.8), (-0.4, -3.8), (-0.4, 3.8), (-1.6, 3.8)], 'mat': 'dsteel', 'shade': 'flat', 'v': 0.4},
-        {'poly': [(-5.0, -2.6), (3.4, -2.6), (5.6, 0), (3.4, 2.6), (-5.0, 2.6), (-6.0, 0)], 'mat': 'steel', 'shade': 'round', 'c': (0, 0), 'r': 4.0},
-        {'poly': [(1.0, -1.4), (4.0, -1.0), (4.6, 0), (4.0, 1.0), (1.0, 1.4)], 'mat': 'cyan', 'shade': 'glow', 'c': (3.4, 0), 'rad': (2.6, 1.6)},
-        {'circle': ((-2.6, 0), 0.9), 'mat': blink, 'shade': 'flat', 'v': 0.95},
+        {'poly': [(-3.6, -4.3), (-0.8, -4.3), (-0.8, -2.0), (-3.6, -2.0)], 'mat': 'dsteel', 'shade': 'flat', 'v': 0.35},   # rotor arms
+        {'poly': [(-3.6, 2.0), (-0.8, 2.0), (-0.8, 4.3), (-3.6, 4.3)], 'mat': 'dsteel', 'shade': 'flat', 'v': 0.35},
+        {'ellipse': ((-2.2, -4.6), (3.0, 0.8)), 'mat': 'fwhite', 'shade': 'flat', 'v': 0.45 + 0.35 * t},             # rotor blur
+        {'ellipse': ((-2.2, 4.6), (3.0, 0.8)), 'mat': 'fwhite', 'shade': 'flat', 'v': 0.8 - 0.35 * t},
+        {'poly': [(2.2, -1.7), (8.4, 0), (2.2, 1.7)], 'mat': 'pink', 'shade': 'glow', 'c': (4.6, 0), 'rad': (4.2, 1.6)},  # kunai blade
+        {'poly': [(-5.6, -2.3), (1.4, -2.3), (3.0, 0), (1.4, 2.3), (-5.6, 2.3), (-6.4, 0)], 'mat': 'dsteel', 'shade': 'round', 'c': (-1.4, 0), 'r': 4.2},
+        {'poly': [(-4.4, -0.8), (0.8, -0.8), (0.8, 0.8), (-4.4, 0.8)], 'mat': 'steel', 'shade': 'flat', 'v': 0.7},     # spine highlight
+        {'circle': ((-7.0, 0), 1.2), 'mat': 'cyan', 'shade': 'glow', 'c': (-7.0, 0), 'rad': (1.4, 1.4)},               # thruster
+        {'circle': ((0.0, 0), 0.9), 'mat': blink, 'shade': 'flat', 'v': 0.95},                                         # eye
     ]
 
 
@@ -353,7 +358,7 @@ SPECS = {
     'Laser':         ('dir', 22, 1, lambda t: laser()),
     'Katana':        ('dir', 28, 2, katana_wave),
     'Rail':          ('dir', 24, 1, lambda t: rail()),
-    'Drone':         ('dir', 16, 2, drone),
+    'Drone':         ('dir', 20, 2, drone),
     'Shuriken':      ('spin', 19, 8, None),
     'ShurikenMagic': ('spin', 19, 8, None),
     'BigEnergyBall': ('spin', 19, 6, spirit_orb),
