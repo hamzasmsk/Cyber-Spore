@@ -72,7 +72,7 @@ Uydurma rakam yazma. Google beyanı testçi verisiyle karşılaştırıyor.
 ## 3. Üretime hazırlık
 
 **What changes did you make to your app based on what you learned during your closed test?**
-> I published [several] updates during the test (up to version 1.0.25):
+> I published [several] updates during the test (up to version 1.0.37):
 > - Rebuilt the audio mix. Only the squad leader's throws make a sound, each sound type has a voice limit,
 >   there is a soft limiter, and a selectable hit sound. This fixed the clutter and the popping.
 > - Fixed music stopping during bosses on Android: a media playback setting and a retry. Added a dedicated
@@ -82,32 +82,36 @@ Uydurma rakam yazma. Google beyanı testçi verisiyle karşılaştırıyor.
 > - Added tips after a boss loss.
 > - Added a "How to play" guide and bulk upgrade buying (x1 / x10 / MAX).
 > - Showed only the next menu to unlock instead of many locked ones.
+> - Rebuilt the throw and hit effects, limited multi-shots so weapons feel distinct, and tuned difficulty: bosses
+>   now adapt to how easily the player wins, and each region ends with a stronger guardian boss.
+> - Optimized rendering and memory for a steady frame rate on low-end phones, and fixed layouts on small screens.
 > - Fixed every error found by automatic error reports and by automated stress tests.
 
-*TR: Test boyunca [birkaç] güncelleme (1.0.25'e kadar):*
+*TR: Test boyunca [birkaç] güncelleme (1.0.37'ye kadar):*
 - *Ses miksi yeniden yapıldı: sadece liderin atış sesi, ses sınırları, yumuşak limitör, seçilebilir vuruş sesi.*
 - *Android'de boss müziğinin durması düzeltildi; boss müziği eklendi; arka plandan dönünce ses devam ediyor.*
 - *Bildirimler saydam ve daha az; boss girişi sadeleşti.*
 - *"Boss hazır mı" etiketi ve yenilgi sonrası ipuçları eklendi.*
 - *"Nasıl oynanır" rehberi ve toplu alım eklendi.*
 - *Kilitli menü kalabalığı kaldırıldı.*
+- *Atış ve isabet efektleri yenilendi, çoklu atış sınırlandı, zorluk ayarlandı: bosslar oyuncunun ne kadar rahat kazandığına göre uyum sağlıyor, her bölge güçlü bir muhafız bossla bitiyor.*
+- *Düşük donanımlı telefonlarda akıcılık için çizim ve bellek optimize edildi, küçük ekran düzenleri düzeltildi.*
 - *Hata raporları ve otomatik testlerde bulunan tüm hatalar giderildi.*
 
 **How did you decide that your app is ready for production?**
 > - Testers kept returning over the 14 days.
 > - Android vitals shows [no / a low rate of] crashes and ANRs.
 > - The automatic error reports are clean on the latest version.
-> - An automated test suite (23 scenarios, including long random-input stress runs) passes.
+> - An automated test suite (29 scenarios, including long random-input stress runs) passes.
 > - The issues testers raised are fixed, and late-game content (Rebirth, Tower, Arena, high stages) was checked.
 >   It runs at a stable 60 FPS.
 
-*TR: 14 gün boyunca geri dönen testçiler, Android vitals'ta [hiç / düşük] kilitlenme, temiz hata raporları, geçen 23 senaryoluk otomatik test, düzeltilen geri bildirimler ve kontrol edilen ileri oyun (60 FPS).*
+*TR: 14 gün boyunca geri dönen testçiler, Android vitals'ta [hiç / düşük] kilitlenme, temiz hata raporları, geçen 29 senaryoluk otomatik test, düzeltilen geri bildirimler ve kontrol edilen ileri oyun (60 FPS).*
 
 ---
 
 ### Göndermeden önce
-- [ ] Son sürüm (1.0.25 veya sonrası) kapalı testte yayında.
+- [ ] Son sürüm (1.0.37 veya sonrası) kapalı testte yayında.
 - [ ] Testçi sayısı 12'nin altına hiç düşmedi; 14 gün doldu (Play Console sayacı).
 - [ ] Mağaza girişi, gizlilik politikası, içerik derecelendirmesi ve veri güvenliği formu tamam.
-- [ ] Üretim sürümü reklamlı/satın almalı olacaksa: release.json'da `"monetization": "full"` ve gerçek AdMob/RevenueCat anahtarları
-      (MONETIZATION.md). Değişmeyecekse "free" kalabilir.
+- [ ] Başvuruyu reklamsız (`free`) sürümle yap. Onaydan sonra reklamlı sürüme geçiş sırası: PLAY_STORE.md → adım 8.

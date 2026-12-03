@@ -156,7 +156,6 @@ function boot() {
         const rs = SS.el('<button class="btn grey wide mz-restore">Satın almaları geri yükle</button>');
         rs.onclick = () => IAP.restore().then(() => open());
         root.appendChild(rs);
-        root.appendChild(SS.el(`<p class="mz-legal">Ödemeler App Store / Google Play hesabından alınır. Rastgele ödül (sandık/loot box) satılmaz; her ürünün içeriği yazılıdır.${mon.mode === 'test' ? ' <b>TEST MODU</b>: gerçek ödeme alınmaz.' : ''}</p>`));
         wireBuys(root);
       }
 

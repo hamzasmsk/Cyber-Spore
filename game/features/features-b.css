@@ -119,3 +119,5 @@
 .dex-face{position:relative}
 .dex-card.locked .dex-face img{opacity:0}
 .dex-card.locked .dex-face::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:28px;color:var(--sage2);background:var(--ink2)}
+/* the piggy meter hangs under its button: keep room for it so it never covers the button below (Boost) */
+.side .sbtn.fb-pig-btn{margin-bottom:20px}

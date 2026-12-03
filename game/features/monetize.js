@@ -373,7 +373,6 @@
       b.onclick = async () => { if (await IAP.buy(id)) { if (M.offers[id]) M.offers[id].bought = now(); SS.closePanel(); } };
       body.appendChild(b);
       const later = SS.el('<button class="btn grey wide">Belki sonra</button>'); later.onclick = () => SS.closePanel(); body.appendChild(later);
-      body.appendChild(SS.el('<p class="mz-legal">Ödeme App Store / Google Play hesabından alınır. Rastgele ödül satılmaz.</p>'));
     });
   }
   function maybePopup(id, opts, hours) {

@@ -14,6 +14,7 @@ kurman bile gerekmez. Aşağıdaki adımlar sırayla.
 | `screenshots/tr/*.png`, `screenshots/en/*.png` | 8'er telefon ekran görüntüsü (1080×1920, başlıklı) — `node tools/store_shots.js` ile oyunun kendisinden çekilir |
 | `privacy-policy.html` | Gizlilik politikası (Türkçe + İngilizce) |
 | Bu dosyanın sonu | Mağaza metinleri, Veri güvenliği ve içerik derecelendirme cevapları |
+| `YAPILACAKLAR.md` | Senin yapacakların, sırayla + güncel sürüm notları |
 
 > **Uygulama kimliği kalıcıdır.** `com.shurikensquad.game` ilk yüklemeden sonra değiştirilemez. Başka bir kimlik
 > istiyorsan ilk yüklemeden önce `capacitor.config.json` içindeki `appId`'yi değiştirip `android/` klasörünü
@@ -72,37 +73,60 @@ Play, giriş gerektirmeyen bir URL ister. En kolayı: GitHub'da ayrı, herkese a
 `https://<kullanıcı-adın>.github.io/shuriken-squad-site/`. Dosyadaki `[iletişim e-posta adresin]` kısmını doldur.
 Aynı siteye AdMob'un istediği `app-ads.txt` dosyası da konur (adım 6).
 
-## 6. Reklam (AdMob) — gerçek gelir için
+## 6. Reklam (AdMob) — gerçek gelir için (üretim sürümü)
 
-Şu an Google'ın **test** reklam kimlikleri var (kapalı testte bu doğru olan). Üretimden önce:
-1. <https://admob.google.com> → uygulama ekle (Android, Play'de yayınlanmış uygulamayı bağla).
-2. Bir **Ödüllü (Rewarded)** reklam birimi oluştur.
-3. `android/app/src/main/res/values/strings.xml` → `admob_app_id` = uygulama kimliğin (`ca-app-pub-...~...`).
-4. `monetize.config.js` → `admob.rewarded.android` = reklam birimi kimliğin (`ca-app-pub-.../...`).
-5. AdMob → Gizlilik ve mesajlaşma → **GDPR rıza mesajını** yayınla (kod formu kendisi açar).
-6. `app-ads.txt` dosyasını AdMob'un verdiği satırla gizlilik sitenin köküne koy; Play mağaza girişinde web sitesi
-   olarak o adresi yaz.
+Kapalı test sürümü (`free`) reklamsızdır, bu adımlar onu etkilemez. Reklamlı sürüm (`full`) gerçek kimlikleri
+**GitHub sırlarından** alır: kimlikler repoya hiç yazılmaz, eksik ya da Google'ın test kimliği olursa derleme açık bir
+hata mesajıyla durur (yanlışlıkla test reklamlı sürüm çıkamaz).
 
-## 7. Satın almalar (isteğe bağlı, sonra da olur)
+1. <https://admob.google.com> → **Uygulamalar → Uygulama ekle** → Android. "Uygulama bir mağazada listeleniyor mu?"
+   sorusunda oyun Play'de aranınca çıkmıyorsa **Hayır** de; üretime çıkınca **Uygulama ayarları → Uygulama mağazası**'ndan
+   bağlarsın. Ad: `Shuriken Squad`.
+2. **Reklam birimleri → Reklam birimi ekle**, iki tane (başka ayar gerekmez, sıklığı oyun kendisi sınırlar):
+   - **Ödüllü (Rewarded)** — ad `odullu`. Ödül miktarını varsayılan bırak (ödülü oyun verir).
+   - **Geçiş (Interstitial)** — ad `gecis`.
+3. **Gizlilik ve mesajlaşma → GDPR → Mesaj oluştur**: gizlilik politikası adresini yaz, dilleri seç (Türkçe,
+   İngilizce), **Yayınla**. (AB/İngiltere oyuncularına rıza formunu oyun kendisi açar; Ayarlar → *Reklam tercihleri*
+   ile sonradan değiştirilebilir.) İstersen aynı yerden **ABD eyalet düzenlemeleri** mesajını da yayınla.
+4. GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**:
 
-RevenueCat anahtarı girilmeden uygulama içi satın almalar **otomatik gizlenir** — ilk sürümü yalnızca reklamla
-çıkarabilirsin. Satın alma açmak için:
-1. Play Console → **Ödeme profili** (vergi/banka bilgileri).
-2. **Para kazanma → Ürünler → Uygulama içi ürünler:** `monetize.config.js`'teki kimliklerle ürünleri oluştur
-   (`ss_gems_1` … `ss_rebirth_pack`). Tek seferlik (non-consumable): `ss_starter`, `ss_noads`, `ss_fx_dragon`,
-   `ss_fx_lotus`, `ss_neo_pack`, `ss_rebirth_pack`; diğerleri tüketilebilir.
-   **Fiyat:** her ürünün ana fiyatını `usd` alanındaki dolar kademesinden gir (ör. $2.99); Play diğer ülkelerin
-   para birimine ve yerel fiyat kademesine kendisi çevirir. Türkiye fiyatını `price` alanındaki değerle elle
-   düzeltebilirsin. Oyun her zaman mağazanın gösterdiği yerel fiyatı yazar.
+   | Ad | Değer (AdMob'dan) |
+   |---|---|
+   | `ADMOB_APP_ID_ANDROID` | Uygulama kimliği `ca-app-pub-…~…` (Uygulama ayarları) |
+   | `ADMOB_REWARDED_ANDROID` | Ödüllü birimin kimliği `ca-app-pub-…/…` |
+   | `ADMOB_INTERSTITIAL_ANDROID` | Geçiş biriminin kimliği `ca-app-pub-…/…` |
 
-   | Kimlik | Tür | Dolar kademesi | İçerik |
-   |---|---|---|---|
-   | ss_fx_dragon | tek seferlik | $2.99 | Ejder Alevi efekt kaplaması |
-   | ss_fx_lotus | tek seferlik | $2.99 | Yıldırım Lotus efekt kaplaması |
-   | ss_neo_pack | tek seferlik | $4.99 | Ejder + Lotus + Neo Devre kaplaması + 800 elmas |
-   | ss_rebirth_pack | tek seferlik | $1.99 | 600 elmas, 10 ruh, 2 sa x2 güç (ilk Doğuştan sonra 24 saat gösterilir) |
-3. <https://www.revenuecat.com> → proje → Android uygulaması (Play hizmet hesabı bağlanır) → ürünleri içe aktar.
-4. `monetize.config.js` → `revenuecat.android` = `goog_...` anahtarı. Yeni bir `.aab` derle.
+5. **app-ads.txt** (reklam gelirinin tamamını almak için gerekli): AdMob → **Uygulamalar → app-ads.txt** sayfasındaki
+   satırı kopyala; şu biçimdedir: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`.
+   Dosya, Play mağaza girişindeki **web sitesi alanının alan adının köküne** konmalı. GitHub Pages'te alt klasör
+   (`kullanıcı-adın.github.io/Cyber-Spore/`) olmaz; kök için GitHub'da **`<kullanıcı-adın>.github.io`** adında herkese
+   açık bir repo aç, içine `app-ads.txt` ve gizlilik politikasını (`privacy-policy.html`) koy, Settings → Pages'i aç.
+   Sonra Play Console → **Mağaza ayarları → Web sitesi**: `https://<kullanıcı-adın>.github.io`. AdMob dosyayı 24 saat
+   içinde tarar ("Doğrulandı" yazar). Kendi alan adın varsa aynısını onun köküne yap.
+
+Oyundaki reklam kuralları (kod hazır, `monetize.config.js`): ödüllü reklamlar hep oyuncunun seçimi (günde en fazla 25);
+geçiş reklamı yalnızca boss yenildikten sonraki molada, **ilk 15 bölümde, kurulumdan sonraki 2 günde, oturumun ilk 3
+dakikasında ve ödüllü reklamdan sonraki 5 dakikada hiç çıkmaz**, iki geçiş arası en az 5 dakika, günde en fazla 6;
+bir kez bile ödeme yapan ya da Reklamsız alan oyuncu hiç görmez. Ayrıntı: [../MONETIZATION.md](../MONETIZATION.md).
+
+## 7. Satın almalar (reklamla aynı anda ya da sonra)
+
+RevenueCat anahtarı yoksa `full` sürüm yalnızca reklamla çıkar, mağazada satın alma düğmeleri **otomatik gizlenir**.
+Satın almayı açmak için:
+1. Play Console → **Ayarlar → Ödeme profili** (vergi ve banka bilgileri; onay birkaç gün sürebilir, erken başla).
+2. Play Console'a satın alma kütüphanesi içeren bir sürüm yüklenmiş olmalı (ürün sayfası ancak o zaman açılır):
+   `full` sürümü önce **dahili teste** yükle.
+3. **Para kazanma → Ürünler → Uygulama içi ürünler → Ürün oluştur**: kimlikler, türler ve dolar fiyatları
+   [../MONETIZATION.md](../MONETIZATION.md) tablosunda (`ss_gems_1` … `ss_rebirth_pack`, 17 ürün). Her üründe ana
+   fiyata dolar kademesini gir (ör. 2,99 $), **"Fiyatları diğer ülkelere uygula"** de; Play her ülkenin yerel fiyatını
+   kendisi ayarlar. Ürünü **Etkinleştir**. (Play Console'da tek seferlik/tüketilebilir ayrımı yoktur; bunu kod yönetir.)
+4. <https://www.revenuecat.com> → ücretsiz hesap → proje → **Play Store uygulaması**: paket adı
+   `com.shurikensquad.game`, Play **hizmet hesabı JSON**'unu bağla (RevenueCat'in adım adım rehberi var) →
+   **Products → Import** ile ürünleri içe aktar.
+5. RevenueCat → **API keys** → Google Play'in `goog_…` ile başlayan herkese açık anahtarını GitHub sırrı olarak ekle:
+   **`REVENUECAT_ANDROID`**.
+6. Test: Play Console → **Ayarlar → Lisans testi**'ne kendi Gmail'ini ekle; dahili test sürümünde satın almalar
+   gerçek para çekmeden denenir.
 
 ## 7b. Dünya sıralaması (Google Play Games) — isteğe bağlı, yayından sonra da olur
 Oyunda **Görev → Sıralama** sekmesi hazır (rütbe, rekorlar, dönemler, yolculuk). "Dünya sıralaması" kartı, aşağıdaki
@@ -118,14 +142,19 @@ kimlikler girilene kadar "Yakında" yazar; oyun bunlar olmadan da sorunsuz çal�
 5. Play Games projesini **Yayınla** (test kullanıcıları önce de görebilir: **Test kullanıcıları** listesine e-posta ekle).
 Kimlikler girildikten sonra: oyun en iyi bölümü her yükseldiğinde skor tablosuna gönderir; oyuncu ilk açılışta Play Games'e otomatik giriş yapar.
 
-## 8. Yayından önce son kontrol
+## 8. Reklamlı sürüme (`full`) geçiş sırası — üretim onayından sonra
 
-- [ ] `monetize.config.js` → `webMode: 'off'` gerekmiyor (uygulama içinde `auto` gerçek SDK kullanır); ama oyunu
-      ayrıca web'de yayınlayacaksan orada `off` yap.
-- [ ] Gerçek AdMob kimlikleri (adım 6) — kapalı testte test kimlikleri kalabilir.
-- [ ] Gizlilik politikası URL'si çalışıyor ve iletişim e-postası dolu.
-- [ ] Kapalı testte 12+ kişi, 14 gün.
-- [ ] Sürüm notları yazıldı.
+Sıra önemli: Play, reklam kimliği izni (`AD_ID`) içeren bir paketi, beyanlar güncellenmeden kabul etmez.
+- [ ] Adım 6'daki 3 AdMob sırrı (ve istersen adım 7'deki `REVENUECAT_ANDROID`) GitHub'da.
+- [ ] app-ads.txt yayında, Play'de web sitesi alanı dolu.
+- [ ] Play Console → **Uygulama içeriği**: Reklamlar **Evet**; Reklam kimliği **Evet** (amaç: Reklam veya pazarlama,
+      Analiz); Veri güvenliği formu **`full` cevaplarıyla** (aşağıda); İçerik derecelendirmesi anketinde dijital satın
+      alma **Evet** (satın alma açılacaksa).
+- [ ] Mağaza açıklamasındaki "Reklam yok" satırı değişti (aşağıda `full` sürümü için hazır metin var).
+- [ ] Bana "full'a geç" de: `release.json` → `"monetization": "full"` yapıp derlerim. Derleme sırlar eksikse kendisi durur.
+- [ ] `.aab`'yi önce dahili teste, sorun yoksa üretime yükle; üretimde **kademeli dağıtım** (%20 → %50 → %100).
+- [ ] İlk gün: AdMob'da gösterim geliyor mu, Android vitals'ta kilitlenme var mı, GameAnalytics'te `Interstitial` ve
+      `Ads:*` olayları akıyor mu kontrol et.
 
 Sonraki güncellemeler: kodu değiştir → Actions'ta workflow'u çalıştır (sürüm adı `1.0.1` gibi) → `.aab`'yi
 Play Console'da yeni sürüme yükle. İstersen `PLAY_SERVICE_ACCOUNT_JSON` sırrını ekleyip workflow'da
@@ -159,6 +188,9 @@ Play Console'da yeni sürüme yükle. İstersen `PLAY_SERVICE_ACCOUNT_JSON` sır
 >
 > Reklam yok. Rastgele ücretli sandık yok. Piksel sanat ve sakin müzikler.
 
+> **`full` (reklamlı) sürüme geçince** son satırı şununla değiştir: *"Rastgele ücretli sandık yok; reklamlar ödül için
+> isteğe bağlı, Reklamsız paketiyle tamamen kapanır. Piksel sanat ve sakin müzikler."*
+
 **English — short (max 80):** Build your ninja squad, mow down hordes, topple giant bosses! Idle action RPG.
 
 **English — full description:**
@@ -180,6 +212,9 @@ Play Console'da yeni sürüme yükle. İstersen `PLAY_SERVICE_ACCOUNT_JSON` sır
 > 💤 EARN WHILE AWAY — Your squad keeps collecting gold and the mine keeps digging gems.
 >
 > No ads. No paid random loot boxes. Pixel art and calm music.
+
+> **With the `full` build** replace the last line with: *"No paid random loot boxes. Ads are optional rewards and the
+> No Ads pack turns them off completely. Pixel art and calm music."*
 
 Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasızdır; o sürüm için "Reklam içeriyor: Hayır".
 
@@ -204,17 +239,26 @@ Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasız
 - Reklam kimliği, konum, kişiler, fotoğraf, mesaj, e-posta, ad, finansal bilgi **toplanmaz**.
 - Uygulama içeriği → **Reklamlar: Hayır**, **Reklam kimliği: Hayır**.
 
-### `full` sürümü (ileride reklam + satın alma açılırsa)
-Yukarıdakilere ek olarak: *Cihaz veya diğer kimlikler* (reklam kimliği, AdMob, **Reklam**, paylaşılır),
-*Uygulama etkileşimleri* (reklam etkileşimi, AdMob), *Kilitlenme günlükleri / tanılama* (AdMob SDK),
-*Finansal bilgi → Satın alma geçmişi* (Google Play / RevenueCat, **Uygulama işlevselliği**). Reklamlar: **Evet**,
-reklam kimliği: **Evet, reklam için**. Gizlilik politikasına reklam ve satın alma bölümleri yeniden eklenir.
+### `full` sürümü (reklam + satın alma)
+`free` cevaplarının hepsi geçerli; üstüne şunlar eklenir (Google'ın AdMob veri beyanı rehberiyle uyumlu):
+
+| Veri türü | Kim | Toplanır | Paylaşılır | Amaç | Zorunlu mu |
+|---|---|---|---|---|---|
+| Konum → **Yaklaşık konum** (IP adresinden) | AdMob | Evet | Evet | Reklam veya pazarlama, Analiz, Dolandırıcılığı önleme/güvenlik | Zorunlu |
+| Uygulama etkinliği → **Uygulama etkileşimleri** (reklam gösterim/dokunma) | AdMob | Evet | Evet | Reklam veya pazarlama, Analiz, Dolandırıcılığı önleme | Zorunlu |
+| Uygulama bilgileri ve performans → **Kilitlenme günlükleri**, **Tanılama** | AdMob | Evet | Hayır | Analiz, Dolandırıcılığı önleme | Zorunlu |
+| **Cihaz veya diğer kimlikler** (reklam kimliği, uygulama grubu kimliği) | AdMob | Evet | Evet | Reklam veya pazarlama, Analiz, Dolandırıcılığı önleme | Zorunlu |
+| Finansal bilgi → **Satın alma geçmişi** | Google Play / RevenueCat | Evet | Hayır | Uygulama işlevselliği | Zorunlu |
+
+- Kişiselleştirilmiş reklam AB/İngiltere'de yalnızca GDPR rızasıyla (oyun rıza formunu açar, Ayarlar → Reklam tercihleri).
+- **Uygulama içeriği → Reklamlar: Evet**, **Reklam kimliği: Evet** (Reklam veya pazarlama, Analiz).
+- Gizlilik politikası reklam ve satın alma bölümlerini zaten içeriyor (`privacy-policy.html`, 3 Aralık 2026).
 
 ## İçerik derecelendirmesi (IARC anketi) — önerilen cevaplar
 
 Şiddet: **çizgi film/fantastik şiddet, kan yok** (canavarlar piksel efektle kaybolur). Cinsellik, küfür,
 uyuşturucu, kumar: **yok** (ücretli rastgele sandık yok). Kullanıcılar arası iletişim: **yok** (sıralamada yalnızca
-Play Games adı görünür, mesajlaşma yok). Dijital satın alma: `free` sürümde **hayır**, `full` sürümde **evet**.
+Play Games adı görünür, mesajlaşma yok). Dijital satın alma: `free` sürümde **hayır**, `full` sürümde (RevenueCat anahtarı girildiyse) **evet** — mağazada "Uygulama içi satın alma" etiketi görünür; reklamlar ayrıca "Reklam içerir" etiketi getirir.
 Beklenen sonuç: PEGI 7 / ESRB Everyone 10+ civarı.
 
 ## Hedef kitle

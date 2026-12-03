@@ -155,7 +155,7 @@ html.gl .chip.gems img{filter:brightness(1.6) saturate(1.2)}@keyframes gemGlint{
 #loot .lt.up{animation:ltUp .35s steps(3)}
 @keyframes ltIn{0%{opacity:0;transform:translateY(8px) scale(.7)}60%{opacity:1;transform:translateY(-2px) scale(1.1)}100%{opacity:1;transform:none}}
 @keyframes ltUp{0%{transform:scale(1.35);color:var(--gold2)}100%{transform:none}}
-#toast{position:absolute;left:50%;top:calc(164px + var(--safe-t));z-index:5;transform:translateX(-50%);padding:5px 14px 7px;background:linear-gradient(rgba(19,27,27,.5),rgba(19,27,27,.64));box-shadow:inset 0 0 0 2px rgba(252,226,202,.14),inset 0 -3px 0 rgba(0,0,0,.18);clip-path:var(--notch);font-size:16px;line-height:1.2;color:var(--cream);text-shadow:var(--o-sm);opacity:0;width:max-content;max-width:calc(100vw - 24px);text-align:center}
+#toast{position:absolute;left:50%;top:calc(164px + var(--safe-t));z-index:5;transform:translateX(-50%);padding:5px 14px 7px;background:linear-gradient(rgba(19,27,27,.5),rgba(19,27,27,.64));box-shadow:inset 0 0 0 2px rgba(252,226,202,.14),inset 0 -3px 0 rgba(0,0,0,.18);clip-path:var(--notch);font-size:16px;line-height:1.2;color:var(--cream);text-shadow:var(--o-sm);opacity:0;width:max-content;max-width:calc(100% - 24px);text-align:center}
 #toast.show{animation:toast 1.6s linear forwards}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}8%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}
 
@@ -372,6 +372,15 @@ html.uiz .ps-list{max-height:calc(var(--uih) * .42)}
 .wallet .pill{height:26px;font-size:12px;padding:0 7px 0 2px}
 .wallet .pill img{width:20px;height:20px}
 #toast{top:calc(140px + var(--safe-t))}
+/* the smallest phones (320 px wide): gear, moon, stage nodes and the wallet must all fit on one row */
+@media (max-width:359px){
+  .toprow{gap:5px}
+  .toprow .tilebtn{width:44px;height:44px}.toprow .tilebtn img{width:38px;height:38px}
+  .toprow .tilebtn.psbtn{width:34px;height:34px;margin-top:5px}.toprow .tilebtn.psbtn img{width:30px;height:30px}
+  .nodes{height:32px;padding:0}.node{width:20px;height:20px;font-size:11px}
+  .node.boss{width:32px;height:32px;padding:2px}.node.boss img{width:28px;height:28px}
+  .wallet .chip{height:26px;padding:0 6px 0 2px;gap:4px}.wallet .chip img{width:18px;height:18px}.wallet .chip b{font-size:14px}
+}
 
 /* boss health: metal-framed bar, three-tone fill with a highlight, moving energy stripes, 10% notches, a
    trailing damage bar (same width, later), the phase-2 mark at 30%, and a hot red pulse once phase 2 starts */

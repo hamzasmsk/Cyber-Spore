@@ -121,7 +121,6 @@
         ${r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/gem.png" alt="">${RATE_COST}</button>`}</div>`);
       if (!r) rate.querySelector('.btn').onclick = buyRate;
       wrap.appendChild(ad); wrap.appendChild(rate);
-      wrap.appendChild(SS.el('<p class="big-note fa-small">Süreler oyun kapalıyken de işler.</p>'));
       body.appendChild(wrap);
       refs = { wrap, adTxt: ad.querySelector('p'), rateTxt: rate.querySelector('p'), state: stateKey() };
       refs.adTxt.textContent = adText(); refs.rateTxt.textContent = rateText();

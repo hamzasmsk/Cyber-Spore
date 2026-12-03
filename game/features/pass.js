@@ -200,8 +200,7 @@
       // season showcase
       const sh = SS.el(`<div class="ps-show"><b>Bu sezona özel</b><div class="ps-show-row">
         ${th.skins.map((id, i) => `<div class="ps-sk"><img src="assets/ui/face_${id}.png" alt=""><span>${SKINS[id].name}</span><small>Premium ${i ? 30 : 15}. seviye</small></div>`).join('')}
-        ${th.trails.map((id, i) => `<div class="ps-tr"><img class="tr-ico" src="assets/ui/trail_${id}.png" alt=""><span>${TRAILS[id].name}</span><small>Premium ${i ? 20 : 5}. seviye</small></div>`).join('')}</div>
-        <small class="ps-note">Sezon bitince bu ödüller kaybolur; aynı tema 4 sezon sonra döner.</small></div>`);
+        ${th.trails.map((id, i) => `<div class="ps-tr"><img class="tr-ico" src="assets/ui/trail_${id}.png" alt=""><span>${TRAILS[id].name}</span><small>Premium ${i ? 20 : 5}. seviye</small></div>`).join('')}</div></div>`);
       body.appendChild(sh);
       if (!s.premium && IAP && IAP.enabled) {
         const pb = SS.el(`<div class="ps-buy"><div class="ps-buy-txt"><b>Premium yolu aç</b><span>${premSummary()}</span></div>
