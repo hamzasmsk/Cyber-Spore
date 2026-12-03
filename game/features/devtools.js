@@ -36,6 +36,8 @@
       ['Boss\'u öldür', closeAnd(() => { if (R.boss) { R.boss.hp = 0; SS.bossWin(); } else SS.toast('Boss yok'); })],
       ['Doğuşa hazırla (bölüm 30)', () => { save.stage = 30; save.best = Math.max(save.best || 1, 30); ok('Bölüm 30: Doğuş paneline bak'); }],
       ['Ruh Ağacı', closeAnd(() => rebirthOpen('t'))],
+      ['Zorluk katsayısı?', () => ok(`Uyarlanabilir zorluk: x${(save.dda && save.dda.k || 1).toFixed(2)} · şu an ${SS.frontier() ? 'sınırda (etkin)' : 'geride (etkisiz)'} · ${save.dda && save.dda.n || 0} boss`)],
+      ['Zorluğu sıfırla (x1)', () => { save.dda = { k: 1, n: 0 }; ok('Zorluk katsayısı x1'); }],
     ]],
     ['Silah & Takım', [
       ['Tüm silahları aç', () => { save.wbest = SS.GUNS.length - 1; ok('Tüm silahlar açık'); }],

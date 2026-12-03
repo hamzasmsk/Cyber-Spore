@@ -78,6 +78,9 @@
   H.bossStart.push(b => { if (b && !b.ex) send('addProgressionEvent', P.Start, 'stage', pad(save.stage)); });
   H.bossWin.push(() => send('addProgressionEvent', P.Complete, 'stage', pad(save.stage)));
   H.bossFail.push(() => send('addProgressionEvent', P.Fail, 'stage', pad(save.stage)));
+  // adaptive difficulty factor after each boss (features: game.js ddaAfterBoss); averaged per stage band in the dashboard
+  const dda = () => { const k = save.dda && save.dda.k; if (k) send('addDesignEvent', `Dda:K:${pad(Math.min(99, Math.floor((save.stage - 1) / 10) * 10 + 1))}`, Math.round(k * 100) / 100); };
+  H.bossWin.push(dda); H.bossFail.push(dda);
   H.tower && H.tower.push(f => send('addDesignEvent', 'Tower:Floor', f));
   H.rebirth.push(gain => send('addDesignEvent', 'Rebirth:Done', (save.rebirths || 0) + 1, { stage: save.stage, gain }));
   H.ko.push(() => send('addDesignEvent', 'Squad:KO', save.stage));

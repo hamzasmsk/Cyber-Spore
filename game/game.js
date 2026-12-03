@@ -329,13 +329,22 @@ const TUNE_DEF = {
   waveGrow: 0.9,      // extra enemies per stage
   waveMax: 14,        // cap on the extra enemies
   hordeChance: 0.25,  // share of waves that are hordes
-  lungeDmg: 0.08,     // a lunging enemy's hit, share of the squad's base health
+  lungeDmg: 0.1,      // a lunging enemy's hit, share of the squad's base health
+  regen: 0.025,       // squad health regained per second once out of combat for 4 s (share of max health)
+  eliteMax: 0.2,      // elite chance grows with the stage up to this
+  guardMul: 1.5,      // the region guardian (5th boss of each region): health multiplier
+  guardTime: 5,       // ... and extra seconds
+  ddaOn: 1,           // adaptive difficulty at the frontier (1 on, 0 off)
+  ddaMin: 0.9,        // lowest adaptive factor (eases a struggling player at most this much: walls stay walls)
+  ddaMax: 5,          // highest adaptive factor (how far a steamroll is reined in)
+  ddaGain: 1.3,       // how fast it follows (log-factor per unit of time-left error)
   offEff: 0.5,        // offline earnings, share of the active gold rate
   teamShare: 0.6,     // damage of each extra ninja, share of the captain's (they back the captain up)
   teamCost: 1000,     // price of a ninja = this many kills' gold at the stage it opens at
 };
 const TUNE_RANGE = { hpGrowth: [1.2, 1.4], goldGrowth: [1.2, 1.4], earlyHp: [1, 4], earlyGold: [1, 3], earlyCap: [0, 15], bossMul: [8, 60], bossTime: [15, 60],
-  waveBase: [4, 30], waveGrow: [0, 3], waveMax: [0, 40], hordeChance: [0, 0.6], lungeDmg: [0, 0.3], offEff: [0.1, 1], teamShare: [0.3, 1], teamCost: [100, 20000] };
+  waveBase: [4, 30], waveGrow: [0, 3], waveMax: [0, 40], hordeChance: [0, 0.6], lungeDmg: [0, 0.3], offEff: [0.1, 1], teamShare: [0.3, 1], teamCost: [100, 20000],
+  regen: [0.005, 0.08], eliteMax: [0.05, 0.4], guardMul: [1, 3], guardTime: [0, 15], ddaOn: [0, 1], ddaMin: [0.5, 1], ddaMax: [1, 8], ddaGain: [0, 3] };
 const TUNE = { ...TUNE_DEF };
 function setTune(o) {   // only known keys, only numbers inside a safe range; returns the keys that changed
   const ch = [];
@@ -349,13 +358,37 @@ function setTune(o) {   // only known keys, only numbers inside a safe range; re
 setTune(save.tune);
 const earlyHp = st => Math.pow(TUNE.earlyHp, Math.min(Math.max(0, st - 1), TUNE.earlyCap));
 const earlyGold = st => Math.pow(TUNE.earlyGold, Math.min(Math.max(0, st - 1), TUNE.earlyCap));
-const enemyHp = () => 10 * Math.pow(TUNE.hpGrowth, stageIdx()) * earlyHp(save.stage) * modMul('ehp');
+const enemyHp = () => 10 * Math.pow(TUNE.hpGrowth, stageIdx()) * earlyHp(save.stage) * modMul('ehp') * Math.sqrt(ddaK());
 const reward = () => 10 * Math.pow(TUNE.goldGrowth, stageIdx()) * earlyGold(save.stage);
 // per-boss health: every boss at the same health falls in 21-25 s except Dev Balçık, whose minions spawn in front of
 // it and soak the squad's shots (35 s) - measured with every boss at equal health, 1 Dec 2026
 const BOSS_HPK = { GiantSlime2: 0.7 };
-const bossHp = () => 10 * Math.pow(TUNE.hpGrowth, (save.stage - 1) * SUBS + SUBS - 1) * earlyHp(save.stage) * TUNE.bossMul * modMul('ehp') * (BOSS_HPK[bossKey()] || 1);
-const bossTime = () => TUNE.bossTime + modAdd('bossTime');
+// ---------------- difficulty at the frontier: the base curve above decides where the walls are; on top of it, at the
+// frontier (the best stage reached and the one before, outside special modes) an invisible factor k keeps fights
+// tense for this player. After every boss there, k moves toward the boss time-left aimed at for that stage's place in
+// its region: the first stages of a region looser, the fifth (the region guardian) the tightest. A steamroll raises k
+// quickly, a tight win lowers it, a lost fight cuts it by a quarter (so a wall never turns into a grind and the base
+// walls stay where they were). k scales the boss's health, the wave's health (square root) and enemy hits (a third
+// of the way, at most +60%). Stages below the frontier (replayed after a rebirth) are never touched; the first 3 stages of a new
+// player neither (a rebirth starts it again from at least 1). Bounds and gain are remote-tunable (TUNE.dda*); measured with tools/difficulty-audit.js.
+if (!save.dda || typeof save.dda !== 'object' || !(save.dda.k > 0)) save.dda = { k: 1, n: 0 };
+const regionPos = (st = save.stage) => ((st - 1) % REGION) + 1;
+const guardian = (st = save.stage) => regionPos(st) === REGION;
+const frontier = () => !R.mode && save.stage >= (save.best || 1) - 1 && !(!save.rebirths && save.stage <= 2);
+const ddaK = () => TUNE.ddaOn && frontier() ? save.dda.k : 1;
+const DDA_TARGET = [0.5, 0.44, 0.38, 0.32, 0.22];   // boss time left aimed at, by place in the region
+function ddaAfterBoss(won, left) {
+  if (!TUNE.ddaOn || !frontier()) return;
+  const d = save.dda; let lk = Math.log(d.k);
+  // a lost fight cuts harder while the factor is high, so an adaptive bump never stands in for a real wall
+  lk += won ? clamp(TUNE.ddaGain * (left - DDA_TARGET[regionPos() - 1]), -0.35, 0.35) : d.k > 1.5 ? -0.6 : -0.29;
+  d.k = clamp(Math.exp(lk), TUNE.ddaMin, TUNE.ddaMax); d.n++;
+}
+const bossHp = () => 10 * Math.pow(TUNE.hpGrowth, (save.stage - 1) * SUBS + SUBS - 1) * earlyHp(save.stage) * TUNE.bossMul * modMul('ehp') * (BOSS_HPK[bossKey()] || 1) * ddaK() * (guardian() && !R.mode ? TUNE.guardMul : 1);
+const bossTime = () => TUNE.bossTime + modAdd('bossTime') + (guardian() && !R.mode ? TUNE.guardTime : 0);
+// replaying beaten stages after a rebirth while far too strong for them: half the kills per step, so the run gets
+// back to its frontier (where the fights are) sooner; the momentum ends at the first boss that is a real fight
+const killsNeed = () => !frontier() && (R.lastLeft || 0) >= 0.85 ? KILLS_PER_SUB / 2 : KILLS_PER_SUB;
 // squad: ninja i opens at stage TEAM[i].st and costs the gold of TUNE.teamCost kills at that stage (so it is always a
 // few minutes of saving, never a free x2); extra ninjas hit for TUNE.teamShare of the captain
 const teamOpen = i => (save.best || 1) >= (TEAM[i] ? TEAM[i].st : 1e9);
@@ -847,9 +880,9 @@ function spawnEnemy(forceVr) {
   const b = biome(), type = pick(b.pool), d = EDEF[type];
   const lane = R.horde ? rand(-0.55, 0.55) : rand(-0.45, 0.45);
   const x = clamp(W / 2 + lane * F.pathW * 1.1, 60 * U, W - 60 * U), y = 120 + rand(-20, 20) * U;
-  const elite = !R.horde && save.stage >= 2 && Math.random() < 0.1, hm = R.horde ? 0.5 : 1;
+  const elite = !R.horde && save.stage >= 2 && Math.random() < Math.min(TUNE.eliteMax, 0.08 + 0.004 * save.stage), hm = R.horde ? 0.5 : 1;   // 10% early, 20% from stage 30
   // variants (from stage 4): shield / splitter / healer / runner — they make weapon choice and target order matter
-  const vr = forceVr === 'none' ? null : forceVr || !elite && !R.horde && save.stage >= 4 && Math.random() < 0.2 ? pick(VARIANTS) : null, vd = vr ? VAR[vr] : null;
+  const vr = forceVr === 'none' ? null : forceVr || !elite && !R.horde && save.stage >= 4 && Math.random() < Math.min(0.35, 0.15 + 0.005 * save.stage) ? pick(VARIANTS) : null, vd = vr ? VAR[vr] : null;
   const hp = enemyHp() * EHP * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.hp : 1);
   R.en.push(mkEnemy({ id: R.nextId++, type, d, x, y, lane, hp, maxHp: hp, sp: 105 * U * (d.spd || 1) * (elite ? 0.8 : 1) * (vd ? vd.spd : 1), flash: 0, anim: rand(0, 1), knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
     ranged: !!d.ranged && vr !== 'runner', stopped: false, atk: rand(1.4, 2.6), wind: 0, dir: 'd', elite, sc: elite ? 1.5 : 1, gold: EGOLD * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.gold : 1), vr, healT: rand(1, 2) }));
@@ -882,8 +915,9 @@ function startBoss(ex) {
   if (ex && ex.rage) R.boss.rage = true;
   $('bossImg').src = `assets/ui/boss_${key}.png`;
   $('bossHud').classList.remove('hidden');
-  const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; }
+  const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${guardian() ? 'Bölge Muhafızı' : biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; }
   sfx('boss', 0); R.shake = 5; uiKey = '';
+  if (!ex && guardian()) { R.boss.guard = true; setTimeout(() => { if (R.boss && R.boss.guard) banner2('BÖLGE MUHAFIZI · ' + bd.name, 'hot'); }, 1500); }   // the region's last boss: stronger, more time, more gems
   runHooks('bossStart', R.boss);
   return true;
 }
@@ -1046,13 +1080,14 @@ function drawEmo(k, x, y) {
 }
 function bossWin() {
   if (R.boss && R.boss.ex) return endSpecial(R.boss, true);
+  const left = R.boss ? clamp(R.boss.t / bossTime(), 0, 1) : 0; ddaAfterBoss(true, left); R.lastLeft = left;
   const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0;   // tips queued during the fight are stale now
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   lootOpen();
   runHooks('bossWin', b);
   for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110);
   // gems only for a stage beaten for the first time (replaying after a rebirth pays gold, not gems)
-  const first = save.stage >= (save.best || 1), gems = first ? 3 + Math.floor(save.stage / 4) : 0, cash = reward() * 25 * moneyMul();
+  const first = save.stage >= (save.best || 1), gems = first ? Math.round((3 + Math.floor(save.stage / 4)) * (guardian() ? 1.5 : 1)) : 0, cash = reward() * 25 * moneyMul() * (guardian() ? 1.5 : 1);   // the region guardian pays half as much again
   save.gems += gems; addMoney(cash, b.x, b.y - bossH(b) / 2, 16);
   if (gems) lootAdd('gem', `+${gems}`, 'gems'); lootAdd('coin', `+${fmt(cash)}`);
   setTimeout(() => giveScroll(first ? 2 : 1), 700);
@@ -1094,6 +1129,7 @@ function bossFail() {
   b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0;
   $('bossHud').classList.add('hidden');
   const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
+  ddaAfterBoss(false, 0); R.lastLeft = 0;
   banner('BOSS KAÇTI!', `Canı %${left} kaldı · güçlen, tekrar dene`); sfx('fail', 0);
   R.retryT = 12; startAdvance(160 * U, 110 * U);
   R.bossFails++; runHooks('bossFail', b);
@@ -1154,9 +1190,9 @@ function kill(e) {
   if (e.treasure) { const g = 1 + (save.stage >= 25 ? 1 : 0); save.gems += g; addText(e.x, e.y - 30 * P, '+' + g, 'gem'); sfx('gem', 0); fx('fx_circlew', e.x, e.y - 8 * P, 1, 0.3); }
   if (!R.boss && !save.bossReady && !R.mode) {
     save.kills++;
-    if (save.kills >= KILLS_PER_SUB) {
+    if (save.kills >= killsNeed()) {
       if (save.sub < SUBS) { save.sub++; save.kills = 0; stepFlash(); sfx('stage', 0); runHooks('stage'); }
-      else { save.kills = KILLS_PER_SUB; save.bossReady = true; R.retryT = 0; }
+      else { save.kills = killsNeed(); save.bossReady = true; R.retryT = 0; }
     }
   }
 }
@@ -1804,7 +1840,7 @@ function aiSteer() {
 function hurtSquad(dmg, x, y) {
   const sq = R.sq;
   if (!sq || sq.ko > 0 || sq.inv > 0) return false;
-  dmg = Math.max(1, Math.round(dmg * modMul('taken')));
+  dmg = Math.max(1, Math.round(dmg * modMul('taken') * (1 + Math.min(0.6, (ddaK() - 1) / 3))));   // adaptive: at most +60%
   sq.hp -= dmg; sq.inv = 0.7; sq.hit = 0.25; sq.calm = 0;
   R.shake = Math.max(R.shake, 4); R.hurt = 0.35;
   const L0 = R.heroes[0];
@@ -1871,7 +1907,7 @@ function updateSquad(dt) {
   if (sq.ko > 0) {
     sq.ko -= dt; sq.hp = sq.maxHp * clamp(1 - sq.ko / 3, 0, 1);
     if (sq.ko <= 0) { sq.ko = 0; sq.hp = sq.maxHp; sq.inv = 1.5; for (const h of R.heroes) puff(h.x, h.y, 2); }
-  } else if (sq.calm > 3 && sq.hp < sq.maxHp) sq.hp = Math.min(sq.maxHp, sq.hp + sq.maxHp * 0.04 * dt);
+  } else if (sq.calm > 4 && sq.hp < sq.maxHp) sq.hp = Math.min(sq.maxHp, sq.hp + sq.maxHp * TUNE.regen * dt);   // health comes back slowly, so waves add up
   sq.hp = Math.min(sq.hp, sq.maxHp);
   sq.lag = sq.lag > sq.hp ? Math.max(sq.hp, sq.lag - sq.maxHp * 0.5 * dt) : sq.hp;
   // control: your finger always wins; 0.7 s after you let go the autopilot takes over again
@@ -2718,7 +2754,7 @@ function updateUI(dt) {
   if (save.gems > (R.gemsShown ?? save.gems)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops
   R.gemsShown = save.gems; putT($('gems'), fmt(save.gems));
   putT($('stageLbl'), `${biome().name} · ${save.stage}-${save.sub}`);
-  const pct = save.bossReady ? 100 : Math.round(save.kills / KILLS_PER_SUB * 100);
+  const pct = save.bossReady ? 100 : Math.min(100, Math.round(save.kills / killsNeed() * 100));
   putW($('subFill'), pct + '%'); putT($('subPct'), save.bossReady ? 'BOSS HAZIR' : pct + '%');
   const nodes = $('nodes');
   if (!nodes.children.length) { for (let i = 1; i <= SUBS; i++) { const n = document.createElement('div'); n.className = 'node' + (i === SUBS ? ' boss' : ''); if (i === SUBS) n.innerHTML = '<img alt="">'; else n.textContent = i; nodes.appendChild(n); } }
@@ -3017,6 +3053,7 @@ const PANELS = {
       if (rebirthGain() !== gain) { PANELS.rebirth(); toast('Değerler güncellendi'); return; }   // a boss was won behind the panel
       const rg = rebirthGems(gain); save.gems += rg; runHooks('rebirth', gain);
       save.rp += gain; save.rebirths++; save.stage = 1; save.sub = 1; save.kills = 0; save.bossReady = false; save.money = 0; save.lv = { power: 0, speed: 0, money: 0 };
+      save.dda.k = Math.max(1, save.dda.k); R.lastLeft = 0;   // a rebirth is a stronger start: the adaptive factor does not stay at a wall's low
       R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; $('bossHud').classList.add('hidden'); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
       persist(); R.bioEdge = -1e9; R.oldBio = null; chunks.clear(); startAdvance(150 * U, 110 * U); musicUpdate(); closePanel(); banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)} · +${rg} elmas${souls ? ` · +${souls} ruh` : ''}`, 'win'); sfx('win', 0); uiKey = '';
     };
@@ -3155,7 +3192,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
+  colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
