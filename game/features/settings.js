@@ -125,6 +125,12 @@
         };
         wrap.appendChild(nt);
       }
+      // ad privacy choices: Google's consent form again (shown where the law asks for it: EEA, UK)
+      if (SS.mon && SS.mon.privacy && SS.mon.privacy.needed()) {
+        const pv = SS.el(`<div class="toggles"><div class="vol sv-now"><img src="assets/ui/ic_settings.png" alt=""><label>Reklam tercihleri<small>Kişiselleştirilmiş reklam izni</small></label><button class="btn blue">AÇ</button></div></div>`);
+        pv.querySelector('.btn').onclick = () => { SS.sfx('click'); SS.mon.privacy.show(); };
+        wrap.appendChild(pv);
+      }
       const code = SS.el(`<div class="toggles"><div class="vol sv-code"><img src="assets/ui/key.png" alt=""><label>Kayıt kodu<small>Başka cihaza taşı</small></label>
         <button class="btn blue">KOPYALA</button><button class="btn grey">YÜKLE</button></div></div>`);
       const [cp, ld] = code.querySelectorAll('.btn');

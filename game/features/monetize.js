@@ -5,8 +5,9 @@
      SS.mon.bossReward(gems) · SS.mon.canContinue() · SS.mon.offerContinue(cb) · SS.mon.offerOffline(gain, cb)
    Providers: inside the Capacitor app the real SDKs (@capacitor-community/admob, @revenuecat/purchases-capacitor);
    in a browser a clearly labelled TEST mode (or nothing, see monetize.config.js).
-   Design rules: rewarded ads only (opt-in, daily caps), no interstitials, no paid randomness, every price is the
-   store's localized price, non-consumables can be restored. */
+   Design rules: rewarded ads first (opt-in, daily caps); interstitials only at a natural break under hard limits
+   (SS.mon.inter, see monetize.config.js), never for payers; no paid randomness; every price is the store's localized
+   price; non-consumables can be restored. Ads are loaded ahead, so "watch" plays at once. */
 'use strict';
 (() => {
   const SS = window.SS;
@@ -29,6 +30,9 @@
   // free: a build with no ads and no purchases (closed tests): ad rewards are simply given, the shop sells nothing
   if (mode === 'free') document.documentElement.classList.add('mon-free');   // CSS hides the 'watch an ad' play icons
   const P = {}; (C.products || []).forEach(p => { P[p.id] = p; });
+  const IC = Object.assign({ enabled: false, minGapSec: 300, afterRewardedSec: 300, dailyCap: 6, minStage: 15, minDays: 2, sessionGraceSec: 180 }, C.interstitial || {});
+  if (!M.first) M.first = now();   // the first day this game ran (interstitials wait a couple of days)
+  M.inter = M.inter && M.inter.day ? M.inter : { day: '', n: 0, last: 0 };
   const prices = {};
 
   // ================================================================ test-mode dialogs (browser only)
@@ -42,6 +46,15 @@
       const done = v => { ov.remove(); res(v); };
       ov.querySelector('.btn.grey').onclick = () => done(false);
       ov.querySelector('.btn.green').onclick = () => done(true);
+    });
+  }
+  function testInterstitial() {   // a labelled stand-in for a full-screen ad between two moments of play
+    return new Promise(res => {
+      const ov = SS.el(`<div class="mz-ov"><div class="panel mz-box mz-ad"><div class="ribbon grey">GEÇİŞ REKLAMI · TEST</div>
+        <img src="assets/ui/play.png" alt=""><h4>Reklam</h4><p class="mz-warn">Gerçek reklam gösterilmez.</p><button class="btn grey mz-skip off">Kapat</button></div></div>`);
+      document.body.appendChild(ov);
+      const b = ov.querySelector('.mz-skip'); setTimeout(() => b.classList.remove('off'), 1500);
+      b.onclick = () => { if (b.classList.contains('off')) return; ov.remove(); res(true); };
     });
   }
   function testAd(label) {
@@ -63,8 +76,13 @@
 
   // ================================================================ native adapters (Capacitor plugins)
   const plug = name => (cap && cap.Plugins && cap.Plugins[name]) || null;
+  // ads are loaded ahead (and again right after each one is shown), so "watch" starts at once; a failed load
+  // retries with a growing pause (5 s, 10 s ... 2 min)
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
   const AdMobN = {
-    ok: false,
+    ok: false, rv: false, iv: false, lrv: false, liv: false, frv: 0, fiv: 0,
+    unit: kind => (((C.admob || {})[kind]) || {})[platform],
+    testing: id => /^ca-app-pub-3940256099942544\//.test(id || ''),
     async init() {
       const A = plug('AdMob'); if (!A) return;
       const a = C.admob || {};
@@ -77,14 +95,35 @@
         if (a.requestConsent && A.requestConsentInfo) {
           const info = await A.requestConsentInfo();
           if (info && info.isConsentFormAvailable && info.status === 'REQUIRED' && A.showConsentForm) await A.showConsentForm();
+          this.privacy = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED');   // EEA / UK: Settings offers the form again
         }
         this.ok = true;
+        this.loadRv(); if (IC.enabled) this.loadIv();
       } catch (e) { console.warn('AdMob init', e); }
     },
-    show() {
-      const A = plug('AdMob'); if (!A || !this.ok) return Promise.resolve(false);
-      const adId = ((C.admob || {}).rewarded || {})[platform];
-      return new Promise(async res => {
+    async loadRv() {
+      const A = plug('AdMob'); if (!A || !this.ok || this.rv || this.lrv) return;
+      this.lrv = true; const adId = this.unit('rewarded');
+      try { await A.prepareRewardVideoAd({ adId, isTesting: this.testing(adId) }); this.rv = true; this.frv = 0; }
+      catch (e) { this.frv++; setTimeout(() => this.loadRv(), Math.min(120, 5 * 2 ** (this.frv - 1)) * 1000); }
+      finally { this.lrv = false; }
+    },
+    async loadIv() {
+      const A = plug('AdMob'); if (!A || !this.ok || this.iv || this.liv || !this.unit('interstitial')) return;
+      this.liv = true; const adId = this.unit('interstitial');
+      try { await A.prepareInterstitial({ adId, isTesting: this.testing(adId) }); this.iv = true; this.fiv = 0; }
+      catch (e) { this.fiv++; setTimeout(() => this.loadIv(), Math.min(120, 5 * 2 ** (this.fiv - 1)) * 1000); }
+      finally { this.liv = false; }
+    },
+    async show() {
+      const A = plug('AdMob'); if (!A || !this.ok) return false;
+      if (!this.rv) {   // not loaded yet: wait a moment rather than fail at once
+        this.loadRv(); const t0 = Date.now();
+        while (!this.rv && Date.now() - t0 < 6000) await sleep(200);
+        if (!this.rv) { SS.toast('Reklam hazır değil · birazdan tekrar dene'); return false; }
+      }
+      this.rv = false;
+      const ok = await new Promise(async res => {
         let rewarded = false; const subs = [];
         const done = v => { subs.forEach(s => { try { s.remove(); } catch (e) { /* ignore */ } }); res(v); };
         try {
@@ -93,12 +132,31 @@
             subs.push(await A.addListener('onRewardedVideoAdDismissed', () => done(rewarded)));
             subs.push(await A.addListener('onRewardedVideoAdFailedToShow', () => done(false)));
           }
-          await A.prepareRewardVideoAd({ adId, isTesting: /^ca-app-pub-3940256099942544\//.test(adId || '') });
           const r = await A.showRewardVideoAd();
           if (r) rewarded = true;
           if (!A.addListener) done(rewarded);
         } catch (e) { console.warn('AdMob show', e); done(false); }
       });
+      this.loadRv();   // the next one, ready for the next tap
+      return ok;
+    },
+    async showInterstitial() {
+      const A = plug('AdMob'); if (!A || !this.ok) return false;
+      if (!this.iv) { this.loadIv(); return false; }   // never wait for an ad the player did not ask for
+      this.iv = false;
+      const ok = await new Promise(async res => {
+        const subs = []; const done = v => { subs.forEach(s => { try { s.remove(); } catch (e) { /* ignore */ } }); res(v); };
+        try {
+          if (A.addListener) {
+            subs.push(await A.addListener('interstitialAdDismissed', () => done(true)));
+            subs.push(await A.addListener('interstitialAdFailedToShow', () => done(false)));
+          }
+          await A.showInterstitial();
+          if (!A.addListener) done(true);
+        } catch (e) { done(false); }
+      });
+      this.loadIv();
+      return ok;
     },
   };
   const RevenueCatN = {
@@ -135,7 +193,7 @@
   }
   function grant(p, silent) {
     const got = [];
-    if (p.gems) { save.gems += p.gems; got.push(`+${p.gems} elmas`); }
+    if (p.gems) { const x2 = p.first2x && !M.owned['x2_' + p.id]; if (x2) M.owned['x2_' + p.id] = true; const g = p.gems * (x2 ? 2 : 1); save.gems += g; got.push(`+${g} elmas${x2 ? ' (ilk alım x2)' : ''}`); }
     if (p.skin) { save.skins = save.skins || {}; save.skins.owned = save.skins.owned || {}; save.skins.owned[p.skin] = true; got.push('yeni kostüm'); }
     if (p.boostMin) { boostMinutes(p.boostMin); got.push(`${p.boostMin >= 60 ? p.boostMin / 60 + ' sa' : p.boostMin + ' dk'} x2 güç`); }
     if (p.flag) M.owned[p.flag] = true;
@@ -172,9 +230,13 @@
         else if (mode === 'native') ok = await AdMobN.show();
         else ok = await testAd(label);
       } finally { this.busy = false; if (mode === 'native') { save.music = muted; SS.musicUpdate && SS.musicUpdate(); } }
-      if (ok) { this.roll(); M.ads.n++; M.ads.per[pl] = (M.ads.per[pl] || 0) + 1; SS.persist(); }
+      if (ok) { this.roll(); M.ads.n++; M.ads.per[pl] = (M.ads.per[pl] || 0) + 1; M.lastRewarded = now(); SS.persist(); }
       return ok;
     },
+    // a pure bonus placement (daily x2, mine x2, free card reroll): offered only in builds with ads (the ad-free test
+    // build would otherwise hand the bonus out on every tap); Reklamsız owners get it instantly
+    offer(pl) { return mode !== 'free' && this.available(pl); },
+    label: pl => (((C.ads || {}).placements || {})[pl] || {}).label || '',
   };
   // in the app, purchases stay hidden until a real RevenueCat key is configured (a first release can ship ads-only)
   const rcKey = (C.revenuecat || {})[platform] || '';
@@ -200,6 +262,50 @@
     },
   };
   SS.Ads = Ads; SS.IAP = IAP;
+  const payer = () => (M.log || []).some(e => P[e.id]);
+
+  // ================================================================ interstitials (system-shown, rare, at a break)
+  // The only ad the player does not ask for, so every rule leans their way: none in builds without ads, for
+  // Reklamsız owners or anyone who ever bought something; none before stage minStage, in the first minDays days or
+  // the first minutes of a session; at least minGapSec apart and never soon after a rewarded ad; dailyCap a day. It
+  // only plays at a natural break after a boss win, with no menu, card or panel open, after a short notice.
+  const Inter = {
+    why() {
+      if (!IC.enabled || mode === 'free' || mode === 'off' || !Ads.enabled) return 'off';
+      if (Ads.noads()) return 'noads';
+      if (payer()) return 'payer';
+      if ((save.best || 0) < IC.minStage) return 'stage';
+      if (now() - (M.first || now()) < IC.minDays * DAY) return 'new';
+      if (now() - (save.sessStart || 0) < IC.sessionGraceSec * 1000) return 'session';
+      if (M.inter.day !== today()) M.inter = { day: today(), n: 0, last: M.inter.last || 0 };
+      if (M.inter.n >= IC.dailyCap) return 'cap';
+      if (now() - (M.inter.last || 0) < IC.minGapSec * 1000) return 'gap';
+      if (now() - (M.lastRewarded || 0) < IC.afterRewardedSec * 1000) return 'rewarded';
+      return '';
+    },
+    calm: () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.mz-ov,.mz-card,.ko-card,.un-card,.fl-card,.ch-ov') && !SS.R.boss && !SS.R.slowmo && !SS.R.paused && !Ads.busy,
+    async maybe(where) {
+      if (this.why() || !this.calm()) return false;
+      if (mode === 'native' && !AdMobN.iv) { AdMobN.loadIv(); return false; }
+      SS.toast('Kısa bir reklam…');   // a beat of notice, so the ad never lands on a tap
+      await sleep(900);
+      if (this.why() || !this.calm()) return false;
+      M.inter.n++; M.inter.last = now(); SS.persist();
+      const muted = save.music; SS.R.paused = true; save.music = false; SS.musicUpdate && SS.musicUpdate();
+      let ok = false;
+      try { ok = mode === 'native' ? await AdMobN.showInterstitial() : await testInterstitial(); }
+      finally { SS.R.paused = false; save.music = muted; SS.musicUpdate && SS.musicUpdate(); }
+      (SS.HOOKS.interstitial || []).forEach(f => { try { f(ok, where); } catch (e) { /* ignore */ } });
+      return ok;
+    },
+  };
+  SS.HOOKS.interstitial = SS.HOOKS.interstitial || [];
+  // after a boss win, once the victory strip, the card pick and any reward card are gone (up to ~25 s later)
+  SS.HOOKS.bossWin.push(() => {
+    if (Inter.why()) return;
+    let n = 0; const tick = () => { if (++n > 25 || Inter.why()) return; if (Inter.calm() && n >= 6) { Inter.maybe('bossWin'); return; } setTimeout(tick, 1000); };
+    setTimeout(tick, 1000);
+  });
   if (!SS.HOOKS.purchase) SS.HOOKS.purchase = [];
 
   // perks of owned items
@@ -299,7 +405,9 @@
   let tk = 0;
   SS.HOOKS.update.push(dt => { tk += dt; if (tk < 0.5) return; tk = 0; document.querySelectorAll('[data-until]').forEach(e => { e.textContent = fmtT(+e.dataset.until - now()); }); });
 
-  SS.mon = { mode, platform, grant, bossReward, canContinue, offerContinue, offerOpen, activeOffer, monthlyActive, monthlyClaimable, claimMonthly, fmtT, M };
+  // ad privacy choices (EEA / UK players): Settings shows a button that reopens Google's consent form
+  const privacy = { needed: () => mode === 'native' && !!AdMobN.privacy, async show() { const A = plug('AdMob'); try { if (A && A.showPrivacyOptionsForm) await A.showPrivacyOptionsForm(); } catch (e) { SS.toast('Şu an açılamadı'); } } };
+  SS.mon = { mode, platform, inter: Inter, payer, privacy, grant, bossReward, canContinue, offerContinue, offerOpen, activeOffer, monthlyActive, monthlyClaimable, claimMonthly, fmtT, M };
 
   // ================================================================ boot native SDKs
   if (mode === 'native') { AdMobN.init(); RevenueCatN.init(); }

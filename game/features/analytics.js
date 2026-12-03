@@ -119,6 +119,9 @@
     };
   };
   wrapAds(); setTimeout(wrapAds, 0);
+  // interstitials (features/monetize.js): shown / failed, by where they played
+  SS.HOOKS.interstitial = SS.HOOKS.interstitial || [];
+  SS.HOOKS.interstitial.push((ok, where) => { const T = E.EGAAdType || { Interstitial: 4 }, Ac = E.EGAAdAction || { Show: 2, FailedShow: 3 }; send('addAdEvent', ok ? Ac.Show : Ac.FailedShow, T.Interstitial, 'admob', String(where || 'break')); });
   // offers shown (does a popup lead to a purchase?)
   const offers = save.mon && save.mon.offers;
   if (offers) { const shown = {}; for (const k in offers) shown[k] = offers[k].shown; setInterval(() => { for (const k in offers) if (offers[k].shown && offers[k].shown !== shown[k]) { shown[k] = offers[k].shown; send('addDesignEvent', `Offer:Show:${k}`, save.best || 1); } }, 3000); }

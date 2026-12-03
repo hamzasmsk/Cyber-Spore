@@ -109,8 +109,9 @@ function boot() {
         root.appendChild(sec('Elmas', 'gem.png'));
         ['ss_gems_1', 'ss_gems_2', 'ss_gems_3', 'ss_gems_4', 'ss_gems_5'].forEach(id => {
           const p = IAP.product(id); if (!p) return;
-          root.appendChild(SS.el(`<div class="row-card fb-pack ${id === 'ss_gems_5' ? 'mz-best' : ''}"><div class="ico"><img src="assets/ui/${p.img}" alt=""></div>
-            <div class="info"><h4>${SS.fmt(p.gems)} elmas${p.tag ? `<em class="fb-tag">${p.tag}</em>` : ''}</h4><p>${p.title}</p></div>${buyBtn(id, 'blue')}</div>`));
+          const first = p.first2x && !(save.mon.owned || {})['x2_' + id];   // the first purchase of each pack doubles
+          root.appendChild(SS.el(`<div class="row-card fb-pack ${id === 'ss_gems_5' ? 'mz-best' : ''} ${first ? 'fb-first' : ''}"><div class="ico"><img src="assets/ui/${p.img}" alt=""></div>
+            <div class="info"><h4>${first ? `<s>${SS.fmt(p.gems)}</s> ${SS.fmt(p.gems * 2)}` : SS.fmt(p.gems)} elmas${first ? '<em class="fb-tag fb-x2">İLK ALIM x2</em>' : p.tag ? `<em class="fb-tag">${p.tag}</em>` : ''}</h4><p>${p.title}</p></div>${buyBtn(id, 'blue')}</div>`));
         });
         root.appendChild(sec('Paketler', 'cup.png'));
         if (!mon.monthlyActive()) {

@@ -80,9 +80,16 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build web game and copy it into the Android project
+        env:
+          # ads + purchases builds take the real ids from repository secrets (tools/inject-ids.js checks them)
+          ADMOB_APP_ID_ANDROID: ${{ secrets.ADMOB_APP_ID_ANDROID }}
+          ADMOB_REWARDED_ANDROID: ${{ secrets.ADMOB_REWARDED_ANDROID }}
+          ADMOB_INTERSTITIAL_ANDROID: ${{ secrets.ADMOB_INTERSTITIAL_ANDROID }}
+          REVENUECAT_ANDROID: ${{ secrets.REVENUECAT_ANDROID }}
         run: |
           sed -i "s/devTools: true/devTools: false/" monetize.config.js   # no test panel in the store build
           grep -q "devTools: false" monetize.config.js
+          if [ "$MONETIZATION" = "full" ]; then node tools/inject-ids.js; fi   # stops the build on a missing or test id
           if [ "$MONETIZATION" = "free" ]; then
             sed -i "s/mode: 'auto'/mode: 'free'/" monetize.config.js; grep -q "mode: 'free'" monetize.config.js
             # no ad SDK and no billing library (so no AD_ID / BILLING permission) in a build without ads and purchases

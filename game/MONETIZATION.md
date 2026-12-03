@@ -5,8 +5,10 @@ Tüm ayarlar `monetize.config.js` dosyasındadır; kodu değiştirmeden fiyat, s
 
 ## İlkeler
 
-1. **Zorunlu reklam yok.** Yalnızca oyuncunun kendi seçtiği *ödüllü* reklamlar var (izle → ödül). Araya giren
-   (interstitial) reklamlar idle oyunlarda oyuncu tutmayı ve mağaza puanını düşürür; bu yüzden kullanılmadı.
+1. **Önce ödüllü reklam.** Gelirin bel kemiği oyuncunun kendi seçtiği *ödüllü* reklamlar (izle → ödül); oyuncu bir
+   şeyi zaten istediği anda sunulur. Reklamlar önceden yüklenir, "İzle"ye basınca hemen başlar.
+   **Geçiş reklamı yalnızca doğal molada ve çok sıkı sınırla** (aşağıda): yeni oyuncuya, ödeme yapana, Reklamsız
+   sahibine, ilk dakikalara ve ödüllü reklamdan hemen sonrasına asla çıkmaz.
 2. **Kumar yok.** Rastgele içerikli ücretli sandık/loot box satılmaz; her ürünün içeriği yazılıdır. (Apple/Google
    kurallarına ve bazı AB ülkelerindeki loot box düzenlemelerine takılmaz.)
 3. **Oyun ücretsiz bitirilebilir.** Satın almalar hızlandırır; duvarlar elmas, Doğuş ve yıldızlarla da aşılır.
@@ -18,26 +20,36 @@ Tüm ayarlar `monetize.config.js` dosyasındadır; kodu değiştirmeden fiyat, s
 
 ### Uygulama içi satın almalar
 
-| Ürün kimliği | Tür | İçerik | Fiyat (TR) | Değer* |
-|---|---|---|---|---|
-| `ss_gems_1` | tüketilebilir | 120 elmas | ₺29,99 | x1,0 |
-| `ss_gems_2` | tüketilebilir | 650 elmas | ₺149,99 | x1,08 |
-| `ss_gems_3` | tüketilebilir | 1.400 elmas | ₺299,99 | x1,17 |
-| `ss_gems_4` | tüketilebilir | 3.000 elmas | ₺599,99 | x1,25 |
-| `ss_gems_5` | tüketilebilir | 8.000 elmas | ₺1.499,99 | x1,33 |
-| `ss_starter` | kalıcı, tek sefer | 400 elmas + Altın Şövalye kostümü + 2 saat x2 güç | ₺49,99 | ~x4 |
-| `ss_noads` | kalıcı | Tüm reklam ödülleri izlemeden anında + kalıcı +%10 altın | ₺149,99 | — |
-| `ss_monthly` | tüketilebilir (30 gün) | Hemen 300 + 30 gün her gün 60 elmas (toplam 2.100) | ₺99,99 | ~x5 |
-| `ss_pass` | tüketilebilir (sezonluk) | Ninja Yolu premium: 2 sezon kostümü, 2 atış izi, 630 elmas, 9 Yıldız Taşı, 5 Boss Bileti, 1,5 sa hızlı ateş, 4,5 sa x2 güç ve takviyeler | ₺149,99 | ~x3 |
-| `ss_pass_plus` | tüketilebilir (sezonluk) | Premium yol + anında 10 seviye | ₺249,99 | — |
-| `ss_piggy` | tüketilebilir | Kumbarayı kır (100–500 elmas) | ₺49,99 | x0,5–x2,5 |
-| `ss_offer_power` | tüketilebilir | 500 elmas + 1 saat x2 güç (süreli teklif) | ₺79,99 | ~x1,6 |
+Google Play Console'da her ürüne **ABD doları taban fiyatı** gir ve "yerel fiyatları otomatik ayarla"yı kullan: Play
+satın alma gücüne göre her ülkenin fiyatını kendisi belirler. TL sütunu Play'in Türkiye şablonuna göre yaklaşık
+değerdir (19,99 $ ≈ ₺453,49; TL fiyatları ,49 / ,89 ile biter); oyunda her zaman mağazanın gerçek yerel fiyatı görünür.
+
+| Ürün kimliği | Tür | İçerik | ABD $ | TR (yaklaşık) | Değer* |
+|---|---|---|---|---|---|
+| `ss_gems_1` | tüketilebilir | 120 elmas (**ilk alım 240**) | 0,99 | ₺22,49 | x1,0 |
+| `ss_gems_2` | tüketilebilir | 650 elmas (**ilk alım 1.300**) | 4,99 | ₺112,89 | x1,08 |
+| `ss_gems_3` | tüketilebilir | 1.400 elmas (**ilk alım 2.800**) | 9,99 | ₺226,89 | x1,17 |
+| `ss_gems_4` | tüketilebilir | 3.000 elmas (**ilk alım 6.000**) | 19,99 | ₺453,49 | x1,25 |
+| `ss_gems_5` | tüketilebilir | 8.000 elmas (**ilk alım 16.000**) | 49,99 | ₺1.134,49 | x1,33 |
+| `ss_starter` | kalıcı, tek sefer | 400 elmas + Altın Şövalye kostümü + 2 saat x2 güç | 1,99 | ₺44,89 | ~x4 |
+| `ss_noads` | kalıcı | Geçiş reklamı yok + tüm reklam ödülleri izlemeden + kalıcı +%10 altın | 4,99 | ₺112,89 | — |
+| `ss_monthly` | tüketilebilir (30 gün) | Hemen 300 + 30 gün her gün 60 elmas (toplam 2.100) | 2,99 | ₺67,89 | ~x5 |
+| `ss_pass` | tüketilebilir (sezonluk) | Ninja Yolu premium | 4,99 | ₺112,89 | ~x3 |
+| `ss_pass_plus` | tüketilebilir (sezonluk) | Premium yol + anında 10 seviye | 7,99 | ₺181,49 | — |
+| `ss_piggy` | tüketilebilir | Kumbarayı kır (100–500 elmas) | 1,99 | ₺44,89 | x0,5–x2,5 |
+| `ss_offer_power` | tüketilebilir | 500 elmas + 1 saat x2 güç (süreli teklif) | 2,99 | ₺67,89 | ~x1,6 |
+| `ss_fx_dragon`, `ss_fx_lotus` | kalıcı | Efekt kaplaması (kozmetik) | 2,99 | ₺67,89 | — |
+| `ss_neo_pack` | kalıcı | İki kaplama + Neo Devre + 800 elmas | 4,99 | ₺112,89 | — |
+| `ss_rebirth_pack` | kalıcı, tek sefer | 600 elmas + 10 ruh + 2 saat x2 güç (ilk Doğuşa özel) | 1,99 | ₺44,89 | — |
+
+**İlk alım x2:** her elmas paketinin ilk satın alınışı iki kat elmas verir (mağazada üstü çizili eski miktar ve
+"İLK ALIM x2" etiketiyle). İlk ödemeyi almanın en etkili yollarından biridir ve her paket için bir kez çalışır.
 
 \* Değer: ₺0,25/elmas taban fiyata göre. Basamaklı yapı küçük alıcıyı kaybetmeden büyük paketi daha avantajlı yapar.
 **İlk ödemeyi** almak için en yüksek değer başlangıç paketinde, **tekrar gelen gelir** için aylık kart ve sezon
 biletinde; kumbara ise "zaten biriktirdiğim elması al" hissiyle düşük eşikli bir ikinci satın alma noktasıdır.
 
-### Ödüllü reklamlar (günde toplam en fazla 20)
+### Ödüllü reklamlar (günde toplam en fazla 25)
 
 | Yer | Ne zaman | Ödül | Günlük sınır |
 |---|---|---|---|
@@ -46,6 +58,25 @@ biletinde; kumbara ise "zaten biriktirdiğim elması al" hissiyle düşük eşik
 | `offline` | Uzun aradan sonra hoş geldin ekranı | Çevrimdışı kazanç x2 | 3 |
 | `boost` | x2 Güç butonu | 3 dk x2 hasar ve altın | 8 |
 | `freeGems` | Mağaza → Ücretsiz | +3 elmas | 5 |
+| `revive` | Nakavt olunca | Hemen kalk, ilerleme korunur | 5 |
+| `daily` | Günlük ödül ekranı | Günün ödülü x2 | 1 |
+| `mine` | Maden → topla | Toplanan elmas x2 | 2 |
+| `reroll` | Yetenek kartı seçimi | Kartları ücretsiz yenile | 3 |
+
+`daily`, `mine` ve `reroll` saf bonustur: reklamsız test sürümünde hiç görünmezler (yoksa her dokunuşta bedava olurlardı).
+
+### Geçiş reklamı (sistem gösterir, çok sıkı sınırlı)
+
+Yalnızca bir boss yenilip zafer şeridi, kart seçimi ve ödül kartı kapandıktan sonra, ekranda hiçbir menü yokken,
+"Kısa bir reklam…" uyarısından ~1 saniye sonra oynar. Hiçbir zaman:
+
+- satın alma yapmış oyuncuya veya **Reklamsız** sahibine,
+- **15. bölümden** önce veya kurulumdan sonraki **ilk 2 gün**,
+- oturumun **ilk 3 dakikasında**,
+- son **5 dakika** içinde ödüllü reklam izlemiş oyuncuya,
+- bir öncekinden **5 dakika** geçmeden; günde en fazla **6** kez.
+
+Tüm sınırlar `monetize.config.js` → `interstitial` içinde; yalnızca ödüllü reklam isteniyorsa `enabled: false`.
 
 "Reklamsız" sahibi oyuncu bu ödülleri reklam izlemeden anında alır — en sık reklam izleyen oyuncuların seve seve
 satın aldığı üründür.
@@ -90,6 +121,14 @@ Premium+ ayrıca anında 10 seviye verir — sezonun son haftalarında alan oyun
 Her 70 düşmanda kumbaraya 1 elmas düşer (en fazla 500; aktif oyunda ~10 saatte dolar). En az 100 elmasta, sabit fiyatla kırılır. Para kazanma
 kapalı (`mode: 'off'`) bir yayında eski ücretsiz kurala döner.
 
+### Bildirimler (yerel, izinle)
+
+Günde en fazla 2, aralarında en az 3 saat, 22:00–09:00 arası hiç. Günlük hatırlatma sabit saatte değil, oyuncunun
+son oturumlarına bakılarak **kendi oynadığı saatte** gelir. Sıra: günlük ödül → Aylık Kart elması → Ninja Yolu bitiyor
+→ maden doldu → çevrimdışı kazanç sınırda → 2. ve 5. gün dönüş çağrısı. Dönüş çağrısındaki hediye gerçektir:
+40 saatten uzun aradan sonra gelen oyuncu +20 elmas alır. Bildirime dokununca ilgili ekran açılır. İzin, ilk günlük
+ödül alınınca kısa bir açıklamayla istenir (açılışta değil).
+
 ## Teknik yapı
 
 - `monetize.config.js` — mod, ürünler, reklam birimleri, sınırlar.
@@ -104,37 +143,39 @@ Mod seçimi (`monetize.config.js`):
 - `mode: 'auto', webMode: 'test'` — geliştirme: uygulamada gerçek SDK, tarayıcıda test modu (şu anki ayar).
 - `webMode: 'off'` — herkese açık web sürümü: hiçbir şey satılmaz/simüle edilmez.
 
-## Mağazaya çıkış adımları
+## Reklamları ve satın almaları açmak (Android)
 
-1. **Kurulum** (bilgisayarında, Node 20+):
-   ```
-   cd game
-   npm install
-   npx cap add ios        # macOS + Xcode gerekir
-   npx cap add android    # Android Studio gerekir
-   npm run sync
-   ```
-   `capacitor.config.json` içindeki `appId` değerini kendi kimliğinle değiştir (ör. `com.adin.shurikensquad`).
-2. **App Store Connect / Google Play Console:** yukarıdaki tablodaki ürün kimlikleriyle uygulama içi ürünleri oluştur.
-   `ss_starter` ve `ss_noads` kalıcı (non-consumable), diğerleri tüketilebilir (consumable).
-3. **RevenueCat:** proje oluştur, iOS ve Android uygulamalarını bağla, ürünleri içe aktar; API anahtarlarını
-   `monetize.config.js` → `revenuecat` alanına yaz.
-4. **AdMob:** iOS ve Android uygulamalarını ekle, birer "Rewarded" reklam birimi oluştur ve kimlikleri
-   `admob.rewarded` alanına yaz (şu an Google'ın resmi test birimleri var). Uygulama kimliğini ekle:
-   - iOS `Info.plist`: `GADApplicationIdentifier`, `SKAdNetworkItems`, `NSUserTrackingUsageDescription`
-     (ör. "Sana daha uygun reklamlar gösterebilmek için").
-   - Android `AndroidManifest.xml`: `com.google.android.gms.ads.APPLICATION_ID` meta-data.
-5. **Gizlilik:** AB/İngiltere için AdMob'da UMP rıza mesajını yayınla (kod rıza formunu otomatik açar); iOS'ta ATT
-   izni istenir. Gizlilik politikasında reklam (AdMob) ve satın alma (RevenueCat) hizmetlerini belirt.
-6. **Yaş derecelendirmesi:** Oyun çocukları hedefliyorsa (Google Families / Apple Kids) `admob.childDirected: true`
-   yap; bu durumda kişiselleştirilmiş reklam kapanır ve gelir düşer, ama kurallara uyulur.
-7. **Test:** Apple sandbox test hesabı, Google lisans test hesabı ve AdMob test cihazlarıyla dene. Gerçek reklam
-   birimini kendi cihazında test cihazı tanımlamadan tıklama (hesap askıya alınabilir).
+Kod hazır; açmak için hesapları bağlamak yeter. Hiçbir kimlik koda yazılmaz, GitHub sırlarından gelir.
+
+1. **AdMob** (admob.google.com): uygulama ekle (Android, Play'deki `com.shurikensquad.game`). İki reklam birimi oluştur:
+   **Ödüllü** ve **Geçiş (Interstitial)**. Uygulama kimliğini (`ca-app-pub-…~…`) ve iki birim kimliğini (`ca-app-pub-…/…`) not al.
+   AdMob → Gizlilik ve mesajlaşma → AB/İngiltere için GDPR rıza mesajını yayınla (oyun formu kendisi açar).
+2. **app-ads.txt:** AdMob'un verdiği satırı, Play'deki geliştirici web sitenin **kök adresine** `app-ads.txt` olarak koy
+   (ör. `https://alanadın.com/app-ads.txt`). Olmazsa reklam geliri ciddi düşer.
+3. **Google Play Console → Ürünler → Uygulama içi ürünler:** yukarıdaki tablodaki kimliklerle ürünleri oluştur
+   (kalıcı olanlar dahil hepsi "uygulama içi ürün"dür), ABD doları taban fiyatını gir, yerel fiyatları otomatik ayarlat, etkinleştir.
+4. **RevenueCat** (revenuecat.com): proje → Android uygulaması → Play servis hesabını bağla → ürünleri içe aktar.
+   "Google Play public API key"i (`goog_…`) al.
+5. **GitHub → depo Settings → Secrets and variables → Actions** içine ekle:
+   `ADMOB_APP_ID_ANDROID`, `ADMOB_REWARDED_ANDROID`, `ADMOB_INTERSTITIAL_ANDROID`, `REVENUECAT_ANDROID`.
+   (`REVENUECAT_ANDROID` olmadan sürüm yalnızca reklamlı çıkar, mağaza satış yapmaz.)
+6. **Play Console beyanları:** "Reklam içerir: Evet"; Veri güvenliği → *Cihaz veya diğer kimlikler* (reklam kimliği:
+   toplanır ve paylaşılır, amaç reklam ve analiz), *Uygulama etkinliği* (analiz), *Satın alma geçmişi* (satın alma
+   doğrulama); içerik derecelendirmesi anketinde "reklam" ve "dijital satın alma" işaretle. Gizlilik politikası
+   (`docs/privacy-policy.html`) bunlara göre güncellendi.
+7. **Yayın:** `game/release.json` içinde `"monetization": "full"` yap (ya da iş akışını elle çalıştırıp `full` seç).
+   Derleme kimlikleri `tools/inject-ids.js` ile yerleştirir; bir kimlik eksik veya hâlâ Google'ın test kimliğiyse
+   derleme açık bir hata ile durur, mağazaya test reklamlı sürüm çıkamaz.
+8. **Deneme:** Test APK Google'ın test reklamlarıyla gelir; kendi cihazında gerçek reklama asla tıklama (hesap
+   askıya alınabilir). Satın almaları Play Console → Lisans testi hesabıyla dene.
+
+iOS için aynı adımlar `IOS.md` ve iOS iş akışıyla yapılır (App Store Connect ürünleri, AdMob iOS birimleri, ATT metni).
 
 ## İzlenecek metrikler ve ayar kolları
 
 - **Dönüşüm oranı** (ödeme yapan / aktif oyuncu) → başlangıç paketinin ne zaman gösterildiği (`stage >= 3`).
-- **ARPDAU** ve reklam izleme/gün → `ads.placements[*].cap`, `dailyCap`.
+- **ARPDAU** ve reklam izleme/gün → `ads.placements[*].cap`, `dailyCap`; geçiş reklamı → `interstitial` sınırları
+  (1. ve 7. gün tutma düşerse önce `interstitial.dailyCap` ve `minGapSec`).
 - **1/7/30. gün tutma** → reklam sıklığı arttıkça izle; düşerse sınırları azalt.
 - **Ninja Yolu tamamlama oranı** → `XP_PER` (pass.js) ve XP kaynakları.
 - **Kumbara kırma oranı** → kapasite ve elmas/düşman oranı (piggy.js).

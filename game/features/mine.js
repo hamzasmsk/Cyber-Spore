@@ -60,7 +60,17 @@ function boot() {
       body.appendChild(SS.el('<p class="big-note">Maden sen oyunda olmasan da elmas kazar. Depo dolunca üretim durur, sık sık topla!</p>'));
       const collect = SS.el('<button class="btn green wide"><img src="assets/ui/gem.png" alt="">TOPLA</button>');
       const up = SS.el('<div class="row-card fb-up"><div class="ico"><img src="assets/ui/ic_settings.png" alt=""></div><div class="info"><h4>Madeni Geliştir</h4><p class="fb-upinfo"></p></div><button class="btn yellow"><img src="assets/ui/coin.png" alt=""><span>0</span></button></div>');
-      body.appendChild(collect); body.appendChild(up);
+      // x2 collect with a rewarded ad (twice a day): only offered when there is something worth doubling
+      const col2 = SS.Ads && SS.Ads.offer('mine') ? SS.el(`<button class="btn yellow wide fb-x2"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? 'x2 TOPLA' : 'İZLE · x2 TOPLA'}</button>`) : null;
+      body.appendChild(collect); if (col2) body.appendChild(col2); body.appendChild(up);
+      if (col2) col2.onclick = async () => {
+        accrue(); const n = Math.floor(M.stored);
+        if (n < 1) { SS.sfx('no'); SS.toast('Henüz elmas yok'); return; }
+        if (!(await SS.Ads.show('mine'))) return;
+        M.stored -= n; SS.save.gems += n * 2; SS.sfx('win'); SS.toast(`+${n * 2} elmas toplandı! (x2)`);
+        burst(wrap.querySelector('.fb-store'), n * 2);
+        SS.persist(); SS.refreshUI(); paint();
+      };
       const upBtn = up.querySelector('.btn');
       collect.onclick = () => {
         accrue();
@@ -93,7 +103,7 @@ function boot() {
         q('.fb-capv').textContent = cap;
         q('.fb-full').textContent = full ? 'DOLU' : fmtT((cap - M.stored) / ph * 3600);
         wrap.classList.toggle('full', full);
-        collect.classList.toggle('off', M.stored < 1);
+        collect.classList.toggle('off', M.stored < 1); if (col2) col2.classList.toggle('hidden', M.stored < 1 || !SS.Ads.offer('mine'));
         collect.classList.toggle('pulse', full);
         if (M.lv >= MAX_LV) {
           up.querySelector('.fb-upinfo').textContent = 'Maksimum seviye';

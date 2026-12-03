@@ -111,3 +111,7 @@ html.bm .ps-cell.ready{filter:brightness(1.08)}
 
 /* closed-test build (mode free): no ads, so no "watch" play icons on buttons */
 html.mon-free .btn img[src$="play.png"]{display:none}
+/* shop: the first purchase of a gem pack doubles (features/shop.js) */
+.fb-pack.fb-first h4 s{color:var(--muted);font-size:13px;text-decoration-thickness:2px}
+.fb-tag.fb-x2{background:var(--red);color:var(--cream)}
+

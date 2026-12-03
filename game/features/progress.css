@@ -58,7 +58,7 @@
 .pk-lv i{width:9px;height:9px;background:#d9c5ac;box-shadow:inset 0 0 0 2px var(--ink2)}
 .pk-lv i.on{background:var(--gold);box-shadow:inset 0 0 0 2px var(--ink)}
 .pk-lv i.new{background:var(--green);box-shadow:inset 0 0 0 2px var(--ink)}html.bf .pk-lv i.new{background:var(--gold2)}
-.pk-foot{display:flex;justify-content:center}
+.pk-foot{display:flex;justify-content:center;gap:8px}
 .pk-foot .btn{min-height:40px;font-size:15px}
 .pk-t{height:6px;background:rgba(252,226,202,.2)}
 .pk-t i{display:block;height:100%;width:100%;background:var(--gold2)}
