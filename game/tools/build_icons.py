@@ -172,6 +172,10 @@ def main():
         a[(np.abs(am[:, :, :3].astype(int) - (np.array(bgc) * 0.62).astype(int)).sum(2) < 40) & (am[:, :, 3] > 0), :3] = (c * 0.62).astype(int)
         save('ic_charm_' + k, Image.fromarray(a, 'RGBA'))
     print('icons: %d' % (len(GLYPHS) + len(COPY) + len(ITEMS) + 3))
+    # the glyph and item icons above are only the first draft: tools/ui_icons.py draws them again, large and in the
+    # pack's own icon style (keep this last so a rebuild ends with those)
+    import ui_icons
+    ui_icons.make()
 
 
 if __name__ == '__main__':

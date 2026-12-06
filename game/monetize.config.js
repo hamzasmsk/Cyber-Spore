@@ -69,7 +69,7 @@ window.MONETIZE = {
     { id: 'ss_gems_2', kind: 'consumable', first2x: true, title: 'Elmas Kesesi', gems: 650, price: '₺112,89', usd: '$4.99', img: 'gem_big.png', tag: '+%8' },
     { id: 'ss_gems_3', kind: 'consumable', first2x: true, title: 'Elmas Sandığı', gems: 1400, price: '₺226,89', usd: '$9.99', img: 'chest.png', tag: '+%17' },
     { id: 'ss_gems_4', kind: 'consumable', first2x: true, title: 'Elmas Hazinesi', gems: 3000, price: '₺453,49', usd: '$19.99', img: 'chest_open.png', tag: '+%25' },
-    { id: 'ss_gems_5', kind: 'consumable', first2x: true, title: 'Ejderha Hazinesi', gems: 8000, price: '₺1.134,49', usd: '$49.99', img: 'cup.png', tag: 'En iyi değer' },
+    { id: 'ss_gems_5', kind: 'consumable', first2x: true, title: 'Ejderha Hazinesi', gems: 8000, price: '₺1.134,49', usd: '$49.99', img: 'gem_hoard.png', tag: 'En iyi değer' },
     { id: 'ss_starter', kind: 'non_consumable', title: 'Başlangıç Paketi', gems: 400, skin: 'KnightGold', boostMin: 120, price: '₺44,89', usd: '$1.99',
       desc: '400 elmas · Altın Şövalye kostümü · 2 saat x2 güç' },
     { id: 'ss_noads', kind: 'non_consumable', title: 'Reklamsız', flag: 'noads', price: '₺112,89', usd: '$4.99',

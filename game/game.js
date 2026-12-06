@@ -3248,12 +3248,17 @@ window.addEventListener('pointerdown', audioInit, { once: true });
 // snapped to a whole multiple of its art pixels so no pixel is drawn wider than its neighbour.
 function snapImg(im) {
   if (!im || !im.naturalWidth || im.dataset.px || !/assets\/ui\//.test(im.src) || /\/theme\//.test(im.src)) return;
-  const f = /\/(face|mon|boss)_/.test(im.src) ? 3 : /lever/.test(im.src) ? 2 : 4, aw = im.naturalWidth / f, ah = im.naturalHeight / f;
-  const rr = im.dataset.r ? im.dataset.r.split(',').map(Number) : null, r = rr ? { width: rr[0], height: rr[1] } : im.getBoundingClientRect(); if (!r.width) return;
-  // the HUD and panels may be scaled as a whole on tablets (html.uiz, features/layout.js): measure in layout px
+  const f = /\/(face|mon|boss|wi)_/.test(im.src) ? 3 : /lever/.test(im.src) ? 2 : 4, aw = im.naturalWidth / f, ah = im.naturalHeight / f;
+  // measured in layout px (offsetWidth): a rect would include the panel's pop-in animation and snap the picture a
+  // size too small or too large depending on the frame it was measured in
+  const rr = im.dataset.r ? im.dataset.r.split(',').map(Number) : null, r = rr ? { width: rr[0], height: rr[1] } : { width: im.offsetWidth, height: im.offsetHeight }; if (!r.width) return;
+  // the HUD and panels may be scaled as a whole on tablets (html.uiz, features/layout.js): device px per layout px
   const z = document.documentElement.classList.contains('uiz') && im.closest('#ui,#panel') ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1) : 1;
-  const want = Math.max(r.width / z / aw, r.height / z / ah), dev = (window.devicePixelRatio || 1) * z;
-  const k = Math.max(1, Math.round(want * dev)) / dev;   // whole device pixels per art pixel
+  // fit inside the box CSS gives (a wide chest in a square slot is limited by its width, not its height), in whole
+  // device pixels per art pixel, rounding up only while it still fits
+  const want = Math.min(r.width / aw, r.height / ah), dev = (window.devicePixelRatio || 1) * z;
+  let n = Math.round(want * dev); if ((n / dev) * aw > r.width + 1 || (n / dev) * ah > r.height + 1) n = Math.floor(want * dev);
+  const k = Math.max(1, n) / dev;
   im.style.width = aw * k + 'px'; im.style.height = ah * k + 'px'; im.style.maxWidth = 'none'; im.style.maxHeight = 'none'; im.style.objectFit = 'fill';
   im.dataset.px = '1';
 }
@@ -3264,12 +3269,18 @@ let snapQ = new Set(), snapRaf = 0;
 function queueSnap(im) { snapQ.add(im); if (!snapRaf) snapRaf = requestAnimationFrame(flushSnap); }
 function flushSnap() {
   snapRaf = 0; const list = [...snapQ].filter(im => im.isConnected && im.complete && im.naturalWidth); snapQ.clear();
-  const rects = list.map(im => im.getBoundingClientRect());
-  list.forEach((im, i) => { if (rects[i].width) { im.dataset.r = rects[i].width + ',' + rects[i].height; snapImg(im); } });
+  const rects = list.map(im => [im.offsetWidth, im.offsetHeight]);
+  list.forEach((im, i) => { if (rects[i][0]) { im.dataset.r = rects[i][0] + ',' + rects[i][1]; snapImg(im); } });
 }
-document.addEventListener('load', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.dataset.nw !== String(im.naturalWidth)) { im.dataset.nw = im.naturalWidth; if (im.dataset.px) { delete im.dataset.px; im.style.width = im.style.height = ''; } queueSnap(im); } }, true);
-new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.tagName === 'IMG') queueSnap(n); else if (n.querySelectorAll) n.querySelectorAll('img').forEach(queueSnap); } }).observe(document.body, { childList: true, subtree: true });
-window.addEventListener('resize', () => { document.querySelectorAll('img[data-px]').forEach(im => { delete im.dataset.px; im.style.width = im.style.height = ''; }); requestAnimationFrame(() => snapAll()); });
+// a snapped image whose file or the window changes is measured again from its CSS size: every inline size the
+// snap set is cleared first (leaving max-width: none behind let a new picture grow to its natural size and be
+// snapped there - mission, mine and boost icons showed cropped and zoomed in after their picture changed)
+const unsnap = im => { delete im.dataset.px; delete im.dataset.r; im.style.width = im.style.height = im.style.maxWidth = im.style.maxHeight = im.style.objectFit = ''; };
+document.addEventListener('load', e => { const im = e.target; if (im && im.tagName === 'IMG' && im.dataset.nw !== String(im.naturalWidth)) { im.dataset.nw = im.naturalWidth; if (im.dataset.px) unsnap(im); queueSnap(im); } }, true);
+// an image moved to a new place (built in one container, then put into a panel) is measured again there
+const resnap = im => { if (im.dataset.px) unsnap(im); queueSnap(im); };
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.tagName === 'IMG') resnap(n); else if (n.querySelectorAll) n.querySelectorAll('img').forEach(resnap); } }).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('resize', () => { document.querySelectorAll('img[data-px]').forEach(unsnap); requestAnimationFrame(() => snapAll()); });
 
 // ---------------- plugin API used by features/*.js
 function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id }) {

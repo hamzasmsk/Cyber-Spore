@@ -420,6 +420,9 @@ def main():
     motif_icon('fxi_sakura', '#3a1d33', '#f9a3c8', m_sakura); motif_icon('fxi_moon', '#1a1733', '#b9b4e6', m_moon)
     motif_icon('fxi_neon', '#0f1a2b', '#3fd0e8', m_neon); motif_icon('fxi_all', '#2b2333', '#ffe18d', m_all)
     motif_icon('ic_neo', '#0f1a2b', '#3fd0e8', m_neoemb)
+    # ... then drawn again in the pack's icon style, with every other redrawn interface icon (tools/ui_icons.py)
+    import ui_icons
+    ui_icons.make()
 
     # pack below the existing atlas (shelf packer, 2 px gutter)
     pcs = sorted(pieces, key=lambda p: (-p[1].height, -p[1].width))

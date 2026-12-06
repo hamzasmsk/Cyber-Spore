@@ -465,8 +465,8 @@ html.col canvas#c{box-shadow:0 0 0 3px var(--ink),0 0 40px rgba(0,0,0,.6)}
 
 /* weapon rarity (Silahlar panel, shop): the icon carries its own bevelled frame; a chip names the rarity;
    Efsanevi and up get a light sweep across the icon, rows a soft tint in the rarity colour */
-.row-card .ico.wtile{width:56px;height:56px;background:none;box-shadow:none;clip-path:none;position:relative;overflow:hidden;border-radius:5px}
-.row-card .ico.wtile img{width:56px;height:56px}
+.row-card .ico.wtile{width:54px;height:54px;background:none;box-shadow:none;clip-path:none;position:relative;overflow:hidden;border-radius:5px}
+.row-card .ico.wtile img{width:54px;height:54px}
 .row-card.evolved .ico.wtile{background:none;box-shadow:0 0 0 2px var(--purple)}
 .row-card.awake .ico.wtile{background:none;box-shadow:0 0 0 2px #ffd36b,0 0 8px 2px rgba(255,211,107,.7)}
 .ico.wtile.r-legend::after,.ico.wtile.r-mythic::after,.ico.wtile.r-excl::after{content:"";position:absolute;inset:0;pointer-events:none;
