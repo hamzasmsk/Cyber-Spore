@@ -42,7 +42,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.0.42 (kopyala-yapıştır)
+## Sürüm notları — 1.0.43 (kopyala-yapıştır)
 
 ```
 <tr-TR>
