@@ -127,6 +127,20 @@ def ell_pts(cx, cy, rx, ry, a0=0, a1=math.tau, n=20):
     return [(cx + rx * math.cos(a0 + (a1 - a0) * i / n), cy + ry * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
 
 
+def pixel_glyph(rows, x0, y0, col):
+    """a hand-set pixel glyph (letters too small for shapes, like the sleep Zs) with the ink outline, as a layer"""
+    a = np.zeros((N, N, 4), np.uint8)
+    m = np.zeros((N, N), bool)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == '#':
+                m[y0 + y, x0 + x] = True
+    sh = np.zeros_like(m); sh[1:, 1:] = m[:-1, :-1]          # a hard drop shadow (an outline would fill the Z's gaps)
+    a[sh & ~m] = INK
+    a[m] = rgba(col)
+    return Image.fromarray(a)
+
+
 # ---------------------------------------------------------------- the icon compositor
 def layer(shapes, ang=0.0, k=1.0, dx=0, dy=0):
     im = PJ.render(shapes, N, ang, 0.3, k=k)
@@ -141,7 +155,7 @@ def dilate(m, n=1):
     return m
 
 
-def icon(plate, layers, glow=None, sparkle=True):
+def icon(plate, layers, glow=None, sparkle=True, top=()):
     """pack plate, a checker halo around the object, the object layers, sparkles where there is room"""
     pc = rgba(plate); gl = rgba(glow) if glow else mix(pc, (255, 255, 255), 0.45)
     a = np.zeros((N, N, 4), np.uint8); a[:] = pc
@@ -157,6 +171,8 @@ def icon(plate, layers, glow=None, sparkle=True):
     for x, y in ((0, 0), (N - 1, 0), (0, N - 1), (N - 1, N - 1)):
         a[y, x] = 0
     im = Image.fromarray(a, 'RGBA'); im.alpha_composite(obj)
+    for L in top:   # glyphs drawn over the halo, kept clear of sparkles
+        im.alpha_composite(L); m = m | (np.array(L)[:, :, 3] > 0)
     if sparkle:
         px = im.load(); busy = dilate(m, 1)
         W = (255, 255, 255, 255)
@@ -282,9 +298,9 @@ def build():
     I['ic_chart'] = icon(GREEN, [layer([Rc(-9.5, 7, 9.5, 8.8, 'dark'), Rc(-8.4, 2.4, -4.2, 7, 'blue'), Rc(-2.1, -1.8, 2.1, 7, 'blue'), Rc(4.2, -5.6, 8.4, 7, 'gold'),
                                         *stroke([(-8.4, -0.6), (-3.6, -5), (0.6, -3), (6.4, -8.6)], 1.7, 'potion', 'flat', v=0.75),
                                         P([(9, -10.6), (4.2, -10), (8.4, -5.8)], 'potion', 'flat', v=0.75)])])
-    I['ic_psave'] = icon(NAVY, [layer([C(-1.6, 1, 8.6, 'gold'), cut(C(3.4, -2.6, 7.0, 'gold')),
-                                       *stroke([(3.8, -9.6), (8.6, -9.6), (3.8, -4.6), (8.6, -4.6)], 1.4, 'fwhite', 'flat', v=0.95),
-                                       *stroke([(6.4, -1.4), (9.6, -1.4), (6.4, 2.0), (9.6, 2.0)], 1.2, 'fwhite', 'flat', v=0.8)])])
+    I['ic_psave'] = icon(NAVY, [layer([C(-2.6, 1.6, 8.4, 'gold'), cut(C(2.4, -2.0, 6.8, 'gold'))])],
+                         top=[pixel_glyph(['######', '....##', '...##.', '..##..', '.##...', '######'], 14, 2, '#f2f6ff'),
+                              pixel_glyph(['####', '..##', '.##.', '####'], 18, 10, '#c9d3e3')])
     I['ic_save'] = icon(BLUE, [layer([P([(-9, -9), (6, -9), (9, -6), (9, 9), (-9, 9)], 'dark', c=(-2, -2), r=12),
                                       Rc(-5.4, -9, 4.4, -2.8, 'steel'), Rc(1.2, -8, 3.0, -4, 'dark', 'flat', v=0.2),
                                       Rc(-6.6, 0.4, 6.6, 9, 'fwhite'), Rc(-5, 3, 5, 3.8, 'blue', 'flat', v=0.5), Rc(-5, 5.6, 5, 6.4, 'blue', 'flat', v=0.5)])], glow='#a8c8ff')
