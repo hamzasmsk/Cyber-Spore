@@ -39,8 +39,16 @@ RAMPS = {   # dark -> light
     'pink':   ['#40102e', '#771c58', '#d03294', '#ff7cc4', '#ffffff'],
     'gold':   ['#5c3a12', '#9c6a24', '#d9a03c', '#ffd77a', '#fff6d6'],
     'red':    ['#5c1010', '#b0202a', '#ff3b45', '#ffb0b0'],
+    # Efsane line and the store weapons
+    'crimson': ['#2e0a12', '#5e1420', '#94202c', '#cc3540', '#f0705e'],          # dragon scales
+    'jade':    ['#06291e', '#0f5a3e', '#1f9a66', '#55e0a0', '#c8ffe4', '#ffffff'],
+    'void':    ['#08040f', '#160b29', '#2c1656', '#5a34b0', '#a47cf5', '#e6d8ff', '#ffffff'],
+    'sakura':  ['#5a1636', '#a03468', '#e0659a', '#ffadcc', '#ffe6f0', '#ffffff'],
+    'ruby':    ['#33040c', '#7c1020', '#d42640', '#ff7a8c', '#ffe0e6'],
+    'lacquer': ['#0e0c12', '#1f1a26', '#3a3046', '#5e5070'],                    # black lacquer shafts
+    'moon':    ['#262a48', '#4a5280', '#7f8cc0', '#bfc8ec', '#f4f6ff'],          # moon silver
 }
-GLOW = {'violet', 'magic', 'ice', 'fire', 'spirit', 'cyan', 'pink'}   # soft outline (darkest ramp tone)
+GLOW = {'violet', 'magic', 'ice', 'fire', 'spirit', 'cyan', 'pink', 'jade', 'void', 'sakura'}   # soft outline (darkest ramp tone)
 
 
 def rot(p, a):
@@ -103,16 +111,17 @@ SHADE = {'facet': shade_facet, 'round': shade_round, 'glow': shade_glow, 'flat':
 
 
 # ---------------------------------------------------------------- raster
-def render(shapes, size, a, t=0.0, outline=True):
+def render(shapes, size, a, t=0.0, outline=True, k=1.0):
     """shapes: dicts with 'poly' (list of points) or 'circle' ((cx, cy), r) or 'ring' ((cx, cy), r_out, r_in),
-    'mat' (ramp name), 'shade' (model) and model parameters. a = rotation (radians), t = animation phase 0..1."""
+    'mat' (ramp name), 'shade' (model) and model parameters. a = rotation (radians), t = animation phase 0..1,
+    k = scale (the weapon icons draw the same shapes larger)."""
     H = W = size * SS
     val = np.zeros((H, W)); mat = np.full((H, W), -1, int)
     names = []
     ys, xs = np.mgrid[0:H, 0:W]
     # pixel centres -> local frame
-    wx = (xs + 0.5) / SS - size / 2
-    wy = (ys + 0.5) / SS - size / 2
+    wx = ((xs + 0.5) / SS - size / 2) / k
+    wy = ((ys + 0.5) / SS - size / 2) / k
     c, s = math.cos(-a), math.sin(-a)
     lx = wx * c - wy * s
     ly = wx * s + wy * c
@@ -120,15 +129,15 @@ def render(shapes, size, a, t=0.0, outline=True):
         if callable(sh):
             sh = sh(t)
         m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
-        to = lambda p: ((rot(p, a)[0] + size / 2) * SS, (rot(p, a)[1] + size / 2) * SS)
+        to = lambda p: ((rot(p, a)[0] * k + size / 2) * SS, (rot(p, a)[1] * k + size / 2) * SS)
         if 'poly' in sh:
             d.polygon([to(p) for p in sh['poly']], fill=255)
         elif 'circle' in sh:
             (cx, cy), r = sh['circle']
-            X, Y = to((cx, cy)); d.ellipse((X - r * SS, Y - r * SS, X + r * SS, Y + r * SS), fill=255)
+            X, Y = to((cx, cy)); r *= k; d.ellipse((X - r * SS, Y - r * SS, X + r * SS, Y + r * SS), fill=255)
         elif 'ring' in sh:
             (cx, cy), ro, ri = sh['ring']
-            X, Y = to((cx, cy)); d.ellipse((X - ro * SS, Y - ro * SS, X + ro * SS, Y + ro * SS), fill=255)
+            X, Y = to((cx, cy)); ro *= k; ri *= k; d.ellipse((X - ro * SS, Y - ro * SS, X + ro * SS, Y + ro * SS), fill=255)
             d.ellipse((X - ri * SS, Y - ri * SS, X + ri * SS, Y + ri * SS), fill=0)
         elif 'ellipse' in sh:
             (cx, cy), (rx, ry) = sh['ellipse']
@@ -348,6 +357,203 @@ def plasma_star(spin):
     return sh
 
 
+# ---------------------------------------------------------------- Efsane line and the store weapons
+def _move(shapes, dx, dy):
+    """shift a shape list (for spinning weapons whose pivot is not the art's origin)"""
+    out = []
+    for sh in shapes:
+        sh = dict(sh)
+        if 'poly' in sh:
+            sh['poly'] = [(x + dx, y + dy) for x, y in sh['poly']]
+        for key in ('circle', 'ring', 'ellipse'):
+            if key in sh:
+                v = list(sh[key]); v[0] = (v[0][0] + dx, v[0][1] + dy); sh[key] = tuple(v)
+        if 'c' in sh:
+            sh['c'] = (sh['c'][0] + dx, sh['c'][1] + dy)
+        out.append(sh)
+    return out
+
+
+def _curve(p0, p1, p2, n=6):
+    """quadratic curve points p0 -> p2 bending toward p1"""
+    pts = []
+    for i in range(n + 1):
+        u = i / n
+        pts.append(((1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0],
+                    (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]))
+    return pts
+
+
+def kusarigama(t=0.0):
+    """Zincir Orak: a broad steel sickle on a red-corded black grip, a gold collar and pommel ring and a short gold
+    chain. Spins as it flies."""
+    outer = _curve((3.8, -0.6), (9.4, -8.8), (-3.8, -11.6), 9)
+    inner = _curve((-3.8, -11.6), (3.2, -6.0), (1.6, -0.6), 9)
+    edge = _curve((-3.8, -11.6), (4.0, -6.6), (2.5, -0.6), 9)
+    sh = [
+        {'poly': [(-6.0, -1.0), (2.4, -1.0), (2.4, 1.0), (-6.0, 1.0)], 'mat': 'lacquer', 'shade': 'round', 'c': (-2.0, 0), 'r': 1.5},
+        {'poly': outer + inner, 'mat': 'steel', 'shade': 'round', 'c': (3.0, -6.0), 'r': 7.0, 'bias': 0.04},
+        {'poly': edge + inner[::-1], 'mat': 'fwhite', 'shade': 'flat', 'v': 0.75},          # bright cutting edge (inner curve)
+        {'poly': [(1.4, -1.6), (4.2, -1.6), (4.2, 1.4), (1.4, 1.4)], 'mat': 'gold', 'shade': 'round', 'c': (2.8, 0), 'r': 1.9},   # collar
+        {'ring': ((-7.6, 0), 1.9, 0.8), 'mat': 'gold', 'shade': 'round', 'c': (-7.6, 0), 'r': 1.9},
+    ]
+    for k in range(2):   # red cord wraps
+        x0 = -5.0 + k * 3.0
+        sh.append({'poly': [(x0, -1.2), (x0 + 1.4, -1.2), (x0 + 1.4, 1.2), (x0, 1.2)], 'mat': 'cloth', 'shade': 'round', 'c': (x0 + 0.7, 0), 'r': 1.4})
+    for k, (x, y) in enumerate(((-9.9, 1.0), (-11.4, 2.8), (-12.2, 4.9))):   # chain links
+        sh.append({'ring': ((x, y), 1.1, 0.45), 'mat': 'gold', 'shade': 'round', 'c': (x, y), 'r': 1.1})
+    return _move(sh, 4.0, 3.2)
+
+
+def dragon_head(t):
+    """Kızıl Ejder: a crimson dragon head - open jaws with two white fangs, a burning eye, long gold horns swept
+    back - and a mane of flame streaming behind it (flickers with t)."""
+    sh = []
+    for k, (ang, ln, y0) in enumerate(((0.0, 1.0, -0.4), (0.5, 0.8, -2.4), (-0.42, 0.78, 1.8), (0.9, 0.62, -3.4))):
+        wob = math.sin(t * math.tau + k * 1.9)
+        L = 9.0 * ln + 1.3 * math.sin(t * math.tau * 2 + k * 1.3)
+        a = math.pi + ang * 0.45 + wob * 0.12
+        bx, by = -3.6, y0
+        tip = (bx + L * math.cos(a), by + L * math.sin(a))
+        mid = (bx + L * 0.55 * math.cos(a) + 0.9 * wob, by + L * 0.55 * math.sin(a))
+        sh.append({'poly': [(bx + 1.4, by - 2.2), (mid[0], mid[1] - 1.8), tip, (mid[0], mid[1] + 1.6), (bx + 1.4, by + 2.2)],
+                   'mat': 'fire', 'shade': 'glow', 'c': (-2.0, -1.0), 'rad': (11.0, 6.5), 'noise': 0.1})
+    sh += [
+        {'poly': [(-2.6, -2.4), (-8.6, -4.6), (-11.2, -4.4), (-7.4, -2.4), (-4.0, -0.6)], 'mat': 'gold', 'shade': 'round', 'c': (-6.0, -3.6), 'r': 4.0, 'bias': -0.18},   # back horn
+        {'poly': [(-5.0, -2.8), (-1.6, -4.8), (3.0, -4.3), (6.6, -2.8), (10.6, -1.8), (11.2, -0.5), (6.6, -0.2), (3.0, 0.3), (-2.6, 1.8), (-5.6, 0.2)],
+         'mat': 'crimson', 'shade': 'round', 'c': (2.0, -2.2), 'r': 6.8, 'bias': 0.1},                                                        # skull and snout
+        {'poly': [(0.8, 1.2), (5.0, 1.9), (9.8, 4.4), (9.2, 5.4), (4.0, 4.8), (-1.2, 3.4)], 'mat': 'crimson', 'shade': 'round', 'c': (3.0, 2.2), 'r': 4.8, 'bias': -0.1},   # lower jaw, open
+        {'poly': [(2.2, 0.5), (5.6, 0.3), (4.4, 1.7), (2.0, 1.4)], 'mat': 'fire', 'shade': 'flat', 'v': 0.75},                                # throat glow
+        {'poly': [(8.4, -0.4), (9.0, 1.3), (9.6, -0.4)], 'mat': 'fwhite', 'shade': 'flat', 'v': 0.95},                                        # upper fang
+        {'poly': [(6.0, 2.7), (6.6, 1.1), (7.3, 2.9)], 'mat': 'fwhite', 'shade': 'flat', 'v': 0.8},                                           # lower fang
+        {'poly': [(0.8, -4.2), (5.6, -3.3), (5.0, -2.5), (1.0, -3.0)], 'mat': 'crimson', 'shade': 'flat', 'v': 0.0},                          # brow
+        {'poly': [(-0.4, -4.4), (-6.0, -8.6), (-10.8, -9.8), (-7.6, -7.0), (-3.0, -2.8)], 'mat': 'gold', 'shade': 'round', 'c': (-5.0, -6.6), 'r': 4.6, 'bias': 0.12},   # front horn
+        {'circle': ((3.2, -2.2), 1.1), 'mat': 'fire', 'shade': 'flat', 'v': 0.99},                                                            # burning eye
+        {'circle': ((9.0, -1.4), 0.45), 'mat': 'crimson', 'shade': 'flat', 'v': 0.0},                                                         # nostril
+        {'poly': [(-4.6, 0.6), (-7.2, 3.4), (-5.0, 2.8), (-3.4, 1.8)], 'mat': 'gold', 'shade': 'flat', 'v': 0.6},                             # cheek fin
+    ]
+    return sh
+
+
+def raijin_spear(t):
+    """Raijin Mızrağı: a black-lacquer yari with gold rings and a red tassel, a steel leaf blade with a cyan edge and
+    lightning crackling along it (two frames)."""
+    f = 0 if t < 0.5 else 1
+    sh = [
+        {'poly': [(-14.6, 0), (-13.0, -0.9), (-13.0, 0.9)], 'mat': 'gold', 'shade': 'round', 'c': (-13.4, 0), 'r': 1.2},
+        {'poly': [(-13.2, -0.75), (5.0, -0.75), (5.0, 0.75), (-13.2, 0.75)], 'mat': 'lacquer', 'shade': 'round', 'c': (-4, 0), 'r': 1.1},
+    ]
+    for x in (-10.0, -6.0, -2.0):
+        sh.append({'poly': [(x, -1.0), (x + 0.9, -1.0), (x + 0.9, 1.0), (x, 1.0)], 'mat': 'gold', 'shade': 'round', 'c': (x + 0.45, 0), 'r': 1.2})
+    fl = 0.5 if f else -0.5   # tassel flutters
+    sh += [
+        {'poly': [(4.2, -0.4), (1.4, -2.6 + fl), (-0.6, -2.4 + fl), (0.6, -1.4 + fl), (3.4, 0.2)], 'mat': 'cloth', 'shade': 'flat', 'v': 0.7},
+        {'poly': [(4.2, 0.4), (1.6, 2.4 + fl), (-0.2, 2.6 + fl), (1.0, 1.4 + fl), (3.4, -0.2)], 'mat': 'cloth', 'shade': 'flat', 'v': 0.35},
+        {'poly': [(4.4, -1.7), (6.6, -1.7), (6.6, 1.7), (4.4, 1.7)], 'mat': 'gold', 'shade': 'round', 'c': (5.5, 0), 'r': 2.0},
+        {'poly': [(6.4, -1.3), (9.8, -2.5), (15.2, 0), (9.8, 2.5), (6.4, 1.3)], 'mat': 'steel', 'shade': 'facet', 'hw': 2.5},
+        {'poly': [(9.8, -2.5), (15.2, 0), (9.8, -1.8)], 'mat': 'cyan', 'shade': 'flat', 'v': 0.95},
+        {'poly': [(9.8, 2.5), (15.2, 0), (9.8, 1.8)], 'mat': 'cyan', 'shade': 'flat', 'v': 0.75},
+    ]
+    zz = [[(6.0, -3.0), (8.0, -4.2), (9.4, -3.2), (11.6, -4.0), (13.4, -2.4)],
+          [(6.4, 3.2), (8.4, 4.2), (10.0, 3.0), (12.0, 3.8), (13.8, 2.2)]][f]
+    for (x0, y0), (x1, y1) in zip(zz, zz[1:]):   # a crackling bolt beside the blade
+        nx, ny = -(y1 - y0), (x1 - x0); n = math.hypot(nx, ny) or 1; nx, ny = nx / n * 0.5, ny / n * 0.5
+        sh.append({'poly': [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)], 'mat': 'cyan', 'shade': 'flat', 'v': 0.9})
+    return sh
+
+
+def chakram():
+    """Ay Çakramı: a moon-silver ring blade with eight hooked teeth, a violet inlay groove and four moonstones."""
+    sh = []
+    for k in range(8):
+        a0 = k / 8 * math.tau
+        p1, p2 = rot((7.6, -1.7), a0), rot((7.6, 1.5), a0)
+        tip, hk = rot((10.6, -1.6), a0), rot((9.0, 0.6), a0)
+        sh.append({'poly': [p1, tip, hk, p2], 'mat': 'moon', 'shade': 'round', 'c': (0, 0), 'r': 10.4})
+    sh += [
+        {'ring': ((0, 0), 8.6, 5.0), 'mat': 'moon', 'shade': 'round', 'c': (0, 0), 'r': 8.6, 'bias': 0.05},
+        {'ring': ((0, 0), 7.0, 6.2), 'mat': 'violet', 'shade': 'flat', 'v': 0.72},
+    ]
+    for k in range(4):
+        x, y = rot((6.6, 0), k / 4 * math.tau + math.tau / 8)
+        sh.append({'circle': ((x, y), 1.05), 'mat': 'violet', 'shade': 'flat', 'v': 0.95})
+    return sh
+
+
+def void_orb(t):
+    """Boşluk Küresi: a black sphere with a violet event-horizon rim inside a tilted accretion disk; bright motes
+    run round the disk (animated)."""
+    tilt = -0.38
+    ell = lambda rx, ry, a0, a1, n=16: [rot((rx * math.cos(a0 + (a1 - a0) * i / n), ry * math.sin(a0 + (a1 - a0) * i / n)), tilt) for i in range(n + 1)]
+    sh = [
+        {'poly': ell(11.0, 3.4, math.pi, math.tau) + ell(7.0, 2.0, math.tau, math.pi), 'mat': 'void', 'shade': 'flat', 'v': 0.47},  # back half of the disk
+        {'circle': ((0, 0), 6.2), 'mat': 'void', 'shade': 'flat', 'v': 0.64},                                                        # event-horizon rim
+        {'circle': ((0, 0), 5.2), 'mat': 'void', 'shade': 'round', 'c': (0, 0), 'r': 5.2, 'bias': -0.36},                           # the black sphere
+        {'poly': ell(11.0, 3.4, 0, math.pi) + ell(7.0, 2.0, math.pi, 0), 'mat': 'void', 'shade': 'flat', 'v': 0.62},                # front half
+        {'poly': ell(10.0, 2.9, 0.35, math.pi - 0.35) + ell(8.6, 2.4, math.pi - 0.35, 0.35), 'mat': 'void', 'shade': 'flat', 'v': 0.8},   # hot inner streak
+    ]
+    for k in range(3):   # motes riding the disk
+        a = t * math.tau + k * math.tau / 3
+        x, y = rot((9.0 * math.cos(a), 2.8 * math.sin(a)), tilt)
+        if math.sin(a) > -0.2:
+            sh.append({'circle': ((x, y), 0.9), 'mat': 'jade', 'shade': 'flat', 'v': 0.95})
+    sh.append({'circle': ((-1.8, -2.0), 0.8), 'mat': 'void', 'shade': 'flat', 'v': 0.55})   # a faint glint on the sphere
+    return sh
+
+
+def ryujin_star(spin):
+    """Altın Ejder Shuriken: six curved gold blades with an engraved inner ring and a ruby core."""
+    sh = blade_facets(shuriken_frame(6, R=9.6, r_in=3.1, mat='gold', hole=0, hook=0.72), spin)
+    sh += [
+        {'ring': ((0, 0), 3.7, 3.0), 'mat': 'gold', 'shade': 'flat', 'v': 0.22},
+        {'circle': ((0, 0), 2.2), 'mat': 'ruby', 'shade': 'round', 'c': (0, 0), 'r': 2.2, 'bias': 0.1},
+        {'circle': (rot((-0.7, -0.8), -spin), 0.55), 'mat': 'ruby', 'shade': 'flat', 'v': 1.0},   # glint stays top-left
+    ]
+    return sh
+
+
+def sakura_wave(t):
+    """Kiraz Fırtınası: a pink crescent slash with a white-hot leading edge and petals torn off behind it."""
+    pts_o, pts_i, pts_e = [], [], []
+    for k in range(15):
+        ang = -1.2 + k / 14 * 2.4
+        pts_o.append((-7.0 + 12.2 * math.cos(ang), 12.2 * math.sin(ang)))
+        pts_i.append((-9.8 + 10.8 * math.cos(ang), 9.8 * math.sin(ang)))
+        pts_e.append((-7.0 + 11.2 * math.cos(ang * 0.92), 11.2 * math.sin(ang * 0.92)))
+    sh = [{'poly': pts_o + pts_i[::-1], 'mat': 'sakura', 'shade': 'arc', 'c': (-8.4, 0), 'R': 11.2, 'th': 2.4, 'span': 12.0,
+           'noise': 0.05 + 0.03 * math.sin(t * math.tau)},
+          {'poly': pts_o[2:-2] + pts_e[2:-2][::-1], 'mat': 'sakura', 'shade': 'flat', 'v': 0.97}]
+    for k, (x, y) in enumerate(((-6.0, -6.4), (-9.0, 2.6), (-4.6, 8.2), (-11.0, -2.4))):
+        dx = -2.2 * t
+        ang = t * math.tau + k
+        sh.append({'poly': [(x + dx + 1.5 * math.cos(ang + i / 6 * math.tau) * (1 if i % 3 else 0.55),
+                             y + 1.0 * math.sin(ang + i / 6 * math.tau) * (1 if i % 3 else 0.55)) for i in range(6)],
+                   'mat': 'sakura', 'shade': 'flat', 'v': 0.62 if k % 2 else 0.78})
+    return sh
+
+
+def scythe():
+    """Ruh Tırpanı: a reaper's scythe - black shaft with jade wraps, a dark blade whose inner edge burns with
+    jade soul-fire, a soul gem at the joint."""
+    outer = _curve((8.0, -0.6), (10.6, -9.4), (-6.6, -12.4), 9)
+    inner = _curve((-6.6, -12.4), (5.0, -8.0), (5.6, -0.6), 9)
+    band = _curve((-6.6, -12.4), (6.6, -9.2), (6.8, -0.7), 9)
+    hot = _curve((-6.6, -12.4), (5.6, -8.5), (6.1, -0.7), 9)
+    sh = [
+        {'poly': [(-11.8, 0), (-9.4, -0.8), (-9.4, 0.8)], 'mat': 'steel', 'shade': 'facet', 'hw': 0.8},
+        {'poly': [(-9.6, -0.85), (7.4, -0.85), (7.4, 0.85), (-9.6, 0.85)], 'mat': 'lacquer', 'shade': 'round', 'c': (-1, 0), 'r': 1.2},
+        {'poly': outer + inner, 'mat': 'dsteel', 'shade': 'round', 'c': (4.0, -6.4), 'r': 7.6, 'bias': 0.12},
+        {'poly': band + inner[::-1], 'mat': 'jade', 'shade': 'flat', 'v': 0.78},
+        {'poly': hot + inner[::-1], 'mat': 'jade', 'shade': 'flat', 'v': 1.0},
+        {'poly': [(6.0, -1.6), (9.0, -1.6), (9.0, 1.4), (6.0, 1.4)], 'mat': 'dsteel', 'shade': 'round', 'c': (7.5, 0), 'r': 2.0},
+        {'circle': ((7.5, 0), 1.3), 'mat': 'jade', 'shade': 'glow', 'c': (7.5, 0), 'rad': (1.5, 1.5), 'bias': 0.2},
+    ]
+    for k in range(3):
+        x0 = -7.6 + k * 2.4
+        sh.append({'poly': [(x0, -1.05), (x0 + 1.0, -1.05), (x0 + 1.0, 1.05), (x0, 1.05)], 'mat': 'jade', 'shade': 'flat', 'v': 0.5})
+    return _move(sh, 1.6, 4.4)
+
+
 # name: (kind, size, frames, builder)   kind: 'dir' = 16 directions, 'spin' = spin steps
 SPECS = {
     'Kunai':         ('dir', 24, 1, lambda t: kunai(1.08)),
@@ -363,7 +569,32 @@ SPECS = {
     'ShurikenMagic': ('spin', 19, 8, None),
     'BigEnergyBall': ('spin', 19, 6, spirit_orb),
     'Plasma':        ('spin', 19, 8, None),
+    # Efsane line (tools/build_neo.py adds p_<Name>_<f> frames for these too)
+    'Kusari':        ('spin', 28, 8, lambda t: kusarigama(t)),
+    'Dragon':        ('dir', 32, 4, dragon_head),
+    'Raijin':        ('dir', 32, 2, raijin_spear),
+    'Chakram':       ('spin', 24, 8, lambda t: chakram()),
+    'Void':          ('spin', 26, 6, void_orb),
+    # store-exclusive weapons
+    'Ryujin':        ('spin', 23, 8, None),
+    'Sakura':        ('dir', 30, 2, sakura_wave),
+    'Scythe':        ('spin', 28, 8, lambda t: scythe()),
 }
+# spinning weapons drawn by a builder: how far one full animation cycle turns them (0 = no turn, the art animates)
+SPIN_TURN = {'Kusari': math.tau, 'Chakram': math.tau / 8, 'Void': 0.0, 'Scythe': math.tau}
+NEW = ('Kusari', 'Dragon', 'Raijin', 'Chakram', 'Void', 'Ryujin', 'Sakura', 'Scythe')   # get p_ frames from here
+
+
+def frame(name, t, a=0.0):
+    """one frame of a weapon: dir weapons pointing along a, spin weapons at phase t"""
+    kind, size, frames, build = SPECS[name]
+    if kind == 'dir':
+        return render(build(t), size, a, t)
+    if name == 'Ryujin':
+        spin = t * math.tau / 6
+        return render(ryujin_star(spin), size, spin, t)
+    spin = t * SPIN_TURN[name]
+    return render(build(t), size, spin, t)
 
 
 def make(add, anim):
@@ -387,7 +618,18 @@ def make(add, anim):
                 elif name == 'Plasma':
                     spin = t * math.tau / 4
                     im = render(plasma_star(0), size, spin, t)
+                elif name in SPIN_TURN or name == 'Ryujin':
+                    im = frame(name, t)
                 else:
                     im = render(build(t), size, 0, t)
                 add(f'pps_{name}_{f}', im)
             anim[f'pps_{name}'] = frames
+    # the plain sprite (p_<Name>_<f>) the game falls back on: held at the hand, stuck in the ground, giant specials
+    for name in NEW:
+        kind, size, frames, build = SPECS[name]
+        n = frames if kind == 'dir' else 2
+        for f in range(n):
+            im = frame(name, f / frames)
+            bb = im.getbbox()
+            add(f'p_{name}_{f}', im.crop(bb) if bb else im)
+        anim[f'p_{name}'] = n

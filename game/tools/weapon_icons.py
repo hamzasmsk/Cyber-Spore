@@ -1,9 +1,12 @@
-"""Weapon icons (assets/ui/wi_<spr>.png), all 13 drawn the same way so the arsenal reads as one set.
+"""Weapon icons (assets/ui/wi_<spr>.png): every weapon drawn the same premium way so the arsenal reads as one set.
 
-Each icon shows the weapon's real in-game projectile (the hand-lit sprite from tools/projectiles.py, pointing up and
-to the right, or a spin frame) on a tile in the weapon's own element colour: a diagonal light band, a dithered glow
-behind the weapon, a soft drop shadow and three small sparkles. Neo Ninja weapons keep a navy tile with a circuit
-grid and neon light. 24 art pixels, stored x4 (96 px) like the rest of the interface.
+32 art pixels, stored x3 (96 px). Each tile shows the weapon's real in-game sprite (tools/projectiles.py, re-rendered
+larger from the same vector shapes, pointing up and to the right, or a spin frame) with:
+  - a radial light in the weapon's element colour, posterised into hard steps with an ordered dither between them
+  - a pattern by family: a circuit grid for Neo Ninja, light rays for Efsanevi and up, a prism burst for store weapons
+  - a two-step rim light around the weapon and a soft ground shadow under it
+  - a bevelled frame in the weapon's rarity colour (Sıradan steel, Nadir blue, Destansı violet, Efsanevi gold,
+    Mitik crimson, Özel prismatic) with a rarity gem, gold corner brackets from Efsanevi up, and corner sparkles
 Called by build_neo.py (so a full asset rebuild ends with these); also runs on its own:
     python3 tools/weapon_icons.py
 """
@@ -20,45 +23,76 @@ import projectiles as PJ   # noqa: E402
 
 UIDIR = os.path.normpath(os.path.join(HERE, '..', 'assets', 'ui'))
 INK = (19, 27, 27, 255)
+N = 32          # art pixels per icon
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
 
 
 def rgba(h, a=255):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 
 
-# tile, band, glow behind the weapon, sparkle; neo tiles get a circuit grid
+def mix(c1, c2, k):
+    return tuple(round(c1[i] + (c2[i] - c1[i]) * k) for i in range(3)) + (255,)
+
+
+# rarity frames: light bevel, body, dark bevel, gem
+RARITY = {
+    'common': ('#dfe6f2', '#8e9bb4', '#3e4760'),
+    'rare':   ('#b8e4ff', '#4596e6', '#1c3f82'),
+    'epic':   ('#ecc8ff', '#a35ce6', '#4a1f80'),
+    'legend': ('#fff3b0', '#e6ae34', '#7a4a10'),
+    'mythic': ('#ffc6b8', '#e8434f', '#6e0f1e'),
+    'excl':   ('#fff6d6', '#ffcf5a', '#8a4a12'),
+}
+PRISM = ['#ffcf5a', '#ff8ab8', '#b48cff', '#6fd8ff', '#7ff0b8', '#ffcf5a']   # store weapons: the frame runs through these
+
+# per weapon: tile (dark), element light, sparkle colour, rarity, pattern
 STYLE = {
-    'Shuriken':      ('#465476', '#53638a', '#8aa0cc', '#f2f7ff', False),
-    'Kunai':         ('#35534f', '#41635e', '#79a8a0', '#e3fbf2', False),
-    'Arrow':         ('#456b2d', '#527d37', '#93be61', '#f7fbd2', False),
-    'BigKunai':      ('#4a3375', '#583e8a', '#9a72d8', '#f3e8ff', False),
-    'ShurikenMagic': ('#6b2c5e', '#7e3570', '#d266b4', '#ffe8f6', False),
-    'IceSpike':      ('#245b82', '#2b6a96', '#55b4d6', '#e3fcff', False),
-    'Fireball':      ('#7a2a1a', '#8f3520', '#e36f32', '#fff4c4', False),
-    'BigEnergyBall': ('#2a388c', '#3344a3', '#6688ea', '#e3f5ff', False),
-    'Plasma':        ('#16213b', '#203157', '#2f9cc0', '#b0f8ff', True),
-    'Laser':         ('#24173a', '#33214f', '#b03d88', '#ffdcf1', True),
-    'Katana':        ('#16213b', '#203157', '#2f9cc0', '#b0f8ff', True),
-    'Rail':          ('#15293a', '#1e3a52', '#2f9cc0', '#e3fcff', True),
-    'Drone':         ('#222536', '#30344a', '#b03d88', '#ffbce3', True),
+    'Shuriken':      ('#2c3550', '#7f95c4', '#f2f7ff', 'common', None),
+    'Kunai':         ('#1f3633', '#6a9e96', '#e3fbf2', 'common', None),
+    'Arrow':         ('#28401a', '#8db55a', '#f7fbd2', 'common', None),
+    'BigKunai':      ('#2c1d4a', '#9a72d8', '#f3e8ff', 'rare', None),
+    'ShurikenMagic': ('#40183a', '#d266b4', '#ffe8f6', 'rare', None),
+    'IceSpike':      ('#143a58', '#55b4d6', '#e3fcff', 'rare', None),
+    'Fireball':      ('#4a160c', '#e86a2c', '#fff4c4', 'epic', None),
+    'BigEnergyBall': ('#18215c', '#6688ea', '#e3f5ff', 'epic', None),
+    'Plasma':        ('#0e1630', '#2f9cc0', '#b0f8ff', 'epic', 'grid'),
+    'Laser':         ('#1a0f2c', '#b03d88', '#ffdcf1', 'epic', 'grid'),
+    'Katana':        ('#0e1630', '#2f9cc0', '#b0f8ff', 'legend', 'grid'),
+    'Rail':          ('#0c1e2c', '#2f8cb8', '#e3fcff', 'legend', 'grid'),
+    'Drone':         ('#161828', '#b03d88', '#ffbce3', 'legend', 'grid'),
+    'Kusari':        ('#24141a', '#b04a56', '#ffd7a0', 'mythic', 'rays'),
+    'Dragon':        ('#360c0e', '#f06a2a', '#ffe18d', 'mythic', 'rays'),
+    'Raijin':        ('#111a38', '#3f9ce0', '#ffe18d', 'mythic', 'rays'),
+    'Chakram':       ('#191838', '#8486e8', '#e8ecff', 'mythic', 'rays'),
+    'Void':          ('#0a0616', '#6a3fd0', '#7ff0b8', 'mythic', 'rays'),
+    'Ryujin':        ('#36140a', '#ffa83a', '#fff6d6', 'excl', 'prism'),
+    'Sakura':        ('#36122a', '#ff7fb0', '#ffffff', 'excl', 'prism'),
+    'Scythe':        ('#071c16', '#2fb57a', '#c8ffe4', 'excl', 'prism'),
 }
 UP_RIGHT = 14 / 16 * math.tau   # the 16-direction frame pointing up and to the right
+ICON_ANG = {'Kusari': -math.pi / 4, 'Scythe': -math.pi / 4, 'Dragon': 15 / 16 * math.tau, 'Katana': 15 / 16 * math.tau, 'Sakura': 15 / 16 * math.tau}
 
 
-def sprite(name):
+def sprite(name, k=1.0):
     kind, size, frames, build = PJ.SPECS[name]
+    S = int(size * k) + 4
     if name == 'Shuriken':
         spin = 0.12
-        return PJ.render(PJ.blade_facets(PJ.shuriken_frame(), spin), size, spin, 0)
+        return PJ.render(PJ.blade_facets(PJ.shuriken_frame(), spin), S, spin, 0, k=k)
     if name == 'ShurikenMagic':
-        return PJ.render(PJ.star5(), size, 0.12, 0)
+        return PJ.render(PJ.star5(), S, 0.12, 0, k=k)
     if name == 'Plasma':
-        return PJ.render(PJ.plasma_star(0), size, 0.2, 0)
-    if name == 'BigKunai':   # the in-game blade is too long for a 24 px tile at 45 degrees: a slightly shorter one
-        return PJ.render(PJ.kunai(1.25, 'violet', 'dsteel', edge='magic'), 30, UP_RIGHT, 0)
+        return PJ.render(PJ.plasma_star(0), S, 0.2, 0, k=k)
+    if name == 'Ryujin':
+        return PJ.render(PJ.ryujin_star(0.1), S, 0.1, 0, k=k)
+    if name == 'BigKunai':   # the in-game blade is too long at 45 degrees: a slightly shorter one
+        return PJ.render(PJ.kunai(1.25, 'violet', 'dsteel', edge='magic'), int(30 * k) + 4, UP_RIGHT, 0, k=k)
+    if name in PJ.SPIN_TURN:
+        return PJ.render(build(0.3), S, ICON_ANG.get(name, 0.35 if PJ.SPIN_TURN[name] else 0), 0.3, k=k)
     if kind == 'dir':
-        return PJ.render(build(0.0), size, UP_RIGHT, 0.0)
-    return PJ.render(build(0.0), size, 0, 0.0)
+        return PJ.render(build(0.0), S, ICON_ANG.get(name, UP_RIGHT), 0.0, k=k)
+    return PJ.render(build(0.0), S, 0, 0.0, k=k)
 
 
 def trim(im):
@@ -66,43 +100,124 @@ def trim(im):
     return im.crop(bb) if bb else im
 
 
+def fitted(name, box=21):
+    """the weapon at the largest whole-ish scale that fits the box (art drawn again at that scale, not resized)"""
+    sp = trim(sprite(name, 1.0))
+    k = min(box / sp.width, box / sp.height, 1.7)
+    for _ in range(6):
+        sp = trim(sprite(name, k))
+        if sp.width <= box and sp.height <= box:
+            return sp
+        k *= 0.95
+    return sp
+
+
+def dilate(m, n=1):
+    for _ in range(n):
+        p = np.pad(m, 1)
+        m = m | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    return m
+
+
 def tile(name):
-    bg, band, glow, spark, neo = STYLE[name]
-    N = 24
-    im = Image.new('RGBA', (N, N), rgba(bg))
-    d = ImageDraw.Draw(im)
-    if neo:   # circuit grid
-        for i in range(2, N, 6):
-            d.line([(0, i), (N, i)], fill=rgba(band)[:3] + (150,))
-            d.line([(i, 0), (i, N)], fill=rgba(band)[:3] + (90,))
-    d.polygon([(0, N), (N, 0), (N, 7), (7, N)], fill=rgba(band))            # diagonal light band
-    # glow behind the weapon in three hard steps (a posterised halo, no dither noise)
-    px = im.load()
-    for y in range(N):
-        for x in range(N):
-            r = math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2)
-            k = 1 if r < 4.6 else 0.55 if r < 7.2 else 0.27 if r < 9.8 else 0
-            if k:
-                c = px[x, y]; gl = rgba(glow)
-                px[x, y] = tuple(round(c[i] + (gl[i] - c[i]) * k) for i in range(3)) + (255,)
-    sp = trim(sprite(name))
-    if sp.width > N - 2 or sp.height > N - 2:
-        raise SystemExit(f'{name}: icon sprite {sp.size} does not fit')
-    ox, oy = (N - sp.width) // 2, (N - sp.height) // 2
-    shadow = Image.new('RGBA', sp.size, INK[:3] + (0,))
-    a = np.array(sp)[:, :, 3] > 0
-    sh = np.zeros((sp.height, sp.width, 4), np.uint8); sh[a] = INK[:3] + (110,)
-    im.alpha_composite(Image.fromarray(sh, 'RGBA'), (ox + 1, oy + 1))   # soft drop shadow
+    bg, glow, spark, rar, pat = STYLE[name]
+    hi, mid, lo = (rgba(c) for c in RARITY[rar])
+    B, G = rgba(bg), rgba(glow)
+    yy, xx = np.mgrid[0:N, 0:N] + 0.5
+    cx, cy = N / 2 - 1.5, N / 2 - 2.5                       # the light sits a little up and left
+    r = np.hypot(xx - cx, (yy - cy) * 1.05)
+    v = np.clip(1 - r / 19.5, 0, 1) ** 1.25 * 5.0
+    ang = np.arctan2(yy - cy, xx - cx)
+    if pat == 'rays' or pat == 'prism':                     # light rays from behind the weapon
+        wedge = (np.floor((ang + math.pi) / (math.tau / 14)) % 2 == 0) & (r > 5) & (r < 17)
+        v = v + wedge * (0.9 if pat == 'prism' else 0.7) * np.clip(1 - r / 17, 0, 1) * 1.6
+    by = np.tile(BAYER, (N // 4, N // 4))
+    lvl = np.clip(np.floor(v + by - 0.5), 0, 5).astype(int)
+    steps = [mix(B, G, k) for k in (0.0, 0.22, 0.42, 0.62, 0.8, 0.95)]
+    a = np.zeros((N, N, 4), np.uint8)
+    for k in range(6):
+        a[lvl == k] = steps[k]
+    if pat == 'grid':                                       # Neo: a faint circuit grid
+        for i in range(3, N, 6):
+            a[i, :, :3] = (a[i, :, :3] * 0.8 + np.array(G[:3]) * 0.2).astype(np.uint8)
+            a[:, i, :3] = (a[:, i, :3] * 0.86 + np.array(G[:3]) * 0.14).astype(np.uint8)
+        for x, y in ((9, 3), (21, 27), (27, 9), (3, 21)):
+            a[y, x] = mix(G, (255, 255, 255), 0.5)
+    im = Image.fromarray(a, 'RGBA')
+    # ground shadow
+    sh = Image.new('RGBA', (N, N)); ImageDraw.Draw(sh).ellipse((cx - 8, 24.5, cx + 9, 28.5), fill=INK[:3] + (95,))
+    im.alpha_composite(sh)
+    # the weapon, a two-step rim light around it, a hard drop shadow
+    sp = fitted(name)
+    ox, oy = int(round(cx + 0.5 - sp.width / 2)), int(round(cy + 1 - sp.height / 2))
+    lay = Image.new('RGBA', (N, N)); lay.alpha_composite(sp, (ox, oy))
+    m = np.array(lay)[:, :, 3] > 0
+    am = np.array(sp)[:, :, 3] > 0
+    lite = mix(G, (255, 255, 255), 0.45)
+    halo = np.zeros((N, N, 4), np.uint8)
+    d2 = dilate(m, 2) & ~m; d1 = dilate(m, 1) & ~m
+    halo[d2] = lite[:3] + (70,); halo[d1] = lite[:3] + (170,)
+    im.alpha_composite(Image.fromarray(halo, 'RGBA'))
+    drop = np.zeros((sp.height, sp.width, 4), np.uint8); drop[am] = INK[:3] + (120,)
+    im.alpha_composite(Image.fromarray(drop, 'RGBA'), (ox + 1, oy + 1))
     im.alpha_composite(sp, (ox, oy))
+    px = im.load()
+    # sparkles (a big four-point one and a small one, placed per weapon so the set does not repeat)
     s = rgba(spark)
-    for x, y, big in ((3, 4, True), (20, 19, False), (4, 19, False)):    # sparkles in the corners
+    h = sum(map(ord, name))
+    spots = [((6, 23), (25, 25)), ((7, 25), (26, 22)), ((5, 21), (24, 26))][h % 3]
+    for (x, y), big in zip(spots, (True, False)):
         px[x, y] = s
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            px[x + dx, y + dy] = s[:3] + (255 if big else 140,)
+            px[x + dx, y + dy] = s[:3] + (255 if big else 150,)
         if big:
             for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
                 px[x + dx, y + dy] = s[:3] + (120,)
-    d.rectangle((0, 0, N - 1, N - 1), outline=rgba(bg)[:3] + (255,))     # a clean edge in the tile colour
+    # glass sheen on the top half (a light diagonal band)
+    for y in range(3, 14):
+        for x in range(3, N - 3):
+            if 0 <= (x + y) - 12 < 3:
+                c = px[x, y]; px[x, y] = mix(c, (255, 255, 255), 0.12)
+    # frame: ink edge, a bevelled rarity band (light top/left, dark bottom/right), a dark inner line
+    def ring_pts(k):
+        for i in range(k, N - k):
+            yield i, k, 'top'; yield i, N - 1 - k, 'bot'
+        for j in range(k + 1, N - 1 - k):
+            yield k, j, 'left'; yield N - 1 - k, j, 'right'
+    for x, y, side in ring_pts(0):
+        px[x, y] = INK
+    for k in (1, 2):
+        for x, y, side in ring_pts(k):
+            if rar == 'excl':
+                t = ((x + y) / (2 * N)) * (len(PRISM) - 1)
+                i0 = int(t); base = mix(rgba(PRISM[i0]), rgba(PRISM[min(i0 + 1, len(PRISM) - 1)]), t - i0)
+                c = mix(base, (255, 255, 255), 0.3) if side in ('top', 'left') else mix(base, (60, 20, 10), 0.3)
+                if k == 2:
+                    c = base if side in ('top', 'left') else mix(base, (40, 12, 6), 0.5)
+            else:
+                c = hi if side in ('top', 'left') else lo
+                if k == 2:
+                    c = mid if side in ('top', 'left') else mix(lo, (0, 0, 0), 0.25)
+            px[x, y] = c
+    for x, y, side in ring_pts(3):                          # inner shadow line
+        c = px[x, y]
+        px[x, y] = mix(c, INK, 0.55 if side in ('top', 'left') else 0.3)
+    for x, y in ((0, 0), (1, 0), (0, 1), (N - 1, 0), (N - 2, 0), (N - 1, 1), (0, N - 1), (1, N - 1), (0, N - 2), (N - 1, N - 1), (N - 2, N - 1), (N - 1, N - 2)):
+        px[x, y] = (0, 0, 0, 0)                             # rounded corners
+    for x, y in ((1, 1), (N - 2, 1), (1, N - 2), (N - 2, N - 2)):
+        px[x, y] = INK
+    if rar in ('legend', 'mythic', 'excl'):                 # gold corner brackets
+        gl, gd = rgba('#fff0a8'), rgba('#b07a20')
+        for (x0, y0, sx, sy) in ((4, 4, 1, 1), (N - 5, 4, -1, 1), (4, N - 5, 1, -1), (N - 5, N - 5, -1, -1)):
+            for i in range(3):
+                px[x0 + sx * i, y0] = gl if i < 2 else gd
+                px[x0, y0 + sy * i] = gl if i < 2 else gd
+    # rarity gem on the top edge
+    gx, gy = N // 2 - 1, 1
+    gem = [(0, 1), (1, 0), (2, 1), (1, 2), (1, 1)]
+    for i, (dx, dy) in enumerate(gem):
+        px[gx + dx, gy + dy] = hi if i == 1 else mid if i < 4 else mix(hi, (255, 255, 255), 0.5)
+    px[gx - 1, gy + 1] = INK; px[gx + 3, gy + 1] = INK; px[gx + 1, gy + 3] = INK
     return im
 
 
@@ -120,7 +235,7 @@ def plain_tile(bg, band):
 def clone_icon():
     """Gölge Klonu: a shuriken and its violet shadow twin thrown beside it (one more blade)"""
     im = plain_tile('#3b2a5c', '#48346e')
-    star = trim(PJ.render(PJ.blade_facets(PJ.shuriken_frame(), 0.12), 19, 0.12, 0))
+    star = trim(PJ.render(PJ.blade_facets(PJ.shuriken_frame(), 0.12), 19, 0.12, 0))   # (24-px interface tile)
     a = np.array(star); ghost = np.zeros_like(a); m = a[:, :, 3] > 0
     ghost[m] = rgba('#a47ae8')[:3] + (255,)
     lum = a[:, :, :3].astype(int).sum(2); ghost[m & (lum > 420)] = rgba('#efe2ff')

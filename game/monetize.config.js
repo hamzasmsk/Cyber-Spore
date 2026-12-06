@@ -90,6 +90,13 @@ window.MONETIZE = {
       desc: 'Efekt kaplaması: elektrik izi, dallanan şimşek, ışık halkası · her silahta' },
     { id: 'ss_neo_pack', kind: 'non_consumable', title: 'Neo Ninja Paketi', gems: 800, fx: ['dragon', 'lotus', 'neon'], price: '₺112,89', usd: '$4.99', img: 'ic_neo.png',
       desc: 'Ejder Alevi + Yıldırım Lotus + pakete özel Neo Devre kaplaması + 800 elmas' },
+    // store-exclusive weapons (game.js GUNS entries with excl): damage = the player's best line weapon x rel
+    { id: 'ss_w_ryujin', kind: 'non_consumable', title: 'Altın Ejder Shuriken', weapon: 'Ryujin', price: '₺67,89', usd: '$2.99', img: 'wi_Ryujin.png',
+      desc: 'Mağazaya özel silah · hasarı her zaman en iyi silahının x1.5 katı · 2 yıldız, seker, yakar' },
+    { id: 'ss_w_sakura', kind: 'non_consumable', title: 'Kiraz Fırtınası', weapon: 'Sakura', price: '₺112,89', usd: '$4.99', img: 'wi_Sakura.png',
+      desc: 'Mağazaya özel silah · hasarı her zaman en iyi silahının x1.8 katı · 2 kesik, 5 düşman deler, iter' },
+    { id: 'ss_w_scythe', kind: 'non_consumable', title: 'Ruh Tırpanı', weapon: 'Scythe', price: '₺181,49', usd: '$7.99', img: 'wi_Scythe.png',
+      desc: 'Mağazaya özel silah · hasarı her zaman en iyi silahının x2.2 katı · 2 tırpan, bumerang, zincir şimşek, kara delik evrimi' },
     { id: 'ss_rebirth_pack', kind: 'non_consumable', title: 'Doğuş Paketi', gems: 600, souls: 10, boostMin: 120, price: '₺44,89', usd: '$1.99', img: 'ic_rebirth.png',
       desc: '600 elmas · 10 ruh (Ruh Ağacı) · 2 saat x2 güç — ilk Doğuşa özel, 24 saat' },
   ],

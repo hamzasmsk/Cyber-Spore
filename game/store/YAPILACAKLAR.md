@@ -36,7 +36,28 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
    RevenueCat hesabını sen açarsın, `goog_…` anahtarını GitHub sırrı `REVENUECAT_ANDROID` olarak sen girersin,
    sonra yeni sürüm derlerim. Yapmazsan oyun yalnızca reklamla çalışır, mağaza düğmeleri gizlenir.
 
+10. **Yeni özel silah ürünleri (1.0.40):** Play Console → Para kazanma → Uygulama içi ürünler'de 3 ürün daha
+    gerekir (yönetilen ürün, tek seferlik): `ss_w_ryujin` Altın Ejder Shuriken $2.99 · `ss_w_sakura` Kiraz
+    Fırtınası $4.99 · `ss_w_scythe` Ruh Tırpanı $7.99. Ürünler açılmadan bu silahlar mağazada görünmez/satılmaz.
+
 ---
+
+## Sürüm notları — 1.0.40 (kopyala-yapıştır)
+
+```
+<tr-TR>
+• 8 yeni silah: Efsane Serisi (Zincir Orak, Kızıl Ejder, Raijin Mızrağı, Ay Çakramı, Boşluk Küresi)
+• Mağazaya özel silahlar: Altın Ejder Shuriken, Kiraz Fırtınası, Ruh Tırpanı
+• Yeni evrim saldırısı: Kara Delik
+• Tüm silah ikonları yenilendi, nadirlik çerçeveleri eklendi
+</tr-TR>
+<en-US>
+• 8 new weapons: Legend Series (Chain Sickle, Crimson Dragon, Raijin Spear, Moon Chakram, Void Orb)
+• Store-exclusive weapons: Golden Dragon Shuriken, Cherry Storm, Soul Scythe
+• New evolution attack: Black Hole
+• All weapon icons redrawn with rarity frames
+</en-US>
+```
 
 ## Sürüm notları — 1.0.38 (kopyala-yapıştır)
 

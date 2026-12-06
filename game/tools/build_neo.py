@@ -206,7 +206,9 @@ def bit(k):
 # ------------------------------------------------------------------ dithered glow / burst / ring (same recipe as build_assets.py)
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
 VCOL = {'neon': ['#1b5f8c', '#3fd0e8', '#ffffff'], 'laser': ['#7a1f5c', '#ff4fb0', '#ffffff'], 'dragon': ['#a82424', '#ff7a2e', '#ffe18d'],
-        'lotus': ['#3b3aa6', '#6fb6ff', '#ffffff'], 'sakura': ['#b44a7c', '#f9a3c8', '#ffffff'], 'moon': ['#4b3f73', '#b9b4e6', '#ffffff']}
+        'lotus': ['#3b3aa6', '#6fb6ff', '#ffffff'], 'sakura': ['#b44a7c', '#f9a3c8', '#ffffff'], 'moon': ['#4b3f73', '#b9b4e6', '#ffffff'],
+        # Efsane line / store weapons
+        'jade': ['#0f5a3e', '#3fe09a', '#e8fff4'], 'void': ['#2c1656', '#9a6cff', '#f0e6ff'], 'blood': ['#6e0f1e', '#ff4d5e', '#ffd6cc']}
 
 
 def dith(level, size):

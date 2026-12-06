@@ -195,6 +195,11 @@
     const got = [];
     if (p.gems) { const x2 = p.first2x && !M.owned['x2_' + p.id]; if (x2) M.owned['x2_' + p.id] = true; const g = p.gems * (x2 ? 2 : 1); save.gems += g; got.push(`+${g} elmas${x2 ? ' (ilk alım x2)' : ''}`); }
     if (p.skin) { save.skins = save.skins || {}; save.skins.owned = save.skins.owned || {}; save.skins.owned[p.skin] = true; got.push('yeni kostüm'); }
+    if (p.weapon) {   // a store-exclusive weapon (game.js GUNS, excl): owned for good, equipped on purchase
+      save.wown = save.wown || {}; save.wown[p.weapon] = true;
+      const gi = SS.GUNS.findIndex(g => g.spr === p.weapon); if (gi >= 0 && !silent) save.gun = gi;
+      got.push('yeni silah: ' + (gi >= 0 ? SS.GUNS[gi].name : p.title));
+    }
     if (p.boostMin) { boostMinutes(p.boostMin); got.push(`${p.boostMin >= 60 ? p.boostMin / 60 + ' sa' : p.boostMin + ' dk'} x2 güç`); }
     if (p.flag) M.owned[p.flag] = true;
     if (p.kind === 'non_consumable') M.owned[p.id] = true;

@@ -41,6 +41,9 @@ değerdir (19,99 $ ≈ ₺453,49; TL fiyatları ,49 / ,89 ile biter); oyunda her
 | `ss_fx_dragon`, `ss_fx_lotus` | kalıcı | Efekt kaplaması (kozmetik) | 2,99 | ₺67,89 | — |
 | `ss_neo_pack` | kalıcı | İki kaplama + Neo Devre + 800 elmas | 4,99 | ₺112,89 | — |
 | `ss_rebirth_pack` | kalıcı, tek sefer | 600 elmas + 10 ruh + 2 saat x2 güç (ilk Doğuşa özel) | 1,99 | ₺44,89 | — |
+| `ss_w_ryujin` | kalıcı | Özel silah Altın Ejder Shuriken (en iyi silah x1.5 hasar) | 2,99 | ₺67,89 | — |
+| `ss_w_sakura` | kalıcı | Özel silah Kiraz Fırtınası (en iyi silah x1.8 hasar) | 4,99 | ₺112,89 | — |
+| `ss_w_scythe` | kalıcı | Özel silah Ruh Tırpanı (en iyi silah x2.2 hasar) | 7,99 | ₺181,49 | — |
 
 **İlk alım x2:** her elmas paketinin ilk satın alınışı iki kat elmas verir (mağazada üstü çizili eski miktar ve
 "İLK ALIM x2" etiketiyle). İlk ödemeyi almanın en etkili yollarından biridir ve her paket için bir kez çalışır.

@@ -69,6 +69,21 @@ function boot() {
             <div class="info"><h4>${p.title}<em class="fb-tag">-%45</em></h4><p>${p.desc}</p><p class="mz-once">Tek seferlik</p></div>${buyBtn('ss_neo_pack')}</div>`));
         }
       }
+      // store-exclusive weapons (game.js GUNS with excl): bought here or in the Silahlar panel, equipped from here once owned
+      const EXW = SS.GUNS.map((g, i) => ({ g, i })).filter(({ g }) => g.excl && IAP && IAP.product(g.excl));
+      if (paid && EXW.length) {
+        root.appendChild(sec('Özel Silahlar', 'wi_Ryujin.png'));
+        EXW.forEach(({ g, i }) => {
+          const own = SS.gunOwned(i), on = save.gun === i;
+          const row = SS.el(`<div class="row-card r-excl mz-wpn ${on ? 'cur' : ''}"><div class="ico tile wtile r-excl"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
+            <div class="info"><h4>${g.name}<em class="rar r-excl">ÖZEL</em></h4><p>Her zaman en iyi silahının x${g.rel} hasarı · yıldız ve evrim kendi yolunda</p><p class="mz-once">${g.tags.join(' · ')}</p></div>
+            ${own ? `<button class="btn ${on ? 'grey off' : 'green'} mz-eq">${on ? 'TAKILI' : 'TAK'}</button>` : buyBtn(g.excl, 'purple')}</div>`);
+          const eq = row.querySelector('.mz-eq');
+          if (eq && !on) eq.onclick = () => { save.gun = i; SS.persist(); SS.refreshUI(); SS.sfx('accept', 0); open(); };
+          row.querySelector('.ico').onclick = () => { SS.sfx('tick', 0); SS.PANELS.guns(i); };
+          root.appendChild(row);
+        });
+      }
       if (SS.fxskins) {
         const fxr = SS.el(`<button class="row-card fx-link"><div class="ico tile"><img src="assets/ui/fxi_all.png" alt=""></div>
           <div class="info"><h4>Efekt Kaplamaları</h4><p>5 kaplama · her silahta çalışır · önce 10 sn dene</p></div><span class="btn purple">GÖR</span></button>`);

@@ -40,9 +40,10 @@
       ['Zorluğu sıfırla (x1)', () => { save.dda = { k: 1, n: 0 }; ok('Zorluk katsayısı x1'); }],
     ]],
     ['Silah & Takım', [
-      ['Tüm silahları aç', () => { save.wbest = SS.GUNS.length - 1; ok('Tüm silahlar açık'); }],
+      ['Tüm silahları aç', () => { save.wbest = SS.LINE_N - 1; ok('Tüm silahlar açık'); }],
+      ['Mağaza silahlarını aç', () => { save.wown = save.wown || {}; SS.GUNS.forEach(g => { if (g.excl) save.wown[g.spr] = true; }); ok('Mağaza silahları açık'); }],
       ['Takılı silah: 5 yıldız (evrim)', () => { save.wstar[save.gun] = 5; ok('Evrim açıldı'); }],
-      ['Sonraki silahı tak', () => { save.wbest = Math.max(save.wbest, (save.gun + 1) % SS.GUNS.length); save.gun = (save.gun + 1) % SS.GUNS.length; ok(SS.GUNS[save.gun].name); }],
+      ['Sonraki silahı tak', () => { const n = (save.gun + 1) % SS.GUNS.length, g = SS.GUNS[n]; if (g.excl) { save.wown = save.wown || {}; save.wown[g.spr] = true; } else save.wbest = Math.max(save.wbest, n); save.gun = n; ok(g.name); }],
       ['5 ninja', () => { save.team = 5; SS.setupHeroes(); ok('Takım tam'); }],
       ['Ninjalar maks seviye', () => { save.hlv = SS.TEAM.map(() => SS.HERO_MAX); ok('Tüm ninjalar maks'); }],
       ['Tılsım ver (3×Sv1 her yuva)', () => { for (const s of SS.charms.SLOTS) SS.charms.give(s.k, 1, 3); ok('Tılsımlar eklendi · Takım → Tılsımlar'); }],

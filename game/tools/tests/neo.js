@@ -8,7 +8,7 @@ const { chromium } = require('playwright'), path = require('path');
   await p.goto('file://' + path.resolve(__dirname, '../../index.html')); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
   await p.evaluate(() => { const d = new Date(); Object.assign(SS.save, { stage: 25, best: 26, team: 5, wbest: 7, gem: 0, gems: 200000 }); SS.save.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; SS.unlock.all(); SS.setupHeroes(); });
   const ok = (c, m) => { if (!c) fail.push(m); };
-  ok(await p.evaluate(() => SS.GUNS.length === 13 && SS.GUNS.slice(8).every(g => g.neo && SS.AF[`p_${g.spr}_0`])), 'neo weapons + sprites');
+  ok(await p.evaluate(() => SS.GUNS.length === 21 && SS.GUNS.slice(8, 13).every(g => g.neo && SS.AF[`p_${g.spr}_0`])), 'neo weapons + sprites');
   // buy the five Neo weapons through the panel, fight with each a moment
   for (let i = 8; i < 13; i++) {
     await p.evaluate(() => { SS.closePanel(); document.querySelectorAll('.un-card,.fl-card,.pk-ov,.ch-ov,.mz-ov').forEach(x => x.remove()); SS.R.paused = false; SS.PANELS.guns(); });

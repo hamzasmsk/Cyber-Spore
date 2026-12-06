@@ -31,6 +31,9 @@ PAL = {
     'laser':  ['#ffffff', '#ffd6ef', '#ff4fb0', '#7a1f5c'],
     'spirit': ['#ffffff', '#d9f2ff', '#6fb6ff', '#3550b8'],
     'gold':   ['#ffffff', '#fff6d6', '#ffd36b', '#b07a20'],
+    'jade':   ['#ffffff', '#d8ffee', '#4fe6a0', '#0f6a48'],
+    'void':   ['#ffffff', '#efe4ff', '#a47cf5', '#3c1f80'],
+    'sakura': ['#ffffff', '#ffe6f0', '#ff8ab8', '#a03468'],
 }
 
 

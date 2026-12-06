@@ -187,35 +187,62 @@ const EDEF = {
 //  curve (curved homing throw), bounce (ricochets), pierce (passes through N), stick (misses stick in the ground),
 //  push (knock-back), boomer (boomerang), freeze (slows), burn (damage over time), boom (area blast), chain (lightning)
 const GUNS = [
-  { name: 'Shuriken', glow: 'gold',  evo: { name: 'Kasırga Yıldızı', sp: 'orbit',   desc: 'Hedefe giden shuriken kasırgası' },      mult: 1,   cost: 0,    spr: 'Shuriken',      spin: 1, sc: 1,   shots: 1, sp: 820,  curve: 0.55, bounce: 1, stick: 1,
+  { name: 'Shuriken', rar: 'common', glow: 'gold',  evo: { name: 'Kasırga Yıldızı', sp: 'orbit',   desc: 'Hedefe giden shuriken kasırgası' },      mult: 1,   cost: 0,    spr: 'Shuriken',      spin: 1, sc: 1,   shots: 1, sp: 820,  curve: 0.55, bounce: 1, stick: 1,
     trail: 'ghost', hit: 'spark', snd: 'shoot', hsnd: 'hit', tags: ['Kavisli', 'Seker'] },
-  { name: 'Kunai', glow: 'ink',   evo: { name: 'Kunai Yağmuru',   sp: 'rain',    desc: 'Gökten kunai yağar' },         mult: 2.5, cost: 5,    spr: 'Kunai',         ori: 0,  sc: 1,   shots: 1, sp: 1150, pierce: 1, stick: 1,
+  { name: 'Kunai', rar: 'common', glow: 'ink',   evo: { name: 'Kunai Yağmuru',   sp: 'rain',    desc: 'Gökten kunai yağar' },         mult: 2.5, cost: 5,    spr: 'Kunai',         ori: 0,  sc: 1,   shots: 1, sp: 1150, pierce: 1, stick: 1,
     trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit2', tags: ['Çok hızlı', 'Deler'] },
-  { name: 'Çifte Ok', glow: 'leaf',  evo: { name: 'Ok Yağmuru',      sp: 'volley',  desc: 'Kavisle düşen ok bulutu' },       mult: 6,   cost: 15,   spr: 'Arrow',         ori: 0,  sc: 1,   shots: 2, spread: 0.2, sp: 1100, stick: 1, held: 'wh_Bow',
+  { name: 'Çifte Ok', rar: 'common', glow: 'leaf',  evo: { name: 'Ok Yağmuru',      sp: 'volley',  desc: 'Kavisle düşen ok bulutu' },       mult: 6,   cost: 15,   spr: 'Arrow',         ori: 0,  sc: 1,   shots: 2, spread: 0.2, sp: 1100, stick: 1, held: 'wh_Bow',
     trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit3', tags: ['2 ok', 'Yay'] },
-  { name: 'Büyük Kunai', glow: 'magic', evo: { name: 'Gölge Hattı',     sp: 'column',  desc: 'Ekranı boydan yaran dev kunai' },   mult: 15,  cost: 40,   spr: 'BigKunai',      ori: 0,  sc: 0.5, shots: 1, sp: 1000, pierce: 3, push: 1, stick: 1,
+  { name: 'Büyük Kunai', rar: 'rare', glow: 'magic', evo: { name: 'Gölge Hattı',     sp: 'column',  desc: 'Ekranı boydan yaran dev kunai' },   mult: 15,  cost: 40,   spr: 'BigKunai',      ori: 0,  sc: 0.5, shots: 1, sp: 1000, pierce: 3, push: 1, stick: 1,
     trail: 'line', hit: 'claw', snd: 'shoot', hsnd: 'hit2', tags: ['4 düşman deler', 'İter'] },
-  { name: 'Büyü Yıldızı', glow: 'magic', evo: { name: 'Galaksi',         sp: 'galaxy',  desc: 'Üç dev yıldız bumerang' },  mult: 40,  cost: 100,  spr: 'ShurikenMagic', spin: 1, sc: 1,   shots: 1, sp: 760,  boomer: 1, held: 'wh_Wand',
+  { name: 'Büyü Yıldızı', rar: 'rare', glow: 'magic', evo: { name: 'Galaksi',         sp: 'galaxy',  desc: 'Üç dev yıldız bumerang' },  mult: 40,  cost: 100,  spr: 'ShurikenMagic', spin: 1, sc: 1,   shots: 1, sp: 760,  boomer: 1, held: 'wh_Wand',
     trail: 'spark', hit: 'star', snd: 'throw_magic', hsnd: 'magic', tags: ['Bumerang', 'Gidiş-dönüş keser'] },
-  { name: 'Buz Mızrağı', glow: 'ice',   evo: { name: 'Buz Çiçeği',      sp: 'bloom',   desc: 'Alanı donduran buz patlaması' },   mult: 110, cost: 250,  spr: 'IceSpike',      ori: 0,  sc: 1,   shots: 1, sp: 1000, pierce: 1, freeze: 1, held: 'wh_Book',
+  { name: 'Buz Mızrağı', rar: 'rare', glow: 'ice',   evo: { name: 'Buz Çiçeği',      sp: 'bloom',   desc: 'Alanı donduran buz patlaması' },   mult: 110, cost: 250,  spr: 'IceSpike',      ori: 0,  sc: 1,   shots: 1, sp: 1000, pierce: 1, freeze: 1, held: 'wh_Book',
     trail: 'snow', hit: 'ice', snd: 'throw_magic', hsnd: 'hit_ice', tags: ['Deler', 'Yavaşlatır'] },
-  { name: 'Ateş Topu', glow: 'fire',  evo: { name: 'Meteor',          sp: 'meteor',  desc: 'Hedef işaretli gök taşları' },     mult: 300, cost: 600,  spr: 'Fireball',      ori: -Math.PI / 4, sc: 1, shots: 1, sp: 760, wobble: 1, boom: 1, burn: 1, held: 'wh_Wand',
+  { name: 'Ateş Topu', rar: 'epic', glow: 'fire',  evo: { name: 'Meteor',          sp: 'meteor',  desc: 'Hedef işaretli gök taşları' },     mult: 300, cost: 600,  spr: 'Fireball',      ori: -Math.PI / 4, sc: 1, shots: 1, sp: 760, wobble: 1, boom: 1, burn: 1, held: 'wh_Wand',
     trail: 'fire', hit: 'fire', snd: 'throw_fire', hsnd: 'hit_fire', tags: ['Patlar', 'Yakar'] },
-  { name: 'Ruh Küresi', glow: 'ice',   evo: { name: 'Gök Gürültüsü',   sp: 'thunder', desc: 'Gökten inen zincir şimşekler' },    mult: 900, cost: 1500, spr: 'BigEnergyBall', ori: -Math.PI / 2, sc: 1, shots: 1, sp: 700, boom: 1, chain: 3, held: 'wh_Book',
+  { name: 'Ruh Küresi', rar: 'epic', glow: 'ice',   evo: { name: 'Gök Gürültüsü',   sp: 'thunder', desc: 'Gökten inen zincir şimşekler' },    mult: 900, cost: 1500, spr: 'BigEnergyBall', ori: -Math.PI / 2, sc: 1, shots: 1, sp: 700, boom: 1, chain: 3, held: 'wh_Book',
     trail: 'aura', hit: 'thunder', snd: 'throw_magic', hsnd: 'magic', tags: ['Zincir şimşek x3', 'Patlar'] },
   // Neo Ninja: the late-game line (energy weapons, original art from tools/build_neo.py)
-  { name: 'Plazma Shuriken', neo: 1, glow: 'neon', evo: { name: 'Plazma Kasırgası', sp: 'orbit', desc: 'Etrafında dönen plazma yıldızları' }, mult: 2500, cost: 2000, spr: 'Plasma', spin: 1, sc: 1, shots: 2, spread: 0.3, sp: 900, curve: 0.4, bounce: 2,
+  { name: 'Plazma Shuriken', rar: 'epic', neo: 1, glow: 'neon', evo: { name: 'Plazma Kasırgası', sp: 'orbit', desc: 'Etrafında dönen plazma yıldızları' }, mult: 2500, cost: 2000, spr: 'Plasma', spin: 1, sc: 1, shots: 2, spread: 0.3, sp: 900, curve: 0.4, bounce: 2,
     trail: 'neon', hit: 'plasma', snd: 'throw_magic', hsnd: 'magic', tags: ['2 yıldız', 'İki kez seker'] },
-  { name: 'Lazer Kunai', neo: 1, glow: 'laser', evo: { name: 'Lazer Yağmuru', sp: 'rain', desc: 'Gökten lazer kunai yağar' }, mult: 7000, cost: 2800, spr: 'Laser', ori: 0, sc: 1, shots: 1, sp: 1700, pierce: 4,
+  { name: 'Lazer Kunai', rar: 'epic', neo: 1, glow: 'laser', evo: { name: 'Lazer Yağmuru', sp: 'rain', desc: 'Gökten lazer kunai yağar' }, mult: 7000, cost: 2800, spr: 'Laser', ori: 0, sc: 1, shots: 1, sp: 1700, pierce: 4,
     trail: 'line', hit: 'laser', snd: 'throw2', hsnd: 'hit2', tags: ['Işık hızında', '5 düşman deler'] },
-  { name: 'Enerji Katana', neo: 1, glow: 'neon', evo: { name: 'Kılıç Hattı', sp: 'column', desc: 'Ekranı boydan yaran enerji kesiği' }, mult: 20000, cost: 3800, spr: 'Katana', ori: 0, sc: 1, shots: 1, sp: 950, pierce: 6, push: 1, held: 'wh_Katana',
+  { name: 'Enerji Katana', rar: 'legend', neo: 1, glow: 'neon', evo: { name: 'Kılıç Hattı', sp: 'column', desc: 'Ekranı boydan yaran enerji kesiği' }, mult: 20000, cost: 3800, spr: 'Katana', ori: 0, sc: 1, shots: 1, sp: 950, pierce: 6, push: 1, held: 'wh_Katana',
     trail: 'neon', hit: 'wave', snd: 'shoot', hsnd: 'hit2', tags: ['Enerji dalgası', '7 düşman deler', 'İter'] },
-  { name: 'Ray Yay', neo: 1, glow: 'neon', evo: { name: 'Ray Yağmuru', sp: 'volley', desc: 'Gökten düşen enerji okları' }, mult: 56000, cost: 5000, spr: 'Rail', ori: 0, sc: 1, shots: 2, spread: 0.16, sp: 1500, chain: 2, held: 'wh_NeoBow',
+  { name: 'Ray Yay', rar: 'legend', neo: 1, glow: 'neon', evo: { name: 'Ray Yağmuru', sp: 'volley', desc: 'Gökten düşen enerji okları' }, mult: 56000, cost: 5000, spr: 'Rail', ori: 0, sc: 1, shots: 2, spread: 0.16, sp: 1500, chain: 2, held: 'wh_NeoBow',
     trail: 'line', hit: 'plasma', snd: 'throw2', hsnd: 'hit3', tags: ['2 ok', 'Zincir şimşek x2'] },
-  { name: 'Drone Kunai', neo: 1, glow: 'laser', evo: { name: 'Sürü Protokolü', sp: 'galaxy', desc: 'Üç dev drone hedef avlar' }, mult: 160000, cost: 6500, spr: 'Drone', spin: 1, sc: 1, shots: 2, spread: 0.5, sp: 650, curve: 0.9, boom: 1,
+  { name: 'Drone Kunai', rar: 'legend', neo: 1, glow: 'laser', evo: { name: 'Sürü Protokolü', sp: 'galaxy', desc: 'Üç dev drone hedef avlar' }, mult: 160000, cost: 6500, spr: 'Drone', spin: 1, sc: 1, shots: 2, spread: 0.5, sp: 650, curve: 0.9, boom: 1,
     trail: 'neon', hit: 'drone', snd: 'throw_magic', hsnd: 'magic', tags: ['2 drone', 'Hedef avlar', 'Patlar'] },
+  // Efsane serisi: the endgame line after Neo (art: tools/projectiles.py, icons: tools/weapon_icons.py)
+  { name: 'Zincir Orak', rar: 'mythic', leg: 1, glow: 'blood', evo: { name: 'Orak Kasırgası', sp: 'orbit', desc: 'Etrafında dönen zincirli orak kasırgası' }, mult: 450000, cost: 8500, spr: 'Kusari', spin: 1, sc: 1, shots: 1, sp: 840, boomer: 1, push: 1,
+    trail: 'line', hit: 'cut', snd: 'throw2', hsnd: 'hit2', tags: ['Bumerang', 'Gidiş-dönüş keser', 'İter'] },
+  { name: 'Kızıl Ejder', rar: 'mythic', leg: 1, glow: 'dragon', evo: { name: 'Ejder Yağmuru', sp: 'meteor', desc: 'Gökten dalan ateş ejderleri' }, mult: 1.25e6, cost: 11000, spr: 'Dragon', ori: 0, sc: 1, shots: 1, sp: 800, wobble: 1, pierce: 2, boom: 1, burn: 1,
+    trail: 'fire', hit: 'fire', snd: 'throw_fire', hsnd: 'hit_fire', tags: ['Ejder alevi', '3 düşman deler', 'Patlar', 'Yakar'] },
+  { name: 'Raijin Mızrağı', rar: 'mythic', leg: 1, glow: 'lotus', evo: { name: 'Raijin\'in Öfkesi', sp: 'thunder', desc: 'Gökten inen zincir şimşekler' }, mult: 3.5e6, cost: 14000, spr: 'Raijin', ori: 0, sc: 1, shots: 1, sp: 1600, pierce: 3, chain: 4,
+    trail: 'line', hit: 'thunder', snd: 'throw2', hsnd: 'magic', tags: ['Işık hızında', '4 düşman deler', 'Zincir şimşek x4'] },
+  { name: 'Ay Çakramı', rar: 'mythic', leg: 1, glow: 'moon', evo: { name: 'Ay Tutulması', sp: 'galaxy', desc: 'Üç dev çakram hedef avlar' }, mult: 10e6, cost: 18000, spr: 'Chakram', spin: 1, sc: 1, shots: 2, spread: 0.35, sp: 880, curve: 0.5, bounce: 3,
+    trail: 'spark', hit: 'star', snd: 'throw_magic', hsnd: 'hit3', tags: ['2 çakram', 'Üç kez seker', 'Kavisli'] },
+  { name: 'Boşluk Küresi', rar: 'mythic', leg: 1, glow: 'void', evo: { name: 'Kara Delik', sp: 'vortex', desc: 'Düşmanları içine çeken kara delik' }, mult: 28e6, cost: 23000, spr: 'Void', spin: 1, sc: 1, shots: 1, sp: 640, boom: 1, chain: 3, freeze: 2,
+    trail: 'aura', hit: 'plasma', snd: 'throw_magic', hsnd: 'magic', tags: ['Kara delik', 'Patlar', 'Zincir x3', 'Yavaşlatır'] },
+  // Mağazaya özel: bought in the store (excl = product id). Their damage follows the best weapon the player has
+  // unlocked on the line above (x rel), so they stay the strongest pick at every stage; stars and awakening
+  // price off that weapon too. Kept at the end of the list so saved weapon indexes never move.
+  { name: 'Altın Ejder Shuriken', rar: 'excl', excl: 'ss_w_ryujin', rel: 1.5, glow: 'gold', evo: { name: 'Altın Kasırga', sp: 'orbit', desc: 'Etrafında dönen altın ejder yıldızları' }, get mult() { return exclStat(this, 'mult'); }, get cost() { return exclStat(this, 'cost'); },
+    spr: 'Ryujin', spin: 1, sc: 1, shots: 2, spread: 0.3, sp: 900, curve: 0.5, bounce: 2, burn: 1, trail: 'ghost', hit: 'spark', snd: 'shoot', hsnd: 'hit', tags: ['2 yıldız', 'İki kez seker', 'Yakar'] },
+  { name: 'Kiraz Fırtınası', rar: 'excl', excl: 'ss_w_sakura', rel: 1.8, glow: 'sakura', evo: { name: 'Kiraz Hattı', sp: 'column', desc: 'Ekranı boydan yaran kiraz kesiği' }, get mult() { return exclStat(this, 'mult'); }, get cost() { return exclStat(this, 'cost'); },
+    spr: 'Sakura', ori: 0, sc: 1, shots: 2, spread: 0.22, sp: 980, pierce: 4, push: 1, trail: 'neon', hit: 'wave', snd: 'shoot', hsnd: 'hit2', tags: ['2 kesik', '5 düşman deler', 'İter'] },
+  { name: 'Ruh Tırpanı', rar: 'excl', excl: 'ss_w_scythe', rel: 2.2, glow: 'jade', evo: { name: 'Ruh Girdabı', sp: 'vortex', desc: 'Ruhları içine çeken yeşil girdap' }, get mult() { return exclStat(this, 'mult'); }, get cost() { return exclStat(this, 'cost'); },
+    spr: 'Scythe', spin: 1, sc: 1, shots: 2, spread: 0.4, sp: 820, boomer: 1, chain: 3, burn: 1, trail: 'aura', hit: 'thunder', snd: 'throw_magic', hsnd: 'magic', tags: ['2 tırpan', 'Bumerang', 'Zincir x3', 'Yakar'] },
 ];
-const TRAIL_COL = { gold: '#ffe18d', magic: '#d3a2c0', fire: '#ff9554', ice: '#8feff1', leaf: '#adbc3a', ink: '#8d977f', neon: '#3fd0e8', laser: '#ff4fb0', dragon: '#ff7a2e', lotus: '#6fb6ff', sakura: '#f9a3c8', moon: '#b9b4e6' };
+// the line weapons (bought in order with gems) come first; store weapons after them
+const LINE_N = GUNS.findIndex(g => g.excl) < 0 ? GUNS.length : GUNS.findIndex(g => g.excl);
+function exclStat(g, key) {
+  let b; try { b = GUNS[Math.max(0, Math.min(save.wbest || 0, LINE_N - 1))]; } catch (e) { b = GUNS[0]; }
+  return key === 'mult' ? Math.max(6, b.mult) * g.rel : Math.max(40, b.cost);
+}
+const RAR_TXT = { common: 'SIRADAN', rare: 'NADİR', epic: 'DESTANSI', legend: 'EFSANEVİ', mythic: 'MİTİK', excl: 'ÖZEL' };
+const TRAIL_COL = { gold: '#ffe18d', magic: '#d3a2c0', fire: '#ff9554', ice: '#8feff1', leaf: '#adbc3a', ink: '#8d977f', neon: '#3fd0e8', laser: '#ff4fb0', dragon: '#ff7a2e', lotus: '#6fb6ff', sakura: '#f9a3c8', moon: '#b9b4e6', jade: '#3fe09a', void: '#9a6cff', blood: '#ff4d5e' };
 const ORI = { EnergyBall: -Math.PI / 2, PlantSpike: 0, Fireball: -Math.PI / 4, IceSpike: 0 };
 const TEAM = [
   { id: 'NinjaBlue',   name: 'Kaptan',  st: 0,  cost: 0,    perk: 'Mangayı yönetir' },
@@ -295,6 +322,11 @@ const modAdd = k => MODS[k].reduce((m, f) => m + (f() || 0), 0);
 // weapon stars (1-5, bought with gems): +30% damage per star, +1 projectile at 3 stars, evolution at 5 stars
 if (!Array.isArray(save.wstar)) save.wstar = [];
 if (typeof save.wbest !== 'number') save.wbest = save.gun;
+// store weapons owned (by sprite id, set by the purchase); a weapon that is not owned is never left equipped
+if (!save.wown || typeof save.wown !== 'object') save.wown = {};
+save.wbest = clamp(save.wbest, 0, LINE_N - 1);
+const gunOwned = i => !!GUNS[i] && (GUNS[i].excl ? !!save.wown[GUNS[i].spr] : i <= save.wbest);
+if (!gunOwned(save.gun)) save.gun = save.wbest;
 const star = i => clamp(save.wstar[i] || 1, 1, 5);
 const evolved = (i = save.gun) => star(i) >= 5;
 const starCost = (i, s) => Math.max(2, Math.round(Math.max(GUNS[i].cost, 5) * 0.35 * s));
@@ -1151,7 +1183,7 @@ function bossTip(left) {
   };
   const say = (k, t) => { if (performance.now() - (tipAt[k] || -1e9) > 120000) { tipAt[k] = performance.now(); toast(t); } };
   const nx = save.wbest + 1;
-  if (can('guns') && GUNS[nx] && save.gems >= GUNS[nx].cost) { say('gun', `İpucu: ${GUNS[nx].name} alabilirsin (x${GUNS[nx].mult} hasar)!`); ring('[data-open="guns"]'); }
+  if (can('guns') && nx < LINE_N && save.gems >= GUNS[nx].cost) { say('gun', `İpucu: ${GUNS[nx].name} alabilirsin (x${GUNS[nx].mult} hasar)!`); ring('[data-open="guns"]'); }
   else if (can('team') && save.team < TEAM.length && teamOpen(save.team) && save.money >= teamCost(save.team)) { say('team', 'İpucu: Takıma yeni bir ninja katabilirsin!'); ring('[data-open="team"]'); }
   else if (R.bossFails >= 2 && rebirthGain() > 0) { say('reb', 'İpucu: Doğuş ile kalıcı güç kazan!'); ring('[data-open="rebirth"]'); }
   else { if (left <= 20) say('near', 'Çok yaklaştın! Birkaç yükseltme yeter.'); if (save.money >= COST.power(save.lv.power)) ring('.ucard[data-up="power"]'); }
@@ -1275,6 +1307,14 @@ const PSTYLE = {
   Katana:        { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#1b5f8c'], w: 2, len: 34, add: true, motes: 'fxp_bit', mp: 0.2, sparks: 4, sc: 1, pal: 'neon', ghost: '#a8f6ff' },
   Rail:          { ramp: ['#ffffff', '#d9fbff', '#3fd0e8', '#1b5f8c'], w: 2, len: 120, add: true, sparks: 3, sc: 1, pal: 'neon', ghost: '#a8f6ff' },
   Drone:         { ramp: ['#ffffff', '#ffd6ef', '#ff4fb0', '#7a1f5c'], w: 2, len: 56, add: true, motes: 'fxp_bit', mp: 0.2, sparks: 3, sc: 1, pal: 'laser', ghost: '#ffb3df' },
+  Kusari:        { ramp: ['#ffffff', '#ffe0d6', '#ff7a6e', '#8a1f2c'], w: 2, len: 52, add: false, sparks: 4, sc: 1, pal: 'steel', ghost: '#ffd0c8', spent: 'tumble', glint: 1 },
+  Dragon:        { ramp: ['#fff8d0', '#ffe18d', '#ff7a2e', '#c0302a', '#5c1414'], w: 3, len: 64, add: true, motes: 'q_Fire', mp: 0.3, sparks: 5, sc: 1, pal: 'fire', ghost: '#ffb46a' },
+  Raijin:        { ramp: ['#ffffff', '#fff2c2', '#6fd8ff', '#2a5ea8'], w: 2, len: 120, add: true, jitter: 1, motes: 'fxp_bolt', mp: 0.15, sparks: 4, sc: 1, cut: 1, pal: 'gold', ghost: '#bdefff', spent: 'stick', glint: 1 },
+  Chakram:       { ramp: ['#ffffff', '#eef0ff', '#a7aef0', '#4a5280'], w: 2, len: 48, add: true, sparks: 4, sc: 1, pal: 'spirit', ghost: '#dfe3ff', spent: 'tumble', glint: 1 },
+  Void:          { ramp: ['#ffffff', '#efe4ff', '#9a6cff', '#3c1f80', '#140a28'], w: 3, len: 60, add: true, jitter: 1, motes: 'fxp_bit', mp: 0.2, sparks: 4, sc: 1, pal: 'void', ghost: '#c8a8ff' },
+  Ryujin:        { ramp: ['#ffffff', '#fff6d6', '#ffcf5a', '#b0701c'], w: 2, len: 52, add: true, motes: 'fxp_ember', mp: 0.2, sparks: 5, sc: 1, pal: 'gold', ghost: '#ffe6a0', spent: 'tumble', glint: 1 },
+  Sakura:        { ramp: ['#ffffff', '#ffe6f0', '#ff8ab8', '#a03468'], w: 2, len: 40, add: true, motes: 'fxp_petal', mp: 0.35, sparks: 4, sc: 1, pal: 'sakura', ghost: '#ffc8de' },
+  Scythe:        { ramp: ['#ffffff', '#d8ffee', '#3fe09a', '#0f5a3e'], w: 2, len: 56, add: true, motes: 'fxp_bit', mp: 0.15, sparks: 4, sc: 1, pal: 'jade', ghost: '#a8f5d0', spent: 'tumble' },
 };
 // cosmetic trails (Ninja Yolu / costumes) recolour the spark too
 const COS_PAL = { gold: 'gold', magic: 'magic', fire: 'fire', ice: 'ice', leaf: 'wood', ink: 'steel', neon: 'neon', laser: 'laser', dragon: 'fire', lotus: 'spirit', sakura: 'magic', moon: 'spirit' };
@@ -1283,7 +1323,7 @@ const D8 = a => ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;   // shot angle -
 const pstyle = g => PSTYLE[g.spr] || PSTYLE.Shuriken;
 // hand-lit projectile frames from tools/projectiles.py: 16 pre-drawn directions (no run-time rotation, so the
 // pixels stay clean at every angle) or spin steps. Returns the frame name, or null to fall back to the pack sprite.
-const SPIN_FPS = { Shuriken: 26, ShurikenMagic: 20, BigEnergyBall: 10, Plasma: 26 };
+const SPIN_FPS = { Shuriken: 26, ShurikenMagic: 20, BigEnergyBall: 10, Plasma: 26, Kusari: 22, Chakram: 30, Void: 12, Ryujin: 26, Scythe: 22 };
 function pName(base, age, ang) {
   const nS = AN[pj('pps_', base)]; if (nS) return nm(pj(pj('pps_', base), '_'), Math.floor(age * (SPIN_FPS[base] || 20)) % nS);
   const nD = AN[pj('ppd_', base)]; if (nD) { const d = ((Math.round(ang / (TAU / 16)) % 16) + 16) % 16; return nm(pj(nm(pj(pj('ppd_', base), '_'), d), '_'), Math.floor(age * 12) % nD); }
@@ -1553,7 +1593,7 @@ function onHit(q, c) {
   if (shielded && gate(0.15)) { fx('fx_spark', q.x, q.y, 0.5, 0.15); sfx('hit_ice', 0, q.x); }
   if (!isB) {
     if (g.push) c.knock = 16 * U;
-    if (g.freeze) { c.slow = 2; fx('fx_ice', c.x, aimY(c), 0.5, 0.4); }
+    if (g.freeze) { c.slow = 2; if (g.freeze !== 2) fx('fx_ice', c.x, aimY(c), 0.5, 0.4); }   // 2: gravity (Boşluk Küresi), no ice
     if (g.burn) { c.burn = 2.2; c.burnD = q.dmg * 0.12; c.burnT = 0.4; }
   }
   if (g.boom) for (const e of R.en) if (e !== c && !e.dead && Math.hypot(e.x - q.x, aimY(e) - q.y) < 58 * U) { damage(e, q.dmg * 0.5, false, false); if (g.burn) { e.burn = 1.5; e.burnD = q.dmg * 0.08; e.burnT = 0.4; } }
@@ -1608,21 +1648,21 @@ function areaHit(x, y, r, dmg, onEach) {
 function vfx(kind, col, x, y, s = 1, life = 0.35) { fx(`vx_${kind}_${col}`, x, y, s, life); }
 function castSpecial() {
   const g = GUNS[save.gun], L0 = R.heroes[0], T = liveTargets(); if (!L0 || !T.length) return false;
-  const sp = g.evo.sp;
+  const sp = g.evo.sp, own = !!(g.neo || g.leg || g.excl);   // late weapons use their own art in the special
   banner2(g.evo.name);
   if (sp === 'orbit') {
     const tgt = densest(90 * U) || pick(T);
-    R.specs.push({ k: 'orbit', spr: g.neo ? g.spr : 'Shuriken', glow: g.neo ? g.glow : 'gold', x: L0.x, y: L0.y - 10 * P, sx: L0.x, sy: L0.y - 10 * P, tx: tgt.x, ty: aimY(tgt), t: 0, T: 3.2, hit: new Map(), dmg: specDmg(0.22) });
+    R.specs.push({ k: 'orbit', spr: own ? g.spr : 'Shuriken', glow: own ? g.glow : 'gold', x: L0.x, y: L0.y - 10 * P, sx: L0.x, sy: L0.y - 10 * P, tx: tgt.x, ty: aimY(tgt), t: 0, T: 3.2, hit: new Map(), dmg: specDmg(0.22) });
     sfx('throw_magic', 0); sfx('skill', 0);
   } else if (sp === 'rain') {
-    for (let i = 0; i < 16; i++) { const e = pick(T); R.specs.push({ k: 'drop', spr: g.neo ? `p_${g.spr}_0` : 'p_Kunai_0', ori: 0, sc: 1, x: e.x + rand(-30, 30) * U, y: (e === R.boss ? e.y : e.y) + rand(-10, 10) * U, z: 320 * U, vz: 1100 * U, delay: i * 0.07, r: 26 * U, dmg: specDmg(0.18), land: 'cut', stick: 1 }); }
+    for (let i = 0; i < 16; i++) { const e = pick(T); R.specs.push({ k: 'drop', spr: own ? `p_${g.spr}_0` : 'p_Kunai_0', ori: 0, sc: 1, x: e.x + rand(-30, 30) * U, y: (e === R.boss ? e.y : e.y) + rand(-10, 10) * U, z: 320 * U, vz: 1100 * U, delay: i * 0.07, r: 26 * U, dmg: specDmg(0.18), land: 'cut', stick: 1 }); }
     sfx('throw2', 0);
   } else if (sp === 'volley') {
-    for (let i = 0; i < 14; i++) { const e = pick(T), h = pick(R.heroes); R.specs.push({ k: 'arc', spr: g.neo ? `p_${g.spr}_0` : 'p_Arrow_0', sx: h.x, sy: h.y - 10 * P, tx: e.x + rand(-26, 26) * U, ty: e.y + rand(-8, 8) * U, t: -i * 0.05, T: 0.85, hgt: 240 * U, dmg: specDmg(0.18), r: 28 * U }); }
+    for (let i = 0; i < 14; i++) { const e = pick(T), h = pick(R.heroes); R.specs.push({ k: 'arc', spr: own ? `p_${g.spr}_0` : 'p_Arrow_0', sx: h.x, sy: h.y - 10 * P, tx: e.x + rand(-26, 26) * U, ty: e.y + rand(-8, 8) * U, t: -i * 0.05, T: 0.85, hgt: 240 * U, dmg: specDmg(0.18), r: 28 * U }); }
     sfx('throw2', 0);
   } else if (sp === 'column') {
     const e = densest(40 * U) || pick(T);
-    R.specs.push({ k: 'column', spr: g.neo ? `p_${g.spr}_0` : 'p_BigKunai_0', col: g.neo ? TRAIL_COL[g.glow] : '#d3a2c0', x: e.x, t: 0, tele: 0.35, y: H, hit: new Set(), dmg: specDmg(0.9) });
+    R.specs.push({ k: 'column', spr: own ? `p_${g.spr}_0` : 'p_BigKunai_0', col: own ? TRAIL_COL[g.glow] : '#d3a2c0', glow: own ? g.glow : 'magic', x: e.x, t: 0, tele: 0.35, y: H, hit: new Set(), dmg: specDmg(0.9) });
     sfx('elite', 0);
   } else if (sp === 'galaxy') {
     for (let i = 0; i < 3; i++) {
@@ -1634,11 +1674,15 @@ function castSpecial() {
     const e = densest(90 * U) || pick(T);
     R.specs.push({ k: 'bloom', x: e.x, y: e.y, t: 0, tele: 0.35, done: false, dmg: specDmg(0.8) });
   } else if (sp === 'meteor') {
-    for (let i = 0; i < 4; i++) { const e = T[i % T.length]; R.specs.push({ k: 'meteor', x: e.x + rand(-12, 12) * U, y: e.y + rand(-6, 6) * U, t: -i * 0.3, T: 0.75, dmg: specDmg(0.6) }); }
+    for (let i = 0; i < 4; i++) { const e = T[i % T.length]; R.specs.push({ k: 'meteor', spr: own ? g.spr : 'Fireball', x: e.x + rand(-12, 12) * U, y: e.y + rand(-6, 6) * U, t: -i * 0.3, T: 0.75, dmg: specDmg(0.6) }); }
     sfx('throw_fire', 0);
   } else if (sp === 'thunder') {
     const order = T.slice().sort(() => Math.random() - 0.5).slice(0, 6);
     order.forEach((e, i) => R.specs.push({ k: 'strike', tgt: e, t: -i * 0.13, tele: 0.18, dmg: specDmg(0.45), done: false }));
+  } else if (sp === 'vortex') {   // a black hole opens on the thickest crowd, drags enemies in, then collapses
+    const e = densest(100 * U) || pick(T);
+    R.specs.push({ k: 'vortex', spr: g.spr, glow: g.glow, col: TRAIL_COL[g.glow] || '#9a6cff', x: e.x, y: aimY(e), t: 0, T: 2.6, tick: 0, dmg: specDmg(0.16), done: false });
+    sfx('elite', 0); sfx('magic', 0, e.x, -7);
   }
   return true;
 }
@@ -1666,7 +1710,7 @@ function updateSpecs(dt) {
     } else if (sp.k === 'column') {
       if (sp.t < sp.tele) continue;
       const v = 2600 * U; sp.y -= v * dt;
-      for (const e of R.en) if (!e.dead && !sp.hit.has(e) && Math.abs(e.x - sp.x) < 30 * U && e.y > sp.y) { sp.hit.add(e); e.knock = 20 * U; damage(e, sp.dmg, true, false); vfx('burst', 'magic', e.x, aimY(e), 0.5, 0.25); }
+      for (const e of R.en) if (!e.dead && !sp.hit.has(e) && Math.abs(e.x - sp.x) < 30 * U && e.y > sp.y) { sp.hit.add(e); e.knock = 20 * U; damage(e, sp.dmg, true, false); vfx('burst', sp.glow || 'magic', e.x, aimY(e), 0.5, 0.25); }
       const b = R.boss; if (b && !sp.hit.has(b) && Math.abs(b.x - sp.x) < 70 * U && b.y > sp.y) { sp.hit.add(b); damage(b, sp.dmg, true, true); }
       if (!sp.fx) { sp.fx = 1; R.flash = 0.25; R.shake = 7; sfx('boom', 0); }
       if (sp.y < -80) sp.dead = true;
@@ -1686,6 +1730,25 @@ function updateSpecs(dt) {
         part({ k: 'anim', a: 'fx_smoke', x: sp.x, y: sp.y + 4 * P, s: 1.5, life: 0.6, max: 0.6, ay: 1, alpha: 0.85 }); bits(sp.x, sp.y - 6 * P, 'q_Fire', 7);
         areaHit(sp.x, sp.y - 6 * P, 70 * U, sp.dmg, e => { e.burn = 2.5; e.burnD = sp.dmg * 0.1; e.burnT = 0.4; });
       }
+    } else if (sp.k === 'vortex') {
+      const r = 115 * U * Math.min(1, sp.t / 0.4);
+      if (sp.t < sp.T) {
+        for (const e of R.en) {   // the pull: everything near slides toward the centre and is slowed
+          if (e.dead) continue; const dx = sp.x - e.x, dy = sp.y - aimY(e), d = Math.hypot(dx, dy);
+          if (d < r * 1.25 && d > 6 * U) { const k = Math.min(1, dt * 2.4); e.x += dx * k * 0.6; e.y += dy * k * 0.35; e.slow = Math.max(e.slow || 0, 0.4); }
+        }
+        sp.tick -= dt;
+        if (sp.tick <= 0) { sp.tick = 0.22; areaHit(sp.x, sp.y, r, sp.dmg); if (gate(0.3)) sfx('magic', 0.05, sp.x, -10); }
+        if (R.parts.length < 170 && Math.random() < 0.8) {   // matter streaming in
+          const a = rand(0, TAU), d = rand(60, 120) * U, x = sp.x + Math.cos(a) * d, y = sp.y + Math.sin(a) * d * 0.6;
+          R.parts.push(mkPart({ k: 'streak', x, y, vx: (sp.x - x) * 2.6, vy: (sp.y - y) * 2.6, len: 3 * P, ramp: [sp.col, sp.col, '#ffffff'], life: 0.3, max: 0.3, add: true }));
+        }
+      } else if (!sp.done) {   // collapse
+        sp.done = true; R.flash = 0.2; R.shake = Math.max(R.shake, 8); sfx('boom', 0, sp.x); sfx('elite', 0);
+        vfx('ring', sp.glow, sp.x, sp.y, 2.6, 0.5); vfx('burst', sp.glow, sp.x, sp.y, 1.8, 0.4);
+        areaHit(sp.x, sp.y, 130 * U, sp.dmg * 5);
+      }
+      if (sp.t > sp.T + 0.35) sp.dead = true;
     } else if (sp.k === 'strike') {
       if (!sp.done && sp.t >= sp.tele) {
         sp.done = true; const e = sp.tgt; if (!e || e.dead) { sp.dead = true; continue; }
@@ -1739,10 +1802,26 @@ function drawSpecs(t) {
       }
       if (sp.t >= 0) {
         const mx = sp.x + (1 - u) * 160 * U, my = sp.y - 8 * P - (1 - u) * 420 * U;
-        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; spr('vx_glow40_fire', mx, my, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-        { const pn = pName('Fireball', t, Math.atan2(420, -160)); if (pn) spr(pn, mx, my, 2, 0.5, 0.5); else spr(`p_Fireball_${Math.floor(t * 12) % 4}`, mx, my, 2, 0.5, 0.5, false, Math.round((Math.atan2(420, -160) - (-Math.PI / 4)) / (Math.PI / 8)) * (Math.PI / 8)); }   // the hand-lit fireball, falling
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; spr(sp.spr === 'Dragon' ? 'vx_glow40_dragon' : 'vx_glow40_fire', mx, my, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        { const pn = pName(sp.spr || 'Fireball', t, Math.atan2(420, -160)); if (pn) spr(pn, mx, my, 2, 0.5, 0.5); else spr(`p_Fireball_${Math.floor(t * 12) % 4}`, mx, my, 2, 0.5, 0.5, false, Math.round((Math.atan2(420, -160) - (-Math.PI / 4)) / (Math.PI / 8)) * (Math.PI / 8)); }   // the hand-lit fireball, falling
         if (Math.random() < 0.7) part({ k: 'float', f: `q_Fire_${Math.floor(Math.random() * (AN.q_Fire || 1))}`, x: mx + rand(-6, 6) * U, y: my + rand(-6, 6) * U, vx: rand(10, 40) * U, vy: rand(-60, -20) * U, life: 0.4, max: 0.4 });
       }
+    } else if (sp.k === 'vortex') {
+      const grow = Math.min(1, sp.t / 0.4), fade = sp.t > sp.T ? Math.max(0, 1 - (sp.t - sp.T) / 0.35) : 1, R0 = 115 * U * grow;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (0.35 + 0.1 * Math.sin(t * 9)) * fade; spr(`vx_glow40_${sp.glow}`, sp.x, sp.y, 3 * grow, 0.5, 0.5);
+      for (let k = 0; k < 4; k++) {   // spiral arms in hard pixels, turning inward
+        for (let j = 1; j <= 14; j++) {
+          const u = j / 14, rr = R0 * u, a = -t * 5.5 + k * TAU / 4 + u * 3.2;
+          ctx.globalAlpha = fade * (0.25 + 0.75 * (1 - u));
+          prect(snap(sp.x + Math.cos(a) * rr) - P, snap(sp.y + Math.sin(a) * rr * 0.55) - P, 2 * P, 2 * P, u < 0.35 ? '#ffffff' : sp.col);
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fade;
+      ctx.fillStyle = 'rgba(8,4,15,0.85)'; ellipse(sp.x, sp.y, 16 * P * grow, 9 * P * grow); ctx.fill();   // the hole
+      ctx.lineWidth = P; ctx.strokeStyle = Math.floor(t * 16) % 2 ? sp.col : '#ffffff'; ellipse(sp.x, sp.y, 17 * P * grow, 10 * P * grow); ctx.stroke();
+      { const pn = pName(sp.spr, t, 0); if (pn) spr(pn, sp.x, sp.y, 2, 0.5, 0.5); }
+      ctx.globalAlpha = 1;
     } else if (sp.k === 'strike') {
       const e = sp.tgt; if (!e) continue;
       const x = sp.done ? sp.x : e.x, y = sp.done ? sp.y : aimY(e);
@@ -2786,7 +2865,7 @@ function updateUI(dt) {
   // ultimate meter
   // red "something to do" dots: affordable weapon, team member, rebirth worth taking
   const note = (sel, on) => { const b = document.querySelector(sel); if (b) b.classList.toggle('notify', !!on); };
-  note('[data-open="guns"]', (save.wbest < GUNS.length - 1 && save.gems >= GUNS[save.wbest + 1].cost) || (star(save.gun) < 5 && save.gems >= starCost(save.gun, star(save.gun))));
+  note('[data-open="guns"]', (save.wbest < LINE_N - 1 && save.gems >= GUNS[save.wbest + 1].cost) || (star(save.gun) < 5 && save.gems >= starCost(save.gun, star(save.gun))));
   note('[data-open="team"]', (save.team < TEAM.length && teamOpen(save.team) && save.money >= teamCost(save.team)) || TEAM.some((h, i) => i < save.team && hlv(i) < HERO_MAX && (save.scrolls[i] || 0) >= scrollNeed(hlv(i)) && save.money >= heroCost(hlv(i))));
   note('[data-open="rebirth"]', (rebirthGain() > 0 && R.bossFails >= 2) || !!(window.SS && window.SS.tree && window.SS.tree.canBuy()));
   // first steps
@@ -2947,8 +3026,9 @@ const PANELS = {
     const pv = el(`<div class="wprev"><canvas></canvas><div class="wcap"><b>${evolved(show) ? sg.evo.name : sg.name}</b><span>${evoTxt}</span></div></div>`);
     body.appendChild(pv); startPreview(pv.querySelector('canvas'), show);
     body.appendChild(shotBlock(show));
+    const IAP = window.SS && SS.IAP;
     GUNS.forEach((g, i) => {
-      const owned = i <= save.wbest, next = i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i);
+      const owned = gunOwned(i), next = !g.excl && i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i);
       const stars = owned ? `<div class="stars">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</div>` : '';
       const awk = awakened(i);
       const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.name}</b> · ${g.evo.desc}` : evo ? `<b class="evo">${g.evo.name}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
@@ -2958,10 +3038,12 @@ const PANELS = {
       else if (cur) btn = '<button class="btn purple off">UYANMIŞ</button>';
       else if (owned) btn = '<button class="btn green eq">TAK</button>';
       else if (next) btn = `<button class="btn yellow buy"><img src="assets/ui/gem.png" alt="">${g.cost}</button>`;
+      else if (g.excl) btn = IAP && IAP.enabled && IAP.product(g.excl) ? `<button class="btn purple iap">${IAP.price(g.excl)}</button>` : '<button class="btn grey off sm">MAĞAZA</button>';
       else btn = '<button class="btn grey off"><img src="assets/ui/lock.png" alt=""></button>';
       const nsh = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots')), shot = `<span class="wsh ${nsh > g.shots ? 'up' : ''}">${nsh} atış</span>`;
-      const row = el(`<div class="row-card ${cur ? 'cur' : ''} ${owned || next ? '' : 'lock'} ${i === show ? 'sel' : ''} ${evo ? 'evolved' : ''} ${awk ? 'awake' : ''}"><div class="ico tile"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
-        <div class="info"><h4>${evo ? g.evo.name : g.name}</h4>${stars}<p>Hasar x${fmt(g.mult)} · ${shot} · ${nextTxt}</p></div>${btn}</div>`);
+      const dmgTxt = g.excl ? `Hasar x${fmt(g.mult)} (en iyi silah x${g.rel})` : `Hasar x${fmt(g.mult)}`;
+      const row = el(`<div class="row-card r-${g.rar} ${cur ? 'cur' : ''} ${owned || next || g.excl ? '' : 'lock'} ${i === show ? 'sel' : ''} ${evo ? 'evolved' : ''} ${awk ? 'awake' : ''}"><div class="ico tile wtile r-${g.rar}"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
+        <div class="info"><h4>${evo ? g.evo.name : g.name}<em class="rar r-${g.rar}">${RAR_TXT[g.rar] || ''}</em></h4>${stars}<p>${dmgTxt} · ${shot} · ${nextTxt}</p></div>${btn}</div>`);
       row.querySelector('.ico').onclick = row.querySelector('.info').onclick = () => { sfx('tick', 0); PANELS.guns(i); };
       const b = row.querySelector('.btn');
       if (b.classList.contains('up')) b.onclick = () => {
@@ -2979,9 +3061,14 @@ const PANELS = {
       if (b.classList.contains('eq')) b.onclick = () => { save.gun = i; persist(); uiKey = ''; sfx('accept', 0); PANELS.guns(i); };
       if (b.classList.contains('buy')) b.onclick = () => {
         if (save.gems < g.cost) { sfx('no'); toast('Yeterli elmas yok'); return; }
-        save.gems -= g.cost; save.wbest = i; save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g);
+        save.gems -= g.cost; save.wbest = i; if (!GUNS[save.gun].excl) save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g);   // a store weapon stays equipped (it grows with the line)
+      };
+      if (b.classList.contains('iap')) b.onclick = async () => {
+        if (await IAP.buy(g.excl)) { if (gunOwned(i)) { save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g); } }
       };
       if (g.neo && !GUNS[i - 1].neo) body.appendChild(el('<h3 class="fb-sec neo-sec"><img src="assets/ui/ic_neo.png" alt="">NEO NİNJA</h3>'));
+      if (g.leg && !GUNS[i - 1].leg) body.appendChild(el('<h3 class="fb-sec leg-sec"><img src="assets/ui/wi_Dragon.png" alt="">EFSANE SERİSİ</h3>'));
+      if (g.excl && !GUNS[i - 1].excl) body.appendChild(el('<h3 class="fb-sec excl-sec"><img src="assets/ui/wi_Ryujin.png" alt="">MAĞAZAYA ÖZEL</h3>'));
       body.appendChild(row);
     });
   }),
@@ -3192,7 +3279,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  colBox, moneyMul, earlyHp, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
+  colBox, moneyMul, earlyHp, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,

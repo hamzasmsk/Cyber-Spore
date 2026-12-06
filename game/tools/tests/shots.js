@@ -12,7 +12,7 @@ const { chromium } = require('playwright'), path = require('path');
   // every weapon throws at most 2 by itself
   const base = await p.evaluate(() => SS.GUNS.map(g => g.shots));
   ok(Math.max(...base) === 2, 'no weapon above 2: ' + base.join(','));
-  ok(base.filter(n => n === 2).length === 4, 'four twin weapons');
+  ok(base.filter(n => n === 2).length === 8, 'eight twin weapons');
   // a fresh save: 1, and 5 stars alone add nothing
   const r = await p.evaluate(() => { const S = SS.save, out = {}; S.gun = 0; S.wstar = [5]; S.wawake = []; S.perks = {}; S.tree.lv = {};
     out.fresh = SS.shotCount(); S.gun = 2; S.wstar[2] = 5; out.twin = SS.shotCount();
