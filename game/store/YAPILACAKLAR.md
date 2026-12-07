@@ -42,7 +42,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.0.45 (kopyala-yapıştır)
+## Sürüm notları — 1.0.46 (kopyala-yapıştır)
 
 ```
 <tr-TR>
@@ -50,7 +50,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • Mağazaya özel silahlar: Altın Ejder Shuriken, Kiraz Fırtınası, Ruh Tırpanı
 • Yeni evrim saldırısı: Kara Delik
 • Çok daha kalabalık sürüler: her bölümün 1. aşamasından 5. aşamasına düşman sayısı katlanarak artıyor
-• Her silaha özel yeni mermi izleri (alev, buz, şimşek, neon, sarmal ve daha fazlası), kalabalıkta daha akıcı
+• Her silaha özel mermi izleri ve havada kalan efektler: közler, buz kristalleri, sakura yaprakları, şimşek kırıkları, altın pırıltılar ve daha fazlası
 • Tüm silah ve arayüz ikonları yeniden çizildi, nadirlik çerçeveleri eklendi
 </tr-TR>
 <en-US>
@@ -58,7 +58,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • Store-exclusive weapons: Golden Dragon Shuriken, Cherry Storm, Soul Scythe
 • New evolution attack: Black Hole
 • Much bigger hordes: enemy counts build up from step 1 to step 5 of every stage
-• New projectile trails for every weapon (flame, frost, lightning, neon, helix and more), smoother in big fights
+• Trails and lingering effects for every weapon: embers, frost crystals, sakura petals, lightning shards, gold glitter and more
 • All weapon and interface icons redrawn, rarity frames added
 </en-US>
 ```

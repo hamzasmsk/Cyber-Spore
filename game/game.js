@@ -1474,9 +1474,108 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
   }
 }
 // all trails of the frame, under every projectile: the leader's first (full), then the squad's within the budget
+// ---------------- what a throw leaves behind
+// Besides its ribbon, every weapon leaves its own marks in the air that stay a moment after it has passed: steel
+// glints, a kunai's cut line, drifting feathers, violet motes, pink stars, falling snow, rising embers and smoke,
+// crackling sparks, digital bits, a lingering laser line, crescent echoes, exhaust puffs, gold links, dragon scales,
+// lightning shards, moonlight crescents, void motes falling inward, gold glitter, sakura petals, soul wisps. They
+// live in one fixed pool of typed arrays (no objects, no garbage), are emitted by distance flown (the leader's
+// throws at full rate, the squad's at a fraction, none for a huge crowd), and are drawn as pixel squares through
+// the same buckets as the ribbons - one fill per colour for all of them.
+const RS_N = 1600;
+const RS = { n: 0, x: new Float32Array(RS_N), y: new Float32Array(RS_N), vx: new Float32Array(RS_N), vy: new Float32Array(RS_N), dx: new Float32Array(RS_N), dy: new Float32Array(RS_N),
+  life: new Float32Array(RS_N), max: new Float32Array(RS_N), g: new Float32Array(RS_N), k: new Uint8Array(RS_N), c: new Uint8Array(RS_N), c2: new Uint8Array(RS_N), add: new Uint8Array(RS_N), sz: new Uint8Array(RS_N) };
+const RS_ARR = [RS.x, RS.y, RS.vx, RS.vy, RS.dx, RS.dy, RS.life, RS.max, RS.g, RS.k, RS.c, RS.c2, RS.add, RS.sz];
+const RCOL = [], RCI = new Map();
+const rc = col => { let i = RCI.get(col); if (i === undefined) { i = RCOL.length; RCOL.push(col); RCI.set(col, i); } return i; };
+const RS_CAP = [1600, 900, 380];   // by R.fx
+// kinds: 0 dot, 1 big dot (2 px), 2 twinkle star, 3 petal / feather, 4 line along (dx, dy), 5 smoke puff, 6 crescent across (dx, dy), 7 bit (blinks)
+function rEmit(x, y, vx, vy, life, col, kind, g = 0, add = 0, dx = 0, dy = 0, sz = 1, col2 = col) {
+  if (RS.n >= RS_CAP[R.fx]) return;
+  const i = RS.n++;
+  RS.x[i] = x; RS.y[i] = y; RS.vx[i] = vx; RS.vy[i] = vy; RS.dx[i] = dx; RS.dy[i] = dy; RS.life[i] = life; RS.max[i] = life; RS.g[i] = g;
+  RS.k[i] = kind; RS.c[i] = rc(col); RS.c2[i] = rc(col2); RS.add[i] = add; RS.sz[i] = sz;
+}
+function updateResidue(dt) {
+  let n = RS.n;
+  for (let i = 0; i < n; i++) {
+    RS.life[i] -= dt;
+    if (RS.life[i] <= 0) {   // swap the last one in
+      n--; if (i < n) for (let a = 0; a < RS_ARR.length; a++) RS_ARR[a][i] = RS_ARR[a][n];
+      i--; continue;
+    }
+    RS.x[i] += RS.vx[i] * dt; RS.y[i] += RS.vy[i] * dt; RS.vy[i] += RS.g[i] * dt;
+    RS.vx[i] *= 0.985; if (RS.g[i] === 0) RS.vy[i] *= 0.985;
+  }
+  RS.n = n;
+}
+function drawResidue() {
+  const n = RS.n, t = R.t;
+  for (let i = 0; i < n; i++) {
+    const x = RS.x[i], y = RS.y[i], col = RCOL[RS.c[i]], col2 = RCOL[RS.c2[i]], k = RS.k[i];
+    const f = RS.life[i] / RS.max[i], ai = f > 0.66 ? 0 : f > 0.4 ? 1 : f > 0.18 ? 2 : 3, add = RS.add[i] === 1 && col === '#ffffff';   // own colours; only white centres add light
+    if (k === 0) tbRect(x, y, 1, col, ai, add);
+    else if (k === 1) tbRect(x, y, f > 0.5 ? RS.sz[i] + 1 : RS.sz[i], col, ai, add);
+    else if (k === 2) {   // a star that twinkles: full cross on the beat, a dot between
+      const on = ((t * 14 + i * 0.37) % 1) < 0.5;
+      tbRect(x, y, 1, col, ai, add);
+      if (on && f > 0.25) { tbRect(x + P, y, 1, col2, ai + 1 > 3 ? 3 : ai + 1, add); tbRect(x - P, y, 1, col2, ai + 1 > 3 ? 3 : ai + 1, add); tbRect(x, y + P, 1, col2, ai + 1 > 3 ? 3 : ai + 1, add); tbRect(x, y - P, 1, col2, ai + 1 > 3 ? 3 : ai + 1, add); }
+    } else if (k === 3) {   // petal / feather: three pixels turning as it falls, swaying sideways
+      const sw = Math.sin(RS.life[i] * 7 + i) * 2 * P, ph = Math.floor(RS.life[i] * 6 + i) & 3, ox = ph & 1 ? P : 0, oy = ph & 2 ? P : 0;
+      tbRect(x + sw, y, 1, col, ai, false); tbRect(x + sw + P - ox, y + oy, 1, col, ai, false); tbRect(x + sw + ox, y + P - oy, 1, col2, ai, false);
+    } else if (k === 4) {   // a line segment (cut, beam, lightning shard)
+      const m = RS.sz[i]; for (let j = 0; j < m; j++) tbRect(x + RS.dx[i] * j * P, y + RS.dy[i] * j * P, 1, j === 0 || j === m - 1 ? col2 : col, ai, add);
+    } else if (k === 5) {   // smoke: grows and thins
+      const w = RS.sz[i] + (f < 0.5 ? 1 : 0); tbRect(x, y, w, col, ai < 2 ? 2 : 3, false);
+    } else if (k === 6) {   // crescent echo across the path
+      const m = RS.sz[i], h = (m - 1) / 2; for (let j = 0; j < m; j++) { const o = j - h, bend = (o * o) / (h * h + 0.01) * 1.5 * P; tbRect(x + RS.dx[i] * o * P - RS.dy[i] * bend, y + RS.dy[i] * o * P + RS.dx[i] * bend, 1, Math.abs(o) < 1 ? col2 : col, ai, add); }
+    } else if (k === 7) {   // a digital bit that blinks
+      if (((t * 10 + i) | 0) % 3) tbRect(x, y, RS.sz[i], ((t * 6 + i) | 0) & 1 ? col : col2, ai, add);
+    }
+  }
+}
+// per weapon: how far it flies between two marks (art px) and what it leaves (q, head x, y, direction ux, uy)
+const rnd = (a, b) => a + Math.random() * (b - a);
+const RES = {
+  Shuriken: [11, (q, x, y, ux, uy) => { const s = rnd(-4, 4) * P; rEmit(x - uy * s, y + ux * s, 0, 0, 0.4, '#ffffff', 2, 0, 1, 0, 0, 1, '#9fb3d6'); }],
+  Kunai: [7, (q, x, y, ux, uy) => rEmit(x - ux * 4 * P, y - uy * 4 * P, 0, 0, 0.22, '#cfe8ff', 4, 0, 0, ux, uy, 5, '#ffffff')],
+  Arrow: [13, (q, x, y, ux, uy) => rEmit(x, y, rnd(-30, 30) * U, rnd(-20, 10) * U, 0.8, '#f7fbd2', 3, 90 * U, 0, 0, 0, 1, '#adbc3a')],
+  BigKunai: [9, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(x - uy * s, y + ux * s, -ux * 20 * U, -uy * 20 * U, 0.5, '#c98ae0', Math.random() < 0.3 ? 2 : 0, 0, 1, 0, 0, 1, '#f2d6f0'); }],
+  ShurikenMagic: [9, (q, x, y, ux, uy) => { const s = rnd(-1, 1), v = 28 * U; rEmit(x, y, -uy * s * v, ux * s * v, 0.55, Math.random() < 0.4 ? '#ffffff' : '#ffb6e6', 2, 0, 1, 0, 0, 1, '#d36fb8'); }],
+  IceSpike: [9, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(x - uy * s, y + ux * s, rnd(-8, 8) * U, 0, 0.8, '#ffffff', Math.random() < 0.5 ? 2 : 0, 70 * U, 0, 0, 0, 1, '#8feff1'); }],
+  Fireball: [6, (q, x, y, ux, uy) => { rEmit(x + rnd(-3, 3) * P, y + rnd(-3, 3) * P, rnd(-15, 15) * U, rnd(-70, -30) * U, rnd(0.3, 0.5), Math.random() < 0.5 ? '#ffe18d' : '#ff9554', 1, 0, 1, 0, 0, 1); if (Math.random() < 0.35) rEmit(x, y, rnd(-10, 10) * U, -25 * U, 0.7, '#4a3e3c', 5, 0, 0, 0, 0, 2); }],
+  BigEnergyBall: [10, (q, x, y, ux, uy) => { const a = Math.random() * TAU; rEmit(x + rnd(-5, 5) * P, y + rnd(-5, 5) * P, 0, 0, 0.16, '#a6e4ff', 4, 0, 1, Math.cos(a), Math.sin(a), 3, '#ffffff'); }],
+  Plasma: [11, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(snap(x - uy * s), snap(y + ux * s), 0, 0, 0.5, '#3fd0e8', 7, 0, 1, 0, 0, 1, '#ff4fb0'); }],
+  Laser: [5, (q, x, y, ux, uy) => rEmit(x - ux * 5 * P, y - uy * 5 * P, 0, 0, 0.28, '#ff4fb0', 4, 0, 1, ux, uy, 4, '#ffd6ef')],
+  Katana: [16, (q, x, y, ux, uy) => rEmit(x - ux * 3 * P, y - uy * 3 * P, 0, 0, 0.26, '#3fd0e8', 6, 0, 1, -uy, ux, 9, '#ffffff')],
+  Rail: [5, (q, x, y, ux, uy) => { rEmit(x - ux * 4 * P, y - uy * 4 * P, 0, 0, 0.32, '#3fd0e8', 4, 0, 1, ux, uy, 4, '#d9fbff'); if (Math.random() < 0.15) for (let k = 0; k < 4; k++) { const a = k * TAU / 4; rEmit(x, y, Math.cos(a) * 60 * U, Math.sin(a) * 60 * U, 0.25, '#ff4fb0', 0, 0, 1); } }],
+  Drone: [8, (q, x, y, ux, uy) => { rEmit(x - ux * 6 * P, y - uy * 6 * P, -ux * 30 * U, -uy * 30 * U, 0.35, '#ffd6ef', 5, 0, 0, 0, 0, 1); if (Math.random() < 0.4) rEmit(x + rnd(-4, 4) * P, y + rnd(-4, 4) * P, 0, 0, 0.4, '#ff4fb0', 7, 0, 1, 0, 0, 1, '#ffffff'); }],
+  Kusari: [8, (q, x, y, ux, uy) => { rEmit(x, y, 0, 0, 0.35, '#ffd36b', 1, 0, 0, 0, 0, 1); if (Math.random() < 0.25) rEmit(x, y, rnd(-40, 40) * U, rnd(-40, 0) * U, 0.3, '#ff7a6e', 0, 120 * U, 1); }],
+  Dragon: [5, (q, x, y, ux, uy) => { rEmit(x + rnd(-4, 4) * P, y + rnd(-4, 4) * P, rnd(-20, 20) * U, rnd(-80, -35) * U, rnd(0.35, 0.6), Math.random() < 0.5 ? '#ffe18d' : '#ff7a2e', 1, 0, 1, 0, 0, 1); if (Math.random() < 0.3) rEmit(x, y, rnd(-12, 12) * U, -30 * U, 0.8, '#3e2a2a', 5, 0, 0, 0, 0, 2); if (Math.random() < 0.2) rEmit(x, y, rnd(-30, 30) * U, rnd(-30, 0) * U, 0.6, '#ffd36b', 2, 60 * U, 1, 0, 0, 1, '#c0302a'); }],
+  Raijin: [7, (q, x, y, ux, uy) => { const a = Math.atan2(uy, ux) + rnd(-1.2, 1.2); rEmit(x - ux * 3 * P, y - uy * 3 * P, 0, 0, 0.14, '#bdefff', 4, 0, 1, Math.cos(a), Math.sin(a), 4, '#ffffff'); if (Math.random() < 0.2) rEmit(x, y, 0, 0, 0.3, '#ffe18d', 2, 0, 1, 0, 0, 1, '#fff2c2'); }],
+  Chakram: [10, (q, x, y, ux, uy) => { rEmit(x, y, 0, 0, 0.3, '#a7aef0', 6, 0, 1, -uy, ux, 5, '#ffffff'); if (Math.random() < 0.3) rEmit(x + rnd(-5, 5) * P, y + rnd(-5, 5) * P, 0, 0, 0.45, '#eef0ff', 2, 0, 1, 0, 0, 1, '#a7aef0'); }],
+  Void: [7, (q, x, y, ux, uy) => { const s = (Math.random() < 0.5 ? -1 : 1) * rnd(5, 9) * P, v = 50 * U; rEmit(x - uy * s, y + ux * s, uy * s / P * v / 7, -ux * s / P * v / 7, 0.4, Math.random() < 0.6 ? '#9a6cff' : '#2c1656', 1, 0, 0, 0, 0, 1); }],
+  Ryujin: [8, (q, x, y, ux, uy) => rEmit(x + rnd(-4, 4) * P, y + rnd(-4, 4) * P, rnd(-15, 15) * U, rnd(-25, 0) * U, 0.65, Math.random() < 0.5 ? '#fff6d6' : '#ffcf5a', 2, 45 * U, 1, 0, 0, 1, '#b0701c')],
+  Sakura: [9, (q, x, y, ux, uy) => rEmit(x + rnd(-4, 4) * P, y + rnd(-4, 4) * P, rnd(-25, 25) * U, rnd(-15, 5) * U, 1.0, Math.random() < 0.6 ? '#ff8ab8' : '#ffe6f0', 3, 40 * U, 0, 0, 0, 1, '#a03468')],
+  Scythe: [9, (q, x, y, ux, uy) => rEmit(x + rnd(-5, 5) * P, y + rnd(-5, 5) * P, rnd(-10, 10) * U, rnd(-45, -20) * U, 0.75, Math.random() < 0.5 ? '#3fe09a' : '#a8f5d0', Math.random() < 0.3 ? 2 : 1, 0, 1, 0, 0, 1, '#0f5a3e')],
+};
+// called for every projectile after it moved: marks by distance; the squad's throws leave fewer, a big crowd none
+function residueFor(q, dist) {
+  if (save.eco || R.fx >= 2 && q.from && q.from.i !== 0) return;
+  const r = RES[q.g.spr]; if (!r) return;
+  const lead = q.special || !q.from || q.from.i === 0, n = R.bul.length;
+  if (!lead && n > 40) return;
+  const step = r[0] * P * (lead ? 1 : n > 16 ? 3 : 2);
+  q.rd = (q.rd || 0) + dist;
+  if (q.rd < step) return;
+  q.rd %= step;
+  if (RS.n >= RS_CAP[R.fx] * (lead ? 1 : 0.7)) return;
+  r[1](q, q.x, q.y, Math.cos(q.a), Math.sin(q.a));
+}
 const TQ = [];
 function drawTrails() {
-  if (save.eco || !R.bul.length) return;
+  if (save.eco || (!R.bul.length && !RS.n)) return;
+  drawResidue();   // the marks left in the air first, under the ribbons
   const n = R.bul.length, cap = R.fx >= 2 ? 900 : R.fx >= 1 ? 1900 : 3400, cosT = save.cos && save.cos.trail;
   TQ.length = 0;
   for (let i = 0; i < n; i++) { const q = R.bul[i]; if (q.special || !q.from || q.from.i === 0) TQ.push(q); }
@@ -1513,14 +1612,13 @@ function shotShadow(q, big) {
 // one projectile: streak, afterimages, glow, sprite, glint. Also used by the weapon preview (q without from / sc).
 function drawShot(q, g, S, rp, lead, many, tint) {
   const k = (q.sc || g.sc || 1) / (g.sc || 1), sc = (q.sc || g.sc || 1) * (S.sc || 1);
-  // energy weapons leave luminous afterimages of themselves (added light, so they glow instead of muddying the
-  // ground); steel and wood stay a clean sprite over the streak
+  // energy weapons leave afterimages of themselves in their own saturated colour (added light, or the pale ghost
+  // colour, washed out into white smudges on sand and grass); steel and wood stay a clean sprite over the streak
   if (S.add && !save.eco && R.fx < 2 && (lead || !many)) {
-    ctx.globalCompositeOperation = 'lighter';
     for (let j = 1; j <= (lead ? 2 : 1); j++) {
       if (!trailAt(q, j * 8 * P * k)) break;
       const gn = pName(g.spr, Math.max(0, q.age - j * 0.03), q.a);
-      if (gn) { ctx.globalAlpha = (j === 1 ? 0.4 : 0.18) * (lead ? 1 : 0.7); spr(gn, TAP.x, TAP.y, k, 0.5, 0.5, false, 0, tint || S.ghost || rp[1]); }
+      if (gn) { ctx.globalAlpha = (j === 1 ? 0.42 : 0.2) * (lead ? 1 : 0.7); spr(gn, TAP.x, TAP.y, k, 0.5, 0.5, false, 0, tint || rp[Math.min(2, rp.length - 1)]); }
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
@@ -2385,7 +2483,7 @@ function updateBullets(dt) {
         if (dd < 30 * U || !R.heroes.includes(h) || (q.back && q.life < 0.6)) { q.dead = true; fx('fx_spark', q.x, q.y, 0.5, 0.15); }
       } else if (alive) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * 5);
     } else if (alive && q.home) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * (g.curve ? 7 : g.shots > 1 ? 7 : 16));
-    q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt; q.od = (q.od || 0) + q.sp * dt;
+    q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt; q.od = (q.od || 0) + q.sp * dt; residueFor(q, q.sp * dt);
     trailPush(q.trail, q.x, q.y, pstyle(g).len * 1.3 * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
     if (g.wobble) { const w = Math.cos(q.age * 16 + q.wob) * 70 * U * dt; q.x -= Math.sin(q.a) * w; q.y += Math.cos(q.a) * w; }
     if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss)) { const bx = R.boss.x - q.x, by = aimY(R.boss) - q.y, br = 60 * U; if (bx * bx + by * by < br * br) onHit(q, R.boss); }
@@ -2402,6 +2500,7 @@ function updateBullets(dt) {
   }
 }
 function updateFx(dt) {
+  updateResidue(dt);
   for (let _i5 = 0; _i5 < R.parts.length; _i5++) { const p = R.parts[_i5];
     p.life -= dt;
     if (p.k === 'bit') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 700 * U * dt; p.vx *= 0.98; }
