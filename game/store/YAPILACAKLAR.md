@@ -42,19 +42,21 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.0.43 (kopyala-yapıştır)
+## Sürüm notları — 1.0.44 (kopyala-yapıştır)
 
 ```
 <tr-TR>
 • 8 yeni silah: Efsane Serisi (Zincir Orak, Kızıl Ejder, Raijin Mızrağı, Ay Çakramı, Boşluk Küresi)
 • Mağazaya özel silahlar: Altın Ejder Shuriken, Kiraz Fırtınası, Ruh Tırpanı
 • Yeni evrim saldırısı: Kara Delik
+• Her silaha özel yeni mermi izleri (alev, buz, şimşek, neon, sarmal ve daha fazlası), kalabalıkta daha akıcı
 • Tüm silah ve arayüz ikonları yeniden çizildi, nadirlik çerçeveleri eklendi
 </tr-TR>
 <en-US>
 • 8 new weapons: Legend Series (Chain Sickle, Crimson Dragon, Raijin Spear, Moon Chakram, Void Orb)
 • Store-exclusive weapons: Golden Dragon Shuriken, Cherry Storm, Soul Scythe
 • New evolution attack: Black Hole
+• New projectile trails for every weapon (flame, frost, lightning, neon, helix and more), smoother in big fights
 • All weapon and interface icons redrawn, rarity frames added
 </en-US>
 ```

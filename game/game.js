@@ -1352,50 +1352,131 @@ function trailPush(t, x, y, max) {
   let d = 0;
   for (let i = 1; i < t.n; i++) { const a = (t.h - i + 1 + TRN) % TRN, b = (t.h - i + TRN) % TRN; d += hyp(t.x[a] - t.x[b], t.y[a] - t.y[b]); if (d > max) { t.n = i + 1; break; } }
 }
-const SAMP = new Float32Array(3 * 1024);   // ribbon samples, reused every frame
 // drop finished items from a list in place (the per-frame .filter() copies made a new array for every list, every
 // frame); the tests are fixed functions, not new closures each call
 function prune(a, keep) { let j = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (keep(v)) a[j++] = v; } a.length = j; }
 const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, K_CORPSE = c => c.t < 0.28;
 const K_BUL = q => { if (!q.dead) return true; freeTrail(q.trail); q.trail = null; return false; };
-// flight streak along the trail, in hard pixels and solid colour bands (a smooth alpha fade read as a smudge):
-// head 2-3 px with a white core over a dark edge (readable on snow and sand), middle 1 px, tail broken dashes.
-// Energy styles add the core as light; electric ones jitter sideways.
-function drawStreak(q, S, rp, lead) {
+// ---------------- flight trails
+// Every weapon family leaves its own trail, drawn in hard pixels on the art grid: a tapered ribbon (dark edge under a
+// bright head, cooling to a dashed tail) plus the family's touch - wind lines beside a steel blade, a flickering
+// flame with embers, twinkling frost, a double helix of magic, a neon beam, forking lightning, a dark void core with
+// violet edges, gold glitter, a soul wisp. All the trails of a frame are queued as rectangles in buckets (one per
+// colour, blend and opacity) and filled together, so a screen full of throws costs a few dozen fills instead of a
+// fill (and a colour change) per pixel. A per-frame rectangle budget (lower on slow phones, R.fx) keeps a crowd
+// cheap: the leader's throws are drawn first and in full, the squad's get shorter, coarser trails without the
+// extras once the budget runs low, and the newest throws of a huge crowd fall back to a plain core line.
+const TRAIL_STYLE = { Shuriken: 'blade', Kunai: 'blade', Arrow: 'blade', BigKunai: 'blade', Kusari: 'blade', ShurikenMagic: 'helix', BigEnergyBall: 'helix',
+  Chakram: 'helix', IceSpike: 'frost', Fireball: 'flame', Dragon: 'flame', Plasma: 'neon', Katana: 'neon', Drone: 'neon', Laser: 'beam', Rail: 'beam',
+  Raijin: 'storm', Void: 'void', Ryujin: 'gold', Sakura: 'petal', Scythe: 'soul' };
+const TB = new Map(); let tbN = 0;
+const TA = [1, 0.7, 0.45, 0.25];   // the four opacities a trail uses (bucket keys stay few)
+function tbRect(x, y, w, col, ai, add) {   // a w x w art-pixel square centred on (x, y)
+  const k = (add ? 'L' : 'S') + ai + col; let b = TB.get(k);
+  if (b === undefined) { b = { add, a: TA[ai], col, p: new Path2D(), n: 0 }; TB.set(k, b); }
+  const h = Math.floor(w / 2) * P; b.p.rect(snap(x) - h, snap(y) - h, w * P, w * P); b.n++; tbN++;
+}
+function tbFlush() {
+  if (!tbN) return;
+  for (let pass = 0; pass < 2; pass++) for (const b of TB.values()) {   // normal blend (edges, dark cores) first, then light
+    if (b.add !== (pass === 1) || !b.n) continue;
+    ctx.globalCompositeOperation = b.add ? 'lighter' : 'source-over'; ctx.globalAlpha = b.a; ctx.fillStyle = b.col; ctx.fill(b.p);
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; TB.clear(); tbN = 0;
+}
+const TS = new Float32Array(5 * 1024);   // samples: t (0 head .. 1 tail), x, y, normal x, normal y
+const hash = n => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
+// tier: 2 = full (style extras, every art pixel), 1 = ribbon only, coarser, 0 = a thin core line
+function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
   const tr = q.trail; if (!tr || !tr.n) return;
   const PX = i => i === 0 ? q.x : tr.x[(tr.h - i + 1 + TRN) % TRN], PY = i => i === 0 ? q.y : tr.y[(tr.h - i + 1 + TRN) % TRN], np = tr.n + 1;
   let D = 0; for (let i = 1; i < np; i++) D += hyp(PX(i) - PX(i - 1), PY(i) - PY(i - 1));
   if (D < 3 * P) return;
-  if (R.fx >= 2 && !lead) return;   // adaptive quality: on slow phones only the leader's throws keep a streak
-  const step = (lead && R.bul.length <= 24 && R.fx < 1 ? 1 : 2) * P;   // a crowd of throws: every other pixel
+  const st = TRAIL_STYLE[spr] || 'blade', Dk = D * lenK, step = (tier === 2 ? 1 : 2) * P;
+  const od = q.od || 0, g0 = Math.floor(od / step);   // samples are numbered by distance flown, so sparkles stay put
   let ns = 0, d = 0;
-  for (let i = 1; i < np && ns < 1023; i++) {
+  for (let i = 1; i < np && ns < 1023 && d < Dk; i++) {
     const ax = PX(i - 1), ay = PY(i - 1), bx = PX(i), by = PY(i), seg = hyp(bx - ax, by - ay); if (seg < 0.01) continue;
     const nx = -(by - ay) / seg, ny = (bx - ax) / seg;
     for (let s0 = 0; s0 < seg && ns < 1023; s0 += step) {
-      const t = (d + s0) / D; if (t > 1) break;
-      const j = S.jitter && t > 0.1 ? Math.round(Math.sin(ns * 12.9898 + q.age * 37) * 1.5) * P : 0;   // a fixed jitter per sample: every pass agrees
-      SAMP[ns * 3] = t; SAMP[ns * 3 + 1] = snap(ax + (bx - ax) * s0 / seg + nx * j); SAMP[ns * 3 + 2] = snap(ay + (by - ay) * s0 / seg + ny * j); ns++;
+      const t = (d + s0) / Dk; if (t > 1) break;
+      const j = (S.jitter || st === 'storm') && t > 0.1 ? Math.round(Math.sin((g0 - ns) * 12.9898 + q.age * 37) * 1.5) * P : 0;
+      const o = ns * 5; TS[o] = t; TS[o + 1] = ax + (bx - ax) * s0 / seg + nx * j; TS[o + 2] = ay + (by - ay) * s0 / seg + ny * j; TS[o + 3] = nx; TS[o + 4] = ny; ns++;
     }
     d += seg;
   }
-  const sl = ns * 3, w0 = Math.max(1, Math.min(3, (S.w || 2) + ((q.sc || 1) >= 1.5 ? 1 : 0) - (lead ? 0 : 1))), edge = rp[rp.length - 1], k = lead ? 1 : 0.6;
-  const sq = (x, y, w, col) => prect(x - Math.floor(w / 2) * P, y - Math.floor(w / 2) * P, w * P, w * P, col);
-  ctx.globalAlpha = 0.45 * k;   // dark edge under the head
-  for (let i = 0; i < sl; i += 3) if (SAMP[i] < 0.42) sq(SAMP[i + 1], SAMP[i + 2], w0 + 2, edge);
-  ctx.globalAlpha = k;
-  for (let i = 0; i < sl; i += 3) {   // body: head band, 1 px middle, dashed tail
-    const t = SAMP[i];
-    if (t < 0.42) sq(SAMP[i + 1], SAMP[i + 2], w0, rp[1]);
-    else if (t < 0.72) sq(SAMP[i + 1], SAMP[i + 2], 1, rp[2]);
-    else if ((i / 3 & 3) < 2) sq(SAMP[i + 1], SAMP[i + 2], 1, rp[Math.min(3, rp.length - 1)]);
+  if (!ns) return;
+  // colours: the ramp from the head (hot) to the tail (cool); trails are drawn in their own colours (normal blend) so
+  // they read on grass, sand and snow alike - only the hot core and the small sparks add light
+  const add = !!S.add, nr = rp.length, edge = rp[nr - 1], w0 = Math.max(1, Math.min(3, (S.w || 2) + ((q.sc || 1) >= 1.5 ? 1 : 0) - (tier === 2 ? 0 : 1)));
+  const col = t => rp[Math.min(nr - 1, 1 + Math.floor(t * (nr - 1)))];
+  if (tier === 0) {   // a crowd's newest throws: a thin dashed core
+    for (let i = 0; i < ns; i += 2) { const o = i * 5, t = TS[o]; if (t < 0.7) tbRect(TS[o + 1], TS[o + 2], 1, col(t), 1, false); }
+    return;
   }
-  if (w0 >= 2) {   // white-hot core line
-    if (S.add) ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < sl; i += 3) if (SAMP[i] < 0.3) sq(SAMP[i + 1], SAMP[i + 2], 1, rp[0]);
-    ctx.globalCompositeOperation = 'source-over';
+  const dark = st === 'void', ai0 = tier === 2 ? 0 : 1, flame = st === 'flame';
+  for (let i = 0; i < ns; i++) {
+    const o = i * 5, t = TS[o], x = TS[o + 1], y = TS[o + 2], gi = g0 - i;
+    let w = t < 0.32 ? w0 : t < 0.6 ? Math.max(1, w0 - 1) : 1;                                          // tapered in steps
+    if (flame && t < 0.7) w = Math.max(1, w + Math.round(Math.sin(gi * 0.7 + q.age * 42) * 0.8));      // flicker
+    if (t < 0.45) tbRect(x, y, w + 2, edge, 2, false);                                                   // dark edge (reads on snow and sand)
+    if (t < 0.75) tbRect(x, y, w, dark ? edge : col(t), ai0, false);                                     // body (void: a dark core)
+    else if ((i & 3) < 2) tbRect(x, y, 1, col(t), ai0 + (t > 0.88 ? 2 : 1), false);                      // dashed, fading tail
+    if (w0 >= 2 && t < 0.3 && !dark) tbRect(x, y, 1, rp[0], 0, add);                                   // white-hot core
   }
-  ctx.globalAlpha = 1;
+  if (tier < 2) return;
+  // ---- the family's touch (full tier only)
+  for (let i = 0; i < ns; i++) {
+    const o = i * 5, t = TS[o], x = TS[o + 1], y = TS[o + 2], nx = TS[o + 3], ny = TS[o + 4], gi = g0 - i;
+    if (st === 'blade') {   // wind lines either side of the cut
+      if (t > 0.05 && t < 0.55 && (gi & 1)) { const s = (w0 / 2 + 1.5 + t * 2) * P, a = t < 0.3 ? 1 : 2; tbRect(x + nx * s, y + ny * s, 1, rp[1], a, false); tbRect(x - nx * s, y - ny * s, 1, rp[1], a, false); }
+    } else if (flame) {   // a warm halo and embers peeling off upward
+      if (t < 0.5) tbRect(x, y, w0 + 2, rp[2], 3, false);
+      if (gi % 4 === 0 && t > 0.12 && t < 0.95) { const s = (hash(gi) - 0.5) * 8 * P * t, up = t * 7 * P; tbRect(x + nx * s, y + ny * s - up, 1, t < 0.45 ? rp[1] : rp[2], t < 0.6 ? 0 : 1, t < 0.45); }
+    } else if (st === 'frost') {   // twinkling crystals left in the air
+      if (gi % 6 === 0 && t > 0.1) { const s = (hash(gi) - 0.5) * 6 * P, tw = (Math.floor(q.age * 14) + gi) % 4; if (tw < 2) { const cx = x + nx * s, cy = y + ny * s, a = tw ? 1 : 0;
+        tbRect(cx, cy, 1, '#ffffff', a, true); tbRect(cx + P, cy, 1, rp[2], a + 1, false); tbRect(cx - P, cy, 1, rp[2], a + 1, false); tbRect(cx, cy + P, 1, rp[2], a + 1, false); tbRect(cx, cy - P, 1, rp[2], a + 1, false); } }
+    } else if (st === 'helix' || st === 'soul') {   // two strands wound round the path
+      if (t < 0.9) { const amp = (w0 + 1.5) * P * (1 - t * 0.5) * (st === 'soul' ? 1.3 : 1), ph = gi * 0.42 + q.age * 12, s = Math.sin(ph) * amp, ai = t < 0.5 ? 0 : 1, front = Math.cos(ph) > 0;
+        tbRect(x + nx * s, y + ny * s, 1, front ? rp[1] : rp[2], ai, false); tbRect(x - nx * s, y - ny * s, 1, front ? rp[2] : rp[1], ai + 1, false);
+        if (front && (gi & 3) === 0 && t < 0.5) tbRect(x + nx * s, y + ny * s, 1, rp[0], 0, true); }
+    } else if (st === 'neon') {   // a glow sleeve and drifting bits
+      if (t < 0.5) tbRect(x, y, w0 + 2, rp[2], 3, false);
+      if (gi % 7 === 0 && t > 0.2) { const s = (hash(gi) - 0.5) * 7 * P; tbRect(x + nx * s, y + ny * s, 1, (gi & 8) ? rp[2] : rp[nr - 1], 0, false); }
+    } else if (st === 'beam') {   // a long straight light beam: a full-length core and a soft sleeve at the head
+      if (t >= 0.3 && t < 0.95 && (i & 1)) tbRect(x, y, 1, rp[1], t < 0.6 ? 0 : 1, false);
+      if (t < 0.4) tbRect(x, y, w0 + 3, rp[2], 3, false);
+    } else if (st === 'storm') {   // short branches forking off the bolt
+      if (gi % 9 === 0 && t > 0.08 && t < 0.8) { const sg = hash(gi) > 0.5 ? 1 : -1; for (let k = 1; k <= 3; k++) tbRect(x + nx * sg * k * P, y + ny * sg * k * P, 1, k < 2 ? rp[1] : rp[2], k < 3 ? 0 : 1, k < 2); }
+      if (t < 0.45) tbRect(x, y, w0 + 2, rp[2], 3, false);
+    } else if (dark) {   // violet edges round the dark core and motes falling into it
+      if (t < 0.8) { const s = (w0 / 2 + 1) * P * (1 - t * 0.4); tbRect(x + nx * s, y + ny * s, 1, rp[2], t < 0.4 ? 0 : 1, false); tbRect(x - nx * s, y - ny * s, 1, rp[2], t < 0.4 ? 0 : 1, false); }
+      if (gi % 6 === 0 && t > 0.15) { const s = (hash(gi) - 0.5) * 9 * P * (1 - t); tbRect(x + nx * s, y + ny * s, 1, rp[1], 0, true); }
+    } else if (st === 'gold' || st === 'petal') {   // glitter: sparks that blink on and off along the ribbon
+      if (gi % 4 === 0 && t > 0.05 && t < 0.9 && (Math.floor(q.age * 16) + gi) % 3 === 0) { const s = (hash(gi) - 0.5) * 7 * P; tbRect(x + nx * s, y + ny * s, 1, (gi & 4) ? rp[0] : rp[2], t < 0.5 ? 0 : 1, !!(gi & 4)); }
+      if (t < 0.45) tbRect(x, y, w0 + 2, rp[2], 3, false);
+    }
+  }
+}
+// all trails of the frame, under every projectile: the leader's first (full), then the squad's within the budget
+const TQ = [];
+function drawTrails() {
+  if (save.eco || !R.bul.length) return;
+  const n = R.bul.length, cap = R.fx >= 2 ? 900 : R.fx >= 1 ? 1900 : 3400, cosT = save.cos && save.cos.trail;
+  TQ.length = 0;
+  for (let i = 0; i < n; i++) { const q = R.bul[i]; if (q.special || !q.from || q.from.i === 0) TQ.push(q); }
+  const nl = TQ.length;
+  for (let i = 0; i < n; i++) { const q = R.bul[i]; if (!(q.special || !q.from || q.from.i === 0)) TQ.push(q); }
+  for (let i = 0; i < TQ.length; i++) {
+    const q = TQ[i], S = pstyle(q.g), tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null, rp = tint ? tramp(tint) : S.ramp;
+    const lead = i < nl, left = cap - tbN;
+    let tier = lead && R.fx < 2 ? 2 : !lead && n <= 12 && R.fx < 1 ? 2 : 1;
+    if (left < cap * 0.35) tier = Math.min(tier, 1);
+    if (left < cap * 0.12) tier = 0;
+    if (left <= 0) break;
+    drawTrail(q, S, rp, tier, lead ? 1 : n > 40 ? 0.55 : 0.75);
+  }
+  tbFlush();
 }
 // a point `dist` behind the projectile along its trail, into TAP (reused); false if the trail is shorter
 const TAP = { x: 0, y: 0 };
@@ -1417,7 +1498,6 @@ function shotShadow(q, big) {
 // one projectile: streak, afterimages, glow, sprite, glint. Also used by the weapon preview (q without from / sc).
 function drawShot(q, g, S, rp, lead, many, tint) {
   const k = (q.sc || g.sc || 1) / (g.sc || 1), sc = (q.sc || g.sc || 1) * (S.sc || 1);
-  if (!save.eco) drawStreak(q, S, rp, lead);
   // energy weapons leave luminous afterimages of themselves (added light, so they glow instead of muddying the
   // ground); steel and wood stay a clean sprite over the streak
   if (S.add && !save.eco && R.fx < 2 && (lead || !many)) {
@@ -1431,7 +1511,8 @@ function drawShot(q, g, S, rp, lead, many, tint) {
   }
   const awk = q.from && awakened();
   if ((S.add || q.pg || q.special) && (lead || !many)) {   // soft additive core glow (energy weapons, cosmetic trails, specials)
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.32 + 0.08 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
+    // a tint, not added light: added light turned every glow lime-yellow on grass and white on snow
+    ctx.globalAlpha = (0.26 + 0.06 * Math.sin(q.age * 20)) * (lead ? 1 : 0.5);
     spr(pj(q.special || sc >= 1.5 ? 'vx_glow40_' : 'vx_glow24_', q.pg || (save.cos && save.cos.trail) || g.glow || 'gold'), q.x, q.y, 1, 0.5, 0.5);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
@@ -2252,8 +2333,8 @@ function updateBullets(dt) {
         if (dd < 30 * U || !R.heroes.includes(h) || (q.back && q.life < 0.6)) { q.dead = true; fx('fx_spark', q.x, q.y, 0.5, 0.15); }
       } else if (alive) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * 5);
     } else if (alive && q.home) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * (g.curve ? 7 : g.shots > 1 ? 7 : 16));
-    q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt;
-    trailPush(q.trail, q.x, q.y, pstyle(g).len * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
+    q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt; q.od = (q.od || 0) + q.sp * dt;
+    trailPush(q.trail, q.x, q.y, pstyle(g).len * 1.3 * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
     if (g.wobble) { const w = Math.cos(q.age * 16 + q.wob) * 70 * U * dt; q.x -= Math.sin(q.a) * w; q.y += Math.cos(q.a) * w; }
     if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss)) { const bx = R.boss.x - q.x, by = aimY(R.boss) - q.y, br = 60 * U; if (bx * bx + by * by < br * br) onHit(q, R.boss); }
     if (!q.dead) for (let _i4 = 0; _i4 < R.en.length; _i4++) { const c = R.en[_i4];
@@ -2450,11 +2531,14 @@ function drawBullets() {
     for (let i = 0; i < R.bul.length; i++) { const q = R.bul[i]; shotShadow(q, (q.sc || 1) >= 1.5 || pstyle(q.g).w >= 3); }
     ctx.globalAlpha = 1;
   }
+  const pf = R.prof, p0 = pf ? performance.now() : 0;   // R.prof = { t: 0, n: 0 } times this pass (test panel / tests)
+  drawTrails();   // every trail first, under all the projectiles
   for (let _i12 = 0; _i12 < R.bul.length; _i12++) { const q = R.bul[_i12];
     const g = q.g, S = pstyle(g), tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null;
     const lead = q.special || !q.from || q.from.i === 0 || R.bul.length < 10;   // visual hierarchy: the leader's throws are the loud ones
     drawShot(q, g, S, tint ? tramp(tint) : S.ramp, lead, many, tint);
   }
+  if (pf) { pf.t += performance.now() - p0; pf.n++; pf.b = Math.max(pf.b || 0, R.bul.length); }
 }
 function drawParts() {
   for (let _i10 = 0; _i10 < R.parts.length; _i10++) { const p = R.parts[_i10];
@@ -2985,7 +3069,7 @@ function startPreview(canvas, gi) {
     for (const q of shots) {
       q.age += dt;
       q.a = turn(q.a, Math.atan2(GY - 8 * P - q.y, 250 - q.x), dt * (g.curve ? 6 : 12));
-      q.x += Math.cos(q.a) * g.sp * 0.5 * dt; q.y += Math.sin(q.a) * g.sp * 0.5 * dt;
+      q.x += Math.cos(q.a) * g.sp * 0.5 * dt; q.y += Math.sin(q.a) * g.sp * 0.5 * dt; q.od = (q.od || 0) + g.sp * 0.5 * dt;
       trailPush(q.trail, q.x, q.y, PS.len * 0.7 * U);
       if (g.wobble) q.y += Math.cos(q.age * 16) * 40 * dt;
       if (q.x > 244) { q.dead = true; flash = 0.08;
@@ -3008,6 +3092,8 @@ function startPreview(canvas, gi) {
       if (g.held) spr(g.held, hx + 7 * P, hero.y - 8 * P, 1, 0.5, 0.5, false, -Math.PI / 2);
       else if (hero.wind > 0) spr(`p_${g.spr}_0`, hx + 7 * P, hero.y - 8 * P, 0.5, 0.5, 0.5, false, g.spin ? 0 : -(g.ori || 0));
       ctx.globalAlpha = 0.28; for (const q of shots) shotShadow(q, PS.w >= 3); ctx.globalAlpha = 1;
+      for (const q of shots) drawTrail(q, PS, PS.ramp, 2, 1, g.spr);
+      tbFlush();
       for (const q of shots) drawShot(q, g, PS, PS.ramp, true, false, null);
       for (const p of parts) {
         const a = p.life / p.max;
