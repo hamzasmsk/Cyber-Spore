@@ -1575,8 +1575,8 @@ function residueFor(q, dist) {
 }
 const TQ = [];
 function drawTrails() {
-  if (save.eco || (!R.bul.length && !RS.n)) return;
-  drawResidue();   // the marks left in the air first, under the ribbons
+  if (!R.bul.length && !RS.n) return;
+  if (!save.eco) drawResidue();   // the marks left in the air first, under the ribbons (not in eco mode)
   const n = R.bul.length, cap = R.fx >= 2 ? 900 : R.fx >= 1 ? 1900 : 3400, cosT = save.cos && save.cos.trail;
   TQ.length = 0;
   for (let i = 0; i < n; i++) { const q = R.bul[i]; if (q.special || !q.from || q.from.i === 0) TQ.push(q); }
@@ -1585,7 +1585,9 @@ function drawTrails() {
   for (let i = 0; i < TQ.length; i++) {
     const q = TQ[i], S = pstyle(q.g), tint = q.pg ? TRAIL_COL[q.pg] : cosT ? TRAIL_COL[cosT] : null, rp = tint ? tramp(tint) : S.ramp;
     const lead = i < nl, left = cap - tbN;
-    let tier = lead && R.fx < 2 ? 2 : !lead && n <= 12 && R.fx < 1 ? 2 : 1;
+    if (save.eco && !lead) break;   // eco mode: the captain's throws keep a plain ribbon, the squad's none
+    // the captain's throws always get the full trail (a handful of them: cheap even on a slow phone)
+    let tier = save.eco ? 1 : lead ? 2 : n <= 12 && R.fx < 1 ? 2 : 1;
     if (left < cap * 0.35) tier = Math.min(tier, 1);
     if (left < cap * 0.12) tier = 0;
     if (left <= 0) break;

@@ -80,3 +80,5 @@
 .fa-confirm{padding:10px;background:var(--paper3);clip-path:var(--notch);box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 6px var(--red),inset 0 -9px 0 var(--paper2);animation:pop .2s steps(3) both}
 .fa-warn{margin:0;text-align:center;font-size:14px;color:var(--dark)}
 .fa-warn b{display:block;margin-bottom:2px;font-size:22px;color:var(--red)}
+
+.fa-ver{margin:6px 0 2px;text-align:center;font-size:11px;color:var(--muted)}

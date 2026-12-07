@@ -168,6 +168,7 @@
         zone.appendChild(row);
       }
       wrap.appendChild(zone);
+      wrap.appendChild(SS.el(`<p class="fa-ver">Sürüm ${window.SS_VERSION || '?'}</p>`));   // which build is this (support, "I don't see the update")
       body.appendChild(wrap);
     });
   }

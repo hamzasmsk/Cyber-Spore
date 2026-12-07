@@ -101,7 +101,7 @@
     'Hasar x{0} (en iyi silah x{1})': 'Damage x{0} (best weapon x{1})', 'yeni silah: {s}': 'new weapon: {s}', 'Mağazaya özel silah': 'Store-exclusive weapon',
     'hasarı her zaman en iyi silahının x{0} katı': 'always x{0} the damage of your best weapon', '2 yıldız, seker, yakar': '2 stars, bounces, burns',
     '2 kesik, 5 düşman deler, iter': '2 slashes, pierces 5 enemies, knockback', '2 tırpan, bumerang, zincir şimşek, kara delik evrimi': '2 scythes, boomerang, chain lightning, black-hole evolution',
-    'Her zaman en iyi silahının x{0} hasarı · yıldız ve evrim kendi yolunda': "Always x{0} your best weapon's damage · stars and evolution of its own", 'Mağaza silahları açık': 'Store weapons unlocked', 'Mağaza silahlarını aç': 'Unlock store weapons',
+    'Her zaman en iyi silahının x{0} hasarı · yıldız ve evrim kendi yolunda': "Always x{0} your best weapon's damage · stars and evolution of its own", 'Mağaza silahları açık': 'Store weapons unlocked', 'Sürüm {s}': 'Version {s}', 'Mağaza silahlarını aç': 'Unlock store weapons',
     'Efekt Kaplamaları': 'Effect Skins', 'Ejder Alevi': 'Dragon Flame', 'Yıldırım Lotus': 'Thunder Lotus', 'Sakura Fırtınası': 'Sakura Storm', 'Gece Hilali': 'Night Crescent', 'Neo Devre': 'Neo Circuit',
     'Alev kuyruğu': 'Flame tail', 'kor patlaması': 'ember burst', 'ateş çemberi': 'ring of fire', 'Elektrik izi': 'Electric trail', 'dallanan şimşek': 'forking lightning', 'ışık halkası': 'ring of light',
     'Yaprak izi': 'Petal trail', 'çiçek patlaması': 'blossom burst', 'süzülen yapraklar': 'drifting petals', 'Ay ışığı izi': 'Moonlight trail', 'hilal kesik': 'crescent slash', 'gölge yankısı': 'shadow echo',
