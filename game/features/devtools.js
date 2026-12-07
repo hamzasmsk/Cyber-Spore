@@ -31,7 +31,7 @@
     ]],
     ['İlerleme', [
       ['Bölüm seç…', () => { const v = parseInt(prompt('Hangi bölüm?', save.stage), 10); if (v > 0) { save.stage = v; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best || 1, v); R.en.length = 0; ok(`Bölüm ${v}`); } }],
-      ['Aşamayı bitir', () => { save.kills = SS.KILLS_PER_SUB - 1; ok('Bir düşman daha: aşama biter'); }],
+      ['Aşamayı bitir', () => { save.kills = SS.killsNeed() - 1; ok('Bir düşman daha: aşama biter'); }],
       ['Boss\'u başlat', closeAnd(() => { save.sub = SS.SUBS; save.bossReady = true; SS.startBoss(); })],
       ['Boss\'u öldür', closeAnd(() => { if (R.boss) { R.boss.hp = 0; SS.bossWin(); } else SS.toast('Boss yok'); })],
       ['Doğuşa hazırla (bölüm 30)', () => { save.stage = 30; save.best = Math.max(save.best || 1, 30); ok('Bölüm 30: Doğuş paneline bak'); }],

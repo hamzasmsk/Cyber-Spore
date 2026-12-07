@@ -254,7 +254,15 @@ const TEAM = [
 const SLOTS = [[0, 0], [-0.75, -0.25], [0.75, -0.25], [-0.38, 0.7], [0.38, 0.7]];
 // more, weaker enemies (x0.55 HP, x0.6 gold each, 14 kills per step) keep the time and gold per step about the
 // same as the old 8-kill waves but make every wave a crowd to mow down
-const SUBS = 5, KILLS_PER_SUB = 20, BOSS_TIME = 30, EHP = 0.4, EGOLD = 0.45;
+const SUBS = 5, KILLS_PER_SUB = 24, BOSS_TIME = 30, EHP = 0.4 * 20 / 24, EGOLD = 0.45 * 20 / 24;
+// the crowd grows through every stage: step 1 x1, step 5 x2.2 (more enemies in a wave, more kills to the next step,
+// each one frailer: a step takes up to ~35% longer and pays ~15% more, so a stage builds to a heaving horde before
+// the boss)
+const crowd = (sub = save.sub) => 1 + 0.3 * (clamp(sub, 1, SUBS) - 1);
+const CROWD_HP = sub => Math.pow(crowd(sub), -0.6), CROWD_GOLD = sub => Math.pow(crowd(sub), -0.8);
+// most enemies alive at once (slow phones fewer, R.fx): the rest of a wave waits off screen and pours in as the
+// front falls, so a 100-strong horde never costs more than this
+const ALIVE_MAX = [95, 72, 50];
 
 // ================================================================ save
 const SAVE_KEY = 'swarmsquad_idle_v1';
@@ -357,9 +365,9 @@ const TUNE_DEF = {
   earlyCap: 8,        // stages the early ramp lasts
   bossMul: 22,        // boss health = this many enemies of the last step
   bossTime: 30,       // seconds to beat a boss
-  waveBase: 10,       // enemies in a normal wave at stage 1
+  waveBase: 16,       // enemies in a normal wave at stage 1 (step 1; later steps x crowd())
   waveGrow: 0.9,      // extra enemies per stage
-  waveMax: 14,        // cap on the extra enemies
+  waveMax: 22,        // cap on the extra enemies
   hordeChance: 0.25,  // share of waves that are hordes
   lungeDmg: 0.1,      // a lunging enemy's hit, share of the squad's base health
   regen: 0.025,       // squad health regained per second once out of combat for 4 s (share of max health)
@@ -420,7 +428,7 @@ const bossHp = () => 10 * Math.pow(TUNE.hpGrowth, (save.stage - 1) * SUBS + SUBS
 const bossTime = () => TUNE.bossTime + modAdd('bossTime') + (guardian() && !R.mode ? TUNE.guardTime : 0);
 // replaying beaten stages after a rebirth while far too strong for them: half the kills per step, so the run gets
 // back to its frontier (where the fights are) sooner; the momentum ends at the first boss that is a real fight
-const killsNeed = () => !frontier() && (R.lastLeft || 0) >= 0.85 ? KILLS_PER_SUB / 2 : KILLS_PER_SUB;
+const killsNeed = () => Math.round((!frontier() && (R.lastLeft || 0) >= 0.85 ? KILLS_PER_SUB / 2 : KILLS_PER_SUB) * crowd());
 // squad: ninja i opens at stage TEAM[i].st and costs the gold of TUNE.teamCost kills at that stage (so it is always a
 // few minutes of saving, never a free x2); extra ninjas hit for TUNE.teamShare of the captain
 const teamOpen = i => (save.best || 1) >= (TEAM[i] ? TEAM[i].st : 1e9);
@@ -879,11 +887,12 @@ function startWave() {
   // every so often a horde: twice the crowd, each one frailer, pouring in fast
   // the crowd grows with the stage: ~12 at the start, ~25 by stage 15; hordes (1 in 4) bring 30-60 frail ones
   R.horde = save.stage >= 2 && Math.random() < TUNE.hordeChance;
-  R.toSpawn = R.horde ? 28 + Math.min(26, Math.floor(save.stage * 1.3)) + Math.floor(Math.random() * 7)
-    : Math.round(TUNE.waveBase) + Math.floor(Math.random() * 4) + Math.min(Math.round(TUNE.waveMax), Math.floor(save.stage * TUNE.waveGrow));
-  R.spawnT = 0.1;
+  const cw = crowd();   // step 1 .. 5 of the stage: x1 .. x2.2
+  R.toSpawn = R.horde ? Math.round((40 + Math.min(36, Math.floor(save.stage * 1.5)) + Math.floor(Math.random() * 10)) * (1 + 0.2 * (save.sub - 1)))
+    : Math.round((Math.round(TUNE.waveBase) + Math.floor(Math.random() * 4) + Math.min(Math.round(TUNE.waveMax), Math.floor(save.stage * TUNE.waveGrow))) * cw);
+  R.spawnT = 0.1; R.eliteN = 0;
   if (R.horde) { banner2('SÜRÜ!'); sfx('elite', 0); R.shake = 3; }
-  if (save.stage >= 2 && Math.random() < ((save.boost && save.boost.treasureEnd > Date.now() ? 0.2 : 0.05) + modAdd('treasure')) * Math.max(1, R.toSpawn / 7)) setTimeout(spawnTreasure, 1200);   // per enemy, not per wave: bigger waves keep the old rate
+  if (save.stage >= 2 && Math.random() < ((save.boost && save.boost.treasureEnd > Date.now() ? 0.2 : 0.05) + modAdd('treasure')) * clamp(R.toSpawn / 12, 1, 2)) setTimeout(spawnTreasure, 1200);   // bigger waves a little more often, not in proportion (the waves grew x3)
 }
 function newBiomeAhead() {   // the next region starts just above the screen and scrolls in during the advance
   const CHT = CH * 16 * P;
@@ -900,7 +909,9 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const GOAL = { x: 0, y: 0 };
 function enemyGoal(e) {
   // stand distance adapts to the screen: on short screens enemies hold the middle of the field, not the HUD edge
-  const eb = enemyBox(), sq = R.sq, st = clamp((sq.y - eb.y0) * 0.6, 140 * U, STAND * U), side = e.lane * F.pathW * 0.8;
+  // depth: a big crowd stands in several ranks (each enemy keeps its own row), so a horde fills the field instead of
+  // packing into one line in front of the squad
+  const eb = enemyBox(), sq = R.sq, st = clamp((sq.y - eb.y0) * 0.6, 140 * U, STAND * U) + e.depth * Math.min(130 * U, Math.max(0, sq.y - eb.y0 - 150 * U) * 0.5), side = e.lane * F.pathW * 0.8;
   let gx = clamp(sq.x + F.dir.x * st + F.perp.x * side, eb.x0, eb.x1), gy = clamp(sq.y + F.dir.y * st + F.perp.y * side, eb.y0, eb.y1);
   if (hyp(gx - sq.x, gy - sq.y) < st * 0.85) {
     const dx = e.x - sq.x, dy = e.y - sq.y, d = hyp(dx, dy) || 1;
@@ -910,14 +921,17 @@ function enemyGoal(e) {
 }
 function spawnEnemy(forceVr) {
   const b = biome(), type = pick(b.pool), d = EDEF[type];
-  const lane = R.horde ? rand(-0.55, 0.55) : rand(-0.45, 0.45);
+  const big = R.toSpawn + aliveN() > 30, lane = R.horde || big ? rand(-0.62, 0.62) : rand(-0.45, 0.45);
   const x = clamp(W / 2 + lane * F.pathW * 1.1, 60 * U, W - 60 * U), y = 120 + rand(-20, 20) * U;
-  const elite = !R.horde && save.stage >= 2 && Math.random() < Math.min(TUNE.eliteMax, 0.08 + 0.004 * save.stage), hm = R.horde ? 0.5 : 1;   // 10% early, 20% from stage 30
+  const elite = !R.horde && save.stage >= 2 && (R.eliteN || 0) < 2 + save.sub && Math.random() < Math.min(TUNE.eliteMax, 0.08 + 0.004 * save.stage), hm = (R.horde ? 0.5 : 1);   // 10% early, 20% from stage 30, a few per wave at most
+  if (elite) R.eliteN = (R.eliteN || 0) + 1;
+  const ck = R.mode ? 1 : CROWD_HP(save.sub), cg = R.mode ? 1 : CROWD_GOLD(save.sub);   // the bigger the step's crowd, the frailer each one
   // variants (from stage 4): shield / splitter / healer / runner — they make weapon choice and target order matter
   const vr = forceVr === 'none' ? null : forceVr || !elite && !R.horde && save.stage >= 4 && Math.random() < Math.min(0.35, 0.15 + 0.005 * save.stage) ? pick(VARIANTS) : null, vd = vr ? VAR[vr] : null;
-  const hp = enemyHp() * EHP * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.hp : 1);
+  const hp = enemyHp() * EHP * hm * ck * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.hp : 1);
   R.en.push(mkEnemy({ id: R.nextId++, type, d, x, y, lane, hp, maxHp: hp, sp: 105 * U * (d.spd || 1) * (elite ? 0.8 : 1) * (vd ? vd.spd : 1), flash: 0, anim: rand(0, 1), knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
-    ranged: !!d.ranged && vr !== 'runner', stopped: false, atk: rand(1.4, 2.6), wind: 0, dir: 'd', elite, sc: elite ? 1.5 : 1, gold: EGOLD * hm * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.gold : 1), vr, healT: rand(1, 2) }));
+    depth: big ? Math.pow(Math.random(), 1.4) : Math.random() * 0.25,
+    ranged: !!d.ranged && vr !== 'runner', stopped: false, atk: rand(1.4, 2.6), wind: 0, dir: 'd', elite, sc: elite ? 1.5 : 1, gold: EGOLD * hm * cg * (d.hp || 1) * (elite ? 4 : 1) * (vd ? vd.gold : 1), vr, healT: rand(1, 2) }));
   if (elite) sfx('elite', 0, x);
   if (vr && !(save.varSeen || {})[vr]) { save.varSeen = save.varSeen || {}; save.varSeen[vr] = 1; toast(vd.tip); }
 }
@@ -1191,7 +1205,7 @@ function bossTip(left) {
 function damage(target, dmg, crit, isBoss) {
   if (target.dead) return;
   if (isBoss) dmg *= modMul('boss');
-  target.hp -= dmg;
+  target.hp -= dmg; target.hitAt = R.t;
   if (!(target.flashCd > 0)) { target.flash = 0.05; target.flashCd = 0.16; }   // blink, not a white glow under constant fire
   if (crit) target.sqT = 0.1;
   if (isBoss) target.wob = Math.min(1, (target.wob || 0) + (crit ? 0.45 : 0.08));
@@ -1239,6 +1253,7 @@ function addMoney(v, x, y, n) {
 }
 function addText(x, y, s, kind) {
   if (kind === 'dmg' && R.txt.length > 10) return null;
+  if (kind === 'money' && R.txt.length > 14) { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'money') c++; if (c > 8) return null; }   // a horde's kills: a few gold numbers, not a wall of them
   if (kind === 'crit') { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'crit') c++; if (c > 2) return null; }
   if (R.txt.length > 50) R.txt.shift();
   const t = { x, y, s, d: kind === 'crit' ? s + '!' : kind === 'money' ? '+' + s : s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09, v: 0, dx: 0 };   // d: the text as drawn
@@ -1252,7 +1267,7 @@ const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110
 const EN_DEF = { id: 0, type: '', d: null, x: 0, y: 0, lane: 0, hp: 0, maxHp: 0, sp: 0, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
   ranged: false, stopped: false, atk: 0, wind: 0, dir: 'd', elite: false, sc: 1, gold: 1, vr: null, healT: 0, summoned: false, treasure: false,
   vx: 0, spark: 0, dead: false, half: false, pend: 0, lw: 0, lunge: 0, rush: false, lt: 0, hitT: 0, dmg: 0, slow: 0, burn: 0, burnD: 0, burnT: 0,
-  hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0 };
+  hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0, hitAt: -9, depth: 0 };
 function mkEnemy(o) { return Object.assign(Object.assign({}, EN_DEF), o); }
 const P_DEF = { k: '', a: '', f: '', x: 0, y: 0, vx: 0, vy: 0, s: 1, life: 0, max: 1, ay: 0.5, alpha: 0, flip: false, len: 0, ramp: null, add: false, r: 0, col: '', ref: null, ox: 0, oy: 0 };
 const partPool = [];
@@ -1592,7 +1607,9 @@ function hitFx(q, t, lethal) {
   if (g.boom) boom(x, y, t === R.boss ? 1 : 0.5); else if (!lethal) sfx(q.crit ? 'crit' : g.hsnd || 'hit', 0, x);
   if (onField(3) && t !== R.boss && Math.random() < 0.2 + 0.01 * (hlv(3) - 1)) {   // Bombacı perk: splash
     boom(x, y, 0.5);
-    for (const e of R.en) if (e !== t && !e.dead && Math.hypot(e.x - x, e.y - 8 * P - y) < 60 * U) damage(e, q.dmg * 0.6, false, false);
+    const near = gridQuery(x, y + 8 * P, 60 * U + 4 * P);
+    for (let i = 0; i < near.length; i++) { const e = near[i]; if (e !== t && !e.dead && Math.hypot(e.x - x, e.y - 8 * P - y) < 60 * U) damage(e, q.dmg * 0.6, false, false); }
+    gridDone();
   }
 }
 // spread the squad's fire: prefer the nearest enemy that is not already going to die from shots in the air
@@ -1677,7 +1694,9 @@ function onHit(q, c) {
     if (g.freeze) { c.slow = 2; if (g.freeze !== 2) fx('fx_ice', c.x, aimY(c), 0.5, 0.4); }   // 2: gravity (Boşluk Küresi), no ice
     if (g.burn) { c.burn = 2.2; c.burnD = q.dmg * 0.12; c.burnT = 0.4; }
   }
-  if (g.boom) for (const e of R.en) if (e !== c && !e.dead && Math.hypot(e.x - q.x, aimY(e) - q.y) < 58 * U) { damage(e, q.dmg * 0.5, false, false); if (g.burn) { e.burn = 1.5; e.burnD = q.dmg * 0.08; e.burnT = 0.4; } }
+  if (g.boom) { const near = gridQuery(q.x, q.y + 10 * P, 58 * U + 12 * P);
+    for (let i = 0; i < near.length; i++) { const e = near[i]; if (e !== c && !e.dead && Math.hypot(e.x - q.x, aimY(e) - q.y) < 58 * U) { damage(e, q.dmg * 0.5, false, false); if (g.burn) { e.burn = 1.5; e.burnD = q.dmg * 0.08; e.burnT = 0.4; } } }
+    gridDone(); }
   if (g.chain) chainBolt(c, q.dmg * 0.6, g.chain);
   runHooks('hit', q, c, isB);
   damage(c, dmg, q.crit, isB);
@@ -1718,12 +1737,15 @@ function stickDecal(q) {
 const specDmg = k => dmgPerShot() * teamPower() * k;
 function densest(radius) {   // enemy with the most neighbours
   let best = null, bn = -1;
-  for (const e of R.en) { if (e.dead || e.y < enemyBox().y0 - 10 * U) continue; let n = 0; for (const o of R.en) if (!o.dead && Math.hypot(o.x - e.x, o.y - e.y) < radius) n++; if (n > bn) { bn = n; best = e; } }
+  const y0 = enemyBox().y0 - 10 * U;
+  for (const e of R.en) { if (e.dead || e.y < y0) continue; const near = gridQuery(e.x, e.y, radius); let n = 0; for (let i = 0; i < near.length; i++) { const o = near[i]; if (Math.hypot(o.x - e.x, o.y - e.y) < radius) n++; } gridDone(); if (n > bn) { bn = n; best = e; } }
   return best || (R.boss && R.boss.arrive >= 1 ? R.boss : null);
 }
 const liveTargets = () => R.en.filter(e => !e.dead && e.y > enemyBox().y0 - 10 * U).concat(R.boss && R.boss.arrive >= 1 ? [R.boss] : []);
 function areaHit(x, y, r, dmg, onEach) {
-  for (const e of R.en) if (!e.dead && Math.hypot(e.x - x, (aimY(e) - y) * 1.2) < r) { if (onEach) onEach(e); damage(e, dmg, false, false); }
+  const near = gridQuery(x, y + 10 * P, r + 14 * P);
+  for (let i = 0; i < near.length; i++) { const e = near[i]; if (!e.dead && Math.hypot(e.x - x, (aimY(e) - y) * 1.2) < r) { if (onEach) onEach(e); damage(e, dmg, false, false); } }
+  gridDone();
   const b = R.boss; if (b && b.arrive >= 1 && Math.hypot(b.x - x, (aimY(b) - y) * 0.8) < r + 50 * U) damage(b, dmg, false, true);
 }
 function vfx(kind, col, x, y, s = 1, life = 0.35) { fx(`vx_${kind}_${col}`, x, y, s, life); }
@@ -2252,7 +2274,36 @@ const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bo
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
+// ---------------- spatial grid of the live enemies
+// Rebuilt twice a frame (before and after the enemies move). Every "who is near this point" question - enemies
+// keeping apart, a projectile touching an enemy, blasts and area hits, the densest spot - looks only at the few
+// cells around the point instead of every enemy on the field, so a 100-strong horde costs about what 20 did.
+// Queries hand back a pooled list; nested queries (a blast whose kill sets off another blast) each get their own.
+const GRID = { c: 0, w: 0, h: 0, cells: [], n: 0 }, GQP = []; let gqd = 0;
+const gix = x => clamp(Math.floor((x + 120) / GRID.c), 0, GRID.w - 1), giy = y => clamp(Math.floor((y + 120) / GRID.c), 0, GRID.h - 1);
+function gridBuild() {
+  const c = 48 * U, gw = Math.ceil((W + 240) / c) + 1, gh = Math.ceil((H + 240) / c) + 1;
+  if (GRID.c !== c || GRID.w !== gw || GRID.h !== gh) { GRID.c = c; GRID.w = gw; GRID.h = gh; GRID.cells = []; for (let i = 0; i < gw * gh; i++) GRID.cells.push([]); }
+  const cells = GRID.cells; for (let i = 0; i < cells.length; i++) cells[i].length = 0;
+  let n = 0;
+  for (let i = 0; i < R.en.length; i++) { const e = R.en[i]; if (e.dead) continue; if (!e.treasure) n++; cells[gix(e.x) + giy(e.y) * GRID.w].push(e); }
+  GRID.n = n;
+}
+// live enemies whose feet are in a cell touching the box (x +- r, y +- r); the caller checks the exact distance and
+// calls gridDone() when finished with the list
+function gridQuery(x, y, r) {
+  const out = GQP[gqd] || (GQP[gqd] = []); gqd++; out.length = 0;
+  if (!GRID.c) return out;
+  const x0 = gix(x - r), x1 = gix(x + r), y0 = giy(y - r), y1 = giy(y + r), cells = GRID.cells, w = GRID.w;
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) { const a = cells[cx + cy * w]; for (let i = 0; i < a.length; i++) if (!a[i].dead) out.push(a[i]); }
+  return out;
+}
+const gridDone = () => { if (gqd > 0) gqd--; };
+const aliveN = () => { let n = 0; for (let i = 0; i < R.en.length; i++) { const e = R.en[i]; if (!e.dead && !e.treasure) n++; } return n; };
 function updateEnemies(dt, ko, L0) {
+  gridBuild();
+  // in a big crowd the enemies stand closer, so the horde fits the field instead of jostling at its edges
+  const rr = 46 * U * clamp(Math.sqrt(38 / Math.max(1, GRID.n)), 0.62, 1), rr2 = rr * rr;
   let lunging = 0; for (const e of R.en) if (!e.dead && (e.lw > 0 || e.lunge > 0)) lunging++;
   for (let _i1 = 0; _i1 < R.en.length; _i1++) { const e = R.en[_i1];
     if (e.dead) continue;
@@ -2296,13 +2347,14 @@ function updateEnemies(dt, ko, L0) {
       const ax = e.x - R.sq.x, ay = e.y - R.sq.y, n = Math.hypot(ax, ay) || 1, m = Math.min(e.kb, 700 * U * dt);
       const eb = enemyBox(); e.x = clamp(e.x + ax / n * m, eb.x0, eb.x1); e.y = clamp(e.y + ay / n * m, eb.y0, eb.y1); e.kb -= m;
     }
-    for (let _i2 = 0; _i2 < R.en.length; _i2++) { const o = R.en[_i2];
-      if (o === e || o.dead) continue;
-      const sx = e.x - o.x, sy = e.y - o.y, rr = 46 * U;
-      if (sx > rr || sx < -rr || sy > rr || sy < -rr) continue;
-      const sd = Math.sqrt(sx * sx + sy * sy);
-      if (sd < rr && sd > 0.01) { const push = (rr - sd) * 0.5 * Math.min(1, dt * 8); e.x += sx / sd * push; e.y += sy / sd * push; }
-    }
+    { const near = gridQuery(e.x, e.y, rr);   // keep apart from the neighbours (grid: only nearby cells)
+      for (let _i2 = 0; _i2 < near.length; _i2++) { const o = near[_i2];
+        if (o === e) continue;
+        const sx = e.x - o.x, sy = e.y - o.y, d2 = sx * sx + sy * sy;
+        if (d2 >= rr2 || d2 < 0.0001) continue;
+        const sd = Math.sqrt(d2), push = (rr - sd) * 0.5 * Math.min(1, dt * 8); e.x += sx / sd * push; e.y += sy / sd * push;
+      }
+      gridDone(); }
     if (e.ranged && e.stopped && !ko) {
       if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { lob(e); e.atk = rand(3, 4); } }
       else { e.atk -= dt; if (e.atk <= 0 && R.lobGap <= 0 && R.eb.length < 3 + Math.floor(save.stage / 2)) { e.wind = 0.4; R.lobGap = 0.8; } }
@@ -2337,11 +2389,13 @@ function updateBullets(dt) {
     trailPush(q.trail, q.x, q.y, pstyle(g).len * 1.3 * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
     if (g.wobble) { const w = Math.cos(q.age * 16 + q.wob) * 70 * U * dt; q.x -= Math.sin(q.a) * w; q.y += Math.cos(q.a) * w; }
     if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss)) { const bx = R.boss.x - q.x, by = aimY(R.boss) - q.y, br = 60 * U; if (bx * bx + by * by < br * br) onHit(q, R.boss); }
-    if (!q.dead) for (let _i4 = 0; _i4 < R.en.length; _i4++) { const c = R.en[_i4];
-      if (c.dead || q.hits.has(c)) continue;
-      const cx = c.x - q.x, cy = aimY(c) - q.y, cr = 20 * U * (c.sc || 1);   // squared distances: this runs bullets x enemies times a frame
-      if (cx * cx + cy * cy < cr * cr) { onHit(q, c); if (q.dead) break; }
-    }
+    if (!q.dead) { const near = gridQuery(q.x, q.y + 12 * P, 30 * U + 12 * P);   // only the enemies in the cells around the projectile
+      for (let _i4 = 0; _i4 < near.length; _i4++) { const c = near[_i4];
+        if (c.dead || q.hits.has(c)) continue;
+        const cx = c.x - q.x, cy = aimY(c) - q.y, cr = 20 * U * (c.sc || 1);
+        if (cx * cx + cy * cy < cr * cr) { onHit(q, c); if (q.dead) break; }
+      }
+      gridDone(); }
     if (!q.dead && g.stick && !alive && !g.boomer) { q.fall = (q.fall || 0) + dt; if (q.fall > 0.2) { q.dead = true; stickDecal(q); } }
     if (q.life <= 0 || q.x > W + 100 || q.x < -100 || q.y < -100 || q.y > H + 100) q.dead = true;
     if (q.dead && !q.settled && q.tgt && q.tgt !== R.boss) { q.settled = true; q.tgt.pend = Math.max(0, (q.tgt.pend || 0) - q.dmg); }
@@ -2388,12 +2442,15 @@ function update(dt) {
         else startWave();
       }
     } else if (R.phase === 'fight' && !ko) {
-      if (R.toSpawn > 0) { R.spawnT -= dt; if (R.spawnT <= 0) { const k = Math.min(R.toSpawn, R.horde ? 3 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3)); for (let i = 0; i < k; i++) spawnEnemy(); R.toSpawn -= k; R.spawnT = R.horde ? rand(0.12, 0.22) : rand(0.3, 0.55); } }   // packs of 2-4 (hordes 3-5), so the field fills up
+      if (R.toSpawn > 0) { R.spawnT -= dt; if (R.spawnT <= 0) {   // packs of 3-5 (hordes 5-8), so the field fills up; never past the alive cap
+        const room = ALIVE_MAX[R.fx] - aliveN(), k = Math.min(R.toSpawn, room, R.horde ? 5 + Math.floor(Math.random() * 4) : 3 + Math.floor(Math.random() * 3));
+        for (let i = 0; i < k; i++) spawnEnemy(); if (k > 0) R.toSpawn -= k; R.spawnT = k > 0 ? (R.horde ? rand(0.1, 0.18) : rand(0.22, 0.4)) : 0.15; } }
       else if (R.en.length <= 2 && !R.eb.length && R.toSpawn <= 0 && (R.en.length === 0 || R.waveT > 4)) startAdvance(rand(110, 170) * U, 160 * U);
     }
   }
   const L0 = R.heroes[0];
   updateEnemies(dt, ko, L0);
+  gridBuild();   // where everyone stands now: projectiles and blasts below ask the grid
   const b = R.boss;
   if (b) {
     b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt; bossActs(b, dt);
@@ -2476,7 +2533,7 @@ function drawEntities(list, t) {
       ctx.globalAlpha = 1;
       if (o.burn > 0) spr(nm('q_Fire_', Math.floor(t * 10 + o.id) % (AN.q_Fire || 1)), o.x + 3 * P, o.y - lift - 15 * P * es, 1, 0.5, 1);
       if (o.lw > 0) btext('!', o.x, o.y - lift - (16 * es + 10) * P + (Math.floor(t * 12) % 2) * P, 'r', 1.2);
-      if (o.hp < o.maxHp || o.elite || o.treasure) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
+      if (o.elite || o.treasure || (o.hp < o.maxHp && (GRID.n < 40 || R.t - o.hitAt < 1.2))) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
     } else if (o._rk === 1) {
       const n = AN[pj('b_', o.key)] || 1, name = nm(pj(pj('b_', o.key), '_'), Math.floor(o.anim * (o.rage ? 11 : 7)) % n), by = o.y - (o.z || 0);
       const ps = o.pose || NOPOSE;   // the dance / acting transform, around the feet
@@ -3299,8 +3356,11 @@ function frame(now) {
   if (R.stop > 0) { R.stop -= dt; dt *= 0.12; }
   if (R.paused) dt = 0;
   else if (R.slowmo) dt *= 0.3;   // a choice on screen (the card pick after a boss): the world slows instead of freezing
+  const fp = R.fprof, f0 = fp ? performance.now() : 0;   // R.fprof = { u: 0, r: 0, n: 0 }: update / draw time (tests)
   if (dt > 0) { const n = Math.max(1, Math.round(R.timeScale || 1)); for (let k = 0; k < n; k++) update(dt); }   // timeScale: test panel fast-forward
+  const f1 = fp ? performance.now() : 0;
   if (!R.psave) { render(); updateUI(dt); }   // power-save screen (features/powersave.js): the fight goes on, nothing is drawn
+  if (fp) { const f2 = performance.now(); fp.u += f1 - f0; fp.r += f2 - f1; fp.n++; fp.mx = Math.max(fp.mx || 0, f2 - f0); fp.sl = (fp.sl || 0) + (f2 - f0 > 10 ? 1 : 0); fp.en = Math.max(fp.en || 0, GRID.n); }
   const pop = R.walletPop > 0; if (pop !== popOn) { popOn = pop; $('money').parentNode.classList.toggle('pop', pop); }
   saveT += Math.min(0.25, (now - (frame.prev || now)) / 1000); frame.prev = now;   // real time, also while paused
   if (saveT > 5) { saveT = 0; persist(); }
