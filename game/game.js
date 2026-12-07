@@ -1423,7 +1423,7 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
   if (!ns) return;
   // colours: the ramp from the head (hot) to the tail (cool); trails are drawn in their own colours (normal blend) so
   // they read on grass, sand and snow alike - only the hot core and the small sparks add light
-  const add = !!S.add, nr = rp.length, edge = rp[nr - 1], w0 = Math.max(1, Math.min(3, (S.w || 2) + ((q.sc || 1) >= 1.5 ? 1 : 0) - (tier === 2 ? 0 : 1)));
+  const add = !!S.add, nr = rp.length, edge = rp[nr - 1], w0 = Math.max(tier === 2 ? 2 : 1, Math.min(4, (S.w || 2) + 1 + ((q.sc || 1) >= 1.5 ? 1 : 0) - (tier === 2 ? 0 : 1)));
   const col = t => rp[Math.min(nr - 1, 1 + Math.floor(t * (nr - 1)))];
   if (tier === 0) {   // a crowd's newest throws: a thin dashed core
     for (let i = 0; i < ns; i += 2) { const o = i * 5, t = TS[o]; if (t < 0.7) tbRect(TS[o + 1], TS[o + 2], 1, col(t), 1, false); }
@@ -1440,11 +1440,12 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
     if (w0 >= 2 && t < 0.3 && !dark) tbRect(x, y, 1, rp[0], 0, add);                                   // white-hot core
   }
   if (tier < 2) return;
+  for (let i = 0; i < ns; i += 2) { const o = i * 5, t = TS[o]; if (t < 0.65 && !dark) tbRect(TS[o + 1], TS[o + 2], w0 + 3, rp[Math.min(2, nr - 1)], 3, false); }   // soft wide band
   // ---- the family's touch (full tier only)
   for (let i = 0; i < ns; i++) {
     const o = i * 5, t = TS[o], x = TS[o + 1], y = TS[o + 2], nx = TS[o + 3], ny = TS[o + 4], gi = g0 - i;
     if (st === 'blade') {   // wind lines either side of the cut
-      if (t > 0.05 && t < 0.55 && (gi & 1)) { const s = (w0 / 2 + 1.5 + t * 2) * P, a = t < 0.3 ? 1 : 2; tbRect(x + nx * s, y + ny * s, 1, rp[1], a, false); tbRect(x - nx * s, y - ny * s, 1, rp[1], a, false); }
+      if (t > 0.04 && t < 0.7 && (gi & 1)) { const s = (w0 / 2 + 2 + t * 3) * P, a = t < 0.35 ? 0 : t < 0.55 ? 1 : 2; tbRect(x + nx * s, y + ny * s, 1, rp[1], a, false); tbRect(x - nx * s, y - ny * s, 1, rp[1], a, false); }
     } else if (flame) {   // a warm halo and embers peeling off upward
       if (t < 0.5) tbRect(x, y, w0 + 2, rp[2], 3, false);
       if (gi % 4 === 0 && t > 0.12 && t < 0.95) { const s = (hash(gi) - 0.5) * 8 * P * t, up = t * 7 * P; tbRect(x + nx * s, y + ny * s - up, 1, t < 0.45 ? rp[1] : rp[2], t < 0.6 ? 0 : 1, t < 0.45); }
@@ -1537,8 +1538,8 @@ function drawResidue() {
 // per weapon: how far it flies between two marks (art px) and what it leaves (q, head x, y, direction ux, uy)
 const rnd = (a, b) => a + Math.random() * (b - a);
 const RES = {
-  Shuriken: [11, (q, x, y, ux, uy) => { const s = rnd(-4, 4) * P; rEmit(x - uy * s, y + ux * s, 0, 0, 0.4, '#ffffff', 2, 0, 1, 0, 0, 1, '#9fb3d6'); }],
-  Kunai: [7, (q, x, y, ux, uy) => rEmit(x - ux * 4 * P, y - uy * 4 * P, 0, 0, 0.22, '#cfe8ff', 4, 0, 0, ux, uy, 5, '#ffffff')],
+  Shuriken: [9, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(x - uy * s, y + ux * s, -ux * 15 * U, -uy * 15 * U, 0.6, '#ffffff', 2, 0, 1, 0, 0, 1, '#9fb3d6'); if (Math.random() < 0.5) rEmit(x, y, rnd(-20, 20) * U, rnd(-20, 20) * U, 0.4, '#cfdcf5', 1, 0, 0, 0, 0, 1); }],
+  Kunai: [6, (q, x, y, ux, uy) => { rEmit(x - ux * 4 * P, y - uy * 4 * P, 0, 0, 0.32, '#cfe8ff', 4, 0, 0, ux, uy, 6, '#ffffff'); if (Math.random() < 0.3) rEmit(x, y, 0, 0, 0.45, '#ffffff', 2, 0, 1, 0, 0, 1, '#6fa8dc'); }],
   Arrow: [13, (q, x, y, ux, uy) => rEmit(x, y, rnd(-30, 30) * U, rnd(-20, 10) * U, 0.8, '#f7fbd2', 3, 90 * U, 0, 0, 0, 1, '#adbc3a')],
   BigKunai: [9, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(x - uy * s, y + ux * s, -ux * 20 * U, -uy * 20 * U, 0.5, '#c98ae0', Math.random() < 0.3 ? 2 : 0, 0, 1, 0, 0, 1, '#f2d6f0'); }],
   ShurikenMagic: [9, (q, x, y, ux, uy) => { const s = rnd(-1, 1), v = 28 * U; rEmit(x, y, -uy * s * v, ux * s * v, 0.55, Math.random() < 0.4 ? '#ffffff' : '#ffb6e6', 2, 0, 1, 0, 0, 1, '#d36fb8'); }],
@@ -1565,7 +1566,7 @@ function residueFor(q, dist) {
   const r = RES[q.g.spr]; if (!r) return;
   const lead = q.special || !q.from || q.from.i === 0, n = R.bul.length;
   if (!lead && n > 40) return;
-  const step = r[0] * P * (lead ? 1 : n > 16 ? 3 : 2);
+  const step = r[0] * P * (lead ? 0.6 : n > 16 ? 3 : 2);
   q.rd = (q.rd || 0) + dist;
   if (q.rd < step) return;
   q.rd %= step;
@@ -2484,7 +2485,7 @@ function updateBullets(dt) {
       } else if (alive) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * 5);
     } else if (alive && q.home) q.a = turn(q.a, Math.atan2(aimY(t) - q.y, t.x - q.x), dt * (g.curve ? 7 : g.shots > 1 ? 7 : 16));
     q.x += Math.cos(q.a) * q.sp * dt; q.y += Math.sin(q.a) * q.sp * dt; q.od = (q.od || 0) + q.sp * dt; residueFor(q, q.sp * dt);
-    trailPush(q.trail, q.x, q.y, pstyle(g).len * 1.3 * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
+    trailPush(q.trail, q.x, q.y, pstyle(g).len * 1.7 * U);   // ribbon points: a new one every ~2 px, trimmed to the style's length
     if (g.wobble) { const w = Math.cos(q.age * 16 + q.wob) * 70 * U * dt; q.x -= Math.sin(q.a) * w; q.y += Math.cos(q.a) * w; }
     if (!q.dead && R.boss && R.boss.arrive >= 1 && !q.hits.has(R.boss)) { const bx = R.boss.x - q.x, by = aimY(R.boss) - q.y, br = 60 * U; if (bx * bx + by * by < br * br) onHit(q, R.boss); }
     if (!q.dead) { const near = gridQuery(q.x, q.y + 12 * P, 30 * U + 12 * P);   // only the enemies in the cells around the projectile
