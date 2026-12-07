@@ -376,15 +376,21 @@ const TUNE_DEF = {
   guardTime: 5,       // ... and extra seconds
   ddaOn: 1,           // adaptive difficulty at the frontier (1 on, 0 off)
   ddaMin: 0.9,        // lowest adaptive factor (eases a struggling player at most this much: walls stay walls)
-  ddaMax: 5,          // highest adaptive factor (how far a steamroll is reined in)
+  ddaMax: 60,         // highest adaptive factor (how far a steamroll is reined in; a bought weapon can be x2)
   ddaGain: 1.3,       // how fast it follows (log-factor per unit of time-left error)
+  ddaWave: 1,         // share of the factor the wave enemies get (exponent: 1 = all of it, 0.5 = square root)
+  ddaStep: 1,         // also measure every step of a stage, not only the boss (1 on, 0 off)
+  ddaFast: 1.6,       // a step this many times faster than its target time counts as a steamroll
+  ddaJump: 0.6,       // how much of a sudden gear jump (new / bought weapon, stars, awakening) the enemies take on at once
+  ddaGold: 0.35,      // tougher enemies pay more: gold x factor^this
   offEff: 0.5,        // offline earnings, share of the active gold rate
   teamShare: 0.6,     // damage of each extra ninja, share of the captain's (they back the captain up)
   teamCost: 1000,     // price of a ninja = this many kills' gold at the stage it opens at
 };
 const TUNE_RANGE = { hpGrowth: [1.2, 1.4], goldGrowth: [1.2, 1.4], earlyHp: [1, 4], earlyGold: [1, 3], earlyCap: [0, 15], bossMul: [8, 60], bossTime: [15, 60],
   waveBase: [4, 30], waveGrow: [0, 3], waveMax: [0, 40], hordeChance: [0, 0.6], lungeDmg: [0, 0.3], offEff: [0.1, 1], teamShare: [0.3, 1], teamCost: [100, 20000],
-  regen: [0.005, 0.08], eliteMax: [0.05, 0.4], guardMul: [1, 3], guardTime: [0, 15], ddaOn: [0, 1], ddaMin: [0.5, 1], ddaMax: [1, 8], ddaGain: [0, 3] };
+  regen: [0.005, 0.08], eliteMax: [0.05, 0.4], guardMul: [1, 3], guardTime: [0, 15], ddaOn: [0, 1], ddaMin: [0.5, 1], ddaMax: [1, 200], ddaGain: [0, 3],
+  ddaWave: [0.5, 1], ddaStep: [0, 1], ddaFast: [1.1, 4], ddaJump: [0, 1], ddaGold: [0, 1] };
 const TUNE = { ...TUNE_DEF };
 function setTune(o) {   // only known keys, only numbers inside a safe range; returns the keys that changed
   const ch = [];
@@ -398,7 +404,7 @@ function setTune(o) {   // only known keys, only numbers inside a safe range; re
 setTune(save.tune);
 const earlyHp = st => Math.pow(TUNE.earlyHp, Math.min(Math.max(0, st - 1), TUNE.earlyCap));
 const earlyGold = st => Math.pow(TUNE.earlyGold, Math.min(Math.max(0, st - 1), TUNE.earlyCap));
-const enemyHp = () => 10 * Math.pow(TUNE.hpGrowth, stageIdx()) * earlyHp(save.stage) * modMul('ehp') * Math.sqrt(ddaK());
+const enemyHp = () => 10 * Math.pow(TUNE.hpGrowth, stageIdx()) * earlyHp(save.stage) * modMul('ehp') * Math.pow(ddaK(), TUNE.ddaWave);
 const reward = () => 10 * Math.pow(TUNE.goldGrowth, stageIdx()) * earlyGold(save.stage);
 // per-boss health: every boss at the same health falls in 21-25 s except Dev Balçık, whose minions spawn in front of
 // it and soak the squad's shots (35 s) - measured with every boss at equal health, 1 Dec 2026
@@ -416,6 +422,36 @@ const regionPos = (st = save.stage) => ((st - 1) % REGION) + 1;
 const guardian = (st = save.stage) => regionPos(st) === REGION;
 const frontier = () => !R.mode && save.stage >= (save.best || 1) - 1 && !(!save.rebirths && save.stage <= 2);
 const ddaK = () => TUNE.ddaOn && frontier() ? save.dda.k : 1;
+// ---- the stages follow the player's power (on top of the boss result above)
+// 1) every step of a stage is timed (fighting time only). A step cleared much faster than its target (target / ddaFast)
+//    raises k, one far slower lowers it; in between nothing moves, so upgrades still make the squad visibly faster.
+// 2) a sudden jump in gear - a new or bought weapon, stars, evolution, awakening - is answered at once: k takes on
+//    ddaJump of the jump (a x2.2 store weapon makes the frontier x1.6 tougher, the squad still x1.4 faster), so no
+//    single purchase turns the game into a walk; less of it while the player is struggling at a wall.
+// 3) tougher enemies pay more gold (k^ddaGold), so the adaptation never feels like a penalty.
+// Only at the frontier: stages replayed after a rebirth stay a quick run.
+const STEP_T = sub => 26 + 4 * (sub - 1);   // target seconds of fighting per step: 26 .. 42 (the crowd grows)
+const gearPower = () => { const g = GUNS[save.gun]; return g.mult * (1 + 0.3 * (star(save.gun) - 1)) * (evolved() ? 1.5 : 1) * (g.shots + (awakened() ? EXTRA_HIT : 0)); };
+if (!(save.dda.ref > 0)) save.dda.ref = 0;
+function ddaStepDone(sec, sub) {
+  if (!TUNE.ddaOn || !TUNE.ddaStep || !frontier() || sec < 0.5) return;
+  const d = save.dda, tgt = STEP_T(sub), fast = tgt / TUNE.ddaFast, slow = tgt * 1.6;
+  let dl = 0;
+  if (sec < fast) dl = Math.min(0.9, Math.log(fast / sec) * 0.8);   // a big steamroll catches up within a few steps
+  else if (sec > slow) dl = -Math.min(0.3, Math.log(sec / slow) * 0.6);
+  d.lastPace = tgt / sec;
+  if (dl) d.k = clamp(d.k * Math.exp(dl), TUNE.ddaMin, TUNE.ddaMax);
+}
+// only a new high counts: switching to a weaker weapon and back never ratchets the factor up
+function ddaGearCheck() {
+  const d = save.dda, gp = gearPower();
+  if (!(gp > 0)) return;
+  if (!d.ref || !TUNE.ddaOn || !frontier()) { d.ref = Math.max(d.ref || 0, gp); return; }
+  if (gp <= d.ref * 1.01) return;
+  const a = TUNE.ddaJump * ((d.lastPace || 1) < 0.8 ? 0.5 : 1);   // a player stuck at a wall keeps more of an upgrade
+  d.k = clamp(d.k * Math.pow(gp / d.ref, a), TUNE.ddaMin, TUNE.ddaMax); d.ref = gp;
+}
+const goldK = () => Math.pow(ddaK(), TUNE.ddaGold);
 const DDA_TARGET = [0.5, 0.44, 0.38, 0.32, 0.22];   // boss time left aimed at, by place in the region
 function ddaAfterBoss(won, left) {
   if (!TUNE.ddaOn || !frontier()) return;
@@ -1227,7 +1263,7 @@ function kill(e) {
   runHooks('kill', e);
   puff(e.x, e.y, e.elite ? 3 : 2); bits(e.x, e.y - 8 * P, biome().bits, e.elite ? 7 : 4);
   R.combo = R.comboT > 0 ? R.combo + 1 : 0; R.comboT = 1.5; R.comboPop = 0.18;
-  addMoney(reward() * 0.5 * (e.gold || 1) * moneyMul() * (1 + Math.min(R.combo, 50) * 0.01), e.x, e.y - 10 * P, e.treasure ? 14 : e.elite ? 6 : 2);
+  addMoney(reward() * 0.5 * (e.gold || 1) * moneyMul() * goldK() * (1 + Math.min(R.combo, 50) * 0.01), e.x, e.y - 10 * P, e.treasure ? 14 : e.elite ? 6 : 2);
   // hordes reach x10 every wave: only real streaks are called out
   if (R.combo === 25 || R.combo === 50 || (R.combo > 50 && R.combo % 100 === 0)) { banner2(`KOMBO x${R.combo}!`); sfx('bonus', 0); R.shake = Math.max(R.shake, 3); for (const h of R.heroes) vfx('burst', 'gold', h.x, h.y - 10 * P, 0.5, 0.3); }
   sfx('kill', 0, e.x, penta(R.combo % 10));
@@ -1237,8 +1273,8 @@ function kill(e) {
   if (!R.boss && !save.bossReady && !R.mode) {
     save.kills++;
     if (save.kills >= killsNeed()) {
-      if (save.sub < SUBS) { save.sub++; save.kills = 0; stepFlash(); sfx('stage', 0); runHooks('stage'); }
-      else { save.kills = killsNeed(); save.bossReady = true; R.retryT = 0; }
+      if (save.sub < SUBS) { ddaStepDone(R.stepT || 0, save.sub); R.stepT = 0; save.sub++; save.kills = 0; stepFlash(); sfx('stage', 0); runHooks('stage'); }
+      else { ddaStepDone(R.stepT || 0, save.sub); R.stepT = 0; save.kills = killsNeed(); save.bossReady = true; R.retryT = 0; }
     }
   }
 }
@@ -2530,6 +2566,8 @@ function update(dt) {
   if (R.lobGap > 0) R.lobGap -= dt;
   if (R.retryT > 0) R.retryT -= dt;
   R.waveT += dt;
+  if (R.phase === 'fight' && !R.boss && !R.mode) R.stepT = (R.stepT || 0) + dt;   // fighting time of this step (ddaStepDone)
+  R.gearT = (R.gearT || 0) - dt; if (R.gearT <= 0) { R.gearT = 0.5; ddaGearCheck(); }
   if (R.comboT > 0) R.comboT -= dt; if (R.comboPop > 0) R.comboPop -= dt; if (R.coinT > 0) R.coinT -= dt; else R.coinN = 0; if (R.buyT > 0) R.buyT -= dt; else R.buyN = 0;
   if (R.ultT > 0) { R.ultT -= dt; if (Math.random() < 0.5) for (const h of R.heroes) if (Math.random() < 0.3) fx('fx_aura', h.x, h.y, 0.5, 0.3, 1); if (R.ultT <= 0) uiKey = ''; }
   // the march: scroll the world while advancing, then hold for the wave
@@ -3538,7 +3576,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  colBox, moneyMul, earlyHp, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
+  colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,

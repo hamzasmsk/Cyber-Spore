@@ -42,13 +42,14 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.0.48 (kopyala-yapıştır)
+## Sürüm notları — 1.0.49 (kopyala-yapıştır)
 
 ```
 <tr-TR>
 • 8 yeni silah: Efsane Serisi (Zincir Orak, Kızıl Ejder, Raijin Mızrağı, Ay Çakramı, Boşluk Küresi)
 • Mağazaya özel silahlar: Altın Ejder Shuriken, Kiraz Fırtınası, Ruh Tırpanı
 • Yeni evrim saldırısı: Kara Delik
+• Bölümler artık gücüne uyum sağlıyor: çok güçlüysen düşmanlar da güçlenir ve daha çok altın verir
 • Çok daha kalabalık sürüler: her bölümün 1. aşamasından 5. aşamasına düşman sayısı katlanarak artıyor
 • Her silaha özel mermi izleri ve havada kalan efektler: közler, buz kristalleri, sakura yaprakları, şimşek kırıkları, altın pırıltılar ve daha fazlası
 • Tüm silah ve arayüz ikonları yeniden çizildi, nadirlik çerçeveleri eklendi
@@ -57,6 +58,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • 8 new weapons: Legend Series (Chain Sickle, Crimson Dragon, Raijin Spear, Moon Chakram, Void Orb)
 • Store-exclusive weapons: Golden Dragon Shuriken, Cherry Storm, Soul Scythe
 • New evolution attack: Black Hole
+• Stages now adapt to your power: when you are far ahead, enemies grow tougher and pay more gold
 • Much bigger hordes: enemy counts build up from step 1 to step 5 of every stage
 • Trails and lingering effects for every weapon: embers, frost crystals, sakura petals, lightning shards, gold glitter and more
 • All weapon and interface icons redrawn, rarity frames added
