@@ -95,7 +95,7 @@ const STAND = 240;
 const AF = window.ATLAS.frames, AN = window.ATLAS.anim;
 const atlasImg = new Image();
 const atlasReady = new Promise(r => { atlasImg.onload = r; atlasImg.onerror = r; });
-atlasImg.src = 'assets/atlas.png';
+atlasImg.src = 'assets/atlas.png?f=' + Object.keys((window.ATLAS || {}).frames || {}).length;   // a new atlas (more frames) is never taken from a stale cache
 const snap = v => Math.round(v / L) * L;
 const tintCache = new Map();
 function tinted(name, color) {
