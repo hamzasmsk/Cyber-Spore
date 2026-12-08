@@ -61,7 +61,7 @@ const { chromium } = require('playwright'), path = require('path');
     const k0 = s.dda.k; s.wown.Ryujin = true; s.gun = 18; await new Promise(r => setTimeout(r, 700)); const k1 = s.dda.k; s.gun = 0; await new Promise(r => setTimeout(r, 700)); s.gun = 18; await new Promise(r => setTimeout(r, 700));
     const k2 = s.dda.k; Object.assign(s, { stage: 10 }); const off = SS.ddaK(); s.stage = 30; return { k0, k1, k2, off }; });
   ok(dd.k1 > dd.k0 * 1.15 && Math.abs(dd.k2 - dd.k1) < dd.k1 * 0.6 + 1e-9 && dd.off === 1, `gear jump answered, no ratchet, off below the frontier: ${JSON.stringify(dd)}`);
-  ok(await p.evaluate(() => { const s = SS.save; s.dda = { k: 1, n: 0 }; SS.ddaStepDone(2, 1); const up = s.dda.k; SS.ddaStepDone(20, 1); const same = s.dda.k; SS.ddaStepDone(120, 1); return up > 1.5 && same === up && s.dda.k < up; }), 'step timing raises, holds and lowers k');
+  ok(await p.evaluate(() => { const s = SS.save; s.dda = { k: 1, n: 0 }; const was = SS.TUNE.ddaStep; SS.setTune({ ddaStep: 1 }); SS.ddaStepDone(2, 1); const up = s.dda.k; SS.ddaStepDone(20, 1); const same = s.dda.k; SS.ddaStepDone(120, 1); const low = s.dda.k; s.dda = { k: 2, n: 0, cap: 2 }; SS.ddaStepDone(1, 1); const capped = s.dda.k; SS.setTune({ ddaStep: was }); return up > 1.3 && same === up && low < up && capped === 2; }), 'step timing (remote option) raises, holds, lowers k and never passes the cap a lost boss left');
 
   await p.screenshot({ path: path.resolve(__dirname, 'out/legend.png') });
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed');

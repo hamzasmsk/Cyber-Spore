@@ -42,7 +42,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.0.49 (kopyala-yapıştır)
+## Sürüm notları — 1.0.50 (kopyala-yapıştır)
 
 ```
 <tr-TR>
@@ -52,6 +52,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • Çok daha kalabalık sürüler: her bölümde düşman sayısı aşama aşama artıyor
 • Her silaha özel mermi izleri: közler, buz kristalleri, sakura yaprakları, şimşekler
 • Tüm ikonlar yeniden çizildi, nadirlik çerçeveleri eklendi
+• Zorluk dengesi iyileştirildi
 </tr-TR>
 <en-US>
 • 8 new weapons: Legend Series and store-exclusive weapons
@@ -60,6 +61,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • Much bigger hordes: enemy counts grow step by step in every stage
 • Trails for every weapon: embers, frost crystals, sakura petals, lightning
 • All icons redrawn, rarity frames added
+• Difficulty balance improved
 </en-US>
 ```
 

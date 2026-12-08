@@ -254,12 +254,15 @@ const TEAM = [
 const SLOTS = [[0, 0], [-0.75, -0.25], [0.75, -0.25], [-0.38, 0.7], [0.38, 0.7]];
 // more, weaker enemies (x0.55 HP, x0.6 gold each, 14 kills per step) keep the time and gold per step about the
 // same as the old 8-kill waves but make every wave a crowd to mow down
-const SUBS = 5, KILLS_PER_SUB = 24, BOSS_TIME = 30, EHP = 0.4 * 20 / 24, EGOLD = 0.45 * 20 / 24;
+const SUBS = 5, KILLS_PER_SUB = 22, BOSS_TIME = 30, EHP = 0.4 * 20 / 22, EGOLD = 0.45 * 20 / 22;
 // the crowd grows through every stage: step 1 x1, step 5 x2.2 (more enemies in a wave, more kills to the next step,
 // each one frailer: a step takes up to ~35% longer and pays ~15% more, so a stage builds to a heaving horde before
 // the boss)
-const crowd = (sub = save.sub) => 1 + 0.3 * (clamp(sub, 1, SUBS) - 1);
-const CROWD_HP = sub => Math.pow(crowd(sub), -0.6), CROWD_GOLD = sub => Math.pow(crowd(sub), -0.8);
+// The growth eases in over the first stages (a new player's first fights stay small and readable): none at
+// stages 1-2, full from stage 8. Measured with tools/difficulty-audit.js against the version before the hordes.
+const crowdRamp = () => clamp((save.stage - 2) / 6, 0, 1);
+const crowd = (sub = save.sub) => 1 + 0.3 * (clamp(sub, 1, SUBS) - 1) * crowdRamp();
+const CROWD_HP = sub => Math.pow(crowd(sub), -0.85), CROWD_GOLD = sub => Math.pow(crowd(sub), -0.9);
 // most enemies alive at once (slow phones fewer, R.fx): the rest of a wave waits off screen and pours in as the
 // front falls, so a 100-strong horde never costs more than this
 const ALIVE_MAX = [95, 72, 50];
@@ -365,7 +368,7 @@ const TUNE_DEF = {
   earlyCap: 8,        // stages the early ramp lasts
   bossMul: 22,        // boss health = this many enemies of the last step
   bossTime: 30,       // seconds to beat a boss
-  waveBase: 16,       // enemies in a normal wave at stage 1 (step 1; later steps x crowd())
+  waveBase: 16,       // enemies in a normal wave (step 1; later steps x crowd()); stage 1 starts at 10 and grows to this
   waveGrow: 0.9,      // extra enemies per stage
   waveMax: 22,        // cap on the extra enemies
   hordeChance: 0.25,  // share of waves that are hordes
@@ -378,9 +381,10 @@ const TUNE_DEF = {
   ddaMin: 0.9,        // lowest adaptive factor (eases a struggling player at most this much: walls stay walls)
   ddaMax: 60,         // highest adaptive factor (how far a steamroll is reined in; a bought weapon can be x2)
   ddaGain: 1.3,       // how fast it follows (log-factor per unit of time-left error)
-  ddaWave: 1,         // share of the factor the wave enemies get (exponent: 1 = all of it, 0.5 = square root)
-  ddaStep: 1,         // also measure every step of a stage, not only the boss (1 on, 0 off)
-  ddaFast: 1.6,       // a step this many times faster than its target time counts as a steamroll
+  ddaWave: 0.8,       // share of the factor the wave enemies get (exponent: 1 = all of it, 0.5 = square root)
+  ddaStep: 0,         // also measure every step of a stage, not only the boss (1 on, 0 off; off: with the bigger hordes it
+                      // chased the boss result into a wall - best stage 31 instead of 42 in tools/difficulty-audit.js)
+  ddaFast: 2.5,       // a step this many times faster than its target time counts as a steamroll (and this many times slower as a wall)
   ddaJump: 0.6,       // how much of a sudden gear jump (new / bought weapon, stars, awakening) the enemies take on at once
   ddaGold: 0.35,      // tougher enemies pay more: gold x factor^this
   offEff: 0.5,        // offline earnings, share of the active gold rate
@@ -430,16 +434,23 @@ const ddaK = () => TUNE.ddaOn && frontier() ? save.dda.k : 1;
 //    single purchase turns the game into a walk; less of it while the player is struggling at a wall.
 // 3) tougher enemies pay more gold (k^ddaGold), so the adaptation never feels like a penalty.
 // Only at the frontier: stages replayed after a rebirth stay a quick run.
-const STEP_T = sub => 26 + 4 * (sub - 1);   // target seconds of fighting per step: 26 .. 42 (the crowd grows)
+// target seconds of fighting per step: a good player's pace at the frontier (~10 s a step before the hordes, measured
+// with tools/difficulty-audit.js), longer as the crowd grows
+const STEP_T = sub => 10 * Math.pow(crowd(sub), 0.7);
 const gearPower = () => { const g = GUNS[save.gun]; return g.mult * (1 + 0.3 * (star(save.gun) - 1)) * (evolved() ? 1.5 : 1) * (g.shots + (awakened() ? EXTRA_HIT : 0)); };
 if (!(save.dda.ref > 0)) save.dda.ref = 0;
 function ddaStepDone(sec, sub) {
-  if (!TUNE.ddaOn || !TUNE.ddaStep || !frontier() || sec < 0.5) return;
-  const d = save.dda, tgt = STEP_T(sub), fast = tgt / TUNE.ddaFast, slow = tgt * 1.6;
+  if (!TUNE.ddaOn || !frontier() || sec < 0.5) return;
+  const d = save.dda, tgt = STEP_T(sub), fast = tgt / TUNE.ddaFast, slow = tgt * TUNE.ddaFast;
+  d.lastPace = tgt / sec;   // kept even with step timing off: ddaGearCheck reads it
+  if (!TUNE.ddaStep) return;
+  // a steamroll raises k at most x1.35 a step and x1.6 a stage; after a lost boss the steps never push k back above
+  // the level the loss left (only a won boss lifts that cap), so steps and boss can't chase each other into a wall
   let dl = 0;
-  if (sec < fast) dl = Math.min(0.9, Math.log(fast / sec) * 0.8);   // a big steamroll catches up within a few steps
+  if (sec < fast) dl = Math.min(0.3, Math.log(fast / sec) * 0.8, Math.max(0, 0.47 - (d.up || 0)));
   else if (sec > slow) dl = -Math.min(0.3, Math.log(sec / slow) * 0.6);
-  d.lastPace = tgt / sec;
+  if (dl > 0 && d.cap > 0) dl = Math.min(dl, Math.max(0, Math.log(d.cap / d.k)));
+  if (dl > 0) d.up = (d.up || 0) + dl;
   if (dl) d.k = clamp(d.k * Math.exp(dl), TUNE.ddaMin, TUNE.ddaMax);
 }
 // only a new high counts: switching to a weaker weapon and back never ratchets the factor up
@@ -448,7 +459,9 @@ function ddaGearCheck() {
   if (!(gp > 0)) return;
   if (!d.ref || !TUNE.ddaOn || !frontier()) { d.ref = Math.max(d.ref || 0, gp); return; }
   if (gp <= d.ref * 1.01) return;
-  const a = TUNE.ddaJump * ((d.lastPace || 1) < 0.8 ? 0.5 : 1);   // a player stuck at a wall keeps more of an upgrade
+  // a store weapon is answered in full, the next weapon of the line (earned with gold, already in the base curve) a
+  // third as much; a player stuck at a wall keeps more of an upgrade
+  const a = TUNE.ddaJump * (GUNS[save.gun].excl ? 1 : 0.35) * ((d.lastPace || 1) < 0.8 ? 0.5 : 1);
   d.k = clamp(d.k * Math.pow(gp / d.ref, a), TUNE.ddaMin, TUNE.ddaMax); d.ref = gp;
 }
 const goldK = () => Math.pow(ddaK(), TUNE.ddaGold);
@@ -458,7 +471,7 @@ function ddaAfterBoss(won, left) {
   const d = save.dda; let lk = Math.log(d.k);
   // a lost fight cuts harder while the factor is high, so an adaptive bump never stands in for a real wall
   lk += won ? clamp(TUNE.ddaGain * (left - DDA_TARGET[regionPos() - 1]), -0.35, 0.35) : d.k > 1.5 ? -0.6 : -0.29;
-  d.k = clamp(Math.exp(lk), TUNE.ddaMin, TUNE.ddaMax); d.n++;
+  d.k = clamp(Math.exp(lk), TUNE.ddaMin, TUNE.ddaMax); d.n++; d.up = 0; d.cap = won ? 0 : d.k;
 }
 const bossHp = () => 10 * Math.pow(TUNE.hpGrowth, (save.stage - 1) * SUBS + SUBS - 1) * earlyHp(save.stage) * TUNE.bossMul * modMul('ehp') * (BOSS_HPK[bossKey()] || 1) * ddaK() * (guardian() && !R.mode ? TUNE.guardMul : 1);
 const bossTime = () => TUNE.bossTime + modAdd('bossTime') + (guardian() && !R.mode ? TUNE.guardTime : 0);
@@ -924,8 +937,8 @@ function startWave() {
   // the crowd grows with the stage: ~12 at the start, ~25 by stage 15; hordes (1 in 4) bring 30-60 frail ones
   R.horde = save.stage >= 2 && Math.random() < TUNE.hordeChance;
   const cw = crowd();   // step 1 .. 5 of the stage: x1 .. x2.2
-  R.toSpawn = R.horde ? Math.round((40 + Math.min(36, Math.floor(save.stage * 1.5)) + Math.floor(Math.random() * 10)) * (1 + 0.2 * (save.sub - 1)))
-    : Math.round((Math.round(TUNE.waveBase) + Math.floor(Math.random() * 4) + Math.min(Math.round(TUNE.waveMax), Math.floor(save.stage * TUNE.waveGrow))) * cw);
+  R.toSpawn = R.horde ? Math.round((28 + Math.min(48, Math.floor(save.stage * 1.6)) + Math.floor(Math.random() * 10)) * (1 + 0.2 * (save.sub - 1) * crowdRamp()))
+    : Math.round((Math.min(Math.round(TUNE.waveBase), 9 + save.stage) + Math.floor(Math.random() * 4) + Math.min(Math.round(TUNE.waveMax), Math.floor(save.stage * TUNE.waveGrow))) * cw);
   R.spawnT = 0.1; R.eliteN = 0;
   if (R.horde) { banner2('SÜRÜ!'); sfx('elite', 0); R.shake = 3; }
   if (save.stage >= 2 && Math.random() < ((save.boost && save.boost.treasureEnd > Date.now() ? 0.2 : 0.05) + modAdd('treasure')) * clamp(R.toSpawn / 12, 1, 2)) setTimeout(spawnTreasure, 1200);   // bigger waves a little more often, not in proportion (the waves grew x3)
