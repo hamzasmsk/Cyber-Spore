@@ -44,6 +44,9 @@ Uydurma rakam yazma. Google beyanı testçi verisiyle karşılaştırıyor.
 > - The boss entrance was too busy.
 > - It was unclear when a boss could be beaten.
 > - New players did not know what each menu did.
+> - The Testers Community report (8 Dec): no crashes or critical bugs on any device; suggested a "Rate the
+>   game" option, a confirmation before the Back button leaves the game, and a store description with clearer
+>   keywords.
 
 *TR: Geri bildirim; mesajlar, kendi cihaz testlerim ve analitik (oturum, ilk oturum hunisi, hata raporları) ile toplandı. Başlıca konular: ses karmaşası, bazı telefonlarda boss müziğinin durması, bildirimlerin fazla kapatması, kalabalık boss girişi, bossun ne zaman yenilebileceğinin belirsizliği, menülerin anlaşılmaması.*
 
@@ -72,7 +75,7 @@ Uydurma rakam yazma. Google beyanı testçi verisiyle karşılaştırıyor.
 ## 3. Üretime hazırlık
 
 **What changes did you make to your app based on what you learned during your closed test?**
-> I published [several] updates during the test (up to version 1.0.37):
+> I published [several] updates during the test (up to version 1.0.51):
 > - Rebuilt the audio mix. Only the squad leader's throws make a sound, each sound type has a voice limit,
 >   there is a soft limiter, and a selectable hit sound. This fixed the clutter and the popping.
 > - Fixed music stopping during bosses on Android: a media playback setting and a retry. Added a dedicated
@@ -86,8 +89,10 @@ Uydurma rakam yazma. Google beyanı testçi verisiyle karşılaştırıyor.
 >   now adapt to how easily the player wins, and each region ends with a stronger guardian boss.
 > - Optimized rendering and memory for a steady frame rate on low-end phones, and fixed layouts on small screens.
 > - Fixed every error found by automatic error reports and by automated stress tests.
+> - From the Testers Community report (version 1.0.51): a "Rate the game" button in Settings, a confirmation
+>   before the Back button leaves the game, and a rewritten store description.
 
-*TR: Test boyunca [birkaç] güncelleme (1.0.37'ye kadar):*
+*TR: Test boyunca [birkaç] güncelleme (1.0.51'e kadar):*
 - *Ses miksi yeniden yapıldı: sadece liderin atış sesi, ses sınırları, yumuşak limitör, seçilebilir vuruş sesi.*
 - *Android'de boss müziğinin durması düzeltildi; boss müziği eklendi; arka plandan dönünce ses devam ediyor.*
 - *Bildirimler saydam ve daha az; boss girişi sadeleşti.*
@@ -97,16 +102,17 @@ Uydurma rakam yazma. Google beyanı testçi verisiyle karşılaştırıyor.
 - *Atış ve isabet efektleri yenilendi, çoklu atış sınırlandı, zorluk ayarlandı: bosslar oyuncunun ne kadar rahat kazandığına göre uyum sağlıyor, her bölge güçlü bir muhafız bossla bitiyor.*
 - *Düşük donanımlı telefonlarda akıcılık için çizim ve bellek optimize edildi, küçük ekran düzenleri düzeltildi.*
 - *Hata raporları ve otomatik testlerde bulunan tüm hatalar giderildi.*
+- *Testers Community raporundan (1.0.51): Ayarlar'da "Oyunu değerlendir", geri tuşunda çıkış onayı, yenilenen mağaza açıklaması.*
 
 **How did you decide that your app is ready for production?**
 > - Testers kept returning over the 14 days.
 > - Android vitals shows [no / a low rate of] crashes and ANRs.
 > - The automatic error reports are clean on the latest version.
-> - An automated test suite (29 scenarios, including long random-input stress runs) passes.
+> - An automated test suite (30 scenarios, including long random-input stress runs) passes.
 > - The issues testers raised are fixed, and late-game content (Rebirth, Tower, Arena, high stages) was checked.
 >   It runs at a stable 60 FPS.
 
-*TR: 14 gün boyunca geri dönen testçiler, Android vitals'ta [hiç / düşük] kilitlenme, temiz hata raporları, geçen 29 senaryoluk otomatik test, düzeltilen geri bildirimler ve kontrol edilen ileri oyun (60 FPS).*
+*TR: 14 gün boyunca geri dönen testçiler, Android vitals'ta [hiç / düşük] kilitlenme, temiz hata raporları, geçen 30 senaryoluk otomatik test, düzeltilen geri bildirimler ve kontrol edilen ileri oyun (60 FPS).*
 
 ---
 

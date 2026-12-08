@@ -1,7 +1,7 @@
 /* Shuriken Squad — native app glue (only active inside the Capacitor app; a no-op in the browser).
    - Save backup: iOS can evict WebView storage, so the save is mirrored to @capacitor/preferences and restored
      on launch if localStorage came back empty.
-   - Android back button closes the open panel, otherwise sends the app to the background.
+   - Android back button closes the open panel, otherwise asks before leaving the game (Testers Community report).
    - Vibration uses @capacitor/haptics (navigator.vibrate does not exist on iOS).
    - Store rating: once, at a happy moment (a boss beaten, stage 12+, from the third session on) the system's own
      in-app review sheet is requested (@capacitor-community/in-app-review). The store decides whether it shows.
@@ -40,12 +40,12 @@
     else if (!document.getElementById('panel').classList.contains('hidden')) SS.closePanel();
     else if (document.querySelector('.pk-ov, .ch-ov')) { /* a card pick or chest is on screen: it needs a tap, back does nothing */ }
     else if (document.querySelector('.ko-card, .mz-card, .un-card')) document.querySelectorAll('.ko-card, .mz-card, .un-card').forEach(c => c.classList.contains('un-card') ? c.click() : c.remove());   // the menu card closes through its own handler (flow bookkeeping)
-    else if (App.minimizeApp) App.minimizeApp();
+    else { const q = 'Oyundan çıkılsın mı?'; if (confirm(SS.t ? SS.t(q) : q)) { SS.persist(); if (App.exitApp) App.exitApp(); else if (App.minimizeApp) App.minimizeApp(); } }
   });
   const Review = Pl('InAppReview');
   if (Review && SS.HOOKS.bossWin) SS.HOOKS.bossWin.push(() => {
     const s = SS.save;
-    if (s.reviewAsked || (s.best || 1) < 12 || (s.sessions || 1) < 3) return;
+    if (s.reviewAsked || s.rated || (s.best || 1) < 12 || (s.sessions || 1) < 3) return;
     s.reviewAsked = Date.now(); SS.persist();
     const ask = () => { Review.requestReview().catch(() => {}); };
     setTimeout(() => { if (SS.flow) SS.flow.request('review', ask, 8, false); else ask(); }, 2500);

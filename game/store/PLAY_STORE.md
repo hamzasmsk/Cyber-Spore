@@ -166,55 +166,51 @@ Play Console'da yeni sürüme yükle. İstersen `PLAY_SERVICE_ACCOUNT_JSON` sır
 
 **Uygulama adı (en fazla 30):** Shuriken Squad: Ninja Takımı
 
-**Kısa açıklama (en fazla 80):** Ninja takımını kur, sürüleri biç, dev bossları devir! Idle aksiyon RPG.
+**Kısa açıklama (en fazla 80):** Ninja takımını kur, dev sürüleri biç, bossları devir! Idle aksiyon RPG.
 
-**Tam açıklama (Türkçe):**
+**Tam açıklama (Türkçe)** — 1.0.51 ile güncel; arama için anahtar kelimeler (idle, ninja, aksiyon RPG, boss,
+piksel, çevrimdışı) doğal cümlelerin içinde (Testers Community raporu, 8 Ara 2026):
 
-> Shuriken Squad'da ninja takımın yolda ilerlerken canavar sürülerine otomatik olarak shuriken, kunai, ok ve
-> büyü fırlatır. Sen takımı güçlendir, silahlarını evrimleştir, bossları devir!
+> Shuriken Squad, ninja takımının canavar sürülerine kendi kendine shuriken, kunai, ok ve büyü fırlattığı bir
+> idle aksiyon RPG oyunu. Sen takımını güçlendir, silahlarını evrimleştir, dev bossları devir!
 >
-> ⚔️ OTOMATİK AKSİYON — Takım kendi savaşır; istediğin an parmağınla kontrolü al.
-> 🌀 SÜRÜLER VE KOMBOLAR — Kalabalık dalgaları biç, kombo yap, ekstra altın kazan.
-> 👹 DEV BOSSLAR — Zıplama, ışın, hücum, yağmur… Her bossun kendi saldırıları var.
-> 🗡️ 13 SİLAH VE EVRİM — Shuriken'den Ruh Küresi'ne, oradan Neo Ninja'nın plazma ve lazer silahlarına.
->    5 yıldızda her silah evrimleşir.
-> ✨ EFEKT KAPLAMALARI — Ejder alevi, yıldırım lotus, sakura fırtınası… Her silahta çalışan görsel şölen.
+> ⚔️ OTOMATİK SAVAŞ — Takım kendi savaşır; istediğin an parmağınla yönlendir.
+> 🌀 DEV SÜRÜLER — Her bölümde düşman sayısı aşama aşama artar; kalabalığı biç, kombo yap, altın topla.
+> 👹 EPİK BOSS SAVAŞLARI — Zıplama, ışın, hücum, yağmur: her bossun kendi saldırısı, her bölgenin muhafızı var.
+> 🗡️ 21 SİLAH VE EVRİM — Shuriken'den Ejder ve Boşluk silahlarına; her silah evrimleşir, uyanır, kendi izini bırakır.
+> 💪 GÜCÜNE GÖRE ZORLUK — Bölümler oyuncunun gücüne uyum sağlar: güçlendikçe düşmanlar da güçlenir, daha çok altın verir.
 > 🃏 YETENEK KARTLARI — Her boss sonrası 3 karttan birini seç: delen, seken, donduran, yakan atışlar.
-> 🌳 RUH AĞACI — Doğuş yap, ruh topla, kalıcı güçler aç.
+> 🌳 DOĞUŞ VE RUH AĞACI — Yeniden doğ, ruh topla, kalıcı güçler aç.
 > 🏯 KULE VE ARENA — Her katta yeni kural, arenada hayatta kalma rekoru.
-> 🧑‍🤝‍🧑 TAKIM, TILSIMLAR, YOLDAŞLAR — 5 ninja, her biri ayrı yetenek.
-> 🎁 GÜNLÜK ÖDÜLLER VE FESTİVALLER — 7 günlük giriş takvimi, hafta sonu Fener Festivali.
-> 💤 SEN YOKKEN DE KAZAN — Takımın sen yokken de altın toplar, maden elmas üretir.
+> 🧑‍🤝‍🧑 5 NİNJALIK TAKIM — Tılsımlar, yoldaşlar, kostümler.
+> 🎁 GÜNLÜK ÖDÜLLER — 7 günlük giriş takvimi, günlük görevler, hafta sonu festivali.
+> 💤 ÇEVRİMDIŞI KAZANÇ — Sen yokken de takımın altın toplar, maden elmas çıkarır.
 >
-> Reklam yok. Rastgele ücretli sandık yok. Piksel sanat ve sakin müzikler.
-
-> **`full` (reklamlı) sürüme geçince** son satırı şununla değiştir: *"Rastgele ücretli sandık yok; reklamlar ödül için
-> isteğe bağlı, Reklamsız paketiyle tamamen kapanır. Piksel sanat ve sakin müzikler."*
+> Piksel sanat, tek elle dikey oyun, internetsiz oynanır. Rastgele ücretli sandık yok; reklamlar ödül için
+> isteğe bağlıdır, Reklamsız paketiyle tamamen kapanır.
 
 **English — short (max 80):** Build your ninja squad, mow down hordes, topple giant bosses! Idle action RPG.
 
 **English — full description:**
 
-> Your ninja squad marches on and throws shuriken, kunai, arrows and spells at monster hordes all by itself.
-> You power them up, evolve their weapons and take down giant bosses!
+> Shuriken Squad is an idle action RPG where your ninja squad throws shuriken, kunai, arrows and spells at
+> monster hordes all by itself. Power up your squad, evolve your weapons and take down giant bosses!
 >
-> ⚔️ AUTO ACTION — The squad fights on its own; take control with your finger any time.
-> 🌀 HORDES AND COMBOS — Mow down crowds, chain combos, earn bonus gold.
-> 👹 GIANT BOSSES — Leaps, beams, charges, rain: every boss has its own attacks.
-> 🗡️ 13 WEAPONS AND EVOLUTIONS — From shuriken to spirit orbs, then the Neo Ninja plasma and laser arsenal.
->    Every weapon evolves at 5 stars.
-> ✨ EFFECT SKINS — Dragon flame, thunder lotus, sakura storm… a light show that works on every weapon.
+> ⚔️ AUTO BATTLE — The squad fights on its own; steer it with your finger any time.
+> 🌀 HUGE HORDES — Enemy counts grow step by step in every stage; mow down crowds, chain combos, earn gold.
+> 👹 EPIC BOSS FIGHTS — Leaps, beams, charges, rain: every boss has its own attacks, every region a guardian.
+> 🗡️ 21 WEAPONS AND EVOLUTIONS — From shuriken to dragon and void weapons; every weapon evolves, awakens and
+>    leaves its own trail.
+> 💪 DIFFICULTY THAT FOLLOWS YOUR POWER — Stages adapt as you grow: tougher enemies, bigger gold.
 > 🃏 SKILL CARDS — After every boss pick 1 of 3: piercing, bouncing, freezing, burning throws.
-> 🌳 SOUL TREE — Rebirth, collect souls, unlock permanent powers.
+> 🌳 REBIRTH AND SOUL TREE — Be reborn, collect souls, unlock permanent powers.
 > 🏯 TOWER AND ARENA — A new rule on every floor, and a survival record to beat.
-> 🧑‍🤝‍🧑 SQUAD, CHARMS, COMPANIONS — 5 ninjas, each with their own skill.
-> 🎁 DAILY REWARDS AND FESTIVALS — A 7-day login calendar and the weekend Lantern Festival.
-> 💤 EARN WHILE AWAY — Your squad keeps collecting gold and the mine keeps digging gems.
+> 🧑‍🤝‍🧑 A SQUAD OF 5 NINJAS — Charms, companions and costumes.
+> 🎁 DAILY REWARDS — A 7-day login calendar, daily missions and a weekend festival.
+> 💤 OFFLINE EARNINGS — Your squad keeps collecting gold and the mine keeps digging gems while you are away.
 >
-> No ads. No paid random loot boxes. Pixel art and calm music.
-
-> **With the `full` build** replace the last line with: *"No paid random loot boxes. Ads are optional rewards and the
-> No Ads pack turns them off completely. Pixel art and calm music."*
+> Pixel art, one-handed portrait play, works offline. No paid random loot boxes; ads are optional rewards and
+> the No Ads pack turns them off completely.
 
 Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasızdır; o sürüm için "Reklam içeriyor: Hayır".
 

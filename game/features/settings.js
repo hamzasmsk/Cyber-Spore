@@ -131,6 +131,12 @@
         pv.querySelector('.btn').onclick = () => { SS.sfx('click'); SS.mon.privacy.show(); };
         wrap.appendChild(pv);
       }
+      // rate the game: opens the store page (phone app only; Testers Community report 8 Dec 2026)
+      if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
+        const rt = SS.el(`<div class="toggles"><div class="vol sv-now"><img src="assets/ui/ic_rate.png" alt=""><label>Oyunu değerlendir<small>Play Store'da puan ver</small></label><button class="btn green">PUAN VER</button></div></div>`);
+        rt.querySelector('.btn').onclick = () => { SS.sfx('click'); save.rated = Date.now(); SS.persist(); location.href = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game'; };
+        wrap.appendChild(rt);
+      }
       const code = SS.el(`<div class="toggles"><div class="vol sv-code"><img src="assets/ui/key.png" alt=""><label>Kayıt kodu<small>Başka cihaza taşı</small></label>
         <button class="btn blue">KOPYALA</button><button class="btn grey">YÜKLE</button></div></div>`);
       const [cp, ld] = code.querySelectorAll('.btn');

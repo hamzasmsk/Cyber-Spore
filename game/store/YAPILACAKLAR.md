@@ -42,7 +42,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.0.50 (kopyala-yapıştır)
+## Sürüm notları — 1.0.51 (kopyala-yapıştır)
 
 ```
 <tr-TR>
@@ -53,6 +53,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • Her silaha özel mermi izleri: közler, buz kristalleri, sakura yaprakları, şimşekler
 • Tüm ikonlar yeniden çizildi, nadirlik çerçeveleri eklendi
 • Zorluk dengesi iyileştirildi
+• Ayarlar'da "Oyunu değerlendir", geri tuşunda çıkış onayı
 </tr-TR>
 <en-US>
 • 8 new weapons: Legend Series and store-exclusive weapons
@@ -62,6 +63,7 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 • Trails for every weapon: embers, frost crystals, sakura petals, lightning
 • All icons redrawn, rarity frames added
 • Difficulty balance improved
+• "Rate the game" in Settings, Back asks before leaving
 </en-US>
 ```
 
