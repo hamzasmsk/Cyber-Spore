@@ -1301,6 +1301,7 @@ function addMoney(v, x, y, n) {
   sfx('coin');
 }
 function addText(x, y, s, kind) {
+  if (R.noText) return null;   // store screenshots: stills without number pop-ups (tools/store_shots.js)
   if (kind === 'dmg' && R.txt.length > 10) return null;
   if (kind === 'money' && R.txt.length > 14) { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'money') c++; if (c > 8) return null; }   // a horde's kills: a few gold numbers, not a wall of them
   if (kind === 'crit') { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'crit') c++; if (c > 2) return null; }

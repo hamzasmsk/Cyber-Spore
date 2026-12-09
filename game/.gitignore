@@ -3,3 +3,10 @@ www/
 ios/
 __pycache__/
 *.pyc
+# store screenshots of the other languages: about 5 MB each, rebuilt any time with node tools/store_shots.js (tr and en are kept)
+store/screenshots/es/
+store/screenshots/pt/
+store/screenshots/de/
+store/screenshots/fr/
+store/screenshots/id/
+store/screenshots/ru/

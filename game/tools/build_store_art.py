@@ -4,7 +4,7 @@
   icon.png                                web / PWA icon (same picture)
   android/.../mipmap-*/ic_launcher*.png   launcher icons (legacy, round, adaptive foreground)
   store/feature-graphic-1024x500.png      Turkish feature graphic
-  store/feature-graphic-1024x500-en.png   English feature graphic
+  store/feature-graphic-1024x500-<lang>.png  the other store languages (en, es, pt, de, fr, id, ru)
 Usage: python3 game/tools/build_store_art.py
 """
 import io
@@ -147,7 +147,7 @@ def icons():
 def font(px):
     from fontTools.ttLib import TTFont
     fonts = []
-    for n in ('pixelify-sans-latin-700-normal.woff2', 'pixelify-sans-latin-ext-700-normal.woff2'):
+    for n in ('pixelify-sans-latin-700-normal.woff2', 'pixelify-sans-latin-ext-700-normal.woff2', 'pixelify-sans-cyrillic-700-normal.woff2'):
         t = TTFont(os.path.join(ROOT, 'assets', 'fonts', n))
         t.flavor = None
         b = io.BytesIO(); t.save(b); b.seek(0)
@@ -249,6 +249,18 @@ def grade(im, left):
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
+TAGLINE = {   # two short lines under the title, one feature graphic per store language
+    'tr': ['Ninja takımını kur,', 'bossları devir!'],
+    'en': ['Build your ninja squad.', 'Topple giant bosses!'],
+    'es': ['Forma tu equipo ninja.', '¡Derriba jefes gigantes!'],
+    'pt': ['Monte sua equipe ninja.', 'Derrube chefes gigantes!'],
+    'de': ['Stell dein Ninja-Team auf.', 'Stürz Riesenbosse!'],
+    'fr': ['Forme ton équipe ninja.', 'Terrasse des boss géants !'],
+    'id': ['Bentuk tim ninjamu.', 'Kalahkan bos raksasa!'],
+    'ru': ['Собери отряд ниндзя.', 'Круши гигантских боссов!'],
+}
+
+
 def feature(lang):
     W, H, K = 256, 125, 4
     im = grade(scene(W, H), 112)
@@ -260,17 +272,23 @@ def feature(lang):
         d.point((x, 78), fill=rgba('#d14b34'))
     out = im.resize((W * K, H * K), Image.NEAREST)
     lay = Image.new('RGBA', (W * 2, H * 2))           # tagline on a 2x grid so the letters stay crisp
-    small = font(16)
-    lines = ['Ninja takımını kur,', 'bossları devir!'] if lang == 'tr' else ['Build your ninja squad.', 'Topple giant bosses!']
-    for i, ln in enumerate(lines):
-        text(lay, ln, 22, 170 + i * 22, small, rgba('#fce2ca'), INK)
-    out.alpha_composite(lay.resize((W * K, H * K), Image.NEAREST))
-    name = 'feature-graphic-1024x500.png' if lang == 'tr' else 'feature-graphic-1024x500-en.png'
+    lines = TAGLINE[lang]
+    if lang == 'ru':   # the Cyrillic glyphs break up on the 2x grid (С reads as О): drawn at full size instead
+        full = Image.new('RGBA', (W * K, H * K))
+        for i, ln in enumerate(lines):
+            text(full, ln, 44, 336 + i * 46, font(32), rgba('#fce2ca'), INK, 2)
+        out.alpha_composite(full)
+    else:
+        small = font(16)
+        for i, ln in enumerate(lines):
+            text(lay, ln, 22, 170 + i * 22, small, rgba('#fce2ca'), INK)
+        out.alpha_composite(lay.resize((W * K, H * K), Image.NEAREST))
+    name = 'feature-graphic-1024x500.png' if lang == 'tr' else f'feature-graphic-1024x500-{lang}.png'
     out.convert('RGB').save(os.path.join(ROOT, 'store', name), optimize=True)   # Play wants 24-bit PNG (no alpha)
 
 
 if __name__ == '__main__':
     icons()
-    feature('tr')
-    feature('en')
+    for lang in TAGLINE:
+        feature(lang)
     print('store art done')
