@@ -129,14 +129,15 @@
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     g.fillStyle = '#131b1b'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#28393a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(W / 2, 330, 250 - i * 70, 0, Math.PI * 2); g.fill(); g.fillStyle = ['#2f4442', '#36504a', '#3e5c52'][i]; }
-    try { await document.fonts.load('700 40px "Pixelify Sans"'); } catch (e) { /* fallback font */ }
+    try { await document.fonts.load('700 40px "Pixelify Sans"', 'SQUAD Жй'); } catch (e) { /* fallback font */ }
+    const T = x => SS.t ? SS.t(x) : x;   // the card is drawn on a canvas: the DOM translator never sees it
     const F = (sz, c) => { g.font = `700 ${sz}px "Pixelify Sans", monospace`; g.fillStyle = c; g.textAlign = 'center'; };
     F(44, '#ffe18d'); g.fillText('SHURIKEN SQUAD', W / 2, 70);
     const team = SS.R.heroes.length ? SS.R.heroes : [];
     team.forEach((h, i) => { const f = SS.AF[`h_${h.id}_d0`]; if (!f) return; const k = 6, x = W / 2 + (i - (team.length - 1) / 2) * 90 - f[2] * k / 2; g.drawImage(SS.atlasImg, f[0], f[1], f[2], f[3], x, 250, f[2] * k, f[3] * k); });
     const rows = [['En yüksek bölüm', save.best || 1], ['Kule katı', (save.tower && save.tower.best) || 0], ['Arena rekoru', (save.surv && save.surv.best) || 0], ['Doğuş', save.rebirths || 0]];
-    rows.forEach(([a, b], i) => { F(26, '#b9ad9c'); g.fillText(a, W / 2, 470 + i * 58); F(34, '#fce2ca'); g.fillText(String(b), W / 2, 500 + i * 58); });
-    F(20, '#8d977f'); g.fillText('Takımımı geçebilir misin?', W / 2, H - 22);
+    rows.forEach(([a, b], i) => { F(26, '#b9ad9c'); g.fillText(T(a), W / 2, 470 + i * 58); F(34, '#fce2ca'); g.fillText(String(b), W / 2, 500 + i * 58); });
+    F(20, '#8d977f'); g.fillText(T('Takımımı geçebilir misin?'), W / 2, H - 22);
     const show = () => SS.openPanel('Paylaşım kartı', 'yellow', body => { cv.className = 'jm-card'; body.appendChild(cv); body.appendChild(SS.el('<p class="big-note">Ekran görüntüsü alıp paylaşabilirsin.</p>')); });
     try { cv.toBlob(async blob => {
       const file = blob && new File([blob], 'shuriken-squad.png', { type: 'image/png' });

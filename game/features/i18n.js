@@ -1,14 +1,22 @@
-/* Shuriken Squad — languages (Türkçe / English).
+/* Shuriken Squad — languages (Türkçe, English, Español, Português, Deutsch, Français, Bahasa Indonesia, Русский).
    The game's texts are written in Turkish in the code. In English mode every text that reaches the screen is
    translated on the fly: whole sentences first, then sentences with numbers through templates ({0}, {1} …), then
    " · "-separated parts one by one, and finally known names inside longer sentences. New Turkish text needs an
-   entry here (see agents/OFFICE.md). Default: Turkish on Turkish devices, English everywhere else. */
+   entry here (see agents/OFFICE.md). The other languages translate the English text: features/lang/<code>.js maps each
+   English value below to its translation (loaded by features/lang/load.js, which also picks the language: the
+   device's when the game has it, English otherwise); a text missing there shows in English. */
 'use strict';
 (() => {
   const SS = window.SS;
   if (!SS) return;
   const save = SS.save;
-  if (save.lang !== 'tr' && save.lang !== 'en') save.lang = /^tr/i.test(navigator.language || '') ? 'tr' : 'en';
+  const LANGS = { tr: 'Türkçe', en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch', fr: 'Français', id: 'Indonesia', ru: 'Русский' };
+  const LOCALE = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', id: 'id-ID', ru: 'ru-RU' };
+  if (!LANGS[save.lang]) save.lang = /^tr/i.test(navigator.language || '') ? 'tr' : 'en';
+  const LG = save.lang !== 'tr' && save.lang !== 'en' ? (window.SS_LANG || {})[save.lang] : null;
+  if (save.lang !== 'tr' && save.lang !== 'en' && !LG) save.lang = 'en';   // its file did not load: English
+  const ON = save.lang !== 'tr';   // translate the Turkish texts on screen
+  SS.lang = save.lang; SS.locale = LOCALE[save.lang]; SS.LANGS = LANGS;
 
   // ---------------- dictionary (Turkish → English). {0}, {1}… stand for numbers.
   const EN = {
@@ -161,6 +169,7 @@
     'Yeni yoldaş: Balçık! (Kostüm panelinde)': 'New companion: Slime! (in the Outfit panel)', 'Yeni yoldaş: Kelebek! (Kostüm panelinde)': 'New companion: Butterfly! (in the Outfit panel)', 'Yeni yoldaş: Rakun! (Kostüm panelinde)': 'New companion: Raccoon! (in the Outfit panel)', 'Yeni yoldaş: Köstebek! (Kostüm panelinde)': 'New companion: Mole! (in the Outfit panel)', 'Yeni yoldaş: Göz! (Kostüm panelinde)': 'New companion: Eye! (in the Outfit panel)',
     'Sen yokken ({0} sa {1} dk) takımın savaşmaya devam etti:': 'While you were away ({0} h {1} min) your squad kept fighting:', 'Sen yokken ({0} dk) takımın savaşmaya devam etti:': 'While you were away ({0} min) your squad kept fighting:',
   };
+  if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {
     for (const [k, v] of Object.entries(EN)) {
       if (!/\d/.test(k.replace(/\{\d\}/g, ''))) continue;
@@ -178,7 +187,7 @@
   const WORDS = { elmas: 'gems', altın: 'gold', ruh: 'souls', parşömen: 'scrolls', saniye: 'seconds', saat: 'hours', gün: 'days', hasar: 'damage', bölüm: 'stage', kat: 'floor', düşman: 'enemies', ninja: 'ninja', 'kalıcı': 'permanent', 'boss': 'boss' };
 
   const NUM = /\d+(?:[.,]\d+)*(?:Mr|[KMT]|[a-z]{2}(?![a-zçğıöşü])|g(?![a-zçğıöşü]))?/g;
-  const UNIT = { Mr: 'b', sa: 'h', dk: 'm', sn: 's', g: 'd' };
+  const UNIT = Object.assign({ Mr: 'b', sa: 'h', dk: 'm', sn: 's', g: 'd' }, LG && LG.units);
   const num = m => m.replace(/(\d)(Mr|sa|dk|sn|g)$/, (_, d, u) => d + UNIT[u]);
   const cache = new Map();
   // sentences with a name inside: '{s}' matches any text (translated on its own)
@@ -193,16 +202,17 @@
     .replace(/(^|[^\d.,])1 ([A-Za-z]+)\b/g, (m, a, w) => a + '1 ' + (SING[w] || w))
     .replace(/(\d[\d.,]*[KMbT]?|\d) (Star Stone|Boss Ticket)(?!s)\b/g, (m, n, w) => n === '1' ? m : `${n} ${w}s`)
     .replace(/\b(\d[\d.,]*[KMbT]?) Gems\b/g, '$1 gems');
+  const agree = LG ? (LG.plural || (t => t)) : plural;   // number agreement: English rules or the language's own
   function trOne(s) {
     if (EN[s] !== undefined) return EN[s];
     const nums = []; const key = s.replace(NUM, m => { nums.push(m); return `{${nums.length - 1}}`; });
     for (const [re, v, order] of PAT) { const m = s.match(re); if (m) { const got = order.map((o, i) => o === 's' ? tr(m[i + 1]) : num(m[i + 1])); if (order.some((o, i) => o === 's' && got[i] === m[i + 1] && EN[m[i + 1].trim()] === undefined && /[a-zçğıöşü]{3}/i.test(m[i + 1]))) continue; let k = 0; return v.replace(/\{(s|\d)\}/g, (_, o) => o === 's' ? got[order.indexOf('s')] : got[order.indexOf(+o)] ?? ''); } }
-    if (nums.length && EN[key] !== undefined) return plural(EN[key].replace(/\{(\d)\}/g, (_, i) => nums[+i] !== undefined ? num(nums[+i]) : ''));
+    if (nums.length && EN[key] !== undefined) return agree(EN[key].replace(/\{(\d)\}/g, (_, i) => nums[+i] !== undefined ? num(nums[+i]) : ''));
     return null;
   }
   function tr(text) {
-    if (save.lang === 'en' && text && /^\s*[+\-]?%\d+(?:[.,]\d+)?\s*$/.test(text)) return text.replace(/([+\-]?)%(\d+(?:[.,]\d+)?)/g, '$1$2%');   // Turkish "%14" → "14%"
-    if (save.lang !== 'en' || !text || !/[A-Za-zçğıöşüÇĞİÖŞÜ]{2}/.test(text)) return text;
+    if (ON && text && /^\s*[+\-]?%\d+(?:[.,]\d+)?\s*$/.test(text)) return text.replace(/([+\-]?)%(\d+(?:[.,]\d+)?)/g, '$1$2%');   // Turkish "%14" → "14%"
+    if (!ON || !text || !/[A-Za-zçğıöşüÇĞİÖŞÜ]{2}/.test(text)) return text;
     if (cache.has(text)) return cache.get(text);
     const lead = text.match(/^\s*/)[0], tail = text.match(/\s*$/)[0], core = text.trim();
     const sep = core.match(/^(·\s+)?([\s\S]*?)(\s+·)?$/);
@@ -223,20 +233,26 @@
   // translate the DOM as it changes (text nodes only; skips the test panel)
   const done = new WeakMap();
   function walk(n) {
-    if (save.lang !== 'en') return;
+    if (!ON) return;
     if (n.nodeType === 3) { if (done.get(n) === n.data) return; const p = n.parentNode; if (p && (p.closest && p.closest('script,style,.dv-grid,.dv-h'))) return; const v = tr(n.data); if (v !== n.data) n.data = v; done.set(n, n.data); return; }
     if (n.nodeType === 1) { if (/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(n.tagName)) return; for (const c of n.childNodes) walk(c); }
   }
-  const mo = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else for (const a of m.addedNodes) walk(a); } });
+  // long words (Wiedergeburt, Перерождение) must not spill out of the side buttons and upgrade cards: such a label gets a
+  // smaller font until it fits (never below 7 px)
+  let fitQ = 0;
+  const fitOne = (e, max) => { e.style.fontSize = ''; const w = e.scrollWidth, lim = max || e.clientWidth; if (w > lim + 1 && lim > 0) e.style.fontSize = Math.max(7, Math.floor(parseFloat(getComputedStyle(e).fontSize) * lim / w)) + 'px'; };
+  const fitAll = () => { fitQ = 0; document.querySelectorAll('.side .sbtn > span').forEach(e => fitOne(e, 62)); document.querySelectorAll('.ucard .lbl > span').forEach(e => fitOne(e)); };
+  const fit = () => { if (ON && !fitQ) fitQ = requestAnimationFrame(fitAll); };
+  const mo = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else for (const a of m.addedNodes) walk(a); } fit(); });
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-  if (save.lang === 'en') { walk(document.body); document.documentElement.lang = 'en'; document.title = 'Shuriken Squad'; }
+  if (ON) { walk(document.body); document.documentElement.lang = save.lang; document.title = 'Shuriken Squad'; fit(); if (document.fonts) document.fonts.ready.then(fit); }
 
   // language switch in Ayarlar
   new MutationObserver(() => {
     if (document.getElementById('pTitle').dataset.k !== 'Ayarlar') return;
     const w = document.querySelector('#pBody .fa-mwrap'); if (!w || w.querySelector('.lg-switch')) return;
-    const row = SS.el(`<div class="dv-speed lg-switch"><span>Dil / Language</span><button class="btn ${save.lang === 'tr' ? 'purple' : 'grey'}" data-l="tr">Türkçe</button><button class="btn ${save.lang === 'en' ? 'purple' : 'grey'}" data-l="en">English</button></div>`);
+    const row = SS.el(`<div class="dv-speed lg-switch"><span>Dil / Language</span><div class="lg-grid">${Object.entries(LANGS).map(([k, n]) => `<button class="btn ${save.lang === k ? 'purple' : 'grey'}" data-l="${k}" lang="${k}">${n}</button>`).join('')}</div></div>`);
     row.querySelectorAll('button').forEach(b => b.onclick = () => { if (save.lang === b.dataset.l) return; save.lang = b.dataset.l; SS.persist(); location.reload(); });
-    const tg = w.querySelector('.toggles'); w.insertBefore(row, tg ? tg.nextSibling : w.firstChild);
+    const tg = w.querySelector('.toggles'); w.insertBefore(row, tg ? tg.nextSibling : w.firstChild); requestAnimationFrame(() => row.querySelectorAll('.btn').forEach(b => fitOne(b)));
   }).observe(document.getElementById('pBody'), { childList: true });
 })();

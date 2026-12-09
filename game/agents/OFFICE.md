@@ -44,8 +44,10 @@ ajanların ortak kurallarıdır; her çalıştırmada önce bu dosya, sonra `BAC
    `files` ile). Araç yoksa bu adımı atla.
 10. **Test Paneli:** yeni bir özellik/olay eklersen `features/devtools.js`'e onu anında denemeye yarayan bir düğme
     ekle (oyun sahibi seviye kasmadan test edebilmeli).
-11. **İki dil:** oyun global (Türkçe + İngilizce). Ekrana yeni Türkçe metin eklersen `features/i18n.js` sözlüğüne
-    İngilizcesini de ekle; İngilizce modda paneli açıp Türkçe kalan metin olmadığını kontrol et.
+11. **Sekiz dil:** oyun Türkçe yazılır; İngilizce `features/i18n.js` sözlüğünde, diğer altı dil (es, pt, de, fr, id, ru)
+    `features/lang/<kod>.js` içinde İngilizce metnin karşılığı olarak durur. Ekrana yeni Türkçe metin eklersen İngilizcesini
+    i18n.js'e, çevirisini altı dil dosyasına da ekle (sayılar ve {0} aynı kalır). `node tools/tests/run.js langs i18nscan`
+    eksik çeviriyi ve ekranda Türkçe kalan metni yakalar.
 12. Bir şey belirsizse veya riskliyse yapma; LOG'a "karar bekliyor" diye yaz.
 
 12. **Bir simge = bir anlam.** Yeni bir şeye mevcut bir simgeyi verme; `tools/build_icons.py`'ye yeni simge ekle

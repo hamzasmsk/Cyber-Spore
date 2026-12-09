@@ -248,7 +248,7 @@
   const IAP = {
     enabled: mode !== 'off' && mode !== 'free' && !(mode === 'native' && (!rcKey || /REPLACE_ME/.test(rcKey))),
     product: id => P[id],
-    price: id => prices[id] || (P[id] && (save.lang === 'en' && P[id].usd ? P[id].usd : P[id].price)) || '',
+    price: id => prices[id] || (P[id] && (save.lang !== 'tr' && P[id].usd ? P[id].usd : P[id].price)) || '',
     owns: id => !!M.owned[id],
     async buy(id) {
       const p = P[id]; if (!p || !this.enabled) return false;

@@ -64,12 +64,12 @@
   if (PG) pgStatus().then(s => { if (s.ready && !s.signedIn) PG.signIn().then(r => { pg.signedIn = !!(r && r.signedIn); submit(); }).catch(() => {}); else submit(); });
 
   // ---------------- panel
-  const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang === 'en'; return h ? `${h}${en ? 'h' : 'sa'} ${m}${en ? 'm' : 'dk'}` : `${m}${en ? 'm' : 'dk'}`; };
+  const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : 'sa'} ${m}${en ? 'm' : 'dk'}` : `${m}${en ? 'm' : 'dk'}`; };
   const ago = t => {
     if (!t) return '—';
     const d = Math.floor((Date.now() - t) / 86400000);
     if (d <= 0) return T('Bugün'); if (d === 1) return T('Dün');
-    return new Date(t).toLocaleDateString(save.lang === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short' });
+    return new Date(t).toLocaleDateString(SS.locale || (save.lang === 'tr' ? 'tr-TR' : 'en-US'), { day: 'numeric', month: 'short' });
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

@@ -3531,7 +3531,7 @@ document.addEventListener('visibilitychange', () => {
   musicUpdate();
 });
 window.addEventListener('pagehide', persist);
-const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123')]).catch(() => {}) : Promise.resolve();
+const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123'), save.lang === 'ru' ? document.fonts.load('700 20px "Pixelify Sans"', 'Жжй') : null]).catch(() => {}) : Promise.resolve();
 Promise.all([atlasReady, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
   $('loading').classList.add('hidden');

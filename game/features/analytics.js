@@ -26,11 +26,11 @@
     try {
       GA.setEnabledInfoLog(forced);
       GA.configureBuild(`${native ? 'android' : 'web'} ${window.SS_VERSION || '1.0'}`);
-      GA.configureAvailableCustomDimensions01(['tr', 'en']);
+      GA.configureAvailableCustomDimensions01(['tr', 'en', 'es', 'pt', 'de', 'fr', 'id', 'ru']);
       GA.configureAvailableCustomDimensions02(['free', 'payer']);
       GA.configureAvailableResourceCurrencies(['gems']);
       GA.configureAvailableResourceItemTypes(['weapon', 'star', 'skin', 'fxskin', 'shop', 'boss', 'purchase', 'ad', 'reward']);
-      GA.setCustomDimension01(save.lang === 'en' ? 'en' : 'tr');
+      GA.setCustomDimension01(SS.lang || save.lang || 'en');
       GA.setCustomDimension02(save.mon && save.mon.log && save.mon.log.length ? 'payer' : 'free');
       GA.initialize(C.gameKey, C.secretKey);
       GA.setEnabledEventSubmission(!optOut());

@@ -1,17 +1,41 @@
-// English mode: open every panel/tab/overlay and list visible text that is still Turkish.
+// Every language except Turkish: open every panel/tab/overlay and list visible text that is still Turkish (and, for the
+// languages translated from English, text still in English although the language has its own word for it).
+//   node tools/tests/i18nscan.js            all languages
+//   node tools/tests/i18nscan.js de ru      only some
+// Each language starts on a fresh phone whose system language is that one (the game picks it by itself).
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
 const MID = { money: 5e9, gems: 900, stage: 14, sub: 3, kills: 0, best: 20, lv: { power: 60, speed: 40, money: 45 }, gun: 4, wbest: 6, team: 5, rebirths: 2, rp: 30, tut: { power: true } };
-const TR = /[çğıöşüÇĞİÖŞÜ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|düşman|elmas|altın|bölüm|kat|sn|dk|sa|gün|kalan|hasar|takım|yeni|ilk|her|kez|seviye)\b/i;
-(async () => {
-  const b = await chromium.launch(), found = new Map();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
+const LOCALES = { en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', id: 'id-ID', ru: 'ru-RU' };
+// Turkish: letters only Turkish uses (ç, ö, ü are fine in French, German, Portuguese), Turkish units after a number and common words
+const TR_EN = /[çğıöşüÇĞİÖŞÜ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|düşman|elmas|altın|bölüm|kat|sn|dk|sa|gün|kalan|hasar|takım|yeni|ilk|her|kez|seviye)\b/i;
+const TR_ANY = /[ğıĞİşŞ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|düşman|elmas|altın|bölüm|kalan|hasar|takım|yeni|seviye|gün)\b/i;
+async function scan(b, lang) {
+  const found = new Map();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: LOCALES[lang] });
   const page = await ctx.newPage();
-  page.on('pageerror', e => console.log('ERR', e.message));
+  page.on('pageerror', e => found.set('ERR ' + e.message, 'pageerror'));
   await page.goto(URL); await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
+  const got = await page.evaluate(() => SS.lang);
+  if (got !== lang) found.set(`the game picked "${got}" on a ${lang} phone`, 'language');
   await page.evaluate(m => { const s = SS.save, d = new Date(); Object.assign(s, JSON.parse(JSON.stringify(m))); s.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; SS.unlock.all(); SS.setupHeroes(); SS.forceEvent = true; }, MID);
   await page.waitForTimeout(1500);
-  const grab = async tag => { const r = await page.evaluate(src => { const re = new RegExp(src, 'i'), out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || p.closest('script,style,.dv-grid,.dv-h,.hidden') ) continue; const t = n.data.trim(); if (t && re.test(t) && !/Türkçe|Dil \/ Language/.test(t)) out.push(t); } return out; }, TR.source); r.forEach(t => { if (!found.has(t)) found.set(t, tag); }); };
+  const grab = async tag => {
+    const r = await page.evaluate(([src, lang]) => {
+      const re = new RegExp(src, 'i'), out = [];
+      // English texts this language translates differently (a leftover here means a text slipped past the translator)
+      const L = window.SS_LANG && SS_LANG[lang], own = new Set(L ? Object.values(L.t) : []);   // a word this language itself uses (German Level) is fine
+      const eng = new Set(L ? Object.entries(L.t).filter(([k, v]) => k !== v && !own.has(k) && /[a-z]{3}/i.test(k)).map(([k]) => k) : []);
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = w.nextNode())) {
+        const p = n.parentElement; if (!p || p.closest('script,style,.dv-grid,.dv-h,.hidden,.lg-grid')) continue;
+        const t = n.data.trim(); if (!t || /Dil \/ Language/.test(t)) continue;
+        if (re.test(t)) out.push(t); else if (eng.has(t)) out.push('EN: ' + t);
+      }
+      return out;
+    }, [(lang === 'en' ? TR_EN : TR_ANY).source, lang]);
+    r.forEach(t => { if (!found.has(t)) found.set(t, tag); });
+  };
   await grab('hud');
   const ids = await page.evaluate(() => [...document.querySelectorAll('.sbtn,[data-open],.tilebtn')].map(e => e.id || e.dataset.open).filter(Boolean));
   for (const id of [...new Set(ids)]) {
@@ -31,7 +55,17 @@ const TR = /[çğıöşüÇĞİÖŞÜ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|d
   await page.evaluate(() => { document.querySelectorAll('.ko-card').forEach(x => x.remove()); SS.mon && SS.mon.offerContinue(() => {}); }); await page.waitForTimeout(500); await grab('continue');
   await page.evaluate(() => { SS.closePanel(); SS.save.inv = SS.save.inv || {}; SS.save.inv.ticket = 2; SS.mon && SS.mon.offerContinue(() => {}); }); await page.waitForTimeout(500); await grab('continue-ticket');
   await page.evaluate(() => { SS.closePanel(); SS.mon && SS.mon.bossReward(5, 5); }); await page.waitForTimeout(800); await grab('bossReward');
-  for (const [t, tag] of found) console.log(`[${tag}] ${t}`);
-  console.log('TOTAL', found.size); console.log(found.size ? `errors ${found.size} untranslated` : 'errors none');
+  await ctx.close();
+  return found;
+}
+(async () => {
+  const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(LOCALES);
+  const b = await chromium.launch(); let total = 0;
+  for (const lang of pick) {
+    const found = await scan(b, lang); total += found.size;
+    for (const [t, tag] of found) console.log(`${lang} [${tag}] ${t}`);
+    console.log(`${lang}: ${found.size} untranslated`);
+  }
+  console.log('TOTAL', total); console.log(total ? `errors ${total} untranslated` : 'errors none');
   await b.close();
 })();

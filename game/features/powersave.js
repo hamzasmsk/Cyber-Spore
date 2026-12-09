@@ -67,7 +67,7 @@
   function paint() {
     const d = new Date(), s = Math.floor((Date.now() - snap.t) / 1000);
     $('.ps-clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    $('.ps-date').textContent = d.toLocaleDateString(save.lang === 'en' ? 'en-US' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('.ps-date').textContent = d.toLocaleDateString(SS.locale || (save.lang === 'tr' ? 'tr-TR' : 'en-US'), { weekday: 'long', day: 'numeric', month: 'long' });
     $('.ps-time').textContent = s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`;
     $('.ps-st').textContent = '+' + Math.max(0, (save.best || 1) - snap.best);
     $('.ps-gold').textContent = '+' + SS.fmt(Math.max(0, save.money - snap.money));

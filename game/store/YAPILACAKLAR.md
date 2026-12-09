@@ -42,6 +42,75 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
+## Sürüm notları — 1.0.52 (kopyala-yapıştır; 8 dil)
+
+```
+<tr-TR>
+• 6 yeni dil: İspanyolca, Portekizce, Almanca, Fransızca, Endonezce, Rusça
+• 8 yeni silah ve yeni evrim saldırısı: Kara Delik
+• Bölümler gücüne uyum sağlıyor, sürüler çok daha kalabalık
+• Her silaha özel mermi izleri
+• Yeniden çizilmiş ikonlar ve nadirlik çerçeveleri
+• Ayarlar'da "Oyunu değerlendir", geri tuşunda çıkış onayı
+</tr-TR>
+<en-US>
+• 6 new languages: Spanish, Portuguese, German, French, Indonesian, Russian
+• 8 new weapons and a new evolution attack: Black Hole
+• Stages adapt to your power, hordes are much bigger
+• Trails for every weapon
+• Redrawn icons and rarity frames
+• "Rate the game" in Settings, Back asks before leaving
+</en-US>
+<es-ES>
+• ¡Ahora en español!
+• 8 armas nuevas y un nuevo ataque de evolución: Agujero Negro
+• Las fases se adaptan a tu poder y las hordas son mucho más grandes
+• Estelas propias para cada arma
+• Iconos redibujados y marcos de rareza
+• «Valorar el juego» en Ajustes; el botón Atrás pregunta antes de salir
+</es-ES>
+<pt-BR>
+• Agora em português!
+• 8 armas novas e um novo ataque de evolução: Buraco Negro
+• As fases se adaptam ao seu poder e as hordas estão muito maiores
+• Rastros próprios para cada arma
+• Ícones redesenhados e molduras de raridade
+• "Avaliar o jogo" nas Configurações; o botão Voltar pergunta antes de sair
+</pt-BR>
+<de-DE>
+• Jetzt auf Deutsch!
+• 8 neue Waffen und ein neuer Evolutionsangriff: Schwarzes Loch
+• Die Level passen sich deiner Kraft an, die Horden sind viel größer
+• Eigene Spuren für jede Waffe
+• Neu gezeichnete Symbole und Seltenheitsrahmen
+• „Spiel bewerten“ in den Einstellungen; die Zurück-Taste fragt vor dem Beenden
+</de-DE>
+<fr-FR>
+• Maintenant en français !
+• 8 nouvelles armes et une nouvelle attaque d'évolution : Trou Noir
+• Les niveaux s'adaptent à ta puissance, les hordes sont bien plus grandes
+• Une traînée propre à chaque arme
+• Icônes redessinées et cadres de rareté
+• « Noter le jeu » dans les Réglages ; le bouton Retour demande avant de quitter
+</fr-FR>
+<id>
+• Kini dalam Bahasa Indonesia!
+• 8 senjata baru dan serangan evolusi baru: Lubang Hitam
+• Tahap menyesuaikan kekuatanmu, gerombolan jauh lebih besar
+• Jejak khusus untuk setiap senjata
+• Ikon digambar ulang dan bingkai kelangkaan
+• "Beri nilai game" di Pengaturan; tombol Kembali bertanya sebelum keluar
+</id>
+<ru-RU>
+• Теперь на русском!
+• 8 новых видов оружия и новая атака эволюции: Чёрная дыра
+• Этапы подстраиваются под твою силу, орды стали гораздо больше
+• Свой след у каждого оружия
+• Перерисованные значки и рамки редкости
+• «Оценить игру» в настройках; кнопка «Назад» спрашивает перед выходом
+</ru-RU>
+```
+
 ## Sürüm notları — 1.0.51 (kopyala-yapıştır)
 
 ```
