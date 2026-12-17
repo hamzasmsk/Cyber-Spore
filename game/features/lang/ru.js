@@ -1068,7 +1068,7 @@
     "One-time": "Разово",
     "Daily Gift": "Подарок дня",
     "GIFT!": "ПОДАРОК!",
-    "Watch an ad, get gems": "Смотри рекламу, получай кристаллы",
+    "Watch an ad, get gems": "Кристаллы за рекламу",
     "Permanent": "Навсегда",
     "rewards instantly": "награды сразу",
     "Gold Packs": "Наборы золота",

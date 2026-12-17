@@ -1066,7 +1066,7 @@
     "One-time": "Única vez",
     "Daily Gift": "Presente diário",
     "GIFT!": "PRESENTE!",
-    "Watch an ad, get gems": "Assista a um anúncio, ganhe gemas",
+    "Watch an ad, get gems": "Gemas por anúncio",
     "Permanent": "Permanente",
     "rewards instantly": "prêmios na hora",
     "Gold Packs": "Pacotes de Ouro",
