@@ -69,17 +69,20 @@
     if (!b.felt) { b.felt = true; if (SS.vibrate) SS.vibrate(12); }
     if (SS.refreshUI) SS.refreshUI();
   }
-  function fly(kind, amount) {
-    if (still() || !(amount > 0)) return;
+  // o (optional): { x, y } where the flight starts (else the last tap), held: the caller has already put the amount
+  // on hold (R.gemsHold / R.moneyHold) so the wallet never showed it. True when the flight left; on false a held
+  // amount is the caller's to release.
+  function fly(kind, amount, o) {
+    if (still() || !(amount > 0)) return false;
     const val = $(kind === 'gem' ? 'gems' : 'money'), chip = val && val.parentNode, cr = chip && chip.getBoundingClientRect();
-    if (!cr || !cr.width) return;
+    if (!cr || !cr.width) return false;
     const low = save.eco || R.fx >= 2;
     const n = low ? 4 : kind === 'gem' ? Math.max(3, Math.min(10, Math.round(2 + Math.log2(amount + 1) * 1.5))) : 8;
     const hold = kind === 'gem' ? 'gemsHold' : 'moneyHold';
-    R[hold] = (R[hold] || 0) + amount;
+    if (!(o && o.held)) R[hold] = (R[hold] || 0) + amount;
     const b = { left: amount, share: amount / n, n, got: 0, felt: false };
     tone = 0;
-    const sx = tap.x, sy = tap.y, tx = cr.left + cr.height * 0.45, ty = cr.top + cr.height / 2;   // into the chip's icon
+    const sx = o ? o.x : tap.x, sy = o ? o.y : tap.y, tx = cr.left + cr.height * 0.45, ty = cr.top + cr.height / 2;   // into the chip's icon
     const finish = im => { if (!im.isConnected) return; im.remove(); land(b, kind); };
     for (let i = 0; i < n; i++) {
       const im = document.createElement('img'); im.className = 'p-fly'; im.alt = '';
@@ -101,6 +104,7 @@
     setTimeout(() => {   // a stuck flight (app sent to the background) never hides a reward for long
       if (b.left > 0) { R[hold] = Math.max(0, (R[hold] || 0) - b.left); b.left = 0; b.got = b.n; if (SS.refreshUI) SS.refreshUI(); }
     }, 2600);
+    return true;
   }
 
   // gold: the features give it through SS.addMoney (kills and the boss go through game.js directly)

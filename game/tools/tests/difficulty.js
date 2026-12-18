@@ -44,7 +44,8 @@ const { chromium } = require('playwright'), path = require('path');
   ok(r.killsReplay === r.kps / 2 && r.killsFront === r.kps, 'replay momentum (step 1) ' + r.killsReplay + ' ' + r.killsFront);
   // a rebirth brings a low factor back to 1
   await p.evaluate(() => { const S = SS.save; S.stage = 30; S.best = 30; S.dda.k = 0.9; SS.closePanel(); SS.PANELS.rebirth(); });
-  await p.waitForTimeout(300); await p.click('#pBody .btn.purple.wide'); await p.waitForTimeout(500);
+  await p.waitForTimeout(300); await p.click('#pBody .btn.purple.wide');
+  await p.waitForFunction(() => SS.save.stage === 1 && !SS.R.reborn, null, { timeout: 5000 });   // the rebirth runs under the ceremony's light (features/rebirth.js)
   const k = await p.evaluate(() => SS.save.dda.k);
   ok(k === 1, 'rebirth resets the factor to at least 1: ' + k);
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed');

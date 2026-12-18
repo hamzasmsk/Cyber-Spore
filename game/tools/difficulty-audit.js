@@ -56,7 +56,7 @@ const DIR = process.argv[2] || '.', MIN = +(process.argv[3] || 60), SCALE = +(pr
         else if (!casual) { const i = S.gun, s0 = Math.min(5, S.wstar[i] || 1), c = Math.max(2, Math.round(Math.max(G[i].cost, 5) * 0.35 * s0)); if (s0 < 5 && S.gems >= c * 2 && (!G[nx] || S.gems - c >= G[nx].cost * 0.5)) { S.gems -= c; S.wstar[i] = s0 + 1; } }
       }
       if (R.bossFails >= (casual ? 5 : 3) && SS.rebirthGain() > 0 && !R.boss) {   // stuck: rebirth like a player would
-        SS.PANELS.rebirth(); await new Promise(r => setTimeout(r, 60)); const bt = document.querySelector('#pBody .btn.purple.wide'); if (bt) { bt.click(); rebirths++; } SS.closePanel(); tree(); R.bossFails = 0;
+        SS.rebirthNow(SS.rebirthGain()); rebirths++; SS.closePanel(); tree(); R.bossFails = 0;   // straight to the rebirth (the button plays the ceremony in real time)
       }
       if (S.bossReady && !R.boss && !(R.sq && R.sq.ko > 0) && !R.mode && document.getElementById('panel').classList.contains('hidden')) SS.startBoss();
     }

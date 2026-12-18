@@ -1010,7 +1010,7 @@ function spawnTreasure() {
 }
 // ex: a special fight (Kule floor) {key, hp, time, sub, rage, spd, sig} — does not touch stage progress
 function startBoss(ex) {
-  if (R.boss || (!ex && !save.bossReady) || (R.sq && R.sq.ko > 0)) return false;
+  if (R.boss || R.reborn || (!ex && !save.bossReady) || (R.sq && R.sq.ko > 0)) return false;   // R.reborn: the rebirth ceremony is playing (features/rebirth.js)
   const key = ex ? ex.key : bossKey(), bd = BOSSES[key];
   for (const e of R.en) { e.dead = true; puff(e.x, e.y, 1); }
   R.eb.length = 0; R.phase = 'fight'; R.toSpawn = 0;
@@ -2730,7 +2730,8 @@ function drawEntities(list, t) {
     } else {
       const sq = R.sq, ko = sq.ko > 0, free = o.atk <= 0 && !ko;
       let dir = o.dir, fr = o.atk > 0 ? 'a' : o.moving ? String(Math.floor(o.walk) % 4) : '0', lift = 0;
-      if (R.cheerT > 0 && free) {
+      if (R.rise > 0 && !ko) { dir = 'd'; fr = 'j'; lift = Math.round(R.rise / P) * P; }   // the rebirth ceremony lifts the squad into the light (features/rebirth.js)
+      else if (R.cheerT > 0 && free) {
         // a won fight: each ninja celebrates its own way - hops, a spin on the spot, fist pumps
         const k = o.i % 3, w = Math.abs(Math.sin(t * 7 + o.ph));
         if (k === 1) { dir = SPIN[Math.floor(t * 10 + o.ph) % 4]; fr = '0'; lift = Math.round(w * 3) * P; }
@@ -2749,7 +2750,7 @@ function drawEntities(list, t) {
       const rx = o.recoil > 0 ? -Math.round(Math.cos(o.ang)) * P * HS : 0, ry = o.recoil > 0 ? -Math.round(Math.sin(o.ang)) * P * HS : 0;
       const hx = o.x + rx, hy = o.y + ry - lift;
       ctx.globalAlpha = ko ? 0.4 : (sq.inv > 0 && Math.floor(t * 14) % 2 === 0) ? 0.5 : 1;
-      const g0 = GUNS[save.gun], rim = ko ? null : R.ultT > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#ffe18d' : '#ff9554') : evolved() ? TRAIL_COL[g0.glow] : (o.i === 0 && R.manual) ? '#fce2ca' : null;
+      const g0 = GUNS[save.gun], rim = ko ? null : R.rise > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#fff1fb' : '#d3a2c0') : R.ultT > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#ffe18d' : '#ff9554') : evolved() ? TRAIL_COL[g0.glow] : (o.i === 0 && R.manual) ? '#fce2ca' : null;
       const behind = false;   // weapons are always drawn in front so they stay visible (the squad mostly faces up)
       if (behind) drawHeld(o, hx, hy);
       if (rim) outline(name, hx, hy, rim, HS, R.ultT > 0 ? 1 : 0.8);
@@ -3224,8 +3225,9 @@ cards.forEach(c => {
 { const bxBtn = $('buyX'); const paintBX = () => { bxBtn.textContent = save.buyX === 'max' ? 'MAKS' : 'x' + (save.buyX || 1); bxBtn.classList.toggle('on', (save.buyX || 1) !== 1); };
   if (bxBtn) { paintBX(); bxBtn.onclick = () => { audioInit(); sfx('click'); save.buyX = save.buyX === 10 ? 'max' : save.buyX === 'max' ? 1 : 10; paintBX(); uiKey = ''; persist(); }; } }
 $('bossBtn').onclick = () => { audioInit(); if (save.bossReady && !R.boss) startBoss(); else if (!save.bossReady) toast(`Önce bölümün ${Math.max(1, SUBS - save.sub + 1)} aşamasını daha bitir`); };
-// kind 'win': a reward moment (gold title, turning light rays behind it); default: plain announcement
-function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win', 'region'); void b.offsetWidth; if (kind === 'win' || kind === 'region') b.classList.add(kind); b.classList.add('show'); }
+// kind 'win': a reward moment (gold title, turning light rays behind it); 'soul': the same in the rebirth's soul light
+// (features/rebirth.css); 'region': a new region's name; default: plain announcement
+function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win', 'region', 'soul'); void b.offsetWidth; if (kind === 'win' || kind === 'region' || kind === 'soul') b.classList.add(kind); b.classList.add('show'); }
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
 // small news does not flicker over the fight
 const toastQ = []; let toastAt = 0, toastTm = 0, cardUntil = 0;   // notes wait while the boss name card is on screen
@@ -3456,27 +3458,48 @@ const PANELS = {
       body.appendChild(tb);
       if (tab === 't') { T.build(body); return; }
     }
-    const gain = rebirthGain(), souls = T ? T.soulGain() : 0;
-    body.appendChild(el(`<div class="big-num">x${fmt(1 + save.rp * 0.3)}</div>`));
-    body.appendChild(el('<p class="big-note">Kalıcı hasar ve altın bonusun. Her doğuş puanı +%30 ekler.</p>'));
-    body.appendChild(el(`<div class="row-card"><div class="ico tile"><img src="assets/ui/ic_rebirth.png" alt=""></div><div class="info"><h4>+${fmt(gain)} doğuş puanı${souls ? ` · +${souls} ruh` : ''}</h4>
-      <p>${gain > 0 ? `Bonus x${fmt(1 + save.rp * 0.3)} → x${fmt(1 + (save.rp + gain) * 0.3)} · +${rebirthGems(gain)} elmas${souls ? ` · Ruh Ağacı için ${souls} ruh` : ''}. Bölüm, seviyeler ve altın sıfırlanır; elmas, silahlar, takım ve Ruh Ağacı kalır.` : `${REBIRTH_MIN}. bölüme ulaşınca açılır. Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.`}</p></div></div>`));
+    const gain = rebirthGain(), souls = T ? T.soulGain() : 0, open = gain > 0;
+    // the squad in soul light over the one number that matters: the bonus now and after this rebirth
+    const hero = el(`<div class="rb-hero"><div class="rb-mult${open ? '' : ' solo'}"><div class="rb-v"><small>Şimdi</small><b>x${fmt(1 + save.rp * 0.3)}</b></div>${open ? `<i class="rb-arrow" aria-hidden="true"></i><div class="rb-v next"><small>Doğunca</small><b>x${fmt(1 + (save.rp + gain) * 0.3)}</b></div>` : ''}</div><p class="rb-cap">Kalıcı hasar ve altın bonusu</p></div>`);
+    { const st = squadStage(); if (st) {   // soul motes drift up behind the squad (features/rebirth.css)
+      st.classList.add('rb-stage');
+      for (let i = 0; i < 7; i++) st.appendChild(el(`<i class="rb-mote" style="--l:${8 + i * 13 + (i % 2) * 4}%;--d:${-(i * 0.47).toFixed(2)}s;--s:${(2.4 + (i % 3) * 0.5).toFixed(1)}s"></i>`));
+      hero.insertBefore(st, hero.firstChild); } }
+    body.appendChild(hero);
+    const get = (ic, v, t) => `<div class="rb-get"><span class="rb-i"><img src="assets/ui/${ic}.png" alt=""></span><b>+${v}</b><small>${t}</small></div>`;
+    if (open) body.appendChild(el(`<div class="rb-gets">${get('ic_rebirth', fmt(gain), 'Doğuş puanı')}${get('gem', rebirthGems(gain), 'Elmas')}${souls ? get('ic_soul', souls, 'Ruh') : ''}</div>`));
+    else body.appendChild(el(`<div class="rb-lock"><div class="fa-bar"><i style="width:${Math.min(100, save.stage / REBIRTH_MIN * 100).toFixed(1)}%"></i><span>Bölüm ${save.stage} / ${REBIRTH_MIN}</span></div></div>`));
+    const li = (ic, t) => `<span><img src="assets/ui/${ic}.png" alt="">${t}</span>`;
+    body.appendChild(el(`<div class="rb-cols"><div class="rb-col keep"><b>Kalır</b>${li('gem', 'Elmas')}${li('ic_weapon', 'Silahlar')}${li('ic_team', 'Takım ve ninja seviyeleri')}${li('ic_soul', 'Ruh Ağacı')}</div>
+      <div class="rb-col lose"><b>Sıfırlanır</b>${li('ic_goal', 'Bölüm')}${li('ic_power', 'Güç, Hız, Altın seviyeleri')}${li('coin', 'Altın')}${li('ic_cards', 'Bu turun kartları')}</div></div>`));
     const pk = window.SS && window.SS.perks ? window.SS.perks.list() : [];
     if (pk.length) body.appendChild(el(`<div class="pk-have"><b>Bu turun kartları (Doğuşta sıfırlanır)</b><div>${pk.map(p => `<span class="${p.r}" title="${p.name}"><img src="assets/ui/${p.icon}.png" alt="">${p.n > 1 ? `<i>${p.n}</i>` : ''}</span>`).join('')}</div></div>`));
-    const btn = el(`<button class="btn purple wide ${gain > 0 ? '' : 'off'}">YENİDEN DOĞ</button>`);
+    body.appendChild(el(`<p class="big-note rb-tip">${open ? 'Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.' : `${REBIRTH_MIN}. bölüme ulaşınca açılır. Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.`}</p>`));
+    const btn = el(`<button class="btn purple wide ${open ? '' : 'off'}">YENİDEN DOĞ</button>`);
     btn.onclick = () => {
-      if (gain <= 0) return;
+      if (!open || R.reborn) return;
       if (R.boss || R.mode) { sfx('no'); toast('Önce bu dövüşü bitir'); return; }   // a Kule / Arena / boss fight must end through its own path
       if (rebirthGain() !== gain) { PANELS.rebirth(); toast('Değerler güncellendi'); return; }   // a boss was won behind the panel
-      const rg = rebirthGems(gain); save.gems += rg; runHooks('rebirth', gain);
-      save.rp += gain; save.rebirths++; save.stage = 1; save.sub = 1; save.kills = 0; save.bossReady = false; save.money = 0; save.lv = { power: 0, speed: 0, money: 0 };
-      save.dda.k = Math.max(1, save.dda.k); R.lastLeft = 0;   // a rebirth is a stronger start: the adaptive factor does not stay at a wall's low
-      R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; $('bossHud').classList.add('hidden'); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
-      persist(); R.bioEdge = -1e9; R.oldBio = null; chunks.clear(); startAdvance(150 * U, 110 * U); musicUpdate(); closePanel(); banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)} · +${rg} elmas${souls ? ` · +${souls} ruh` : ''}`, 'win'); sfx('win', 0); uiKey = '';
+      closePanel();
+      const C = window.SS && window.SS.rebirthFx;   // the ceremony (features/rebirth.js) runs rebirthNow under its light
+      if (C) C(gain, souls); else rebirthBanner(rebirthNow(gain), souls);
     };
     body.appendChild(btn);
   }),
 };
+// the rebirth itself: points, gems and souls in, the run back to stage 1 (returns the gems given). hold: the
+// ceremony starts the march itself once the squad has landed
+function rebirthNow(gain, hold) {
+  const rg = rebirthGems(gain); save.gems += rg; runHooks('rebirth', gain);
+  save.rp += gain; save.rebirths++; save.stage = 1; save.sub = 1; save.kills = 0; save.bossReady = false; save.money = 0; save.lv = { power: 0, speed: 0, money: 0 };
+  save.dda.k = Math.max(1, save.dda.k); R.lastLeft = 0;   // a rebirth is a stronger start: the adaptive factor does not stay at a wall's low
+  R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; $('bossHud').classList.add('hidden'); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
+  persist(); R.bioEdge = -1e9; R.oldBio = null; chunks.clear();
+  if (hold) R.phase = 'wait'; else startAdvance(150 * U, 110 * U);
+  musicUpdate(); uiKey = '';
+  return rg;
+}
+function rebirthBanner(rg, souls) { banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)} · +${rg} elmas${souls ? ` · +${souls} ruh` : ''}`, 'soul'); sfx('win', 0); }
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { audioInit(); sfx('click'); PANELS[b.dataset.open](); }));
 // AFK earnings: while the game is closed or in the background, the squad keeps earning at half its measured gold
 // rate, up to the cap (8 h + Ruh Ağacı "Derin Uyku"). Shown on start and when the app comes back after 2+ min.
@@ -3628,6 +3651,7 @@ window.SS = {
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
+  rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
   mkPart, mkEnemy, loot: (icon, text, id) => lootAdd(icon, text, id), get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
   get U() { return U; }, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get P() { return P; },

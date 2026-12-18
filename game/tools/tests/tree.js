@@ -12,7 +12,8 @@ const { chromium, devices } = require('playwright');
   await page.evaluate(() => SS.closePanel());
   await page.evaluate(() => SS.PANELS.rebirth());
   await page.waitForTimeout(400); await page.screenshot({ path: S + '/1-rebirth.png' });
-  await page.click('#pBody .btn.purple.wide'); await page.waitForTimeout(800);
+  await page.click('#pBody .btn.purple.wide');
+  await page.waitForFunction(() => !SS.R.reborn && !document.getElementById('rbFx'), null, { timeout: 6000 });   // the rebirth plays as a ceremony (features/rebirth.js)
   console.log('after', JSON.stringify(await page.evaluate(() => ({ souls: SS.tree.points(), stage: SS.save.stage, rp: SS.save.rp }))));
   await page.evaluate(() => SS.PANELS.rebirth('t')); await page.waitForTimeout(400);
   await page.screenshot({ path: S + '/2-tree.png' });
