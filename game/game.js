@@ -510,6 +510,15 @@ const hlv = i => clamp(save.hlv[i] || 1, 1, HERO_MAX);
 const FIELD = 3;
 if (!Array.isArray(save.field)) save.field = [];
 let fieldPick = null;   // Takım panel: the bench ninja waiting to swap in
+let teamCheer = { i: -1, t: 0 };   // the ninja to celebrate on the Takım stage (hired, moved onto the field, levelled up)
+// the squad on a little stage (Takım, the welcome back): the ninjas on the field, the captain in the middle, alive
+// (features/sprites.js); cheer: a TEAM index that celebrates, or 'all'
+function squadStage(cheer) {
+  if (!(window.SS && SS.sprites)) return null;
+  const f0 = fieldIdx(), order = f0.length > 1 ? [f0[1], f0[0], f0[2]].filter(x => x !== undefined) : f0, st = el('<div class="tm-stage"></div>');
+  for (const i of order) { const c = SS.sprites.alive(heroId(i), 'dress', i === 0 ? 4 : 3, cheer === 'all' || cheer === i ? 'cheer' : null); c.className = 'tm-ninja' + (i === 0 ? ' cap' : ''); st.appendChild(c); }
+  return st;
+}
 function fieldIdx() {
   const own = Math.max(1, save.team), f = [0];
   for (const i of save.field) if (i > 0 && i < own && !f.includes(i) && f.length < FIELD) f.push(i);
@@ -3395,6 +3404,7 @@ const PANELS = {
   team: () => openPanel('Takım', 'green', body => {
     if (fieldPick !== null && !(fieldPick < save.team)) fieldPick = null;
     const sc = $('pBody').scrollTop;
+    { const st = squadStage(performance.now() - teamCheer.t < 800 ? teamCheer.i : -1); if (st) body.appendChild(st); }   // one just hired, moved onto the field or levelled up celebrates
     body.appendChild(el(`<p class="big-note">Sahada 3 ninja savaşır: Kaptan ve seçtiğin 2 ninja. Yedekler de takımın hasarına katkı verir, ama bir ninjanın yeteneği yalnızca sahadayken çalışır. Bosslardan düşen <b>parşömenlerle</b> seviye atlarlar (Doğuşta sıfırlanmaz).</p>`));
     const fld = fieldIdx();
     TEAM.forEach((h, i) => {
@@ -3411,7 +3421,7 @@ const PANELS = {
         // the new ninja walks onto the field; with the field full the earliest-unlocked pick goes to the bench
         const f = fieldIdx().slice(1);
         if (f.length >= FIELD - 1) { const out = Math.min(...f); f.splice(f.indexOf(out), 1); toast(`${h.name} sahada · ${TEAM[out].name} yedekte`); }
-        f.push(i); save.field = f; save.money -= c; save.team++;
+        f.push(i); save.field = f; save.money -= c; save.team++; teamCheer = { i, t: performance.now() };
         setupHeroes(); sfx('bonus', 0); persist(); uiKey = ''; PANELS.team();
       };
       const sb = row.querySelector('.fld');
@@ -3420,14 +3430,14 @@ const PANELS = {
         else if (fieldPick === null) { sfx('no'); toast('Sahadan çıkarmak için önce yedekteki bir ninjaya dokun'); return; }
         else {
           const f = fieldIdx().slice(1); f[f.indexOf(i)] = fieldPick; save.field = f;
-          toast(`${TEAM[fieldPick].name} sahada · ${h.name} yedekte`); fieldPick = null;
+          toast(`${TEAM[fieldPick].name} sahada · ${h.name} yedekte`); teamCheer = { i: fieldPick, t: performance.now() }; fieldPick = null;
           setupHeroes(); sfx('accept', 0); persist(); uiKey = '';
         }
         PANELS.team(); $('pBody').scrollTop = sc;
       };
       if (can) b.onclick = () => {
         if (save.money < cost) { sfx('no'); toast('Yeterli altın yok'); return; }
-        save.money -= cost; save.scrolls[i] = sc2 - need; save.hlv[i] = lv + 1; persist(); uiKey = '';
+        save.money -= cost; save.scrolls[i] = sc2 - need; save.hlv[i] = lv + 1; teamCheer = { i, t: performance.now() }; persist(); uiKey = '';
         sfx('buy', 0, undefined, PENTA[Math.min(lv, 10)]); sfx('skill', 0);
         const hh = R.heroes.find(x => x.i === i); if (hh) { vfx('ring', 'gold', hh.x, hh.y - 8 * P, 1, 0.45); vfx('burst', 'gold', hh.x, hh.y - 10 * P, 1, 0.4); fx('fx_aura', hh.x, hh.y, 1, 0.5, 1); }
         if (i === 0 && R.sq) R.sq.maxHp = sqMaxHp();
@@ -3482,6 +3492,7 @@ function offlineReward() {
   const SSx = window.SS, mine = SSx && SSx.mine && save.mine ? Math.floor(save.mine.stored || 0) : 0, full = away >= capS;
   R.offOpen = true;
   openPanel('Hoş geldin!', 'green', body => {
+    { const st = squadStage('all'); if (st) body.appendChild(st); }   // the squad that kept fighting greets you
     body.appendChild(el(`<p class="big-note">Sen yokken (${ht(away)}) takımın savaşmaya devam etti:</p>`));
     body.appendChild(el(`<div class="big-num off-gold"><img src="assets/ui/coin.png" alt="">+${fmt(gain)}</div>`));
     body.appendChild(el(`<div class="off-cap ${full ? 'full' : ''}"><div class="fa-bar ${full ? 'full' : ''}"><i style="width:${Math.min(100, used / capS * 100).toFixed(1)}%"></i><span>${ht(used)} / ${capH} sa</span></div>

@@ -96,7 +96,8 @@
     const n = SLOTS.reduce((a, s) => a + best(s.k), 0);
     const e = SS.el(`<button class="row-card cm-entry"><div class="ico tile"><img src="assets/ui/ic_amulet.png" alt=""></div><div class="info"><h4>Tılsımlar ${mergeable() ? '<span class="cm-new">birleştir!</span>' : ''}</h4><p>${SLOTS.map(s => `${s.name.split(' ')[0]} ${best(s.k)}`).join(' · ')}</p></div><span class="btn purple">AÇ</span></button>`);
     e.onclick = () => { SS.sfx('click'); open(); };
-    body.insertBefore(e, body.children[1] || null);
+    const note = body.querySelector(':scope > .big-note');   // after the Takım note (the squad stage, if any, comes first)
+    body.insertBefore(e, note ? note.nextSibling : body.children[1] || null);
   }).observe(document.getElementById('pBody'), { childList: true });
   SS.charms = { open, give, best, SLOTS, chest };
 })();

@@ -98,6 +98,15 @@
 /* a tag never runs past its icon into the name (polish.js shrinks a long one, ЦЕННОСТЬ x4) */
 .fb-shop .fb-tag{max-width:64px;white-space:nowrap;overflow:hidden}
 
+/* ---------- Silahlar: the store-only weapons as cards, like in the shop (name and price on top, the long description
+   under them at full width) */
+#pBody > .row-card.r-excl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:center;padding-bottom:10px}
+#pBody > .row-card.r-excl>.info{display:contents}
+#pBody > .row-card.r-excl>.ico{grid-column:1;grid-row:1}
+#pBody > .row-card.r-excl .info>h4{grid-column:2;grid-row:1}
+#pBody > .row-card.r-excl>.btn{grid-column:3;grid-row:1;max-width:none}
+#pBody > .row-card.r-excl .info>.stars,#pBody > .row-card.r-excl .info>p{grid-column:1/-1;margin:0;padding:0 2px}
+
 /* ---------- mine / piggy bank: the stored count is a number, not another coin */
 .fb-store b{color:var(--cream)}
 

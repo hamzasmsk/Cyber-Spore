@@ -174,65 +174,9 @@
     setTimeout(() => { claimAll(); if (!document.getElementById('panel').classList.contains('hidden')) open('r'); }, 300);
   }
 
-  // ---------------- living sprites: a costume drawn from the atlas onto a small canvas that does something now and
-  // then - a look around, steps on the spot, a throw, a hop, a spin - instead of standing still. One shared clock,
-  // poses at 12 frames a second, only while the panel is on screen; reduced motion keeps the still pose.
-  const SPRITES = new Set(); let spAcc = 0, spLast = 0, cheerAt = 0;
-  const ACTS = {
-    stage: [['idle', 3], ['spin', 2], ['throw', 2], ['hop', 1.5], ['look', 1]],
-    path: [['idle', 4], ['look', 2.5], ['walk', 1.5], ['throw', 1.2], ['hop', 1]],
-  };
-  const LEN = { idle: 2.4, look: 1.0, walk: 1.2, throw: 0.8, hop: 0.5, spin: 0.72, cheer: 1.4 };
-  const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const pickAct = set => { const a = ACTS[set]; let r = Math.random() * a.reduce((n, x) => n + x[1], 0); for (const [k, w] of a) { r -= w; if (r <= 0) return k; } return 'idle'; };
-  function alive(id, set, scale, first) {
-    const AW = set === 'stage' ? 26 : 24, AH = set === 'stage' ? 23 : 26;   // art pixels: the 16 x 16 costume plus room for a hop and a throw
-    const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, px = Math.max(1, Math.round(scale * dpr));   // whole device pixels per art pixel
-    cv.width = AW * px; cv.height = AH * px; cv.style.width = AW * px / dpr + 'px'; cv.style.height = AH * px / dpr + 'px';
-    const sp = { cv, x: cv.getContext('2d'), id, set, px, AW, AH, act: first || 'idle', t: 0, len: first ? LEN[first] : LEN.idle * (0.4 + Math.random() * 0.6), turn: 0 };
-    sp.x.imageSmoothingEnabled = false;
-    draw(sp);
-    if (!calm()) { SPRITES.add(sp); if (SPRITES.size === 1) { spLast = performance.now(); requestAnimationFrame(tick); } }
-    return cv;
-  }
-  function tick(now) {
-    const host = document.getElementById('panel');
-    if (host.classList.contains('hidden') && !host.classList.contains('p-closing')) { SPRITES.clear(); return; }   // a closed panel is not drawn
-    const dt = Math.min(0.1, (now - spLast) / 1000); spLast = now; spAcc += dt;
-    for (const sp of SPRITES) {
-      if (!sp.cv.isConnected) { SPRITES.delete(sp); continue; }
-      sp.t += dt;
-      if (sp.t >= sp.len) { sp.act = pickAct(sp.set); sp.t = 0; sp.len = LEN[sp.act] * (sp.act === 'idle' ? 0.6 + Math.random() * 0.8 : 1); }
-    }
-    if (spAcc >= 1 / 12) { spAcc = 0; for (const sp of SPRITES) draw(sp); }
-    if (SPRITES.size) requestAnimationFrame(tick);
-  }
-  function draw(sp) {
-    const AF = SS.AF, img = SS.atlasImg; if (!AF || !img) return;
-    const { x, px, AW, AH } = sp, p = Math.min(1, sp.t / sp.len), base = AH - 2, cx = Math.floor((AW - 16) / 2);
-    let dir = 'd', fr = '0', lift = 0;
-    switch (sp.act) {
-      case 'idle': lift = Math.floor(sp.t * 2) % 2; break;   // breathing: one pixel up and down every half second
-      case 'look': dir = p < 0.5 ? 'l' : 'r'; break;
-      case 'walk': fr = String(Math.floor(sp.t * 8) % 4); break;   // steps on the spot, eager to go on
-      case 'hop': fr = 'j'; lift = Math.round(Math.sin(p * Math.PI) * 6); break;
-      case 'spin': dir = 'drul'[Math.min(3, Math.floor(p * 4))]; lift = Math.floor(p * 8) % 2; break;
-      case 'throw': fr = p > 0.15 && p < 0.5 ? 'a' : '0'; lift = p < 0.15 ? 0 : p < 0.5 ? 1 : 0; break;
-      case 'cheer': { const q = Math.floor(p * 4); fr = q % 2 ? 'a' : 'j'; lift = q % 2 ? 0 : Math.round(Math.sin((p * 4) % 1 * Math.PI) * 6); break; }
-    }
-    x.clearRect(0, 0, sp.cv.width, sp.cv.height);
-    // a shadow that stays on the ground and narrows while the ninja is in the air
-    const sw = lift > 3 ? 8 : 12; x.fillStyle = 'rgba(19,27,27,.3)';
-    x.fillRect((AW - sw) / 2 * px, (base - 1) * px, sw * px, px); x.fillRect(((AW - sw) / 2 + 1) * px, base * px, (sw - 2) * px, px);
-    const f = AF[`h_${sp.id}_${dir}${fr}`] || AF[`h_${sp.id}_d0`]; if (!f) return;
-    x.drawImage(img, f[0], f[1], f[2], f[3], cx * px, (base - f[3] - lift) * px, f[2] * px, f[3] * px);
-    if (sp.act === 'throw' && p > 0.2) {   // the blade flies off to the upper right, turning a quarter each frame
-      const s = AF.p_Shuriken_0; if (!s) return;
-      const q = Math.min(1, (p - 0.2) / 0.6), sx = cx + 13 + q * (AW - cx - 6), sy = base - 13 - q * (base - 4);
-      x.save(); x.globalAlpha = 1 - q * q; x.translate(Math.round(sx) * px, Math.round(sy) * px); x.rotate(Math.floor(sp.t * 12) * Math.PI / 2);
-      x.drawImage(img, s[0], s[1], s[2], s[3], -s[2] / 2 * px, -s[3] / 2 * px, s[2] * px, s[3] * px); x.restore();
-    }
-  }
+  // the living costumes (season stage, your ninja on the path) come from features/sprites.js
+  let cheerAt = 0;
+  const alive = (id, set, scale, first) => SS.sprites ? SS.sprites.alive(id, set, scale, first) : document.createElement('canvas');
 
   // ---------------- panel: the season card with its big prize alive on a little stage, then the path itself -
   // levels as stones down a road, free rewards on the left, premium on the right, your own ninja on the last
@@ -258,13 +202,13 @@
       // the season card: the level-30 premium costume on its stage; without premium, the offer lives in the card
       // too (one block instead of two, so the path starts higher)
       const big = th.skins[1], offer = !s.premium && IAP && IAP.enabled;
-      const hero = SS.el(`<div class="np-hero ${th.col}"><div class="np-top"><div class="np-stage"></div>
+      const hero = SS.el(`<div class="np-hero ${th.col}"><div class="np-top"><div class="stage-lit"></div>
         <div class="np-meta"><b class="np-title">${th.name}</b><span class="np-sub">Sezon ${shownNo(s.season)} · Bitiş: <em>${timeLeft()}</em></span>
           <div class="np-xp"><div class="np-lv"><small>SV</small><b>${L}</b></div><div class="pbar"><i style="width:${pct}%"></i><span>${L >= LEVELS ? `Bonus sandık: ${(s.xp - LEVELS * XP_PER) % BONUS_XP} / ${BONUS_XP} XP` : `${into} / ${XP_PER} XP`}</span></div></div>
           <span class="np-prize">${SKINS[big].name} · Premium 30. seviye</span></div></div>
         ${offer ? `<div class="ps-buy"><div class="ps-buy-btns"><button class="btn yellow" data-sku="ss_pass">${IAP.price('ss_pass')}</button><button class="btn purple" data-sku="ss_pass_plus">+10 sv · ${IAP.price('ss_pass_plus')}</button></div>
           <p class="np-sum"><b>Premium yolu aç</b> · ${premSummary()}</p></div>` : ''}${s.premium ? '<i class="np-prem">PREMIUM</i>' : ''}</div>`);
-      hero.querySelector('.np-stage').appendChild(alive(big, 'stage', 4));
+      hero.querySelector('.stage-lit').appendChild(alive(big, 'stage', 4));
       hero.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => IAP.buy(b.dataset.sku));
       body.appendChild(hero);
       const tabs = SS.el(`<div class="dex-tabs"><button class="btn ${tab === 'r' ? 'purple' : 'grey'}" data-t="r">Ödüller</button><button class="btn ${tab === 't' ? 'purple' : 'grey'}" data-t="t">Görevler${tasksReady() ? ` (${tasksReady()})` : ''}</button></div>`);

@@ -40,19 +40,35 @@ function boot() {
     const l = SS.leader; if (l) SS.puff(l.x, l.y, 1);
   }
 
-  SS.addSideButton({ side: 'left', label: 'Kostüm', icon: 'assets/ui/ic_skins.png', color: 'purple', id: 'skinBtn', onClick: () => open() });
+  SS.addSideButton({ side: 'left', label: 'Kostüm', icon: 'assets/ui/ic_skins.png', color: 'purple', id: 'skinBtn', onClick: () => { look = null; open(); } });
 
-  function open() {
+  // the stage: the costume you look at (the one you wear, or one you tapped) alive in the light; a new costume taken
+  // celebrates on it (features/sprites.js)
+  let look = null;
+  function open(cheer) {
     SS.openPanel('Kostüm', 'purple', body => {
       const root = SS.el('<div class="fb-skins"></div>'); body.appendChild(root);
+      const eqId = cur().id, show = byId(look) || cur();
+      const hero = SS.el(`<div class="sk-hero"><div class="stage-lit"></div><div class="sk-meta"><b class="sk-name">${show.name}</b><span class="sk-desc">${show.desc}</span></div></div>`);
+      const cv = SS.sprites ? SS.sprites.alive(show.id, 'dress', 4, cheer ? 'cheer' : null) : null;
+      if (cv) hero.querySelector('.stage-lit').appendChild(cv);
+      root.appendChild(hero);
       root.appendChild(SS.el('<p class="big-note">Kaptanın görünümünü değiştir. Kostümler elmasla açılır, takılı olanın bonusu geçerlidir.</p>'));
-      const eqId = cur().id;
+      // a tap on a costume (not its button) puts it on the stage
+      const preview = (it, row) => {
+        if (look === it.id || (!look && it.id === eqId)) return;
+        look = it.id === eqId ? null : it.id; SS.sfx('tick', 0);
+        if (cv && SS.sprites) SS.sprites.swap(cv, it.id, 'spin');
+        hero.querySelector('.sk-name').textContent = SS.t ? SS.t(it.name) : it.name; hero.querySelector('.sk-desc').textContent = SS.t ? SS.t(it.desc) : it.desc;
+        root.querySelectorAll('.fb-skin.sel').forEach(r => r.classList.remove('sel')); if (look) row.classList.add('sel');
+      };
       SKINS.forEach(it => {
         const owned = !!K.owned[it.id], eq = eqId === it.id;
-        const row = SS.el(`<div class="row-card fb-skin ${eq ? 'cur' : ''}"><div class="ico face"><img src="assets/ui/face_${it.id}.png" alt=""></div>
+        const row = SS.el(`<div class="row-card fb-skin ${eq ? 'cur' : ''} ${look === it.id ? 'sel' : ''}"><div class="ico face"><img src="assets/ui/face_${it.id}.png" alt=""></div>
           <div class="info"><h4>${it.name}</h4><p>${it.desc}</p></div>
           ${eq ? '<button class="btn grey off">TAKILI</button>' : owned ? '<button class="btn green">TAK</button>' : it.event ? '<button class="btn grey off">Festival</button>' : it.pass ? '<button class="btn purple pass">Ninja Yolu</button>' : `<button class="btn yellow ${save.gems < it.cost ? 'cant' : ''}"><img src="assets/ui/gem.png" alt="">${it.cost}</button>`}</div>`);
         const b = row.querySelector('.btn');
+        row.querySelector('.ico').onclick = row.querySelector('.info').onclick = () => preview(it, row);
         if (!eq && !owned && it.event) { row.querySelector('p').textContent = it.desc + ' · ' + it.event; }
         else if (!eq && !owned && it.pass) {
           const now = SS.pass && SS.pass.theme().skins.includes(it.id);
@@ -64,7 +80,7 @@ function boot() {
             if (save.gems < it.cost) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
             save.gems -= it.cost; K.owned[it.id] = true; SS.sfx('buy'); SS.toast(`${it.name} açıldı!`);
           } else SS.sfx('accept');
-          equip(it.id); SS.persist(); SS.refreshUI(); open();
+          look = null; equip(it.id); SS.persist(); SS.refreshUI(); open(true);
         };
         root.appendChild(row);
       });
