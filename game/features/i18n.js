@@ -168,6 +168,8 @@
     '{0}/sn': '{0}/s', '{0}/sa': '{0}/h', 'Premium {0}. seviye': 'Premium lv {0}', '{0}. seviye': 'level {0}', '+{0} sv': '+{0} lv', 'Elmas': 'Gems', 'Altın': 'Gold', 'Hediye': 'Gift',
     'Yeni yoldaş: Balçık! (Kostüm panelinde)': 'New companion: Slime! (in the Outfit panel)', 'Yeni yoldaş: Kelebek! (Kostüm panelinde)': 'New companion: Butterfly! (in the Outfit panel)', 'Yeni yoldaş: Rakun! (Kostüm panelinde)': 'New companion: Raccoon! (in the Outfit panel)', 'Yeni yoldaş: Köstebek! (Kostüm panelinde)': 'New companion: Mole! (in the Outfit panel)', 'Yeni yoldaş: Göz! (Kostüm panelinde)': 'New companion: Eye! (in the Outfit panel)',
     'Sen yokken ({0} sa {1} dk) takımın savaşmaya devam etti:': 'While you were away ({0} h {1} min) your squad kept fighting:', 'Sen yokken ({0} dk) takımın savaşmaya devam etti:': 'While you were away ({0} min) your squad kept fighting:',
+    // cloud save (features/gpsave.js)
+    'Bulut kaydı': 'Cloud save', 'Yedek: {0} sn önce': 'Backup: {0} s ago', 'Yedek: {0} dk önce': 'Backup: {0} min ago', 'Yedek: henüz yok': 'Backup: none yet', 'YEDEKLE': 'BACK UP', 'Buluta yedeklendi': 'Saved to the cloud', 'Yedeklenemedi, sonra tekrar dene': 'Backup failed, try again later', 'Bulut kaydı yüklendi': 'Cloud save loaded', 'Bulutta daha ileri bir kayıt var.': 'There is a save further ahead in the cloud.', 'Bulutta': 'In the cloud', 'Bu cihazda': 'On this device', 'BULUTTAKİNİ YÜKLE': 'LOAD CLOUD SAVE', 'BU CİHAZDAKİ KALSIN': 'KEEP THIS ONE', '{0} Doğuş': '{0} rebirths',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {

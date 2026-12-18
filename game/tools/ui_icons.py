@@ -304,6 +304,9 @@ def build():
     I['ic_save'] = icon(BLUE, [layer([P([(-9, -9), (6, -9), (9, -6), (9, 9), (-9, 9)], 'dark', c=(-2, -2), r=12),
                                       Rc(-5.4, -9, 4.4, -2.8, 'steel'), Rc(1.2, -8, 3.0, -4, 'dark', 'flat', v=0.2),
                                       Rc(-6.6, 0.4, 6.6, 9, 'fwhite'), Rc(-5, 3, 5, 3.8, 'blue', 'flat', v=0.5), Rc(-5, 5.6, 5, 6.4, 'blue', 'flat', v=0.5)])], glow='#a8c8ff')
+    # cloud save (features/gpsave.js): a white cloud with a green arrow going up into it
+    I['ic_cloud'] = icon(BLUE, [layer([C(-4.8, 2.2, 4.8, 'fwhite'), C(0.8, -1.8, 6.2, 'fwhite'), C(6.0, 2.6, 4.0, 'fwhite'), Rc(-8.4, 2.6, 9.4, 6.8, 'fwhite')], dy=-1),
+                                layer(arrow_up(), k=0.46, dx=1, dy=3)], glow='#a8c8ff')
     I['ic_rank'] = icon(LILAC, [layer([Rc(-3.3, -0.6, 3.3, 9.4, 'gold'), Rc(-9.6, 3, -3.3, 9.4, 'steel'), Rc(3.3, 5, 9.6, 9.4, 'bronze'),
                                        Rc(-0.6, 1.6, 0.6, 6.4, 'gold', 'flat', v=0.15), Rc(-1.4, 1.6, 0, 2.6, 'gold', 'flat', v=0.15),
                                        P(star(0, -5.8, 4.8, 2.1), 'gold', c=(0, -5.8), r=4.8)])], glow='#fff3c8')
