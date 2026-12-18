@@ -365,7 +365,6 @@ html.gl .chip.gems img{filter:brightness(1.6) saturate(1.2)}@keyframes gemGlint{
 html.uiz #ui,html.uiz #panel{right:auto;bottom:auto;width:var(--uiw);height:var(--uih);transform:scale(var(--uiz));transform-origin:0 0}
 html.uiz #panel .panel.pop{max-height:calc(var(--uih) * .84);width:min(440px,calc(var(--uiw) * .94))}
 html.uiz #pBody{max-height:calc(var(--uih) * .68)}
-html.uiz .ps-list{max-height:calc(var(--uih) * .42)}
 /* compact top HUD: the stage name lives inside the progress bar, BOSS sits under the wallet, so enemies
    walking in from the top stay visible */
 .toprow{align-items:flex-start}

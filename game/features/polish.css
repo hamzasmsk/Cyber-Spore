@@ -6,10 +6,10 @@
 :root{--green-t:#3b6614;--red-t:#a8263a;--purple-t:#7f416a;--muted-t:#665643;--rule:rgba(70,64,46,.2)}
 
 /* ---------- readable colours */
-.fa-toggle.on em,.fb-pack p b,.dex-head em,.tr-detail p b,.hl-row p b,.cm-row p b,.ps-cell.got span::before{color:var(--green-t)}
-.mz-timer,.ps-info em,.tr-detail p em{color:var(--red-t)}
+.fa-toggle.on em,.fb-pack p b,.dex-head em,.tr-detail p b,.hl-row p b,.cm-row p b{color:var(--green-t)}
+.mz-timer,.tr-detail p em{color:var(--red-t)}
 .mz-warn{color:var(--red-t)!important}
-.big-note b,.tw-rule b,.tw-row>b,.row-card .evo,.un-txt small,.ps-cols .pp{color:var(--purple-t)}
+.big-note b,.tw-rule b,.tw-row>b,.row-card .evo,.un-txt small{color:var(--purple-t)}
 .ps-cap,.tr-cap-t,.fa-ver{color:var(--muted-t)}
 #pBody .fb-sec.neo-sec{color:#0b6a7d}
 #pBody .fb-sec.excl-sec{color:#8a5214}
@@ -24,6 +24,7 @@
 .btn.p-wrap{white-space:normal!important;line-height:1.05;text-align:center}
 #panel .dv-grid .btn{white-space:normal}
 .btn.p-sm{text-shadow:var(--o-sm)}
+.p-meas::before,.p-meas::after{display:none!important}   /* polish.js measures a label without the glow layers */
 .btnrow .btn,.ps-buy-btns .btn,.ko-acts .btn,.dex-tabs .btn,.pk-foot .btn{min-width:0}
 /* the title ribbon keeps clear of the close button; a long title gets a smaller font instead */
 #panel .ribbon{max-width:calc(100% - 64px)}
@@ -68,7 +69,7 @@
 #pBody .vol.sv-code .btn{flex:1 1 0;min-height:38px;font-size:15px}
 
 /* ---------- scroll hint: the panel's own colour fades over a cut edge in four hard steps (polish.js sets p-up and
-   p-dn); an inner list (Ninja Yolu) fades through a mask */
+   p-dn) */
 .panel.pop{--pbg:255,242,221}
 .panel.t-blue{--pbg:217,227,220}.panel.t-green{--pbg:232,228,179}.panel.t-purple{--pbg:243,221,216}
 .panel.t-red{--pbg:251,217,205}.panel.t-yellow{--pbg:255,239,202}.panel.t-grey{--pbg:233,227,215}
@@ -76,11 +77,7 @@
 #panel .panel.pop::before{top:16px;background:linear-gradient(rgb(var(--pbg)) 0 4px,rgba(var(--pbg),.72) 4px 8px,rgba(var(--pbg),.44) 8px 12px,rgba(var(--pbg),.18) 12px 16px)}
 #panel .panel.pop::after{bottom:8px;background:linear-gradient(to top,rgb(var(--pbg)) 0 4px,rgba(var(--pbg),.72) 4px 8px,rgba(var(--pbg),.44) 8px 12px,rgba(var(--pbg),.18) 12px 16px)}
 #panel .panel.pop.p-up::before,#panel .panel.pop.p-dn::after{opacity:1}
-.ps-list.p-dn{-webkit-mask:linear-gradient(to top,rgba(0,0,0,.15) 0 4px,rgba(0,0,0,.45) 4px 8px,rgba(0,0,0,.75) 8px 12px,#000 12px);mask:linear-gradient(to top,rgba(0,0,0,.15) 0 4px,rgba(0,0,0,.45) 4px 8px,rgba(0,0,0,.75) 8px 12px,#000 12px)}
-.ps-list.p-up{-webkit-mask:linear-gradient(rgba(0,0,0,.15) 0 4px,rgba(0,0,0,.45) 4px 8px,rgba(0,0,0,.75) 8px 12px,#000 12px);mask:linear-gradient(rgba(0,0,0,.15) 0 4px,rgba(0,0,0,.45) 4px 8px,rgba(0,0,0,.75) 8px 12px,#000 12px)}
-.ps-list.p-up.p-dn{-webkit-mask:linear-gradient(rgba(0,0,0,.15) 0 4px,rgba(0,0,0,.45) 4px 8px,rgba(0,0,0,.75) 8px 12px,#000 12px calc(100% - 12px),rgba(0,0,0,.75) calc(100% - 12px) calc(100% - 8px),rgba(0,0,0,.45) calc(100% - 8px) calc(100% - 4px),rgba(0,0,0,.15) calc(100% - 4px));
-  mask:linear-gradient(rgba(0,0,0,.15) 0 4px,rgba(0,0,0,.45) 4px 8px,rgba(0,0,0,.75) 8px 12px,#000 12px calc(100% - 12px),rgba(0,0,0,.75) calc(100% - 12px) calc(100% - 8px),rgba(0,0,0,.45) calc(100% - 8px) calc(100% - 4px),rgba(0,0,0,.15) calc(100% - 4px))}
-#pBody,.ps-list{scrollbar-width:thin;scrollbar-color:rgba(70,64,46,.45) transparent}
+#pBody{scrollbar-width:thin;scrollbar-color:rgba(70,64,46,.45) transparent}
 
 /* ---------- collection: an undiscovered card is a quiet "?" tile, not a list of blanks */
 #pBody .dex-card.locked{background:rgba(255,241,220,.5);box-shadow:inset 0 0 0 3px rgba(70,64,46,.5),inset 0 -6px 0 rgba(233,201,154,.4)}

@@ -861,7 +861,7 @@ function setupHeroes() {
     if (o) { o.id = heroId(i); o.slot = slot; if (i === 0) { o.x = p.x; o.y = p.y; } return o; }
     const pos = clampBox(slotPos(slot, R.sq), followBox());
     if (old.length) puff(pos.x, pos.y, 1);
-    return { id: heroId(i), x: pos.x, y: pos.y, fireT: rand(0, 0.6), atk: 0, wind: 0, recoil: 0, pt: null, ang: -Math.PI / 2, dir: 'u', ph: rand(0, 6), i, slot, walk: 0, moving: false, spd: 0 };
+    return { id: heroId(i), x: pos.x, y: pos.y, fireT: rand(0, 0.6), atk: 0, wind: 0, recoil: 0, pt: null, ang: -Math.PI / 2, dir: 'u', ph: rand(0, 6), i, slot, walk: 0, moving: false, spd: 0, dust: 0, idleT: 0, fid: '', fidT: 0, fidGap: rand(0.8, 2) };
   });
 }
 function followBox() { return boxes().follow; }
@@ -1780,6 +1780,7 @@ const aimY = t => t === R.boss ? t.y - bossH(t) * 0.5 : t.y - 8 * P * (t.sc || 1
 // hand position (art-pixel offsets from the feet) for each facing
 // heroes are drawn at 1.25x so the squad reads clearly on a phone without crowding the field
 const HS = 1.25;
+const FIDGETS = ['look', 'look', 'hop', 'face'], SPIN = ['d', 'r', 'u', 'l'];   // a standing ninja's small moves; a celebration spin
 // hand anchors measured on the pack's ninja frames, in art pixels from the feet: idle (sleeve) and attack (arm out)
 const HAND = { u: [-3.5, -15], d: [5, -5], l: [-7, -4], r: [6.5, -4] };
 const HAND_IDLE = { u: [7, -7], d: [5, -5], l: [-4, -5], r: [4, -5] };
@@ -2282,6 +2283,11 @@ function updateSquad(dt) {
       if (h.dust <= 0) { h.dust = 0.45; part({ k: 'anim', a: 'fx_smoke', x: h.x, y: h.y + 2 * P, s: 0.5, life: 0.3, max: 0.3, ay: 1, alpha: 0.25 }); }
     } else if (h.atk <= 0 && R.phase === 'advance') h.dir = 'u';
     else if (h.atk <= 0 && (h.dir === 'u' || h.dir === 'd') && R.phase !== 'advance') h.dir = h.x < W / 2 ? 'r' : 'l';   // standing: guard stance, facing the middle
+    // a quiet moment (no throw, no step for a while): now and then a ninja looks to the other side, hops or glances
+    // at you; a throw, a step or a celebration ends it at once
+    if (walking || h.atk > 0 || sq.ko > 0 || R.cheerT > 0 || R.ultT > 0) { h.idleT = 0; h.fid = ''; }
+    else if (h.fid) { h.fidT -= dt; if (h.fidT <= 0) { h.fid = ''; h.idleT = 0; h.fidGap = rand(1.5, 3.5); } }   // standing still is short in this game: the boss walking in, the end of a wave
+    else if ((h.idleT = (h.idleT || 0) + dt) > (h.fidGap || 1.5)) { h.fid = FIDGETS[Math.floor(Math.random() * FIDGETS.length)]; h.fidT = h.fid === 'hop' ? 0.42 : 0.9; }
   }
 }
 
@@ -2713,12 +2719,23 @@ function drawEntities(list, t) {
       if (o.tele > 0 && Math.floor(t * 12) % 2) { ctx.globalAlpha = 0.45; sprBend(name, o.x, by, '#e0394c', lean, wv); }
       ctx.restore(); ctx.globalAlpha = 1;
     } else {
-      const sq = R.sq, ko = sq.ko > 0;
-      const hop = (R.ultT > 0 || R.cheerT > 0) && sq.ko <= 0;
-      const fr = o.atk > 0 ? 'a' : hop ? 'j' : o.moving ? String(Math.floor(o.walk) % 4) : '0';
-      const name = pj(pj(pj(pj('h_', o.id), '_'), R.cheerT > 0 && o.atk <= 0 ? 'd' : o.dir), fr);
-      const idle = fr === '0' && R.cheerT <= 0;
-      const lift = hop ? Math.round(Math.abs(Math.sin(t * 7 + o.ph)) * 6) * P : idle && Math.floor(t * 1.6 + o.ph) % 2 ? P * HS : 0;
+      const sq = R.sq, ko = sq.ko > 0, free = o.atk <= 0 && !ko;
+      let dir = o.dir, fr = o.atk > 0 ? 'a' : o.moving ? String(Math.floor(o.walk) % 4) : '0', lift = 0;
+      if (R.cheerT > 0 && free) {
+        // a won fight: each ninja celebrates its own way - hops, a spin on the spot, fist pumps
+        const k = o.i % 3, w = Math.abs(Math.sin(t * 7 + o.ph));
+        if (k === 1) { dir = SPIN[Math.floor(t * 10 + o.ph) % 4]; fr = '0'; lift = Math.round(w * 3) * P; }
+        else if (k === 2) { const up = Math.floor(t * 6 + o.ph) % 2 === 1; dir = 'd'; fr = up ? 'j' : 'a'; lift = up ? 5 * P : 0; }
+        else { dir = 'd'; fr = 'j'; lift = Math.round(w * 6) * P; }
+      } else if (R.ultT > 0 && !ko) { if (free) fr = 'j'; lift = Math.round(Math.abs(Math.sin(t * 7 + o.ph)) * 6) * P; }
+      else if (o.fid && fr === '0') {
+        // a quiet moment: a look to the other side, a hop, a glance at the player
+        if (o.fid === 'face') dir = 'd';
+        else if (o.fid === 'look') dir = o.dir === 'l' ? 'r' : o.dir === 'r' ? 'l' : o.ph > 3 ? 'l' : 'r';
+        else { fr = 'j'; lift = Math.round(Math.sin(clamp(1 - o.fidT / 0.42, 0, 1) * Math.PI) * 5) * P; }
+      }
+      if (!lift && fr === '0' && R.cheerT <= 0 && Math.floor(t * 1.6 + o.ph) % 2) lift = P * HS;   // standing: a breath, one pixel
+      const name = pj(pj(pj(pj('h_', o.id), '_'), dir), fr);
       // recoil: one art pixel back, away from the throw
       const rx = o.recoil > 0 ? -Math.round(Math.cos(o.ang)) * P * HS : 0, ry = o.recoil > 0 ? -Math.round(Math.sin(o.ang)) * P * HS : 0;
       const hx = o.x + rx, hy = o.y + ry - lift;
@@ -2729,7 +2746,7 @@ function drawEntities(list, t) {
       if (rim) outline(name, hx, hy, rim, HS, R.ultT > 0 ? 1 : 0.8);
       spr(name, hx, hy, HS);
       if (sq.hit > 0 && !ko) spr(name, hx, hy, HS, 0.5, 1, false, 0, '#ffffff');
-      if (!behind) drawHeld(o, hx, hy);
+      if (!behind) { const d0 = o.dir; o.dir = dir; drawHeld(o, hx, hy); o.dir = d0; }   // the weapon follows the facing shown
       ctx.globalAlpha = 1;
     }
   }

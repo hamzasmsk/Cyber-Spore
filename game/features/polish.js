@@ -14,11 +14,12 @@
   const over = e => e.scrollWidth > e.clientWidth;   // any overflow: an ellipsis shows even for half a pixel
 
   // one line, or a smaller font: measured with the content packed to the start, because centred content overflows
-  // both ways and scrollWidth only sees the end half
+  // both ways and scrollWidth only sees the end half; p-meas hides the button's own glow layers while measuring
+  // (the green buttons' light sweep reaches 4 px past the edge and read as a label that does not fit)
   function shrink(e, min) {
     e.style.fontSize = ''; e.classList.remove('p-wrap', 'p-sm');
     if (!e.offsetWidth || e.closest('.dv-grid')) return;
-    e.style.justifyContent = 'flex-start';
+    e.style.justifyContent = 'flex-start'; e.classList.add('p-meas');
     if (over(e)) {
       let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
       const guess = Math.floor(fs * e.clientWidth / e.scrollWidth) + 1;   // too big still (icons and gaps do not shrink), so step down from it
@@ -28,7 +29,7 @@
       if (over(e)) { e.style.fontSize = ''; e.classList.add('p-wrap'); }
       else if (fs < 13) e.classList.add('p-sm');
     }
-    e.style.justifyContent = '';
+    e.style.justifyContent = ''; e.classList.remove('p-meas');
     e._pk = e.textContent;
   }
 
@@ -71,7 +72,7 @@
     host.classList.toggle('p-up', e.scrollTop > 2);
     host.classList.toggle('p-dn', e.scrollTop + e.clientHeight < e.scrollHeight - 2);
   };
-  function edges() { edge(body, panel); body.querySelectorAll('.ps-list').forEach(l => edge(l, l)); }
+  function edges() { edge(body, panel); }
 
   // the group a label belongs to: tabs, a segmented track, a row of buttons (a hub tab's label sits in its button)
   const groupOf = e => {
@@ -116,7 +117,7 @@
   let sraf = 0;
   document.addEventListener('scroll', e => {
     const t = e.target;
-    if ((t === body || (t.classList && t.classList.contains('ps-list'))) && !sraf) sraf = requestAnimationFrame(() => { sraf = 0; edges(); });
+    if (t === body && !sraf) sraf = requestAnimationFrame(() => { sraf = 0; edges(); });
   }, { capture: true, passive: true });
   body.addEventListener('load', () => later(false), true);   // a picture that loads late changes the height to scroll
   addEventListener('resize', () => later(true));
