@@ -2421,7 +2421,7 @@ function updateEnemyShots(dt) {
 }
 
 // ================================================================ update
-const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [] };
+const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelClose: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
@@ -3122,18 +3122,20 @@ const putW = (e, v) => { if (e && e.style.width !== v) e.style.width = v; };
 const putSrc = (e, v) => { if (e && e.getAttribute('src') !== v) e.src = v; };
 function updateUI(dt) {
   uiT -= dt; if (uiT > 0 && uiKey) return; uiT = 0.12;
-  const key = [Math.floor(save.money), save.gems, R.bossFails, save.stage, save.sub, save.kills, save.bossReady, !!R.boss, R.boss ? Math.ceil(R.boss.hp) : 0, R.boss ? Math.ceil(R.boss.t) : 0, save.lv.power, save.lv.speed, save.lv.money, save.gun, save.team, save.auto, save.sound, R.phase].join('|');
+  const key = [Math.floor(save.money), save.gems, Math.floor(R.moneyHold || 0), Math.round(R.gemsHold || 0), R.bossFails, save.stage, save.sub, save.kills, save.bossReady, !!R.boss, R.boss ? Math.ceil(R.boss.hp) : 0, R.boss ? Math.ceil(R.boss.t) : 0, save.lv.power, save.lv.speed, save.lv.money, save.gun, save.team, save.auto, save.sound, R.phase].join('|');
   if (key === uiKey) return; uiKey = key;
-  putT($('money'), fmt(save.money));
-  if (save.gems > (R.gemsShown ?? save.gems)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops
-  R.gemsShown = save.gems; putT($('gems'), fmt(save.gems));
+  putT($('money'), fmt(Math.max(0, save.money - (R.moneyHold || 0))));   // a reward still flying to the wallet (features/feel.js) is not shown yet
+  const gShown = Math.max(0, save.gems - Math.round(R.gemsHold || 0));
+  if (gShown > (R.gemsShown ?? gShown) && !(R.gemsHold > 0)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops (flying gems pop it as they land)
+  R.gemsShown = gShown; putT($('gems'), fmt(gShown));
   putT($('stageLbl'), `${biome().name} · ${save.stage}-${save.sub}`);
   const pct = save.bossReady ? 100 : Math.min(100, Math.round(save.kills / killsNeed() * 100));
   putW($('subFill'), pct + '%'); putT($('subPct'), save.bossReady ? 'BOSS HAZIR' : pct + '%');
   const nodes = $('nodes');
   if (!nodes.children.length) { for (let i = 1; i <= SUBS; i++) { const n = document.createElement('div'); n.className = 'node' + (i === SUBS ? ' boss' : ''); if (i === SUBS) n.innerHTML = '<img alt="">'; else n.textContent = i; nodes.appendChild(n); } }
   Array.from(nodes.children).forEach((n, i) => {
-    n.classList.toggle('done', i + 1 < save.sub);
+    const dn = i + 1 < save.sub; if (dn && !n.classList.contains('done') && R.t > 2) { n.classList.remove('npop'); void n.offsetWidth; n.classList.add('npop'); }   // a step just done: its node pops (features/feel.css)
+    n.classList.toggle('done', dn);
     n.classList.toggle('cur', i + 1 === save.sub && i + 1 < SUBS);
     if (i + 1 === SUBS) putSrc(n.querySelector('img'), `assets/ui/boss_${bossKey()}.png`);
   });
@@ -3143,7 +3145,10 @@ function updateUI(dt) {
     putT(c.querySelector('.lv'), String(lv));
     putT(c.querySelector('.val'), k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) + '/sn' : 'x' + fmt(moneyMul()));
     putT(c.querySelector('.cost b'), maxed ? 'MAKS' : fmt(cost));
-    c.classList.toggle('cant', maxed || save.money < cost);
+    { const cant = maxed || save.money < cost, was = c.classList.contains('cant');
+      if (cant && !was) c._cantAt = R.t;
+      else if (!cant && was && R.t - (c._cantAt || 0) > 2.5 && !save.eco) { c.classList.remove('glint'); void c.offsetWidth; c.classList.add('glint'); }   // affordable again after a wait: one glint
+      c.classList.toggle('cant', cant); }
     { const ce = c.querySelector('.cost'), pv = maxed ? '0' : Math.min(1, save.money / cost).toFixed(3); if (ce.style.getPropertyValue('--p') !== pv) ce.style.setProperty('--p', pv); }   // how close the next buy is
   }
   const bb = $('bossBtn');
@@ -3227,7 +3232,7 @@ function openPanel(title, color, build) {
   const imgs = [...body.querySelectorAll('img')].filter(im => im.complete && im.naturalWidth && !im.dataset.px), rs = imgs.map(im => im.getBoundingClientRect());
   imgs.forEach((im, i) => { if (rs[i].width) { im.dataset.r = rs[i].width + ',' + rs[i].height; snapImg(im); } });
 }
-function closePanel() { if (!$('panel').classList.contains('hidden')) sfx('close', 0); $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
+function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
 $('pClose').onclick = () => closePanel();
 $('panel').addEventListener('pointerdown', e => { if (e.target.id === 'panel') closePanel(); });
 // new weapon: a short celebration so the upgrade is felt, not just read
@@ -3536,7 +3541,7 @@ window.addEventListener('pagehide', persist);
 const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123'), save.lang === 'ru' ? document.fonts.load('700 20px "Pixelify Sans"', 'Жжй') : null]).catch(() => {}) : Promise.resolve();
 Promise.all([atlasReady, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
-  $('loading').classList.add('hidden');
+  { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }   // fades out over the first frames of the game
   ctrlBadge();
   offlineReward();
   if (loadInfo.recovered && loadInfo.from === 'backup') setTimeout(() => banner('KAYIT KURTARILDI', 'Kayıt yedekten kurtarıldı'), 1200);

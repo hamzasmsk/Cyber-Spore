@@ -8,8 +8,11 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
 const MID = { money: 5e9, gems: 900, stage: 14, sub: 3, kills: 0, best: 20, lv: { power: 60, speed: 40, money: 45 }, gun: 4, wbest: 6, team: 5, rebirths: 2, rp: 30, tut: { power: true } };
 const LOCALES = { en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', id: 'id-ID', ru: 'ru-RU' };
 // Turkish: letters only Turkish uses (ç, ö, ü are fine in French, German, Portuguese), Turkish units after a number and common words
-const TR_EN = /[çğıöşüÇĞİÖŞÜ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|düşman|elmas|altın|bölüm|kat|sn|dk|sa|gün|kalan|hasar|takım|yeni|ilk|her|kez|seviye)\b/i;
-const TR_ANY = /[ğıĞİşŞ]|\d(?:sa|dk|sn|Mr)\b|\b(ve|ile|bir|için|düşman|elmas|altın|bölüm|kalan|hasar|takım|yeni|seviye|gün)\b/i;
+// a Turkish word must stand alone: not after or before another letter of any alphabet (\b only knows a-z, so the
+// "ve" at the end of French "relève" counted as Turkish "ve")
+const W0 = '(?<![\\p{L}\\p{M}])', W1 = '(?![\\p{L}\\p{M}])';
+const TR_EN = new RegExp(`[çğıöşüÇĞİÖŞÜ]|\\d(?:sa|dk|sn|Mr)${W1}|${W0}(ve|ile|bir|için|düşman|elmas|altın|bölüm|kat|sn|dk|sa|gün|kalan|hasar|takım|yeni|ilk|her|kez|seviye)${W1}`, 'iu');
+const TR_ANY = new RegExp(`[ğıĞİşŞ]|\\d(?:sa|dk|sn|Mr)${W1}|${W0}(ve|ile|bir|için|düşman|elmas|altın|bölüm|kalan|hasar|takım|yeni|seviye|gün)${W1}`, 'iu');
 async function scan(b, lang) {
   const found = new Map();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: LOCALES[lang] });
@@ -22,7 +25,7 @@ async function scan(b, lang) {
   await page.waitForTimeout(1500);
   const grab = async tag => {
     const r = await page.evaluate(([src, lang]) => {
-      const re = new RegExp(src, 'i'), out = [];
+      const re = new RegExp(src, 'iu'), out = [];
       // English texts this language translates differently (a leftover here means a text slipped past the translator)
       const L = window.SS_LANG && SS_LANG[lang], own = new Set(L ? Object.values(L.t) : []);   // a word this language itself uses (German Level) is fine
       const eng = new Set(L ? Object.entries(L.t).filter(([k, v]) => k !== v && !own.has(k) && /[a-z]{3}/i.test(k)).map(([k]) => k) : []);

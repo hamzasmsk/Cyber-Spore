@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="features/monetize.css">
 <link rel="stylesheet" href="features/progress.css">
 <link rel="stylesheet" href="features/polish.css">
+<link rel="stylesheet" href="features/feel.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -70,7 +71,7 @@
   </div>
 </section>
 
-<section id="loading" class="screen"><img src="assets/ui/shuriken.png" alt=""><div class="loading-txt">Yükleniyor…</div></section>
+<section id="loading" class="screen"><div class="loading-title">Shuriken Squad</div><img src="assets/ui/shuriken.png" alt=""><div class="loading-txt">Yükleniyor…</div></section>
 
 <script src="assets/atlas.js"></script>
 <script src="assets/sfx.js"></script>
@@ -116,6 +117,7 @@
 <script src="features/native.js"></script>
 <script src="features/cloudsave.js"></script>
 <script src="features/polish.js"></script>
+<script src="features/feel.js"></script>
 <script>
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
   navigator.serviceWorker.register('sw.js').catch(function () {});
