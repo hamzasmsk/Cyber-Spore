@@ -440,7 +440,7 @@ html.uiz #pBody{max-height:calc(var(--uih) * .68)}
 /* wide screens: the game sits in a centred portrait column (game.js colBox) */
 html.col body{background:#0c1212 radial-gradient(ellipse at 50% 40%,#1d2b25 0,#0c1212 70%)}
 html.col #ui,html.col #panel{left:var(--gx);right:auto;width:var(--colw)}
-html.col.uiz #ui,html.col.uiz #panel{left:var(--gx)}
+html.col.uiz #ui,html.col.uiz #panel{left:var(--gx);width:var(--uiw)}   /* zoomed HUD in the column: its own width, scaled up to the column (html.col alone would give it the full column width before the zoom) */
 html.col canvas#c{box-shadow:0 0 0 3px var(--ink),0 0 40px rgba(0,0,0,.6)}
 
 /* AFK earnings panel (game.js offlineReward) */
