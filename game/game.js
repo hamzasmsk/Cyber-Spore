@@ -60,7 +60,7 @@ function resize() {
   F.S = { x: lerp(F.B.x, F.A.x, 0.36), y: lerp(F.B.y, F.A.y, 0.36) };
   const r = $('money').parentNode.getBoundingClientRect();
   F.wallet = { x: r.left - GX + 16, y: r.top + r.height / 2 };
-  chunks.clear();
+  chunks.clear(); rimCache.clear(); rimN = 0;
   if (atlasImg.naturalWidth) setupHeroes();
 }
 window.addEventListener('resize', resize);
@@ -97,10 +97,13 @@ const atlasImg = new Image();
 const atlasReady = new Promise(r => { atlasImg.onload = r; atlasImg.onerror = r; });
 atlasImg.src = 'assets/atlas.png?f=' + Object.keys((window.ATLAS || {}).frames || {}).length;   // a new atlas (more frames) is never taken from a stale cache
 const snap = v => Math.round(v / L) * L;
-const tintCache = new Map();
+const tintCache = new Map(); let tintN = 0;
 function tinted(name, color) {
   let byName = tintCache.get(color); if (!byName) { byName = new Map(); tintCache.set(color, byName); }   // colour -> name -> canvas: no key string built per draw
   let c = byName.get(name); if (c) return c; const key = name;
+  // bounded: a long session meets many sprite x colour pairs; past the cap the cache starts over (a few dozen are
+  // remade in the next frames) instead of holding thousands of small canvases (Android vitals counts the memory)
+  if (++tintN > 1500) { tintN = 1; tintCache.clear(); byName = new Map(); tintCache.set(color, byName); }
   const f = AF[name]; c = document.createElement('canvas');
   if (!f) { c.width = c.height = 1; byName.set(key, c); return c; }
   c.width = f[2]; c.height = f[3];
@@ -125,11 +128,28 @@ function spr(name, x, y, sc = 1, ax = 0.5, ay = 1, flip = false, rot = 0, tint =
 }
 const sprT = (name, color, x, y, sc, ax, ay, flip, rot) => spr(name, x, y, sc, ax, ay, flip, rot, color);
 // one-art-pixel coloured rim around a sprite (drawn underneath it): leader, evolved weapon, elites
+// The four shifted silhouettes are baked once per sprite, colour and scale into one bitmap (a rim used to cost four
+// draws a frame). At scale 1 the shift is one art pixel, so the bake is in art pixels (small, screen independent);
+// other scales shift by whole art pixels of the screen, so those are baked in canvas pixels (c.cpx) and resize()
+// empties the cache. Bounded like tinted().
+const rimCache = new Map(); let rimN = 0;
+function rimBake(name, col, sc) {
+  let byCol = rimCache.get(col);
+  const key = sc === 1 ? name : pj(name, sc); let c = byCol && byCol.get(key); if (c) return c;
+  if (++rimN > 700) { rimN = 1; rimCache.clear(); byCol = null; }
+  if (!byCol) { byCol = new Map(); rimCache.set(col, byCol); }
+  const f = AF[name], tc = tinted(name, col), art = sc === 1;
+  const m = art ? 1 : 2 * Math.max(1, Math.round(sc)), w = art ? f[2] : f[2] * 2 * sc, h = art ? f[3] : f[3] * 2 * sc;   // canvas px: P = 2 L
+  c = document.createElement('canvas'); c.width = Math.ceil(w) + 2 * m; c.height = Math.ceil(h) + 2 * m; c.cpx = !art;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(tc, 0, 0, f[2], f[3], 0, m, w, h); g.drawImage(tc, 0, 0, f[2], f[3], 2 * m, m, w, h);
+  g.drawImage(tc, 0, 0, f[2], f[3], m, 0, w, h); g.drawImage(tc, 0, 0, f[2], f[3], m, 2 * m, w, h);
+  byCol.set(key, c); return c;
+}
 function outline(name, x, y, col, sc = 1, a = 1) {
-  const k = P * Math.max(1, Math.round(sc)), ga = ctx.globalAlpha; ctx.globalAlpha = ga * a;
-  spr(name, x - k, y, sc, 0.5, 1, false, 0, col); spr(name, x + k, y, sc, 0.5, 1, false, 0, col);
-  spr(name, x, y - k, sc, 0.5, 1, false, 0, col); spr(name, x, y + k, sc, 0.5, 1, false, 0, col);
-  ctx.globalAlpha = ga;
+  const f = AF[name]; if (!f) return;
+  const k = P * Math.max(1, Math.round(sc)), w = f[2] * P * sc, h = f[3] * P * sc, c = rimBake(name, col, sc), u = c.cpx ? L : P, ga = ctx.globalAlpha;
+  ctx.globalAlpha = ga * a; ctx.drawImage(c, snap(x - w * 0.5) - k, snap(y - h) - k, c.width * u, c.height * u); ctx.globalAlpha = ga;
 }
 const frameH = name => (AF[name] ? AF[name][3] : 16) * P;
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -915,13 +935,24 @@ function sway(d, y) {
   const f = AF[d.n]; if (!f) return;
   const gust = Math.sin(R.t * 0.7) * 0.6 + Math.sin(R.t * 0.23 + 1.7) * 0.5, ph = d.x * 0.013 + d.y * 0.007;
   const top = Math.round((Math.sin(R.t * 1.6 + ph) * 0.6 + gust) * (f[3] > 24 ? 1 : 0.6));
-  const w = f[2] * P, h = f[3] * P, x0 = snap(d.x - w / 2), y0 = snap(y - h), c1 = Math.floor(f[3] * 0.35), c2 = Math.floor(f[3] * 0.65);
-  ctx.save(); if (d.flip) { ctx.translate(snap(d.x) * 2, 0); ctx.scale(-1, 1); }
-  for (let i = 0; i < 3; i++) {
-    const off = i === 0 ? top : i === 1 ? Math.round(top / 2) : 0, sy = i === 0 ? 0 : i === 1 ? c1 : c2, sh = (i === 0 ? c1 : i === 1 ? c2 : f[3]) - sy; if (sh <= 0) continue;
-    ctx.drawImage(atlasImg, f[0], f[1] + sy, f[2], sh, x0 + off * P * (d.flip ? -1 : 1), y0 + sy * P, w, sh * P);
+  const w = f[2] * P, h = f[3] * P, x0 = snap(d.x - w / 2), y0 = snap(y - h), s = d.flip ? -1 : 1;
+  // the three strips (crown, middle, trunk) shifted by o0 / o1 / 0 art pixels come baked as one picture per sprite and
+  // lean (a lean takes 5 x 5 values at most): one draw per tree instead of three
+  const c = swayBake(d.n, f, top * s, Math.round(top / 2) * s);
+  if (!d.flip) { ctx.drawImage(c, x0 - SWAY_M * P, y0, c.width * P, h); return; }
+  ctx.save(); ctx.translate(snap(d.x) * 2, 0); ctx.scale(-1, 1); ctx.drawImage(c, x0 - SWAY_M * P, y0, c.width * P, h); ctx.restore();
+}
+const SWAY_M = 2, swayCache = new Map();   // art-pixel margin each side; name -> bakes by lean
+function swayBake(name, f, o0, o1) {
+  let a = swayCache.get(name); if (!a) { a = []; swayCache.set(name, a); }
+  const i = (clamp(o0, -2, 2) + 2) * 5 + clamp(o1, -2, 2) + 2; let c = a[i]; if (c) return c;
+  c = document.createElement('canvas'); c.width = f[2] + 2 * SWAY_M; c.height = f[3];
+  const g = c.getContext('2d'), c1 = Math.floor(f[3] * 0.35), c2 = Math.floor(f[3] * 0.65);
+  for (let k = 0; k < 3; k++) {
+    const off = k === 0 ? o0 : k === 1 ? o1 : 0, sy = k === 0 ? 0 : k === 1 ? c1 : c2, sh = (k === 0 ? c1 : k === 1 ? c2 : f[3]) - sy; if (sh <= 0) continue;
+    g.drawImage(atlasImg, f[0], f[1] + sy, f[2], sh, SWAY_M + clamp(off, -2, 2), sy, f[2], sh);
   }
-  ctx.restore();
+  a[i] = c; return c;
 }
 function drawGroundTiles() {
   const CHT = CH * 16 * P, c0 = Math.floor(-R.cam / CHT), c1 = Math.floor((H - R.cam) / CHT);
@@ -2852,15 +2883,17 @@ function render() {
   for (let i = 1; i < list.length; i++) { const v = list[i], y = v.y; let j = i - 1; while (j >= 0 && list[j].y > y) { list[j + 1] = list[j]; j--; } list[j + 1] = v; }
   ctx.globalAlpha = 0.8;
   if (R.boss) R.boss.pose = bossPose(R.boss); if (R.leavingBoss) R.leavingBoss.pose = bossPose(R.leavingBoss);   // this frame's dance pose
+  let shp = null;   // every small shadow goes into one path, filled once (a crowd used to cost a draw per shadow)
   for (const o of list) {
     if (o._rk === 1) {   // boss: soft two-step pixel ellipse sized to the sprite, shrinking while it is airborne or hopping
       const f = AF[`b_${o.key}_0`], lift = (o.z || 0) + Math.max(0, -(o.pose ? o.pose.dy : 0)), w = (f ? f[2] : 50) * P * 0.36 * (1 - Math.min(0.5, lift / (180 * U)));
       ctx.fillStyle = 'rgba(19,27,27,0.22)'; ellipse(snap(o.x), snap(o.y + P), w, w * 0.32); ctx.fill();
       ctx.fillStyle = 'rgba(19,27,27,0.25)'; ellipse(snap(o.x), snap(o.y + P), w * 0.72, w * 0.22); ctx.fill();
-    } else spr('shadow', o.x, o.y + P, o._rk === 2 ? HS : o.sc || 1, 0.5, 0.5);
+    } else { if (!shp) shp = new Path2D(); shadowRuns(shp, o.x, o.y + P, o._rk === 2 ? HS : o.sc || 1); }
   }
+  if (shp) { ctx.fillStyle = '#141b1b'; ctx.fill(shp); }
   ctx.globalAlpha = 1;
-  drawEntities(list, t);
+  drawEntities(list, t); barFlush();
   for (const e of R.emos) { ctx.globalAlpha = Math.min(1, e.life / e.max * 2.5); drawEmo(e.k, e.x, e.y); }
   ctx.globalAlpha = 1;
   drawShots(t);
@@ -2953,16 +2986,34 @@ function drawFist(x, y) {
 }
 // enemy health: ink frame with cut corners, dark trough, two-tone fill with a top highlight, white damage trail
 const BAR_GOLD = ['#9c6a24', '#f1c471', '#fff2c2'], BAR_RED = ['#8f2233', '#e0394c', '#ff9aa0'];
+// Enemy health bars: a crowd shows dozens, six rectangles each. They are queued per colour (the buckets fill in this
+// order: frame, trough, damage trail, body, highlight, shade) and filled together after all the entities, so a full
+// screen costs about ten fills instead of a few hundred; the bars sit on top of every sprite.
+const BARQ = new Map([INK, '#241c1a', '#fce2ca', BAR_RED[1], BAR_RED[2], BAR_RED[0], BAR_GOLD[1], BAR_GOLD[2], BAR_GOLD[0]].map(c => [c, { p: null, n: 0 }]));
+function qrect(x, y, w, h, col) {
+  const b = BARQ.get(col), X = snap(x), Y = snap(y);
+  if (!b.p) b.p = new Path2D(); b.p.rect(X, Y, snap(x + w) - X, snap(y + h) - Y); b.n++;
+}
+function barFlush() {
+  for (const [col, b] of BARQ) { if (!b.n) continue; ctx.fillStyle = col; ctx.fill(b.p); b.p = null; b.n = 0; }
+}
+// the atlas 'shadow' sprite (12 x 7 art px, one colour) as its five row runs, added to a path at (x, y) like spr()
+// would place it (centred, scale sc): overlapping shadows now share one tone instead of stacking darker
+const SHADOW_RUNS = [[4, 0, 4, 1], [1, 1, 10, 1], [0, 2, 12, 3], [1, 5, 10, 1], [4, 6, 4, 1]];
+function shadowRuns(p, x, y, sc) {
+  const k = P * sc, x0 = snap(x - 6 * k), y0 = snap(y - 3.5 * k);
+  for (let i = 0; i < 5; i++) { const r = SHADOW_RUNS[i], X = snap(x0 + r[0] * k), Y = snap(y0 + r[1] * k); p.rect(X, Y, snap(x0 + (r[0] + r[2]) * k) - X, snap(y0 + (r[1] + r[3]) * k) - Y); }
+}
 function drawBar(cx, y, w, f, col = '#e0394c', lag = 0, th = 4) {
   const pw = w * P, x = snap(cx - pw / 2), Q = P / 2, gold = col === '#f1c471';
   const fill = gold ? BAR_GOLD : BAR_RED;
-  prect(x + Q, y, pw - 2 * Q, th * P, INK); prect(x, y + Q, pw, th * P - 2 * Q, INK);
+  qrect(x + Q, y, pw - 2 * Q, th * P, INK); qrect(x, y + Q, pw, th * P - 2 * Q, INK);
   const ix = x + Q * 2, iy = y + Q * 2, iw = pw - Q * 4, ih = th * P - Q * 4;
-  prect(ix, iy, iw, ih, '#241c1a');
+  qrect(ix, iy, iw, ih, '#241c1a');
   const fw = Math.round(iw / Q * clamp(f, 0, 1)) * Q;
-  if (lag > f) prect(ix + fw, iy, Math.round(iw / Q * clamp(lag, 0, 1)) * Q - fw, ih, '#fce2ca');
-  if (fw > 0) { prect(ix, iy, fw, ih, fill[1]); prect(ix, iy, fw, Q, fill[2]); prect(ix, iy + ih - Q, fw, Q, fill[0]); }
-  if (gold) { prect(x - Q, y + P, Q, 2 * P, '#f1c471'); prect(x + pw, y + P, Q, 2 * P, '#f1c471'); }
+  if (lag > f) qrect(ix + fw, iy, Math.round(iw / Q * clamp(lag, 0, 1)) * Q - fw, ih, '#fce2ca');
+  if (fw > 0) { qrect(ix, iy, fw, ih, fill[1]); qrect(ix, iy, fw, Q, fill[2]); qrect(ix, iy + ih - Q, fw, Q, fill[0]); }
+  if (gold) { qrect(x - Q, y + P, Q, 2 * P, '#f1c471'); qrect(x + pw, y + P, Q, 2 * P, '#f1c471'); }
 }
 function drawAmbient(t) {
   const b = biome(); if (!b.amb || save.eco) return;
@@ -3041,69 +3092,81 @@ function drawShots(t) {
     }
   }
 }
+// The widget is painted into a small bitmap, one bitmap pixel per Q (one canvas pixel), and only repainted when what
+// it shows changes (fill, trail, the stripes' step, the heal glow, the low-health blink, the number, the heart beat);
+// a frame then draws it with one call. Painted rect by rect on the screen it was ~200 fills a frame.
+const HPC = document.createElement('canvas'); HPC.width = 76; HPC.height = 19;
+const HPG = HPC.getContext('2d'); let hpKey = '';
+const HP_PAL = [['#5f5a48', '#8e7c73', '#b9ad9c', '#d6cfc4'], ['#2f6b25', '#4f9a33', '#7cc847', '#c3f08a'], ['#8a5a14', '#c98f2f', '#f1c471', '#ffe9a8'], ['#6b1f2a', '#b0283a', '#e0394c', '#ff9aa0']];
+const HEART_KO = { o: INK, h: '#d6cfc4', l: '#b9ad9c', r: '#8e7c73', d: '#5f5a48', c: INK }, HEART_ON = { o: INK, h: '#ffffff', l: '#ff8a8f', r: '#e0394c', d: '#9c1f33', c: '#e0394c' };
 function drawSquadHp() {
   const sq = R.sq, L0 = R.heroes[0]; if (!L0) return;
   // squad health, drawn at half-art-pixel detail (Q = one canvas pixel):
   // a beating pixel heart, then a metal-framed bar with a three-tone glossy fill, moving energy
   // stripes, 10% notches, a bright leading edge, a damage trail (white flash, then orange), a green glint when
   // healing, and the current HP written in the middle. Colour follows health: green > 50% > gold > 25% > red.
-  const Q = P / 2, t = R.t, BW = 62, BH = 14, BD = 14;            // bar width / height, heart box (in Q)
+  const Q = P / 2, t = R.t, BW = 62;
   const f = clamp(sq.hp / sq.maxHp, 0, 1), lag = clamp(sq.lag / sq.maxHp, 0, 1);
   const ko = sq.ko > 0, low = !ko && f <= 0.25, total = 9 + BW;
   // only on screen when it matters: hurt, healing, knocked out, a boss or a special mode; fades out 2.5 s after full
   if (f < 0.999 || ko || R.boss || R.mode || sq.lag < sq.maxHp * 0.999) sq.showT = 2.5; else sq.showT = (sq.showT || 0) - 1 / 60;
   const A = clamp(sq.showT / 0.5, 0, 1); if (A <= 0) return;
-  ctx.globalAlpha = A;
   const cx = clamp(L0.x, (total / 2 + 6) * Q, W - (total / 2 + 6) * Q);
   const x0 = snap(cx - total / 2 * Q), y0 = snap(L0.y - 33 * P);
-  const r = (a, b, c, d, col) => prect(x0 + a * Q, y0 + b * Q, c * Q, d * Q, col);
-  const pal = ko ? ['#5f5a48', '#8e7c73', '#b9ad9c', '#d6cfc4'] : f > 0.5 ? ['#2f6b25', '#4f9a33', '#7cc847', '#c3f08a']
-    : f > 0.25 ? ['#8a5a14', '#c98f2f', '#f1c471', '#ffe9a8'] : ['#6b1f2a', '#b0283a', '#e0394c', '#ff9aa0'];
   // healing glint (hp went up since last frame)
   if (sq.prevHp !== undefined && sq.hp > sq.prevHp + sq.maxHp * 0.004) sq.healT = 0.35;
   sq.prevHp = sq.hp; if (sq.healT > 0) sq.healT -= 1 / 60;
-  // ---- bar (to the right of the badge)
-  const bx = 9, by = (BD - BH) / 2;
+  const iw = BW - 6, fw = Math.round(iw * f), lw = Math.round(iw * lag), pi = ko ? 0 : f > 0.5 ? 1 : f > 0.25 ? 2 : 3;
+  const off = ko ? 0 : Math.floor(t * 14) % 8, heal = sq.healT > 0 ? Math.ceil(sq.healT / 0.35 * 6) : 0, blink = low && Math.floor(t * 4) % 2 ? 1 : 0;
+  const beat = ko ? 0 : (t * (low ? 3.2 : 1.2)) % 1 < 0.15 ? 1 : 0, hit = sq.hit > 0 ? 1 : 0, num = ko ? '' : fmt(Math.max(0, sq.hp));
+  const key = pi + '|' + fw + '|' + lw + '|' + hit + '|' + off + '|' + heal + '|' + blink + '|' + beat + '|' + num;
+  if (key !== hpKey) { hpKey = key; paintSquadHp(HPG, pi, fw, lw, hit, ko, off, heal, blink, beat, num); }
+  if (beat && !save.eco) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (low ? 0.5 : 0.3) * A; spr('vx_glow24_fire', x0 + 6.5 * Q, y0 + 6 * Q, 0.5, 0.5, 0.45); ctx.globalCompositeOperation = 'source-over'; }
+  ctx.globalAlpha = A; ctx.drawImage(HPC, x0 - Q, y0 - Q, HPC.width * Q, HPC.height * Q); ctx.globalAlpha = 1;
+}
+// paints the widget at one bitmap pixel per Q, its (0, 0) one pixel up and left of the heart's box
+function paintSquadHp(g, pi, fw, lw, hit, ko, off, heal, blink, beat, num) {
+  const BW = 62, BH = 14, BD = 14, bx = 9, by = (BD - BH) / 2, pal = HP_PAL[pi];
+  g.clearRect(0, 0, HPC.width, HPC.height); g.globalAlpha = 1;
+  const r = (a, b, c, d, col) => { g.fillStyle = col; g.fillRect(a + 1, b + 1, c, d); };
   const R2 = (a, b, c, d, col) => r(bx + a, by + b, c, d, col);
-  ctx.globalAlpha = (0.35) * A; R2(1, 2, BW, BH, INK); ctx.globalAlpha = A;            // drop shadow
+  // ---- bar (to the right of the badge)
+  g.globalAlpha = 0.35; R2(1, 2, BW, BH, INK); g.globalAlpha = 1;                    // drop shadow
   R2(1, 0, BW - 2, BH, INK); R2(0, 1, BW, BH - 2, INK);                            // outline, cut corners
   R2(1, 1, BW - 2, 1, '#6f7d99'); R2(1, BH - 2, BW - 2, 1, '#262b3a');             // metal bevel
   R2(BW - 3, 2, 2, BH - 4, '#454f68'); R2(BW - 3, 2, 1, BH - 4, '#a6b4cc');         // end cap
   const ix = 2, iy = 2, iw = BW - 6, ih = BH - 4;
   R2(ix, iy, iw, ih, '#171411'); R2(ix, iy, iw, 1, '#0c0a08');                     // trough + inner shadow
-  const fw = Math.round(iw * f), lw = Math.round(iw * lag);
-  if (lw > fw) R2(ix + fw, iy, lw - fw, ih, sq.hit > 0 ? '#ffffff' : '#ff9554');   // damage trail
+  if (lw > fw) R2(ix + fw, iy, lw - fw, ih, hit ? '#ffffff' : '#ff9554');           // damage trail
   if (fw > 0) {
     R2(ix, iy, fw, ih, pal[1]);                                                     // body
     R2(ix, iy, fw, Math.ceil(ih / 2), pal[2]);                                      // upper half lighter
     R2(ix, iy, fw, 1, pal[3]);                                                      // top highlight
     R2(ix, iy + ih - 1, fw, 1, pal[0]);                                             // bottom shade
     if (!ko) {                                                                       // moving energy stripes
-      ctx.globalAlpha = (0.16) * A;
-      const off = Math.floor(t * 14) % 8;
+      g.globalAlpha = 0.16;
       for (let k = -ih; k < fw; k += 8) for (let j = 0; j < ih; j++) { const xx = k + off + (ih - j); if (xx >= 0 && xx < fw) R2(ix + xx, iy + j, 2, 1, '#ffffff'); }
-      ctx.globalAlpha = A;
+      g.globalAlpha = 1;
     }
     R2(ix + fw - 1, iy, 1, ih, pal[3]);                                             // bright leading edge
-    if (sq.healT > 0) { ctx.globalAlpha = (sq.healT / 0.35 * 0.6) * A; R2(ix, iy, fw, ih, '#c3f08a'); ctx.globalAlpha = A; }
+    if (heal) { g.globalAlpha = heal / 6 * 0.6; R2(ix, iy, fw, ih, '#c3f08a'); g.globalAlpha = 1; }
   }
   for (let k = 1; k < 10; k++) { const xx = ix + Math.round(iw * k / 10); R2(xx, iy, 1, 1, 'rgba(19,27,27,0.55)'); R2(xx, iy + ih - 1, 1, 1, 'rgba(19,27,27,0.55)'); }
-  if (low && Math.floor(t * 4) % 2) { R2(1, -1, BW - 2, 1, '#e0394c'); R2(1, BH, BW - 2, 1, '#e0394c'); }
-  // HP number in the middle of the bar
-  if (!ko) btext(fmt(Math.max(0, sq.hp)), x0 + (bx + ix + iw / 2) * Q, y0 + (by + BH / 2) * Q, 'w', 0.5);
+  if (blink) { R2(1, -1, BW - 2, 1, '#e0394c'); R2(1, BH, BW - 2, 1, '#e0394c'); }
+  // HP number in the middle of the bar (the pack's bitmap digits, one glyph pixel per bitmap pixel)
+  if (num) {
+    let tw = 1; for (let i = 0; i < num.length; i++) { const fr = AF[nm('gw_', num.charCodeAt(i))]; tw += fr ? fr[2] - 1 : 3; }
+    let cx = Math.round(bx + ix + iw / 2 - tw / 2) + 1;
+    for (let i = 0; i < num.length; i++) { const fr = AF[nm('gw_', num.charCodeAt(i))]; if (fr) { g.drawImage(atlasImg, fr[0], fr[1], fr[2], fr[3], cx, Math.round(by + BH / 2 - fr[3] / 2) + 1, fr[2], fr[3]); cx += fr[2] - 1; } else cx += 3; }
+  }
   // ---- heart (drawn last so it overlaps the bar's left end): a crisp hand-drawn pixel heart, one canvas pixel per dot,
   // lit from the top left; it beats (faster when low), turns grey with a crack while knocked out
-  const beat = ko ? 0 : (t * (low ? 3.2 : 1.2)) % 1 < 0.15 ? 1 : 0;
-  const hc = ko ? { o: INK, h: '#d6cfc4', l: '#b9ad9c', r: '#8e7c73', d: '#5f5a48', c: INK }
-    : { o: INK, h: '#ffffff', l: '#ff8a8f', r: '#e0394c', d: '#9c1f33', c: '#e0394c' };
-  const hx0 = 0, hy0 = (BD - HEART.length) / 2 - beat;
-  if (beat && !save.eco) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (low ? 0.5 : 0.3) * A; spr('vx_glow24_fire', x0 + 6.5 * Q, y0 + (hy0 + 6) * Q, 0.5, 0.5, 0.45); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = A; }
+  const hc = ko ? HEART_KO : HEART_ON, hy0 = (BD - HEART.length) / 2 - beat;
   for (let yy = 0; yy < HEART.length; yy++) {
     const row = HEART[yy];
-    for (let xx = 0; xx < row.length; xx++) { const ch = row[xx]; if (ch !== '.') r(hx0 + xx, hy0 + yy, 1, 1, hc[ch]); }
+    for (let xx = 0; xx < row.length; xx++) { const ch = row[xx]; if (ch !== '.') r(xx, hy0 + yy, 1, 1, hc[ch]); }
   }
-  if (ko) { r(hx0 + 6, hy0 + 2, 1, 3, INK); r(hx0 + 5, hy0 + 5, 1, 2, INK); r(hx0 + 6, hy0 + 7, 1, 2, INK); }   // crack
-  ctx.globalAlpha = 1;
+  if (ko) { r(6, hy0 + 2, 1, 3, INK); r(5, hy0 + 5, 1, 2, INK); r(6, hy0 + 7, 1, 2, INK); }   // crack
 }
 const HEART = [
   '..ooo...ooo..',
