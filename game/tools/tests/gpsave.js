@@ -78,8 +78,9 @@ const pg = p => p.evaluate(() => JSON.parse(localStorage.getItem('__pg')));
     if (JSON.parse(g.cloud).best !== 40) fails.push('the cloud save changed after a failed read');
     return { reads: g.reads, writes: g.writes || 0 };
   }));
-  // 5. signed out: no reads or writes; Ayarlar offers the Play Games sign-in, which then reads the cloud
-  res.push(await run(b, 'signed out', { local: mk({ stage: 12, best: 12, t: Date.now() - 1000 }), pg: { signedIn: false, decline: 1, cloud: '' } }, async p => {
+  // 5. signed out: no reads or writes and no sign-in started by the game itself; Ayarlar offers the Play Games sign-in,
+  // which then reads the cloud
+  res.push(await run(b, 'signed out', { local: mk({ stage: 12, best: 12, t: Date.now() - 1000 }), pg: { signedIn: false, cloud: '' } }, async p => {
     await p.waitForTimeout(4500);
     const g0 = await pg(p);
     await p.evaluate(() => { SS.closePanel(); document.getElementById('settingsBtn').click(); });
@@ -87,6 +88,7 @@ const pg = p => p.evaluate(() => JSON.parse(localStorage.getItem('__pg')));
     const row = await p.evaluate(() => { const r = document.querySelector('#pBody .gp-cloud'); return r ? [r.querySelector('small').textContent, r.querySelector('.btn').textContent] : null; });
     if (!row || !/Google Play/.test(row[0])) fails.push('no sign-in row in Ayarlar: ' + JSON.stringify(row));
     if (g0.reads || g0.writes) fails.push('read or wrote while signed out');
+    if (await p.evaluate(() => JSON.parse(localStorage.getItem('__pg') || '{}').signedIn)) fails.push('the game signed in by itself on start');
     await p.evaluate(() => document.querySelector('#pBody .gp-cloud .btn').click());
     await p.waitForTimeout(2500);
     const g1 = await pg(p);

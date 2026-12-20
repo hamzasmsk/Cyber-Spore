@@ -61,7 +61,10 @@
     if (PG && pg.ready && pg.signedIn && b > K.sent) PG.submitBestStage({ score: b }).then(() => { K.sent = b; }).catch(() => {});
     if (SS.board && SS.board.submit) SS.board.submit(b);
   }
-  if (PG) pgStatus().then(s => { if (s.ready && !s.signedIn) PG.signIn().then(r => { pg.signedIn = !!(r && r.signedIn); submit(); }).catch(() => {}); else submit(); });
+  // on start only the silent check: Play Games signs the player in by itself when it can. A sign-in started by the
+  // game here showed Google's sign-in bar over the top of the screen on every launch for a player who is not signed
+  // in; now that only happens when the player taps GİRİŞ (Sıralama, Ayarlar > Bulut kaydı).
+  if (PG) pgStatus().then(() => submit());
 
   // ---------------- panel
   const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : 'sa'} ${m}${en ? 'm' : 'dk'}` : `${m}${en ? 'm' : 'dk'}`; };
