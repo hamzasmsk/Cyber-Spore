@@ -3653,9 +3653,11 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', persist);
 const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123'), save.lang === 'ru' ? document.fonts.load('700 20px "Pixelify Sans"', 'Жжй') : null]).catch(() => {}) : Promise.resolve();
+Promise.resolve(fontReady).then(() => { if (window.SSBoot) window.SSBoot.fonts(); }, () => {});
 Promise.all([atlasReady, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
-  { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }   // fades out over the first frames of the game
+  if (window.SSBoot) window.SSBoot.done();   // the doors open onto the running game (features/boot.js)
+  else { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }
   ctrlBadge();
   offlineReward();
   if (loadInfo.recovered && loadInfo.from === 'backup') setTimeout(() => banner('KAYIT KURTARILDI', 'Kayıt yedekten kurtarıldı'), 1200);

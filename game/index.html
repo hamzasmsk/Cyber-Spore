@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="features/polish.css">
 <link rel="stylesheet" href="features/feel.css">
 <link rel="stylesheet" href="features/rebirth.css">
+<link rel="stylesheet" href="features/boot.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -72,9 +73,13 @@
   </div>
 </section>
 
-<section id="loading" class="screen"><div class="loading-title">Shuriken Squad</div><img src="assets/ui/shuriken.png" alt=""><div class="loading-txt">Yükleniyor…</div></section>
+<section id="loading" class="screen"><div class="ld-door l"></div><div class="ld-door r"></div><i class="ld-ember" style="--l:8%;--d:0s;--s:5.2s;--x:14px"></i><i class="ld-ember" style="--l:19%;--d:-1.8s;--s:6.1s;--x:-10px"></i><i class="ld-ember" style="--l:31%;--d:-3.1s;--s:4.8s;--x:18px"></i><i class="ld-ember" style="--l:44%;--d:-0.6s;--s:5.8s;--x:-16px"></i><i class="ld-ember" style="--l:57%;--d:-2.4s;--s:5s;--x:12px"></i><i class="ld-ember" style="--l:69%;--d:-4s;--s:6.4s;--x:-8px"></i><i class="ld-ember" style="--l:81%;--d:-1.2s;--s:5.4s;--x:16px"></i><i class="ld-ember" style="--l:92%;--d:-3.5s;--s:4.6s;--x:-12px"></i>
+  <div class="ld-mid"><img src="assets/ui/shuriken.png" alt=""><div class="loading-title">Shuriken Squad</div>
+    <div class="ld-track"><canvas class="ld-run" id="ldRun" width="16" height="17"></canvas><div class="ld-bar"><i id="ldFill"></i></div></div>
+    <div class="ld-row"><span class="loading-txt">Yükleniyor…</span><span class="ld-pct" id="ldPct">0%</span></div></div></section>
 
 <script src="assets/atlas.js"></script>
+<script src="features/boot.js"></script>
 <script src="assets/sfx.js"></script>
 <script src="monetize.config.js"></script>
 <script src="version.js"></script>
