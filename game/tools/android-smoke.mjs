@@ -40,12 +40,13 @@ notes.push('title bar: ' + (bar ? 'PRESENT' : 'none'));
 ok(!bar, 'Android\'s title bar is on the screen (action_bar_container in the window)');
 
 // ---- the game inside the WebView, over the debug bridge
+// (the game's page: the ad SDK opens pages of its own in the same process)
 async function page() {
   for (let i = 0; i < 40; i++) {
     const pid = tryAdb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
     if (pid) {
       tryAdb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
-      try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(); const p = l.find(x => x.type === 'page' && x.webSocketDebuggerUrl && /^https?:\/\/localhost/.test(x.url)); if (p) return p;   // not one of the ad SDK's own pages } catch (e) { /* not up yet */ }
+      try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(); const p = l.find(x => x.type === 'page' && x.webSocketDebuggerUrl && /^https?:\/\/localhost/.test(x.url)); if (p) return p; } catch (e) { /* not up yet */ }
     }
     await sleep(1500);
   }
