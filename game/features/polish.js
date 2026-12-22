@@ -1,5 +1,6 @@
-/* Shuriken Squad — menu polish (features/polish.css draws it). After every change inside a panel or an overlay:
-   - a button label that does not fit on one line gets a smaller font (down to 10 px; past that it may wrap),
+/* Shuriken Squad — menu polish. After every change inside a panel or an overlay:
+   - a button label that does not fit on one line takes the next smaller type size (--t1 … keep the letters' pixels
+     whole); past the smallest it shrinks freely, and only then may wrap,
    - the settings choices (Grafik, Güç tasarrufu, Vuruş sesi, the languages) sit in one segmented track,
    - a note of four lines or more becomes a left-aligned callout,
    - the panel shows a stepped fade at an edge that has more to scroll.
@@ -11,23 +12,22 @@
   const ROOTS = '#panel,.ko-card,.pk-ov,.ch-ov,.mz-ov,.un-card';
   const BTNS = '#panel .btn,.ko-card .btn,.pk-ov .btn,.ch-ov .btn,.mz-ov .btn,.un-card .btn';
   const GROUPS = '.dex-tabs,.p-seg,.btnrow,.ps-buy-btns,.ko-acts,.pk-foot';   // buttons side by side share one size
+  let sizes = [20, 15, 11];
+  const readSizes = () => { const cs = getComputedStyle(document.documentElement); const v = ['--t3', '--t2', '--t1'].map(k => parseFloat(cs.getPropertyValue(k))).filter(x => x > 0); if (v.length) sizes = v; };
   const over = e => e.scrollWidth > e.clientWidth;   // any overflow: an ellipsis shows even for half a pixel
 
   // one line, or a smaller font: measured with the content packed to the start, because centred content overflows
   // both ways and scrollWidth only sees the end half; p-meas hides the button's own glow layers while measuring
   // (the green buttons' light sweep reaches 4 px past the edge and read as a label that does not fit)
   function shrink(e, min) {
-    e.style.fontSize = ''; e.classList.remove('p-wrap', 'p-sm');
+    e.style.fontSize = ''; e.classList.remove('p-wrap');
     if (!e.offsetWidth || e.closest('.dv-grid')) return;
     e.style.justifyContent = 'flex-start'; e.classList.add('p-meas');
     if (over(e)) {
       let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
-      const guess = Math.floor(fs * e.clientWidth / e.scrollWidth) + 1;   // too big still (icons and gaps do not shrink), so step down from it
-      if (guess < fs) fs = Math.max(min, guess);
-      e.style.fontSize = fs + 'px';
-      while (fs > min && over(e) && n++ < 14) e.style.fontSize = --fs + 'px';
-      if (over(e)) { e.style.fontSize = ''; e.classList.add('p-wrap'); }
-      else if (fs < 13) e.classList.add('p-sm');
+      for (const v of sizes) { if (v >= fs - 0.2) continue; e.style.fontSize = (fs = v) + 'px'; if (!over(e)) break; }
+      while (fs > min && over(e) && n++ < 16) e.style.fontSize = (fs -= 0.5) + 'px';
+      if (over(e)) { e.style.fontSize = sizes[sizes.length - 1] + 'px'; e.classList.add('p-wrap'); }
     }
     e.style.justifyContent = ''; e.classList.remove('p-meas');
     e._pk = e.textContent;
@@ -85,7 +85,7 @@
     const sz = items.map(e => e.offsetWidth ? parseFloat(getComputedStyle(e).fontSize) : 0).filter(Boolean);
     if (sz.length < 2) return;
     const min = Math.min(...sz);
-    items.forEach(e => { if (e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) > min) { e.style.fontSize = min + 'px'; e.classList.toggle('p-sm', min < 13); } });
+    items.forEach(e => { if (e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) > min) e.style.fontSize = min + 'px'; });
   }
 
   let raf = 0, full = false;
@@ -94,7 +94,7 @@
     const open = !document.getElementById('panel').classList.contains('hidden');
     if (open) { segments(); notes(); cards(); }
     const list = [];
-    document.querySelectorAll(BTNS).forEach(b => { if (!b.parentElement.classList.contains('hub-tabs')) list.push([b, 10]); });
+    document.querySelectorAll(BTNS).forEach(b => { if (!b.parentElement.classList.contains('hub-tabs')) list.push([b, 8.5]); });
     if (open) { body.querySelectorAll('.hub-tabs .btn > span,.fb-shop .fb-tag').forEach(s => list.push([s, 8])); list.push([title, 14]); }
     const dirty = new Set();
     for (const [e, min] of list) {
@@ -120,7 +120,7 @@
     if (t === body && !sraf) sraf = requestAnimationFrame(() => { sraf = 0; edges(); });
   }, { capture: true, passive: true });
   body.addEventListener('load', () => later(false), true);   // a picture that loads late changes the height to scroll
-  addEventListener('resize', () => later(true));
+  addEventListener('resize', () => { readSizes(); later(true); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => later(true));
-  later(true);
+  readSizes(); later(true);
 })();

@@ -40,7 +40,7 @@ async function scan(b, lang) {
     r.forEach(t => { if (!found.has(t)) found.set(t, tag); });
   };
   await grab('hud');
-  const ids = await page.evaluate(() => [...document.querySelectorAll('.sbtn,[data-open],.tilebtn')].map(e => e.id || e.dataset.open).filter(Boolean));
+  const ids = await page.evaluate(() => [...document.querySelectorAll('.sbtn,[data-open],#settingsTop')].map(e => e.id || e.dataset.open).filter(Boolean));
   for (const id of [...new Set(ids)]) {
     await page.evaluate(id => { SS.closePanel(); const e = document.getElementById(id) || document.querySelector(`[data-open="${id}"]`); e && e.click(); }, id);
     await page.waitForTimeout(300); await grab(id);

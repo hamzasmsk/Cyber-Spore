@@ -1,8 +1,8 @@
 /* Shuriken Squad — the loading screen (index.html #loading, features/boot.css).
-   Two shoji doors cover the screen; on them the spinning shuriken, the name, and a bar that follows the real loading
-   (page parsed → game code run → sprite atlas → fonts) with the captain running at its tip. It stays at least
-   ~1.3 s, so a fast phone does not flash it, and when the game is ready (game.js calls SSBoot.done) the content
-   fades and the doors slide apart onto the living field. Reduced motion: a plain fade. Under automation (tests) it
+   A curtain of two dyed halves covers the screen; on its crest the spinning shuriken, the name, and a thread that is
+   sewn as the game loads (page parsed → game code run → sprite atlas → fonts) with the captain running at its needle.
+   It stays at least ~1.3 s, so a fast phone does not flash it, and when the game is ready (game.js calls SSBoot.done)
+   the crest fades and the halves are drawn apart onto the living field. Reduced motion: a plain fade. Under automation (tests) it
    steps aside at once, as before. Loaded right after assets/atlas.js, before the game. */
 'use strict';
 (() => {
@@ -16,7 +16,7 @@
 
   // the captain running in place on the bar, from the atlas the game is loading anyway (same URL, one download)
   const A = window.ATLAS, F = A && A.frames, img = new Image(); let imgOk = false;
-  if (F) { img.onload = () => { imgOk = true; up(70); }; img.src = 'assets/atlas.png?f=' + Object.keys(F).length; }
+  if (F) { img.onload = () => { imgOk = true; up(70); }; img.src = 'assets/atlas.png?f=' + (Object.keys(F).length + (A.glyphTop || 0)); }
   const g = cv && cv.getContext('2d'); if (g) g.imageSmoothingEnabled = false;
 
   function tick(now) {

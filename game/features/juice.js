@@ -124,7 +124,7 @@
     const t = intro, W = SS.W, H = SS.H, P = SS.P, U = SS.U;
     const kin = Math.min(1, t / 0.35), kout = Math.min(1, Math.max(0, (2.4 - t) / 0.5));
     const k = (1 - Math.pow(1 - kin, 3)) * kout;
-    const vis = Math.round(30 * U * k / P) * P, top = 150 + vis, bot = 176 + vis;
+    const vis = Math.round(26 * U * k / P) * P, top = 84 + vis, bot = 150 + vis;   // under the HUD's own height: only a hand's breadth shows
     const b = introB && R.boss === introB ? introB : null;
     if (b && !lowFx()) {
       const a = 0.25 * Math.min(1, t / 0.3) * kout, y = b.y - SS.bossH(b) * 0.5;
@@ -132,8 +132,8 @@
       g.addColorStop(0, 'rgba(10,8,12,0)'); g.addColorStop(1, `rgba(10,8,12,${a})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
     }
     ctx.save();
-    ctx.globalAlpha = 0.85; SS.prect(0, 0, W, top, SS.INK); SS.prect(0, H - bot, W, bot, SS.INK);
-    ctx.globalAlpha = 0.6 * kout; SS.prect(0, top, W, P, '#e2453a'); SS.prect(0, H - bot - P, W, P, '#e2453a');
+    ctx.globalAlpha = 0.72 * k; SS.prect(0, 0, W, top, '#0b1322'); SS.prect(0, H - bot, W, bot, '#0b1322');
+    ctx.globalAlpha = 0.8 * k; for (let x = 0; x < W; x += 6 * P) { SS.prect(x, top - 3 * P, 4 * P, P, '#f7f0dd'); SS.prect(x, H - bot + 2 * P, 4 * P, P, '#f7f0dd'); }   // a running stitch along the hem
     ctx.restore();
     if (!lowFx()) vignette(ctx, '226,40,40', 0.22 * Math.exp(-t * 5));
   }

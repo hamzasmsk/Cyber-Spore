@@ -41,19 +41,19 @@
     const nextLv = Math.min(...STEPS.filter(([k]) => !on(k)).map(([, lv]) => lv));
     for (const [k, lv] of STEPS) {
       const b = el(k); if (!b) continue;
-      const vis = on(k) || lv === nextLv;
+      const bar = !!b.closest('#bar'), vis = on(k) || lv === nextLv || bar;   // the five places of the bottom bar never move: a menu to come stands there dim
       b.style.display = vis ? '' : 'none';
       if (vis && !seen.has(k)) { if (paint.ran) { b.classList.add('un-pop'); setTimeout(() => b.classList.remove('un-pop'), 900); } seen.add(k); }
       b.classList.toggle('m-lock', !on(k)); b.classList.toggle('is-new', U[k] === 1);
-      if (!on(k)) b.dataset.lv = SS.t ? SS.t('Bölüm ' + lv) : 'Bölüm ' + lv; else delete b.dataset.lv;
+      if (!on(k) && lv === nextLv) b.dataset.lv = SS.t ? SS.t('Bölüm ' + lv) : 'Bölüm ' + lv; else delete b.dataset.lv;
     }
     paint.ran = true;
   }
   // a tap on a locked menu explains when it opens instead of opening it
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.sbtn.m-lock'); if (!b) return;
+    const b = e.target.closest && e.target.closest('.sbtn.m-lock,.rcard.m-lock'); if (!b) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    const s = STEPS.find(x => el(x[0]) === b); if (!s) return;
+    const s = b.id === 'villageBtn' ? ['', STEPS.find(x => x[0] === 'missionsBtn')[1], 'Köy'] : STEPS.find(x => el(x[0]) === b); if (!s) return;
     SS.sfx('no'); SS.toast(`${s[2]} ${s[1]}. bölümde açılır`);
     b.classList.remove('m-shake'); void b.offsetWidth; b.classList.add('m-shake');
   }, true);
@@ -87,5 +87,6 @@
   paint(); check();
   setInterval(check, 1000);
   const all = () => { for (const [k] of STEPS) U[k] = 2; paint(); };   // testing / support helper
-  SS.unlock = { STEPS, check, all };
+  const stageOf = k => { const s = STEPS.find(x => x[0] === k); return s ? s[1] : TABS[k] || 1; };
+  SS.unlock = { STEPS, check, all, stageOf };
 })();

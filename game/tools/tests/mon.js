@@ -24,9 +24,9 @@ const { chromium, devices } = require('playwright');
   console.log('after ad', await page.evaluate(() => JSON.stringify({ gems: SS.save.gems, ads: SS.save.mon.ads })));
   await page.evaluate(() => SS.closePanel());
   // pass
-  await page.evaluate(() => SS.pass.addXp(700)); await page.click('#passBtn'); await page.waitForTimeout(400); await page.screenshot({ path: `${S}/07-pass.png` });
+  await page.evaluate(() => SS.pass.addXp(700)); await page.evaluate(() => SS.nav.go('passBtn')); await page.waitForTimeout(400); await page.screenshot({ path: `${S}/07-pass.png` });
   // piggy
-  await page.evaluate(() => { SS.closePanel(); SS.save.piggy.gems = 240; SS.piggy.refresh(); }); await page.click('#piggyBtn'); await page.waitForTimeout(400); await page.screenshot({ path: `${S}/08-piggy.png` });
+  await page.evaluate(() => { SS.closePanel(); SS.save.piggy.gems = 240; SS.piggy.refresh(); }); await page.evaluate(() => SS.nav.go('piggy')); await page.waitForTimeout(400); await page.screenshot({ path: `${S}/08-piggy.png` });
   await page.evaluate(() => SS.closePanel());
   // boss reward card + continue
   await page.evaluate(() => { const s = SS.save; s.stage = 2; s.sub = 5; s.kills = 8; s.bossReady = true; s.team = 5; s.lv.power = 60; SS.setupHeroes(); SS.startBoss(); });

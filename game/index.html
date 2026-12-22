@@ -11,14 +11,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="game.css">
-<link rel="stylesheet" href="features/features-a.css">
-<link rel="stylesheet" href="features/features-b.css">
-<link rel="stylesheet" href="features/monetize.css">
-<link rel="stylesheet" href="features/progress.css">
-<link rel="stylesheet" href="features/polish.css">
-<link rel="stylesheet" href="features/feel.css">
-<link rel="stylesheet" href="features/rebirth.css">
+<link rel="stylesheet" href="ui/hud.css">
+<link rel="stylesheet" href="ui/sheet.css">
+<link rel="stylesheet" href="ui/moments.css">
 <link rel="stylesheet" href="features/boot.css">
 </head>
 <body>
@@ -26,39 +21,35 @@
 
 <div id="ui">
   <div class="top">
-    <div class="pbar"><i id="subFill"></i><span class="stage" id="stageLbl">Bambu Vadisi · 1-1</span><em id="subPct">0%</em></div>
-    <div class="toprow">
-      <button class="tilebtn" id="soundBtn" aria-label="Ayarlar"><img src="assets/ui/ic_gear.png" alt=""></button>
-      <div class="nodes" id="nodes"></div>
-      <div class="wallet">
-        <div class="chip money"><img src="assets/ui/coin.png" alt=""><b id="money">0</b></div>
-        <div class="chip gems"><img src="assets/ui/gem.png" alt=""><b id="gems">0</b></div>
-        <button class="pill boss" id="bossBtn"><img id="bossBtnImg" src="assets/ui/boss_GiantSlime2.png" alt=""><span>BOSS</span></button>
-      </div>
+    <button class="me" id="settingsTop" aria-label="Ayarlar"><img id="meFace" src="assets/ui/face_NinjaBlue.png" alt=""></button>
+    <div class="hd"><button class="stage" id="stageLbl">Bambu Vadisi · 1-1</button><div class="road" id="nodes"></div></div>
+    <div class="wallet">
+      <div class="chip money"><img src="assets/ui/coin.png" alt=""><b id="money">0</b></div>
+      <button class="chip gems" id="gemChip" aria-label="Mağaza"><img src="assets/ui/gem.png" alt=""><b id="gems">0</b><i class="add"></i></button>
     </div>
     <div id="bossHud" class="hidden">
       <img id="bossImg" src="assets/ui/boss_GiantSlime2.png" alt="">
-      <div class="bossbar"><b id="bossLag"></b><i id="bossFill"></i><em class="bb-p2"></em><span id="bossHpTxt"></span></div>
+      <div class="bh"><b id="bossName"></b><div class="bossbar"><b id="bossLag"></b><i id="bossFill"></i><em></em><span id="bossHpTxt"></span></div></div>
       <div class="btimer" id="bossTime">30</div>
+      <div class="fuse"><i id="bossFuse"></i></div>
     </div>
   </div>
 
-  <div class="side left">
-    <button class="sbtn" data-open="rebirth"><img src="assets/ui/ic_rebirth.png" alt=""><span>Doğuş</span></button>
-    <button class="sbtn" data-open="guns"><img class="gunico" src="assets/ui/wi_Shuriken.png" alt=""><span>Silah</span></button>
-    <button class="sbtn" data-open="team"><img src="assets/ui/ic_team.png" alt=""><span>Takım</span></button>
-  </div>
-  <div class="side right">
-  </div>
+  <div class="side left"></div>
+  <div class="side right"></div>
+  <div id="menus"></div>
 
-  <div class="cards">
-    <button class="buyx" id="buyX" aria-label="Alım miktarı">x1</button>
-    <button class="ucard" data-up="power"><div class="lbl"><img src="assets/ui/ic_power.png" alt=""><span>Güç</span><small>Sv.<b class="lv">0</b></small></div><div class="val">0</div><div class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></div></button>
-    <button class="ucard" data-up="speed"><div class="lbl"><img src="assets/ui/ic_speed.png" alt=""><span>Hız</span><small>Sv.<b class="lv">0</b></small></div><div class="val">0</div><div class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></div></button>
-    <button class="ucard" data-up="money"><div class="lbl"><img src="assets/ui/ic_money.png" alt=""><span>Altın</span><small>Sv.<b class="lv">0</b></small></div><div class="val">0</div><div class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></div></button>
+  <div class="dock">
+    <div class="cards">
+      <button class="buyx" id="buyX" aria-label="Alım miktarı">x1</button>
+      <button class="ucard" data-up="power"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_sword.png" alt=""><span>Güç</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="speed"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_wing.png" alt=""><span>Hız</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="money"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_coin.png" alt=""><span>Altın</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></span></button>
+      <button class="rcard" data-open="rebirth"><span class="lbl"><img src="assets/ui/kit/i_lotus.png" alt=""><span>Doğuş</span></span><span class="val" id="rbVal">x1</span><span class="cost"><b id="rbTxt"></b></span></button>
+    </div>
   </div>
   <div id="tut" class="hidden"><span></span><b></b></div>
-  <div id="bossCard"><img alt=""><div><b></b><span></span></div></div>
+  <div id="bossCard"><i class="bc-l"></i><i class="bc-r"></i><div class="bc-in"><img alt=""><div><b></b><span></span></div></div></div>
   <div id="evoTag"></div>
   <div id="banner"></div>
   <div id="loot"></div>
@@ -67,13 +58,24 @@
 
 <section id="panel" class="screen hidden">
   <div class="panel pop">
+    <div class="rod"></div>
+    <button class="rbtn pback hidden" id="pBack" aria-label="Geri"><img src="assets/ui/kit/i_back.png" alt=""></button>
     <div class="ribbon" id="pTitle">Silah</div>
-    <button class="rbtn red pclose" id="pClose" aria-label="Kapat"><img src="assets/ui/x.png" alt=""></button>
+    <button class="rbtn red pclose" id="pClose" aria-label="Kapat"><img src="assets/ui/kit/i_x.png" alt=""></button>
     <div id="pBody"></div>
   </div>
 </section>
 
-<section id="loading" class="screen"><div class="ld-door l"></div><div class="ld-door r"></div><i class="ld-ember" style="--l:8%;--d:0s;--s:5.2s;--x:14px"></i><i class="ld-ember" style="--l:19%;--d:-1.8s;--s:6.1s;--x:-10px"></i><i class="ld-ember" style="--l:31%;--d:-3.1s;--s:4.8s;--x:18px"></i><i class="ld-ember" style="--l:44%;--d:-0.6s;--s:5.8s;--x:-16px"></i><i class="ld-ember" style="--l:57%;--d:-2.4s;--s:5s;--x:12px"></i><i class="ld-ember" style="--l:69%;--d:-4s;--s:6.4s;--x:-8px"></i><i class="ld-ember" style="--l:81%;--d:-1.2s;--s:5.4s;--x:16px"></i><i class="ld-ember" style="--l:92%;--d:-3.5s;--s:4.6s;--x:-12px"></i>
+<div id="bar">
+  <nav class="nav" id="nav">
+    <button class="sbtn" data-open="guns"><img src="assets/ui/kit/i_shuriken.png" alt=""><span>Silah</span></button>
+    <button class="sbtn" data-open="team"><img src="assets/ui/kit/i_hood.png" alt=""><span>Takım</span></button>
+    <button class="medal boss" id="bossBtn"><svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="30"/><circle class="on" cx="34" cy="34" r="30" stroke-dasharray="0 999"/></svg><img id="bossBtnImg" src="assets/ui/boss_GiantSlime2.png" alt=""><span>BOSS</span></button>
+    <button class="sbtn" id="villageBtn"><img src="assets/ui/kit/i_torii.png" alt=""><span>Köy</span></button>
+  </nav>
+</div>
+
+<section id="loading" class="screen"><div class="ld-door l"></div><div class="ld-door r"></div>
   <div class="ld-mid"><img src="assets/ui/shuriken.png" alt=""><div class="loading-title">Shuriken Squad</div>
     <div class="ld-track"><canvas class="ld-run" id="ldRun" width="16" height="17"></canvas><div class="ld-bar"><i id="ldFill"></i></div></div>
     <div class="ld-row"><span class="loading-txt">Yükleniyor…</span><span class="ld-pct" id="ldPct">0%</span></div></div></section>
@@ -115,7 +117,7 @@
 <script src="features/events.js"></script>
 <script src="features/journey.js"></script>
 <script src="features/settings.js"></script>
-<script src="features/layout.js"></script>
+<script src="features/nav.js"></script>
 <script src="features/powersave.js"></script>
 <script src="features/unlock.js"></script>
 <script src="features/weakspot.js"></script>
@@ -127,6 +129,7 @@
 <script src="features/rebirth.js"></script>
 <script src="features/polish.js"></script>
 <script src="features/feel.js"></script>
+<script src="features/motion.js"></script>
 <script>
 if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
   navigator.serviceWorker.register('sw.js').catch(function () {});

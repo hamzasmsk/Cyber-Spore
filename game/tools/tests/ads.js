@@ -43,7 +43,7 @@ const { chromium } = require('playwright'), path = require('path');
   ok(!!(await p.$('.pk-ov .pk-ad')), 'free reroll with an ad');
   await p.evaluate(() => document.querySelectorAll('.pk-ov').forEach(x => x.remove()));
   // first purchase of a gem pack: double, once
-  const g0 = await p.evaluate(() => SS.save.gems);
+  const g0 = await p.evaluate(() => { SS.R.paused = true; return SS.save.gems; });   // (the fight stands still: a new monster's gem would count too)
   let buy = p.evaluate(() => SS.IAP.buy('ss_gems_1')); await p.waitForSelector('.mz-ov .btn.green'); await p.click('.mz-ov .btn.green'); await buy;
   const g1 = await p.evaluate(() => SS.save.gems);
   buy = p.evaluate(() => SS.IAP.buy('ss_gems_1')); await p.waitForSelector('.mz-ov .btn.green'); await p.click('.mz-ov .btn.green'); await buy;

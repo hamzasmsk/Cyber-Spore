@@ -201,6 +201,16 @@
     'GERİ': 'BACK',
     'Takımın sen yokken de savaşmaya devam eder.': 'Your squad keeps fighting while you are away.',
     'ÇIK': 'LEAVE',
+    // the village (features/nav.js)
+    'Köy': 'Village',
+    'Ücretsiz koşu': 'Free run',
+    'Boss Bileti ile': 'With a ticket',
+    '{0} ödül hazır': '{0} to claim',
+    'Kalıcı hasar': 'Lasting damage',
+    '{0} yıldız': '{0} stars',
+    'Rekor {0}': 'Best {0}',
+    '{0} / {1} elmas': '{0} / {1} gems',
+    '+{0} puan': '+{0} points',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {
@@ -274,7 +284,7 @@
   // smaller font until it fits (never below 7 px)
   let fitQ = 0;
   const fitOne = (e, max) => { e.style.fontSize = ''; const w = e.scrollWidth, lim = max || e.clientWidth; if (w > lim + 1 && lim > 0) e.style.fontSize = Math.max(7, Math.floor(parseFloat(getComputedStyle(e).fontSize) * lim / w)) + 'px'; };
-  const fitAll = () => { fitQ = 0; document.querySelectorAll('.side .sbtn > span').forEach(e => fitOne(e, 62)); document.querySelectorAll('.ucard .lbl > span').forEach(e => fitOne(e)); };
+  const fitAll = () => { fitQ = 0; document.querySelectorAll('.side .sbtn > span').forEach(e => fitOne(e, 92)); document.querySelectorAll('#bar .sbtn > span').forEach(e => fitOne(e, (e.parentNode.clientWidth || 70) - 2)); document.querySelectorAll('.cards .lbl > span').forEach(e => fitOne(e)); };
   const fit = () => { if (ON && !fitQ) fitQ = requestAnimationFrame(fitAll); };
   const mo = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else for (const a of m.addedNodes) walk(a); } fit(); });
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });

@@ -42,9 +42,9 @@ const F = {};
 // tablets and foldables, desktop browsers are wide too); GX = the column's left edge in CSS px
 let GX = 0;
 function colBox() { const w = window.innerWidth, h = window.innerHeight, cw = w > h * 0.8 ? Math.round(Math.min(w, h * 0.62)) : w; return { w: cw, h, x: Math.round((w - cw) / 2) }; }
-// the streak counter hangs under the wallet and the line of messages below it, wherever a notch pushes them
+// the streak counter hangs under the event pouches at the right, wherever a notch pushes them
 let cbY = 0, cbT = -9;
-function comboY() { const n = performance.now(); if (n - cbT > 1500) { cbT = n; const r = $('bossBtn').getBoundingClientRect(); cbY = Math.max(152, (r.bottom || 0) + 78); } return cbY; }
+function comboY() { const n = performance.now(); if (n - cbT > 1500) { cbT = n; const r = document.querySelector('.side.right').getBoundingClientRect(); cbY = Math.max(170, (r.bottom || 0) + 40); } return cbY; }
 function resize() {
   DPR = window.devicePixelRatio || 1;
   const cb = colBox(); GX = cb.x; W = cb.w; H = cb.h;
@@ -98,7 +98,7 @@ const STAND = 240;
 const AF = window.ATLAS.frames, AN = window.ATLAS.anim;
 const atlasImg = new Image();
 const atlasReady = new Promise(r => { atlasImg.onload = r; atlasImg.onerror = r; });
-atlasImg.src = 'assets/atlas.png?f=' + Object.keys((window.ATLAS || {}).frames || {}).length;   // a new atlas (more frames) is never taken from a stale cache
+atlasImg.src = 'assets/atlas.png?f=' + (Object.keys((window.ATLAS || {}).frames || {}).length + (window.ATLAS.glyphTop || 0));   // a new atlas (more frames, more rows) is never taken from a stale cache
 const snap = v => Math.round(v / L) * L;
 const tintCache = new Map(); let tintN = 0;
 function tinted(name, color) {
@@ -1149,6 +1149,7 @@ function startBoss(ex) {
   if (ex && ex.rage) R.boss.rage = true;
   $('bossImg').src = `assets/ui/boss_${key}.png`;
   $('bossHud').classList.remove('hidden');
+  putT($('bossName'), bd.name); putW($('bossFuse'), '100%');
   const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${guardian() ? 'Bölge Muhafızı' : biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; }
   sfx('boss', 0); R.shake = 5; uiKey = '';
   if (!ex && guardian()) { R.boss.guard = true; setTimeout(() => { if (R.boss && R.boss.guard) banner2('BÖLGE MUHAFIZI · ' + bd.name, 'hot'); }, 1500); }   // the region's last boss: stronger, more time, more gems
@@ -1319,7 +1320,7 @@ function bossWin() {
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   lootOpen();
   runHooks('bossWin', b);
-  for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110);
+  for (let i = 0; i < 5; i++) setTimeout(() => boom(b.x + (i % 2 ? 1 : -1) * rand(14, 60) * U, b.y - rand(10, bossH(b) * 0.8), 1), 420 + i * 100);   // after the cut has been seen
   // gems only for a stage beaten for the first time (replaying after a rebirth pays gold, not gems)
   const first = save.stage >= (save.best || 1), gems = first ? Math.round((3 + Math.floor(save.stage / 4)) * (guardian() ? 1.5 : 1)) : 0, cash = reward() * 25 * moneyMul() * (guardian() ? 1.5 : 1);   // the region guardian pays half as much again
   save.gems += gems; addMoney(cash, b.x, b.y - bossH(b) / 2, 16);
@@ -1411,7 +1412,7 @@ function kill(e) {
     const hp = e.maxHp * 0.35; R.en.push(mkEnemy({ ...e, id: R.nextId++, dead: false, half: true, vr: null, x: e.x + s * 14 * U, y: e.y + rand(-4, 4) * U, hp, maxHp: hp, sc: 1, gold: e.gold * 0.3, flash: 0.1, age: 0.2, kx: s, ky: 0, knock: 10 * U, pend: 0 }));
     puff(e.x + s * 14 * U, e.y, 1);
   }
-  if (R.corpses.length < 14) { const fly = e.d && e.d.fly; R.corpses.push({ n: `m_${e.type}_${e.dir}${Math.floor(e.anim * 8) % 4}`, x: e.x, y: e.y - (fly ? 5 * P : 0), sc: e.sc || 1, t: 0, flip: e.x < (R.sq ? R.sq.x : W / 2) }); }
+  if (R.corpses.length < 14) { const fly = e.d && e.d.fly; R.corpses.push({ n: `m_${e.type}_${e.dir}${Math.floor(e.anim * 8) % 4}`, x: e.x, y: e.y - (fly ? 5 * P : 0), sc: e.sc || 1, t: 0, id: e.id }); }
   runHooks('kill', e);
   puff(e.x, e.y, e.elite ? 3 : 2); bits(e.x, e.y - 8 * P, biome().bits, e.elite ? 7 : 4);
   R.combo = R.comboT > 0 ? R.combo + 1 : 0; R.comboT = 1.5; R.comboPop = 0.18;
@@ -1559,7 +1560,7 @@ function trailPush(t, x, y, max) {
 // drop finished items from a list in place (the per-frame .filter() copies made a new array for every list, every
 // frame); the tests are fixed functions, not new closures each call
 function prune(a, keep) { let j = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (keep(v)) a[j++] = v; } a.length = j; }
-const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, K_CORPSE = c => c.t < 0.28;
+const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, CUT_T = 0.36, K_CORPSE = c => c.t < CUT_T;
 const K_BUL = q => { if (!q.dead) return true; freeTrail(q.trail); q.trail = null; return false; };
 // ---------------- flight trails
 // Every weapon family leaves its own trail, drawn in hard pixels on the art grid: a tapered ribbon (dark edge under a
@@ -2082,7 +2083,7 @@ function castSpecial() {
 }
 function banner2(name, cls = '') { const b = $('evoTag'); if (!b) return; b.textContent = name; b.className = cls; void b.offsetWidth; b.classList.add('show'); }
 // a stage step: the progress bar flashes and its label pops (it used to be a note in the middle of the screen)
-function stepFlash() { const pb = document.querySelector('.pbar'); if (!pb) return; pb.classList.remove('step'); void pb.offsetWidth; pb.classList.add('step'); }
+function stepFlash() { uiKey = ''; }   // the knot of the finished step is tied in updateUI
 function updateSpecs(dt) {
   for (const sp of R.specs) {
     sp.t += dt;
@@ -2566,7 +2567,7 @@ function updateEnemyShots(dt) {
 }
 
 // ================================================================ update
-const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelClose: [] };
+const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelOpen: [], panelClose: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
@@ -2883,8 +2884,11 @@ function drawEntities(list, t) {
       const g0 = GUNS[save.gun], rim = ko ? null : R.rise > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#fff1fb' : '#d3a2c0') : R.ultT > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#ffe18d' : '#ff9554') : evolved() ? TRAIL_COL[g0.glow] : (o.i === 0 && R.manual) ? '#fce2ca' : null;
       const behind = false;   // weapons are always drawn in front so they stay visible (the squad mostly faces up)
       if (behind) drawHeld(o, hx, hy);
+      const MO = ko ? null : window.SS && window.SS.motion;   // the scarf (features/motion.js): behind the body when the ninja faces you
+      if (MO && dir === 'd') MO.scarf(ctx, o, hx, hy, dir);
       if (rim) outline(name, hx, hy, rim, HS, R.ultT > 0 ? 1 : 0.8);
       spr(name, hx, hy, HS);
+      if (MO && dir !== 'd') MO.scarf(ctx, o, hx, hy, dir);
       if (sq.hit > 0 && !ko) spr(name, hx, hy, HS, 0.5, 1, false, 0, '#ffffff');
       if (!behind) { const d0 = o.dir; o.dir = dir; drawHeld(o, hx, hy); o.dir = d0; }   // the weapon follows the facing shown
       ctx.globalAlpha = 1;
@@ -2941,6 +2945,7 @@ function drawTexts() {
   for (let _i11 = 0; _i11 < R.txt.length; _i11++) { const tx = R.txt[_i11];
     ctx.globalAlpha = Math.min(1, tx.life * 4);
     const big = tx.kind === 'crit';
+    if (big && tx.pop > 0.05 && R.fx < 2) { const q = 5 * P; prect(tx.x - q * 2.4, tx.y - P / 2, q * 4.8, P, '#ffffff'); prect(tx.x - P / 2, tx.y - q * 1.5, P, q * 3, '#ffffff'); }   // a glint where the blade bit
     if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
     else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
     // pop: born (or hit again) a size larger, snapping back in a few frames
@@ -2949,6 +2954,23 @@ function drawTexts() {
   }
 }
 const RL = [];   // render(): the draw-order list, reused
+// a beaten enemy comes apart along one clean line: a white blink, then the upper half slides one way and the lower the
+// other while both sink and fade (low graphics: the blink and a fade)
+function drawCorpses() {
+  const lowG = R.fx >= 2 || save.eco;
+  for (const c of R.corpses) {
+    const f = AF[c.n]; if (!f) continue;
+    const k = Math.min(1, c.t / CUT_T);
+    if (c.t < 0.05 || lowG) { ctx.globalAlpha = c.t < 0.05 ? 1 : 1 - k; spr(c.n, c.x, c.y, c.sc, 0.5, 1, false, 0, '#ffffff'); continue; }
+    const s = P * c.sc, w = f[2] * s, e = 1 - (1 - k) * (1 - k), side = c.id & 1 ? 1 : -1, hc = Math.round(f[3] * (0.42 + (c.id % 3) * 0.07));
+    const x = c.x - w / 2, y = c.y - f[3] * s, slide = snap(side * e * 6 * P);
+    ctx.globalAlpha = k < 0.45 ? 1 : 1 - (k - 0.45) / 0.55;
+    ctx.drawImage(atlasImg, f[0], f[1], f[2], hc, snap(x) + slide, snap(y - e * 4 * P + k * k * 9 * P), w, hc * s);
+    ctx.drawImage(atlasImg, f[0], f[1] + hc, f[2], f[3] - hc, snap(x) - snap(slide * 0.6), snap(y + hc * s + e * 1.5 * P), w, (f[3] - hc) * s);
+    if (c.t < 0.13) prect(c.x - w * 0.8, y + hc * s - P / 2 - side * P, w * 1.6, P, '#ffffff');
+  }
+  ctx.globalAlpha = 1;
+}
 function render() {
   ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = INK; ctx.fillRect(0, 0, W + L, H + L);
@@ -2960,16 +2982,17 @@ function render() {
   for (const d of R.decals) { ctx.globalAlpha = Math.min(1, d.life * 2); spr(d.f, d.x, d.y, d.sc, 0.5, 0.5, false, d.rot); }
   ctx.globalAlpha = 1;
   for (const g of R.ghosts) { ctx.globalAlpha = g.life / 0.18 * 0.35; spr(g.n, g.x, g.y, HS, 0.5, 1, false, 0, '#fce2ca'); }
-  for (const c of R.corpses) {   // white pop, then a rising fade
-    const k = c.t / 0.28; ctx.globalAlpha = c.t < 0.06 ? 1 : 1 - k;
-    spr(c.n, c.x, c.y - k * 10 * P, c.sc * (1 + 0.35 * Math.sqrt(k)), 0.5, 1, false, 0, c.t < 0.06 ? '#ffffff' : '#fce2ca');
-  }
-  ctx.globalAlpha = 1;
+  drawCorpses();
   if (R.bossDie) {
     const d = R.bossDie, k = d.t / 0.9, n = AN['b_' + d.key] || 1, name = `b_${d.key}_${Math.floor(d.anim * 7) % n}`;
     const hold = k < 0.3, jx = hold || k < 0.55 ? Math.round(rand(-2, 2)) * P : 0, f = hold ? 0 : (k - 0.3) / 0.7;
     ctx.globalAlpha = 1 - f * f;
-    spr(name, d.x + jx, d.y - f * 16 * P, 1 + 0.3 * f, 0.5, 1, false, 0, hold ? (Math.floor(d.t * 40) % 2 ? '#ffffff' : undefined) : '#fce2ca');
+    if (hold || d.cut === undefined) spr(name, d.x + jx, d.y - (hold ? 0 : f * 16 * P), 1 + (hold ? 0 : 0.3 * f), 0.5, 1, false, 0, hold ? (Math.floor(d.t * 40) % 2 ? '#ffffff' : undefined) : '#fce2ca');
+    else for (const up of [1, -1]) {   // the great cut (features/motion.js): the halves slide off each other along the line
+      const bh = frameH(name), my = d.y - bh * 0.5, e = 1 - (1 - f) * (1 - f), dx = Math.cos(d.cut) * e * 26 * P * up, dy = Math.sin(d.cut) * e * 26 * P * up + f * f * 26 * P * (up > 0 ? 0.6 : 1);
+      ctx.save(); ctx.translate(snap(dx), snap(dy)); ctx.translate(d.x, my); ctx.rotate(d.cut); ctx.beginPath(); ctx.rect(-W, up > 0 ? -W : 0, 2 * W, W); ctx.clip(); ctx.rotate(-d.cut); ctx.translate(-d.x, -my);
+      spr(name, d.x, d.y, 1); ctx.restore();
+    }
     ctx.globalAlpha = 1;
   }
   // draw order by height on screen: one list reused every frame, each entry the thing itself (_rk = enemy 0,
@@ -3318,21 +3341,26 @@ function updateUI(dt) {
   if (gShown > (R.gemsShown ?? gShown) && !(R.gemsHold > 0)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops (flying gems pop it as they land)
   R.gemsShown = gShown; putT($('gems'), fmt(gShown));
   putT($('stageLbl'), `${biome().name} · ${save.stage}-${save.sub}`);
-  const pct = save.bossReady ? 100 : Math.min(100, Math.round(save.kills / killsNeed() * 100));
-  putW($('subFill'), pct + '%'); putT($('subPct'), save.bossReady ? 'BOSS HAZIR' : pct + '%');
-  const nodes = $('nodes');
-  if (!nodes.children.length) { for (let i = 1; i <= SUBS; i++) { const n = document.createElement('div'); n.className = 'node' + (i === SUBS ? ' boss' : ''); if (i === SUBS) n.innerHTML = '<img alt="">'; else n.textContent = i; nodes.appendChild(n); } }
-  Array.from(nodes.children).forEach((n, i) => {
-    const dn = i + 1 < save.sub; if (dn && !n.classList.contains('done') && R.t > 2) { n.classList.remove('npop'); void n.offsetWidth; n.classList.add('npop'); }   // a step just done: its node pops (features/feel.css)
-    n.classList.toggle('done', dn);
-    n.classList.toggle('cur', i + 1 === save.sub && i + 1 < SUBS);
-    if (i + 1 === SUBS) putSrc(n.querySelector('img'), `assets/ui/boss_${bossKey()}.png`);
-  });
+  // the stage is sewn: one stretch of thread per step with a knot at its end, the boss at the end of the last
+  const part = save.bossReady ? 1 : Math.min(1, save.kills / killsNeed()), road = $('nodes');
+  if (!road.children.length) for (let i = 1; i <= SUBS; i++) road.append(el('<div class="seg"><i></i></div>'), el(i === SUBS ? '<div class="knot boss"><img alt=""></div>' : '<div class="knot"></div>'));
+  for (let i = 1; i <= SUBS; i++) {
+    const sg = road.children[i * 2 - 2], kn = road.children[i * 2 - 1], done = i < save.sub, now = i === save.sub;
+    putW(sg.firstChild, done ? '100%' : now ? (part * 100).toFixed(1) + '%' : '0%'); sg.classList.toggle('now', now && part < 1);
+    if (done && !kn.classList.contains('done') && R.t > 2) { kn.classList.remove('npop'); void kn.offsetWidth; kn.classList.add('npop'); }   // a step just done: its knot is tied
+    kn.classList.toggle('done', done); kn.classList.toggle('cur', now && i < SUBS);
+    if (i === SUBS) putSrc(kn.firstChild, `assets/ui/boss_${bossKey()}.png`);
+  }
+  road.classList.toggle('hot', save.bossReady);
+  // the same way round the boss medal: 18 stitches for the whole stage
+  { const n = save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18), rg = $('bossBtn').querySelector('.on'), d = n ? Array(n).fill('7 3.47').join(' ') + ' 0 999' : '0 999'; if (rg && rg._n !== n) { rg._n = n; rg.style.strokeDasharray = d; } }
+  putSrc($('meFace'), `assets/ui/face_${heroId(0)}.png`);
+  { const g = rebirthGain(); putT($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? `+${fmt(g)} puan` : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
   for (const c of cards) {
     const k = c.dataset.up, lv = save.lv[k], plan = buyPlan(k), cost = plan.cost, maxed = k === 'speed' && stat.speed(lv) >= SPEED_CAP;
     const bx = c.querySelector('.bx'); if (bx) putT(bx, !maxed && (save.buyX || 1) !== 1 ? '+' + plan.n : '');
     putT(c.querySelector('.lv'), String(lv));
-    putT(c.querySelector('.val'), k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) + '/sn' : 'x' + fmt(moneyMul()));
+    putT(c.querySelector('.val'), k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) : 'x' + fmt(moneyMul()));
     putT(c.querySelector('.cost b'), maxed ? 'MAKS' : fmt(cost));
     { const cant = maxed || save.money < cost, was = c.classList.contains('cant');
       if (cant && !was) c._cantAt = R.t;
@@ -3349,9 +3377,8 @@ function updateUI(dt) {
     $('bossHud').classList.toggle('p2', !!R.boss.p2);
     putT($('bossHpTxt'), fmt(Math.max(0, R.boss.hp)));
     const bt = $('bossTime'); putT(bt, String(Math.max(0, Math.ceil(R.boss.t)))); bt.classList.toggle('low', R.boss.t < 8);
+    R.boss.t0 = Math.max(R.boss.t0 || 0, R.boss.t); putW($('bossFuse'), Math.max(0, R.boss.t / R.boss.t0 * 100).toFixed(1) + '%');   // the fuse burns down with the time
   }
-  const gi = document.querySelector('.gunico'); if (gi) putSrc(gi, `assets/ui/wi_${GUNS[save.gun].spr}.png`);
-  // ultimate meter
   // red "something to do" dots: affordable weapon, team member, rebirth worth taking
   const note = (sel, on) => { const b = document.querySelector(sel); if (b) b.classList.toggle('notify', !!on); };
   note('[data-open="guns"]', (save.wbest < LINE_N - 1 && save.gems >= GUNS[save.wbest + 1].cost) || (star(save.gun) < 5 && save.gems >= starCost(save.gun, star(save.gun))));
@@ -3363,7 +3390,7 @@ function updateUI(dt) {
   let tgt = null, txt = '';
   if (!save.tut.power && save.lv.power >= 3) save.tut.power = true;   // restored or older saves
   if (!save.tut.power && save.money >= COST.power(save.lv.power)) { tgt = document.querySelector('.ucard[data-up="power"]'); txt = 'Dokun: Güç al'; }
-  if (tgt) { const r = tgt.getBoundingClientRect(); tp.style.left = (r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
+  if (tgt) { const r = tgt.getBoundingClientRect(); tp.style.left = Math.max(66, r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
   else tp.classList.add('hidden');
 }
 function buy(k, quiet) {
@@ -3386,7 +3413,11 @@ cards.forEach(c => {
 // x1 -> x10 -> MAKS chip
 { const bxBtn = $('buyX'); const paintBX = () => { bxBtn.textContent = save.buyX === 'max' ? 'MAKS' : 'x' + (save.buyX || 1); bxBtn.classList.toggle('on', (save.buyX || 1) !== 1); };
   if (bxBtn) { paintBX(); bxBtn.onclick = () => { audioInit(); sfx('click'); save.buyX = save.buyX === 10 ? 'max' : save.buyX === 'max' ? 1 : 10; paintBX(); uiKey = ''; persist(); }; } }
-$('bossBtn').onclick = () => { audioInit(); if (save.bossReady && !R.boss) startBoss(); else if (!save.bossReady) toast(`Önce bölümün ${Math.max(1, SUBS - save.sub + 1)} aşamasını daha bitir`); };
+$('bossBtn').onclick = () => {
+    audioInit(); const J = window.SS && window.SS.journey;
+    if (save.bossReady && !R.boss) { closePanel(); startBoss(); }
+    else if (J && !R.boss) { sfx('click'); if ($('pTitle').dataset.k === 'Yolculuk' && !$('panel').classList.contains('hidden')) closePanel(); else J.openMap(); }   // nothing to fight yet: the road ahead
+  };
 // kind 'win': a reward moment (gold title, turning light rays behind it); 'soul': the same in the rebirth's soul light
 // (features/rebirth.css); 'region': a new region's name; default: plain announcement
 function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win', 'region', 'soul'); void b.offsetWidth; if (kind === 'win' || kind === 'region' || kind === 'soul') b.classList.add(kind); b.classList.add('show'); }
@@ -3421,6 +3452,7 @@ function openPanel(title, color, build) {
   if (!same) body.scrollTop = 0;   // a hidden box ignores scrollTop and gets its old offset back when shown: reset once visible
   const imgs = [...body.querySelectorAll('img')].filter(im => im.complete && im.naturalWidth && !im.dataset.px), rs = imgs.map(im => im.getBoundingClientRect());
   imgs.forEach((im, i) => { if (rs[i].width) { im.dataset.r = rs[i].width + ',' + rs[i].height; snapImg(im); } });
+  runHooks('panelOpen', title, body);   // features/nav.js: the open menu's place in the bar, the way back, the tilt of the field
 }
 function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
 // a question inside the game's own frame (confirm() opens a grey system box with the page's address on it).

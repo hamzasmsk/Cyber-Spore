@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
   await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0); await page.evaluate(() => SS.unlock && SS.unlock.all());
   await page.evaluate(() => { SS.save.mon.offers.ss_starter = { shown: Date.now() }; SS.save.login.last = new Date().getFullYear() + '-' + (new Date().getMonth() + 1) + '-' + new Date().getDate(); const s = SS.save; s.team = 3; s.gun = 3; s.wbest = 3; s.stage = 9; s.best = 12; s.lv = { power: 50, speed: 40, money: 40 }; SS.setupHeroes(); });
   await page.waitForTimeout(800); await page.evaluate(() => SS.closePanel());
-  await page.click('#missionsBtn'); await page.waitForTimeout(400); await page.screenshot({ path: S + '/1-missions.png' });
+  await page.evaluate(() => SS.nav.go('missions')); await page.waitForTimeout(400); await page.screenshot({ path: S + '/1-missions.png' });
   await page.click('.hub-tabs [data-k="tower"]'); await page.waitForTimeout(400); await page.screenshot({ path: S + '/2-tower.png' });
   await page.click('#pBody .btn.wide'); await page.waitForTimeout(2500); await page.screenshot({ path: S + '/3-fight.png' });
   await page.waitForFunction(() => !SS.R.boss, null, { timeout: 60000 });

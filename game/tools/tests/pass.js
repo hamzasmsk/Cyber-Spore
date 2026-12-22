@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
   await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0); await page.evaluate(() => SS.unlock && SS.unlock.all());
   await page.waitForTimeout(1200);
   await page.evaluate(() => SS.pass.addXp(1000));
-  await page.click('#passBtn'); await page.waitForTimeout(250); await page.screenshot({ path: `${S}/01.png` });
+  await page.evaluate(() => SS.nav.go('passBtn')); await page.waitForTimeout(250); await page.screenshot({ path: `${S}/01.png` });
   await page.evaluate(() => document.getElementById('pBody').scrollTop = 520); await page.waitForTimeout(150); await page.screenshot({ path: `${S}/02.png` });
   await page.evaluate(() => document.getElementById('pBody').scrollTop = 0);
   await page.click('.ps-buy [data-sku="ss_pass"]'); await page.waitForTimeout(200); await page.click('.mz-ov .btn.green'); await page.waitForTimeout(900);

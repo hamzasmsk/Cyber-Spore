@@ -98,10 +98,9 @@
   for (const ev of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, () => { lastTouch = Date.now(); }, true);
   setInterval(() => { if (save.psAuto && !R.psave && !document.hidden && Date.now() - lastTouch > save.psAuto * 60000) enter(true); }, 5000);
 
-  // moon button next to the settings gear
-  const btn = SS.el('<button class="tilebtn psbtn" id="psBtn" aria-label="Güç Tasarrufu"><img src="assets/ui/ic_psave.png" alt=""></button>');
-  const gear = document.getElementById('settingsTop') || document.getElementById('soundBtn');
-  if (gear && gear.parentNode) gear.parentNode.insertBefore(btn, gear.nextSibling);
+  // the moon above the upgrade patches
+  const btn = SS.el('<button class="psbtn" id="psBtn" aria-label="Güç Tasarrufu"><img src="assets/ui/kit/i_moon.png" alt=""></button>');
+  document.getElementById('ui').appendChild(btn);
   btn.onclick = () => { SS.sfx && SS.sfx('click'); enter(false); };
 
   // Ayarlar: the power-save row (open now + automatic)

@@ -90,7 +90,7 @@
   // ---------------- first opening of each menu, goals, weapons (do players find the systems?)
   const seen = save.gaSeen = save.gaSeen || {};
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('#ui .sbtn, #settingsTop'); if (!b || b.classList.contains('m-lock')) return;
+    const b = e.target.closest && e.target.closest('#ui .sbtn, #bar .sbtn, .rcard, .v-tile, #settingsTop'); if (!b || b.classList.contains('m-lock')) return;
     const k = b.id || b.dataset.open; if (!k || seen[k]) return;
     seen[k] = 1; send('addDesignEvent', `Menu:First:${k}`, save.best || 1);
   }, true);
