@@ -20,8 +20,9 @@ public class MainActivity extends BridgeActivity {
         setTheme(R.style.AppTheme_NoActionBar);
         registerPlugin(PlayGamesPlugin.class);   // local plugin: stage leaderboard, cloud save (Google Play Games)
         registerPlugin(ClockPlugin.class);       // local plugin: time that changing the phone's date does not move
+        registerPlugin(ScreenPlugin.class);      // local plugin: full screen, and where the camera hole is
         super.onCreate(savedInstanceState);
-        // Android 15+ draws apps edge to edge; opt in explicitly (the SystemBars plugin keeps the UI clear of the bars)
+        // Android 15+ draws apps edge to edge; opt in explicitly, camera hole included (ScreenPlugin hides the bars)
         EdgeToEdge.enable(this);
         if (getSupportActionBar() != null) getSupportActionBar().hide();
         // phones stay in portrait; tablets, foldables and Chromebooks may rotate and resize freely (the game keeps a
@@ -37,5 +38,12 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
         }
+    }
+
+    // Android brings its bars back after an ad, a purchase sheet or a look at another app: away with them again
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) ScreenPlugin.fill(this);
     }
 }

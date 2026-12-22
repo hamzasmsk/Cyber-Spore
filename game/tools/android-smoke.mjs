@@ -84,6 +84,10 @@ if (pg) {
       const cs = getComputedStyle(document.documentElement);
       return JSON.stringify({ version: window.SS_VERSION, view: innerWidth + 'x' + innerHeight + '@' + devicePixelRatio, ua: (navigator.userAgent.match(/Chrome\\/[0-9.]+/) || [])[0], mode: SS.mon && SS.mon.mode, safeT: cs.getPropertyValue('--safe-t'), top: r('#ui .top'), title: document.title }); })()`);
     notes.push(info);
+    // full screen: the page is as tall as the glass, and it knows where the camera hole is
+    const size = (tryAdb('shell', 'wm', 'size').match(/(\d+)x(\d+)/) || []).slice(1).map(Number), seen = await js('JSON.stringify([innerWidth * devicePixelRatio, innerHeight * devicePixelRatio, getComputedStyle(document.documentElement).getPropertyValue("--cut-t")])').then(JSON.parse);
+    notes.push(`page ${seen[0].toFixed(0)}x${seen[1].toFixed(0)} on a ${size.join('x')} screen, camera hole ${seen[2] || 'unknown'}`);
+    ok(Math.abs(seen[1] - size[1]) < 8, `the game does not fill the screen: ${seen[1].toFixed(0)} of ${size[1]} pixels`);
     // steps a build can bring along: tools/android-smoke.steps.js returns [[name, script], ...], each run and photographed
     const stepsFile = path.join(path.dirname(process.argv[1]), 'android-smoke.steps.js');
     if (fs.existsSync(stepsFile)) for (const [name, src, ms, shell] of eval(fs.readFileSync(stepsFile, 'utf8'))) {

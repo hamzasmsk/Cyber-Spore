@@ -19,7 +19,7 @@
   --fg:var(--cot);--fg2:#a9bdd4;--hi:var(--ukon-t);--good:var(--matcha-t);--bad:var(--akane-t);--line:rgba(247,240,221,.2);
   --cream:var(--cot);--gold:var(--ukon);--gold2:var(--ukon-t);--red:var(--akane);--green:var(--matcha);--blue:var(--asagi);--purple:var(--fuji);
   --u:2px;--t1:11px;--t2:15px;--t3:20px;--t4:26px;--t5:38px;
-  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+  --safe-t:max(env(safe-area-inset-top,0px),var(--cut-t,0px));--safe-b:max(env(safe-area-inset-bottom,0px),var(--cut-b,0px));--safe-l:max(env(safe-area-inset-left,0px),var(--cut-l,0px));--safe-r:max(env(safe-area-inset-right,0px),var(--cut-r,0px));
   --font:Shinobi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --cut:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u));
   /* letters over the field: an ink edge of one step */

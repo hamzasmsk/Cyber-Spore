@@ -235,6 +235,21 @@ for k in range(24):
             if 0 <= q[0] < 168 and 0 <= q[1] < 168 and al > p[q][3]: p[q] = (255, 255, 255, al)
 save(im, 'rays')
 
+# ---- lamplight: soft pools of light in steps of the game's own pixels (ordered dither), as pictures. A see-through
+# radial gradient is computed for every pixel at every repaint, and one of them ended the emulator's renderer
+BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+def light(name, w, h, col, top, steps=9, soft=1.5):
+    im = new(w, h); p = im.load()
+    for y in range(h):
+        for x in range(w):
+            r = math.hypot((x + .5 - w / 2) / (w / 2), (y + .5 - h / 2) / (h / 2))
+            if r >= 1: continue
+            v = (1 - r) ** soft * steps; k = min(steps, int(v + (BAYER[y % 4][x % 4] + .5) / 16))
+            if k: p[x, y] = col[:3] + (round(255 * top * k / steps),)
+    save(im, name)
+light('lamp', 184, 84, UKON, .34); light('lamp_soul', 176, 92, H('cdbaf7'), .42); light('lamp_ice', 130, 100, H('92dcea'), .3)
+light('spot_ice', 48, 30, H('92dcea'), .34); light('spot_gold', 48, 48, UKON, .5)
+
 # ---- crest icons (tools/kit_icons.txt): cotton left white in the dye, a dark outline around each
 PAL = {'#': COT, '+': mix(COT, N4, .45), 'o': KAKI, 'y': UKON, 'k': INK, 'a': N5}
 name, rows = None, []

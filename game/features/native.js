@@ -2,6 +2,7 @@
    - Save backup: iOS can evict WebView storage, so the save is mirrored to @capacitor/preferences and restored
      on launch if localStorage came back empty.
    - Android back button closes the open panel, otherwise asks before leaving the game (Testers Community report).
+   - Full screen: the phone tells how far its camera hole reaches in (ScreenPlugin.java); the top row starts below it.
    - Vibration uses @capacitor/haptics (navigator.vibrate does not exist on iOS).
    - Store rating: once, at a happy moment (a boss beaten, stage 12+, from the third session on) the system's own
      in-app review sheet is requested (@capacitor-community/in-app-review). The store decides whether it shows.
@@ -44,6 +45,11 @@
     else if (document.querySelector('.ko-card, .mz-card, .un-card')) document.querySelectorAll('.ko-card, .mz-card, .un-card').forEach(c => c.classList.contains('un-card') ? c.click() : c.remove());   // the menu card closes through its own handler (flow bookkeeping)
     else SS.ask({ title: 'Oyundan çıkılsın mı?', text: 'Takımın sen yokken de savaşmaya devam eder.', ok: 'ÇIK', color: 'red', icon: 'ic_team' }).then(y => { if (!y) return; SS.persist(); if (App.exitApp) App.exitApp(); else if (App.minimizeApp) App.minimizeApp(); });
   });
+  const Screen = Pl('Screen');
+  if (Screen) {
+    const put = e => { for (const k of ['t', 'r', 'b', 'l']) document.documentElement.style.setProperty('--cut-' + k, (+e[k] || 0) + 'px'); window.dispatchEvent(new Event('resize')); };
+    Screen.edges().then(put).catch(() => {}); Screen.addListener('edges', put);
+  }
   const Review = Pl('InAppReview');
   if (Review && SS.HOOKS.bossWin) SS.HOOKS.bossWin.push(() => {
     const s = SS.save;

@@ -73,8 +73,10 @@
     if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; }
     if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/gem.png" alt="">${gems}` : ''; }
   };
-  // the full text stays a few seconds, then folds to the icon so the top of the field stays clear
-  function unfold() { chip.classList.remove('mini'); clearTimeout(foldT); foldT = setTimeout(() => chip.classList.add('mini'), 6000); }
+  // the full text stays a few seconds, then folds to the icon so the top of the field stays clear. A new player's first
+  // goals never fold: an icon and a number alone say nothing yet
+  const STAY = new Set(['power', 'boss1', 'kunai', 'speed', 'team2']);
+  function unfold() { chip.classList.remove('mini'); clearTimeout(foldT); foldT = setTimeout(() => { if (!STAY.has(shown)) chip.classList.add('mini'); }, 6000); }
   unfold();
   function tickGoals() {
     // completed goals pay out (also ones finished while another goal was shown)

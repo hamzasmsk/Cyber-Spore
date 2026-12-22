@@ -78,7 +78,7 @@
 .ch-ov{z-index:26}.ch-ov.out{animation:fadeaway .22s linear forwards}@keyframes fadeaway{100%{opacity:0}}
 .ch-box{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(310px,86vw)}
 .ch-chest{position:relative;width:132px;height:118px;display:grid;place-items:center;cursor:pointer}.ch-chest img{position:relative;width:112px;height:auto}
-.ch-chest::before{content:"";position:absolute;inset:-60px;background:radial-gradient(closest-side,rgba(255,211,107,.42),transparent);opacity:0;transition:opacity .3s}
+.ch-chest::before{content:"";position:absolute;inset:-60px;background:url(../assets/ui/kit/spot_gold.png) 50%/calc(144*var(--u)) auto no-repeat;opacity:0;transition:opacity .3s}
 .ch-chest.shake{animation:rattle .62s linear}@keyframes rattle{10%{transform:rotate(-5deg)}25%{transform:rotate(5deg)}40%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-9deg)}85%{transform:scale(.88)}100%{transform:none}}
 .ch-chest.burst::before{opacity:1}.ch-chest.burst img{animation:burst .45s var(--ease)}
 .ch-items{display:flex;flex-direction:column;gap:6px;align-self:stretch}
@@ -107,7 +107,7 @@
 
 /* ---------------- Doğuş: the ceremony's light (features/rebirth.js) */
 #rbFx{position:fixed;inset:0;z-index:35;pointer-events:auto;touch-action:none}
-#rbFx::before{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,60%),#fffaf4 0,#fbf6ff 20%,#e2d6fb 46%,#b7a3ea 100%)}
+#rbFx::before{content:"";position:absolute;inset:0;opacity:0;background:#f3ecff}
 #rbFx.flash::before{animation:rbFlash .27s linear forwards}#rbFx.fade::before{opacity:1;animation:rbFade .7s linear forwards}#rbFx.calm::before{animation:rbCalm .76s linear forwards}
 @keyframes rbFlash{from{opacity:.2;clip-path:circle(0 at var(--x,50%) var(--y,60%))}to{opacity:1;clip-path:circle(150% at var(--x,50%) var(--y,60%))}}
 @keyframes rbFade{from{opacity:1}to{opacity:0}}@keyframes rbCalm{0%{opacity:0}30%,45%{opacity:.92}100%{opacity:0}}

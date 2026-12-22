@@ -64,11 +64,15 @@ async function scan(b, lang) {
 (async () => {
   const pick = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(LOCALES);
   const b = await chromium.launch(); let total = 0;
-  for (const lang of pick) {
-    const found = await scan(b, lang); total += found.size;
-    for (const [t, tag] of found) console.log(`${lang} [${tag}] ${t}`);
-    console.log(`${lang}: ${found.size} untranslated`);
-  }
+  // four languages at a time: most of a scan is waiting for a menu to settle
+  const todo = [...pick], one = async () => {
+    for (let lang; (lang = todo.shift());) {
+      const found = await scan(b, lang); total += found.size;
+      for (const [t, tag] of found) console.log(`${lang} [${tag}] ${t}`);
+      console.log(`${lang}: ${found.size} untranslated`);
+    }
+  };
+  await Promise.all([one(), one(), one(), one()]);
   console.log('TOTAL', total); console.log(total ? `errors ${total} untranslated` : 'errors none');
   await b.close();
 })();

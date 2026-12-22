@@ -12,7 +12,9 @@
   },
   "plugins": {
     "SystemBars": {
-      "insetsHandling": "native"
+      "insetsHandling": "disable",
+      "hidden": true,
+      "style": "DARK"
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_notify",
