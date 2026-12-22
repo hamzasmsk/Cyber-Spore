@@ -17,8 +17,8 @@ const shot = name => { fs.writeFileSync(path.join(out, name + '.png'), execFileS
 const fails = [], notes = [];
 // the emulator itself died: say so (and what its process did) instead of waiting for a device that is not there
 function gone(when) {
-  let ps = '', mem = ''; try { ps = execSync('ps aux | grep -c "[q]emu-system"', { encoding: 'utf8' }).trim(); } catch (e) { ps = '0'; } try { mem = execSync('free -m | sed -n 2p; dmesg 2>/dev/null | tail -3 || true', { encoding: 'utf8' }).trim(); } catch (e) { /* no matter */ }
-  console.log(`::error title=Android smoke::the emulator is gone ${when} (${Math.round((Date.now() - T0) / 1000)} s after the start; qemu processes ${ps}; memory ${mem.replace(/\s+/g, ' ').slice(0, 200)})`);
+  let ps = '', mem = ''; try { ps = execSync('ps aux | grep -c "[q]emu-system"', { encoding: 'utf8' }).trim(); } catch (e) { ps = '0'; } try { mem = execSync('free -m | sed -n 2p; sudo dmesg 2>/dev/null | grep -iE "segfault|qemu|oom" | tail -3 || true', { encoding: 'utf8' }).trim(); } catch (e) { /* no matter */ }
+  console.log(`::error title=Android smoke::the emulator is gone ${when} (${Math.round((Date.now() - T0) / 1000)} s after the start; qemu processes ${ps}; memory ${mem.replace(/\s+/g, ' ').slice(0, 500)})`);
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ notes, fails: ['emulator gone ' + when] }, null, 1)); process.exit(1);
 }
 const T0 = Date.now();
@@ -65,7 +65,12 @@ ok(pg, 'the WebView never opened a page');
 if (pg) {
   let ws, id = 0; const wait = new Map(), errs = [];
   // (again after "adb root", which restarts adb and drops the connection)
-  async function reach() { const q = await page(); ws = new WebSocket(q.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); ws.onmessage = heard; await send('Runtime.enable'); }
+  async function reach() {
+    const q = await page(), w = ws = new WebSocket(q.webSocketDebuggerUrl); await new Promise((r, j) => { w.onopen = r; w.onerror = j; }); w.onmessage = heard;
+    // the line drops on its own when the page or the whole emulator dies (not when a step restarts adb: ws is null then)
+    w.onclose = () => { if (w === ws) gone('in the middle of the game'); };
+    await send('Runtime.enable');
+  }
   const heard = m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); };
   const send = (method, params = {}) => new Promise(r => { const n = ++id; wait.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
   const js = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception || {}).description || 'eval'); return r.result && r.result.result && r.result.result.value; };
@@ -82,14 +87,14 @@ if (pg) {
     // steps a build can bring along: tools/android-smoke.steps.js returns [[name, script], ...], each run and photographed
     const stepsFile = path.join(path.dirname(process.argv[1]), 'android-smoke.steps.js');
     if (fs.existsSync(stepsFile)) for (const [name, src, ms, shell] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
-      if (shell) { tryAdb('root'); await sleep(1500); tryAdb('wait-for-device'); for (const c of shell) { const r = tryAdb('shell', c).trim(); if (r) console.log(name + ': ' + r); } await reach(); }
+      if (shell) { ws = null; tryAdb('root'); await sleep(1500); tryAdb('wait-for-device'); for (const c of shell) { const r = tryAdb('shell', c).trim(); if (r) console.log(name + ': ' + r); } await reach(); }
       try { const r = await js(`(async () => { ${src} })()`); if (typeof r === 'string') notes.push(r); } catch (e) { fails.push(`step ${name}: ${e.message.split('\n')[0]}`); }
       await sleep(ms || 900); shot('step-' + name);
     }
     await sleep(4000); shot('9-end');
     ok(!errs.length, 'script errors: ' + errs.slice(0, 3).join(' | '));
   }
-  ws.close();
+  const last = ws; ws = null; last.close();
 }
 const log = tryAdb('logcat', '-d', '-v', 'brief'); fs.writeFileSync(path.join(out, 'logcat.txt'), log);
 ok(!/FATAL EXCEPTION/.test(log), 'the app crashed (FATAL EXCEPTION in logcat)');

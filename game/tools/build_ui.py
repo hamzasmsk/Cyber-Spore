@@ -149,8 +149,9 @@ def pouch(name, c):
     save(im, 'pouch_' + name)
 for n, c in dict(red=H('c8404a'), purple=H('7a5fb8'), gold=H('d99a2b'), green=H('5f9440'), blue=H('2f86a3'), cloth=H('31517e')).items(): pouch(n, c)
 
-# ---- sashiko: white running stitches on dyed cloth, one tile each (transparent, tinted by opacity in ui.css)
-S = COT
+# ---- sashiko: running stitches on dyed cloth, one tile each. The see-through is in the picture (a cool white that looks
+# like cotton thread blended into indigo): a blend mode in the CSS costs an extra pass and killed the emulator's graphics
+S = (224, 244, 255, 61)
 def tile(name, w, h, segs, on=3, gap=2):
     im = new(w, h); p = im.load()
     for x0, y0, x1, y1 in segs:

@@ -1006,6 +1006,8 @@ function makeChunk(c) {
   const g = document.createElement('canvas'); g.width = BW; g.height = Math.ceil(CH * T / L);
   const x2 = g.getContext('2d'); x2.imageSmoothingEnabled = false;
   const px0 = W / 2 - 1.5 * T, gx0 = px0 - Math.ceil(px0 / T) * T, cols = Math.ceil((W - gx0) / T) + 1, pc = Math.round((px0 - gx0) / T), ts = T / L;
+  // each tile spans whole pixels from its edge to the next one's: a fractional tile width left hairline gaps on some screens
+  const tx = q => Math.round((gx0 + q * T) / L), ty = r => Math.round(r * ts);
   for (let r = 0; r < CH; r++) for (let q = 0; q < cols; q++) {
     const k = q - pc;
     let n;
@@ -1013,7 +1015,7 @@ function makeChunk(c) {
     else if (k === 1) n = rnd() < 0.06 ? rp(['pc2', 'pc3']) : 'pc';
     else n = rnd() < 0.16 ? rp(['d1', 'd2', 'd3', 'd4']) : 'fill';
     const f = AF[`t_${gk}_${n}`];
-    x2.drawImage(atlasImg, f[0], f[1], 16, 16, Math.round((gx0 + q * T) / L), Math.round(r * ts), ts, ts);
+    x2.drawImage(atlasImg, f[0], f[1], 16, 16, tx(q), ty(r), tx(q + 1) - tx(q), ty(r + 1) - ty(r));
   }
   const deco = [], hgt = CH * T;
   for (const side of [-1, 1]) {

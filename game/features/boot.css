@@ -3,7 +3,7 @@
    are drawn apart onto the field (features/boot.js). */
 #loading{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cot)}
 #loading>.ld-door{position:absolute;top:-6px;bottom:0;width:50.4%;will-change:transform;
-  background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(11,19,34,.22) 78px 82px),url(../assets/ui/kit/sashiko_wave.png) 0 0/calc(24*var(--u)) auto,var(--weave),linear-gradient(var(--n2),var(--n1));background-blend-mode:normal,soft-light,normal,normal}
+  background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(11,19,34,.22) 78px 82px),url(../assets/ui/kit/sashiko_wave.png) 0 0/calc(24*var(--u)) auto,var(--weave),linear-gradient(var(--n2),var(--n1))}
 #loading>.ld-door.l{left:0;box-shadow:inset calc(-1*var(--u)) 0 0 var(--ink),inset calc(-2*var(--u)) 0 0 var(--n4)}
 #loading>.ld-door.r{right:0;box-shadow:inset var(--u) 0 0 var(--ink),inset calc(2*var(--u)) 0 0 var(--n4)}
 /* the stitched hem along the opening */
