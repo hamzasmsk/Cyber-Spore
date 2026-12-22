@@ -47,12 +47,13 @@ async function page() {
 const pg = await page();
 ok(pg, 'the WebView never opened a page');
 if (pg) {
-  const ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-  let id = 0; const wait = new Map(), errs = [];
-  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); };
+  let ws, id = 0; const wait = new Map(), errs = [];
+  // (again after "adb root", which restarts adb and drops the connection)
+  async function reach() { const q = await page(); ws = new WebSocket(q.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; }); ws.onmessage = heard; await send('Runtime.enable'); }
+  const heard = m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); };
   const send = (method, params = {}) => new Promise(r => { const n = ++id; wait.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
   const js = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception || {}).description || 'eval'); return r.result && r.result.result && r.result.result.value; };
-  await send('Runtime.enable');
+  await reach();
   let up = false; for (let i = 0; i < 60 && !up; i++) { up = await js('!!(window.SS && SS.R && SS.R.heroes.length && document.getElementById("loading").classList.contains("hidden"))').catch(() => false); if (!up) await sleep(1000); }
   ok(up, 'the game did not start');
   shot('5-game');
@@ -63,8 +64,9 @@ if (pg) {
     notes.push(info);
     // steps a build can bring along: tools/android-smoke.steps.js returns [[name, script], ...], each run and photographed
     const stepsFile = path.join(path.dirname(process.argv[1]), 'android-smoke.steps.js');
-    if (fs.existsSync(stepsFile)) for (const [name, src, ms] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
-      try { await js(`(async () => { ${src} })()`); } catch (e) { fails.push(`step ${name}: ${e.message.split('\n')[0]}`); }
+    if (fs.existsSync(stepsFile)) for (const [name, src, ms, shell] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
+      if (shell) { tryAdb('root'); await sleep(1500); tryAdb('wait-for-device'); for (const c of shell) { const r = tryAdb('shell', c).trim(); if (r) console.log(name + ': ' + r); } await reach(); }
+      try { const r = await js(`(async () => { ${src} })()`); if (typeof r === 'string') notes.push(r); } catch (e) { fails.push(`step ${name}: ${e.message.split('\n')[0]}`); }
       await sleep(ms || 900); shot('step-' + name);
     }
     await sleep(4000); shot('9-end');

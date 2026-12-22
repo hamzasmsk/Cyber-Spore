@@ -111,3 +111,13 @@
 .fb-store b{color:var(--cream)}
 
 @media (prefers-reduced-motion:reduce){#panel .panel.pop::before,#panel .panel.pop::after{transition:none}}
+/* a locked menu shows its lock and the stage it opens at, nothing else */
+.sbtn.m-lock .fa-bbadge,.sbtn.m-lock .fa-btime,.sbtn.m-lock .fb-badge,.sbtn.m-lock .fa-dot,.sbtn.m-lock .fb-pigmeter{display:none!important}
+/* questions in the game's own frame (game.js ask) and the save code field */
+.dlg-ico{width:58px;height:58px;margin:2px auto 0;display:grid;place-items:center}
+.dlg-ico img{max-width:52px;max-height:52px}
+.dlg p{line-height:1.35;text-wrap:balance}
+.dlg .btnrow{margin-top:6px}
+.sv-in{width:100%;box-sizing:border-box;font:13px/1.35 ui-monospace,monospace;color:var(--ink);background:#fff6e4;border:3px solid var(--ink);padding:8px;resize:none;user-select:text;-webkit-user-select:text;word-break:break-all}
+.rb-why{display:flex;align-items:center;justify-content:center;gap:7px}
+.rb-why img{width:18px;height:18px}

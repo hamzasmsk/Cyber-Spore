@@ -42,6 +42,9 @@ const F = {};
 // tablets and foldables, desktop browsers are wide too); GX = the column's left edge in CSS px
 let GX = 0;
 function colBox() { const w = window.innerWidth, h = window.innerHeight, cw = w > h * 0.8 ? Math.round(Math.min(w, h * 0.62)) : w; return { w: cw, h, x: Math.round((w - cw) / 2) }; }
+// the streak counter hangs under the wallet and the line of messages below it, wherever a notch pushes them
+let cbY = 0, cbT = -9;
+function comboY() { const n = performance.now(); if (n - cbT > 1500) { cbT = n; const r = $('bossBtn').getBoundingClientRect(); cbY = Math.max(152, (r.bottom || 0) + 78); } return cbY; }
 function resize() {
   DPR = window.devicePixelRatio || 1;
   const cb = colBox(); GX = cb.x; W = cb.w; H = cb.h;
@@ -3019,7 +3022,7 @@ function render() {
   if (R.combo >= 4 && R.comboT > 0) {
     ctx.globalAlpha = Math.min(1, R.comboT * 2);
     const big = R.comboPop > 0 ? 1.5 : 1, c = R.combo >= 50 ? 'o' : R.combo >= 25 ? 'r' : 'y';
-    btext('x' + (R.combo + 1), W - 52, 152, c, big);
+    btext('x' + (R.combo + 1), W - 52, comboY(), c, big);
     ctx.globalAlpha = 1;
   }
   runHooks('render', ctx);
