@@ -265,7 +265,6 @@ html[lang=en] .sbtn.is-new::after{content:"NEW"!important}html[lang=es] .sbtn.is
 .goal span{min-width:0;max-width:250px;font-size:var(--t1);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:max-width .3s var(--ease)}
 .goal b{flex:none;display:flex;align-items:center;gap:2px;font-size:var(--t1);color:var(--asagi-t)}
 .goal b:empty{display:none}
-.goal.mini span{max-width:0}.goal.mini{gap:3px}
 .goal.new{animation:drop .4s var(--ease)}.goal.done{animation:catch .5s var(--ease)}
 .goal.hide{opacity:0;pointer-events:none;transition:opacity .2s}#goal.sv-hide{display:none}
 @keyframes drop{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}

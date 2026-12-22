@@ -26,6 +26,16 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
     if (w === 1920) await p.screenshot({ path: path.join(OUT, 'desktop-1920.png') });
     await ctx.close();
   }
+  // pictures have their final size from the start: a page nobody resizes looks like one that was (the captain's portrait
+  // was measured before the sizes were set and stayed half as large on a PC)
+  await Promise.all([[2552, 1263, 1], [390, 844, 3], [412, 915, 2.625]].map(async ([w, h, d]) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, locale: 'tr-TR' }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(`${w}x${h}: ${e.message}`));
+    await p.goto(URL); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0); await p.waitForTimeout(700);
+    const sizes = () => p.evaluate(() => [...document.querySelectorAll('.me img,.wallet img,.nav img,.medal img,.lbl img,.cost img')].filter(e => e.offsetWidth).map(e => (e.id || e.src.split('/').pop()) + ' ' + e.offsetWidth));
+    const before = await sizes(); await p.evaluate(() => dispatchEvent(new Event('resize'))); await p.waitForTimeout(400); const after = await sizes();
+    ok(before.length > 8 && before.join() === after.join(), `${w}x${h}: pictures change size with the first resize: ${before.filter((x, i) => x !== after[i]).join(', ')} -> ${after.filter((x, i) => x !== before[i]).join(', ')}`);
+    await ctx.close();
+  }));
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed');
   console.log(errs.length || fail.length ? 'errors ' + [...fail, ...errs].join(' ; ') : 'errors none');
   await b.close();

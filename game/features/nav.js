@@ -33,7 +33,7 @@
     // that has to fill the medal's window
     const U = whole(2) * d; st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(Math.ceil(23 * U / 38 - 0.02)));
   }
-  scale(); addEventListener('resize', scale);
+  scale(); if (SS.resnapAll) SS.resnapAll(); addEventListener('resize', scale);
   const dockSize = () => { const h = document.querySelector('.dock').offsetHeight; if (h) st.setProperty('--dock', h + 'px'); };
   dockSize(); addEventListener('resize', dockSize); setTimeout(dockSize, 800);
 

@@ -66,18 +66,14 @@
   const current = () => GOALS.find(g => !G.done[g.id] && (!g.when || g.when()));
   const chip = SS.el('<button id="goal" class="goal"><img src="assets/ui/kit/flag_s.png" alt=""><span></span><b></b></button>');
   document.getElementById('ui').appendChild(chip);
-  let shown = null, foldT = 0, lastTxt = '', lastGems = -1;
+  let shown = null, lastTxt = '', lastGems = -1;
   // the chip's text and gem count are written only when they change: rebuilding the gem <img> twice a second made
   // the page measure its layout again every time (interface image snapping) during the fight
   const setChip = (txt, gems) => {
     if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; }
     if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/kit/gem_s.png" alt="">${gems}` : ''; }
   };
-  // the full text stays a few seconds, then folds to the icon so the top of the field stays clear. A new player's first
-  // goals never fold: an icon and a number alone say nothing yet
-  const STAY = new Set(['power', 'boss1', 'kunai', 'speed', 'team2']);
-  function unfold() { chip.classList.remove('mini'); clearTimeout(foldT); foldT = setTimeout(() => { if (!STAY.has(shown)) chip.classList.add('mini'); }, 6000); }
-  unfold();
+  // the words always stay: folded to its icon and a number the strip said nothing (until December 2026 it folded after 6 s)
   function tickGoals() {
     // completed goals pay out (also ones finished while another goal was shown)
     for (const g of GOALS) if (!G.done[g.id] && g.ok()) {
@@ -88,13 +84,12 @@
     const g = current();
     if (!g) {   // after the chain: an open-ended goal keeps the chip useful
       const nb = (save.best || 1) + 1;
-      setChip(`${nb}. bölüme ulaş`, 0); shown = null; chip.onclick = () => { SS.sfx('click'); unfold(); }; return;
+      setChip(`${nb}. bölüme ulaş`, 0); shown = null; chip.onclick = () => SS.sfx('click'); return;
     }
-    if (shown !== g.id) { shown = g.id; chip.classList.remove('new'); void chip.offsetWidth; chip.classList.add('new'); unfold(); }
+    if (shown !== g.id) { shown = g.id; chip.classList.remove('new'); void chip.offsetWidth; chip.classList.add('new'); }
     setChip(g.txt, g.gems);
     chip.onclick = () => {
       SS.sfx('click');
-      if (chip.classList.contains('mini')) { unfold(); return; }   // first tap only shows the text
       if (g.act) g.act();
       else if (g.go) { const t = g.go(); if (t) { t.classList.remove('fl-point'); void t.offsetWidth; t.classList.add('fl-point'); } }
       else SS.toast('Savaşmaya devam et: takım kendi ilerler');
