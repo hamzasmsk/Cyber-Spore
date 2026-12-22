@@ -30,6 +30,17 @@ Ninjalar çivit boyalı kumaş giyerdi; menüler de o kumaştan. Panel yamalı b
 olay düğmeleri ipte sarkan omamori keseleri, açılış ekranı kapıda asılı iki kanatlı bir perde. Arayüz bir nesnedir:
 kumaş, dikiş, ip, tahta çubuk. Cam, neon, parıltı yoktur.
 
+## Dünya
+
+Savaş alanı ve menülerdeki sahneler bu oyun için çizildi: `tools/build_world.py` (beş bölge: zemin şeridi, korular,
+kayalıklar, sürpriz yapılar, hava) ve `tools/build_village.py` (köy binaları, meydan, mağara, kule katı, şans kedisi, ruh
+ağacı) → `assets/world/`. `features/scenes.js` bunları menülere taşır.
+
+- Dünyadaki hiçbir şeyin mürekkep konturu yoktur; kontur yalnızca ninjalarda ve canavarlardadır. Karakter böyle seçilir.
+- Yolun ortası en sakin ve en aydınlık yer; renk kenara doğru derinleşir. Işık hep sol üstten gelir.
+- Her sürpriz (fener, kapı, sancak, kar ninjası) kendi açıklığında durur, korunun arkasında kalmaz.
+- Bir menünün başı bir sahnedir: takım bulunduğu bölgede durur, köyde binalara dokunulur, yolculuk gerçek bir yoldur.
+
 ## Renk
 
 | Rol | Belirteç | Ne zaman |
@@ -64,7 +75,7 @@ olur. Elle `px` yazma: harfler dişlenir. Savaş alanındaki rakamlar aynı harf
 |---|---|---|
 | Kese | `.side .sbtn`, `pouch_*.png` | Kenarda en fazla iki-üç tane. Boss savaşında fitil ipine asılır |
 | Alt çubuk | `.nav`, `.medal` | Dört yer ve ortada boss madalyası. Yeni bir özellik çubuğa değil **Köy**'e eklenir (`nav.js` PLACES) |
-| Panel | `.panel`, `cloth_cross.png` | Alttan gelen kumaş; tahta çubuk ve kurdele başlık. Bir özellik = bir kurdele rengi |
+| Panel | `.panel` | Alttan gelen düz çivit kumaş; tahta çubuk ve kurdele başlık. Bir özellik = bir kurdele rengi |
 | Yama satırı, karo | `.row-card`, `.v-tile`, `.s-tile` | Solda resim, ortada ad + tek satır açıklama, sağda düğme |
 | Lamba | `lamp*.png`, `spot_*.png` | Kahramanların ya da ürünün arkasındaki ışık havuzu |
 | Pencere | `SS.ask()` | Tarayıcının `confirm`/`prompt` pencereleri kullanılmaz |
@@ -79,9 +90,12 @@ olur. Elle `px` yazma: harfler dişlenir. Savaş alanındaki rakamlar aynı harf
 
 ## Yapma
 
+- **Büyük mavi yüzeye küçük desen.** Bulanık görünür. Panel, çubuk, perde düz renktir; desen isteyen yere sahne koy.
+- **`image-rendering: pixelated`'ı yalnızca `<img>`'e vermek.** Zemin ve çerçeve resimleri (`background`, `border-image`) de
+  büyütülür; kural `html` üzerindedir, orada kalmalı.
 - **`background-blend-mode`, `mix-blend-mode`, kaydırılan alanda `mask`, saydam `radial-gradient`, büyük yüzeyde üst üste
-  desen.** Eski ekran kartlarında ve emülatörde çizimi çökertti (Aralık 2026: açılış perdesi ve Takım ekranı). Deseni
-  `tools/build_ui.py` içinde tek bir hazır karoya boya (`curtain`, `cloth_*`), ışığı resim olarak koy (`lamp*`).
+  desen.** Eski ekran kartlarında ve emülatörde çizimi çökertti (Aralık 2026: açılış perdesi ve Takım ekranı). Perdeyi
+  `tools/build_ui.py` içinde tek bir hazır karoya boya (`curtain`), ışığı resim olarak koy (`lamp*`).
 - Türkçe metni genişliği sabit bir yere koyma: Almanca ve Rusça %40 uzar. `node tools/tests/audit.js sizes de ru` bak.
 - Numarayı uzun bir adın arkasına takma; ad kısalır, numara kalır (`#stgName`, `#stgNo`).
 - Yeni bir şeye mevcut bir simgeyi verme (`tools/tests/icons.js` yakalar).
@@ -89,6 +103,6 @@ olur. Elle `px` yazma: harfler dişlenir. Savaş alanındaki rakamlar aynı harf
 
 ## Nereden değişir
 
-`tools/build_ui.py` (parçalar) · `tools/kit_icons.txt` (çubuk simgeleri) · `tools/font/` (harfler) ·
+`tools/build_world.py`, `tools/build_village.py` (dünya) · `tools/build_ui.py` (parçalar) · `tools/kit_icons.txt` (çubuk simgeleri) · `tools/font/` (harfler) ·
 `ui/hud.css`, `ui/sheet.css`, `ui/moments.css`, `features/boot.css` (yerleşim) · `features/nav.js` (yerler, ölçüler) ·
 `tools/build_icon.py`, `tools/build_feature.py`, `tools/store_frame.js` (simge ve mağaza)
