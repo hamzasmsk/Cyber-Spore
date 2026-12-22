@@ -6,7 +6,7 @@
 #panel:not(.hidden){animation:veil .2s linear both}
 @keyframes veil{0%{background-color:rgba(11,19,34,0)}100%{background-color:rgba(11,19,34,.18)}}
 #panel .panel{--tone:var(--kaki);--tone2:#b04f1c;--on:var(--ink);position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;min-height:0;max-height:min(66vh,calc(100vh - var(--nav) - var(--safe-b) - 190px - var(--safe-t)));padding:0 max(7px,var(--safe-r)) 0 max(7px,var(--safe-l));color:var(--fg);
-  background:url(../assets/ui/kit/sashiko_cross.png) 0 0/calc(12*var(--u)) auto,var(--weave),var(--n1);box-shadow:0 calc(-1*var(--u)) 0 var(--ink)}
+  background:url(../assets/ui/kit/cloth_cross.png) 0 0/calc(24*var(--u)) auto;box-shadow:0 calc(-1*var(--u)) 0 var(--ink)}
 html.uiz #panel .panel{max-height:calc(var(--uih)*.64)}
 #panel:not(.hidden) .panel.pop{animation:hoist .34s var(--ease) both}
 @keyframes hoist{0%{transform:translateY(46%);opacity:.4}100%{transform:none;opacity:1}}
@@ -126,7 +126,7 @@ button.row-card:active{transform:translateY(var(--u))}
 #pBody>.row-card.r-excl .info>:not(h4),.mz-hero .info>:not(h4),.mz-wpn .info>:not(h4),.p-card .info>:not(h4){grid-column:1/-1;margin:0 2px}
 
 /* ---------------- Takım, Kostüm: the squad alive in lamplight */
-.tm-stage,.sk-hero,.np-hero,.rb-hero,.rk-hero{position:relative;flex:none;color:var(--cot);background:radial-gradient(62% 82% at 50% 66%,rgba(246,189,63,.26),rgba(246,189,63,.07) 56%,transparent 74%),url(../assets/ui/kit/sashiko_wave.png) 0 0/calc(24*var(--u)) auto,var(--n1);clip-path:var(--cut);box-shadow:inset 0 0 0 var(--u) var(--ink)}
+.tm-stage,.sk-hero,.np-hero,.rb-hero,.rk-hero{position:relative;flex:none;color:var(--cot);background:radial-gradient(62% 82% at 50% 66%,rgba(246,189,63,.26),rgba(246,189,63,.07) 56%,transparent 74%),url(../assets/ui/kit/cloth_wave.png) 0 0/calc(24*var(--u)) auto;clip-path:var(--cut);box-shadow:inset 0 0 0 var(--u) var(--ink)}
 .tm-stage{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:114px;padding-bottom:8px}
 .tm-stage::after,.stage-lit::after{content:"";position:absolute;left:14%;right:14%;bottom:7px;height:10px;background:#0a1120;clip-path:var(--cut);box-shadow:inset 0 var(--u) 0 rgba(247,240,221,.12)}
 .tm-ninja{position:relative;z-index:1;margin-bottom:6px}.tm-ninja.cap{margin:0 -4px 6px}

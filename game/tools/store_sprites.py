@@ -6,7 +6,30 @@ Usage: python3 tools/store_sprites.py <out dir>
 import os
 import sys
 
-from build_store_art import outline, spr
+import json
+
+from PIL import Image
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+ATL = Image.open(os.path.join(ROOT, 'assets', 'atlas.png')).convert('RGBA')
+with open(os.path.join(ROOT, 'assets', 'atlas.js')) as f:
+    FR = json.loads(f.read()[len('window.ATLAS='):].rstrip().rstrip(';'))['frames']
+INK = (11, 19, 34, 255)
+
+
+def spr(name):
+    x, y, w, h = FR[name]
+    return ATL.crop((x, y, x + w, y + h))
+
+
+def outline(im, col=INK):   # an ink line around the sprite's own pixels, inside its frame
+    out = im.copy(); s = im.load(); p = out.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if not s[x, y][3] and any(0 <= x + a < im.width and 0 <= y + b < im.height and s[x + a, y + b][3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                p[x, y] = col
+    return out
+
 
 # name: (atlas frame, scale)
 SPRITES = {

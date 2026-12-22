@@ -127,24 +127,58 @@
   if (lbl) { let down = 0; lbl.style.pointerEvents = 'auto'; lbl.addEventListener('pointerdown', () => { down = performance.now(); }); lbl.addEventListener('pointerup', () => { if (performance.now() - down < 500) { SS.sfx('open', 0); openMap(); } }); }
 
   // ================================================================ share card
+  // 216 x 270 art pixels, 5 to one: a noren with the name over a window onto the player's own field, the squad in it, and
+  // the four records on dyed patches. The picture is drawn on a canvas, so the words are translated here
   async function share() {
-    const W = 540, H = 720, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-    g.fillStyle = '#131b1b'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#28393a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(W / 2, 330, 250 - i * 70, 0, Math.PI * 2); g.fill(); g.fillStyle = ['#2f4442', '#36504a', '#3e5c52'][i]; }
-    try { await document.fonts.load('700 40px "Pixelify Sans"', 'SQUAD Жй'); } catch (e) { /* fallback font */ }
-    const T = x => SS.t ? SS.t(x) : x;   // the card is drawn on a canvas: the DOM translator never sees it
-    const F = (sz, c) => { g.font = `700 ${sz}px "Pixelify Sans", monospace`; g.fillStyle = c; g.textAlign = 'center'; };
-    F(44, '#ffe18d'); g.fillText('SHURIKEN SQUAD', W / 2, 70);
-    const team = SS.R.heroes.length ? SS.R.heroes : [];
-    team.forEach((h, i) => { const f = SS.AF[`h_${h.id}_d0`]; if (!f) return; const k = 6, x = W / 2 + (i - (team.length - 1) / 2) * 90 - f[2] * k / 2; g.drawImage(SS.atlasImg, f[0], f[1], f[2], f[3], x, 250, f[2] * k, f[3] * k); });
+    const Q = 5, GW = 216, GH = 270, cv = document.createElement('canvas'); cv.width = GW * Q; cv.height = GH * Q;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(Q, Q);
+    const T = x => SS.t ? SS.t(x) : x, INK = '#0b1322', COT = '#f7f0dd', C = { n1: '#14213a', n2: '#1d3155', n3: '#2a4874', red: '#d5434d', red2: '#9c2b39', gold: '#f6bd3f', kaki: '#ee7a33', dim: '#a9bdd0' };
+    const pic = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+    const [wave, weave] = await Promise.all([pic('assets/ui/kit/sashiko_wave.png'), pic('assets/ui/kit/weave.png')]);
+    try { await Promise.all([document.fonts.load('700 50px Shinobi', 'SQUAD Жй'), document.fonts.load('400 50px Shinobi', 'SQUAD Жй')]); } catch (e) { /* fallback font */ }
+    const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    const tile = (im, x, y, w, h) => { if (!im) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let yy = y; yy < y + h; yy += im.height) for (let xx = x; xx < x + w; xx += im.width) g.drawImage(im, xx, yy); g.restore(); };
+    const stitch = (x, y, w, h, c) => { for (let i = 0; i + 3 < w; i += 6) { box(x + i, y, 4, 1, c); box(x + i, y + h - 1, 4, 1, c); } for (let i = 3; i + 3 < h; i += 6) { box(x, y + i, 1, 4, c); box(x + w - 1, y + i, 1, 4, c); } };
+    // a line of words, n art pixels to a drawn one; it steps down a size when it would not fit
+    const words = (s, x, y, n, c, max, bold = true, edge) => {
+      let px = n * 10; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      for (;;) { g.font = `${bold ? 700 : 400} ${px}px Shinobi, monospace`; if (g.measureText(s).width <= max || px <= 6) break; px -= 2; }
+      if (edge) { g.fillStyle = edge; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, 1], [0, 2]]) g.fillText(s, x + a, y + b); }
+      g.fillStyle = c; g.fillText(s, x, y);
+    };
+    box(0, 0, GW, GH, C.n1); tile(wave, 0, 0, GW, GH); tile(weave, 0, 0, GW, GH); stitch(4, 4, GW - 8, GH - 8, COT);
+    // the window: this player's own region, trees at its sides, the squad on the path
+    const wx = 11, wy = 34, ww = GW - 22, wh = 128, b = SS.biome(), A = SS.AF, at = SS.atlasImg;
+    const put = (n, x, y, k = 1, flip) => { const f = A[n]; if (!f) return; const w = f[2] * k, h = f[3] * k; g.save(); g.translate(Math.round(x), 0); if (flip) g.scale(-1, 1); g.drawImage(at, f[0], f[1], f[2], f[3], -Math.round(w / 2), Math.round(y - h), w, h); g.restore(); };
+    g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+    for (let r = 0; r * 16 < wh; r++) for (let q = 0; q * 16 < ww + 16; q++) { const k = q - 5, f = A[`t_${b.ground}_${k === 0 ? 'pl' : k === 1 ? 'pc' : k === 2 ? 'pr' : (r * 7 + q * 5) % 6 ? 'fill' : 'd' + (1 + (r + q) % 4)}`]; if (f) g.drawImage(at, f[0], f[1], 16, 16, wx + q * 16 - 7, wy + r * 16, 16, 16); }
+    b.edge.slice(0, 4).forEach((n, i) => put('d_' + n, i % 2 ? wx + ww - 6 : wx + 8, wy + 46 + i * 24)); b.small.slice(0, 4).forEach((n, i) => put('d_' + n, i % 2 ? wx + ww - 46 : wx + 44, wy + 24 + i * 12));
+    const sh = g.createLinearGradient(0, wy, 0, wy + wh); sh.addColorStop(0, 'rgba(11,19,34,.5)'); sh.addColorStop(0.45, 'rgba(11,19,34,0)'); g.fillStyle = sh; g.fillRect(wx, wy, ww, wh);
+    const team = [...R.heroes].sort((x, y) => x.slot - y.slot), n = team.length;
+    // the captain in front, twice the size of a mate; the mates half a step behind him
+    team.map((h, i) => ({ h, i })).sort((x, y) => y.i - x.i).forEach(({ h, i }) => {
+      const k = i ? 3 : 4, side = i % 2 ? -1 : 1, x = GW / 2 + (i ? side * (44 + 34 * Math.floor((i - 1) / 2)) : 0), y = wy + (i ? 98 : 114);
+      g.fillStyle = 'rgba(11,19,34,.38)'; g.beginPath(); g.ellipse(x, y - 2, 6.4 * k, 2.1 * k, 0, 0, Math.PI * 2); g.fill(); put(`h_${h.id}_d0`, x, y, k);
+    });
+    if (n && SS.save.pet && SS.save.pet.on) put(`m_${SS.save.pet.on}_d0`, GW / 2 + 26, wy + 122, 2);
+    g.restore(); g.fillStyle = INK; for (const r of [[wx - 1, wy - 1, ww + 2, 1], [wx - 1, wy + wh, ww + 2, 1], [wx - 1, wy, 1, wh], [wx + ww, wy, 1, wh]]) g.fillRect(...r);
+    words(`${T(b.name)} · ${save.stage}-${save.sub}`, GW / 2, wy + wh - 5, 1, COT, ww - 16, true, INK);
+    // the pole and the name on its cloth
+    box(6, 10, GW - 12, 5, INK); box(6, 11, GW - 12, 3, '#a86b3c'); box(6, 11, GW - 12, 1, '#d39a63'); for (const x of [6, GW - 11]) { box(x, 9, 5, 7, INK); box(x + 1, 10, 3, 5, C.gold); }
+    box(12, 14, GW - 24, 30, INK); box(13, 14, GW - 26, 28, C.red); tile(weave, 13, 14, GW - 26, 28); box(13, 14, GW - 26, 2, C.red2); box(13, 39, GW - 26, 3, C.red2); for (let x = 16; x < GW - 18; x += 6) box(x, 37, 4, 1, COT);
+    for (const x of [GW / 2 - 34, GW / 2 + 33]) { box(x, 38, 1, 6, INK); }
+    words('SHURIKEN SQUAD', GW / 2, 33, 2, COT, GW - 34, true, INK);
+    // four records
     const rows = [['En yüksek bölüm', save.best || 1], ['Kule katı', (save.tower && save.tower.best) || 0], ['Arena rekoru', (save.surv && save.surv.best) || 0], ['Doğuş', save.rebirths || 0]];
-    rows.forEach(([a, b], i) => { F(26, '#b9ad9c'); g.fillText(T(a), W / 2, 470 + i * 58); F(34, '#fce2ca'); g.fillText(String(b), W / 2, 500 + i * 58); });
-    F(20, '#8d977f'); g.fillText(T('Takımımı geçebilir misin?'), W / 2, H - 22);
+    rows.forEach(([a, v], i) => {
+      const w = 95, h = 36, x = 11 + (i % 2) * 99, y = 170 + (i >> 1) * 40; box(x, y, w, h, INK); box(x + 1, y + 1, w - 2, h - 2, i % 3 ? C.n2 : C.n3); tile(weave, x + 1, y + 1, w - 2, h - 2); stitch(x + 3, y + 3, w - 6, h - 6, 'rgba(247,240,221,.55)');
+      words(T(a), x + w / 2, y + 13, 1, C.dim, w - 12, false); words(String(v), x + w / 2, y + 31, 2, i ? COT : C.gold, w - 14, true, INK);
+    });
+    words(T('Takımımı geçebilir misin?'), GW / 2, GH - 9, 1, C.gold, GW - 30, true, INK);
     const show = () => SS.openPanel('Paylaşım kartı', 'yellow', body => { cv.className = 'jm-card'; body.appendChild(cv); body.appendChild(SS.el('<p class="big-note">Ekran görüntüsü alıp paylaşabilirsin.</p>')); });
     try { cv.toBlob(async blob => {
       const file = blob && new File([blob], 'shuriken-squad.png', { type: 'image/png' });
-      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Shuriken Squad', text: `Bölüm ${save.best} · Kule ${(save.tower && save.tower.best) || 0}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Shuriken Squad', text: `Shuriken Squad · ${T('En yüksek bölüm')}: ${save.best || 1}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       let url = ''; try { url = cv.toDataURL('image/png'); } catch (e) { show(); return; }
       SS.openPanel('Paylaşım kartı', 'yellow', body => { body.appendChild(SS.el(`<img class="jm-card" src="${url}" alt="Paylaşım kartı">`)); body.appendChild(SS.el('<p class="big-note">Görsele uzun basıp kaydedebilir ya da paylaşabilirsin.</p>')); });
     }, 'image/png'); } catch (e) { show(); }   // a file:// page cannot export the canvas: show it instead

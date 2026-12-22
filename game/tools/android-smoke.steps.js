@@ -8,6 +8,11 @@
   ['date-back', `return 'date set back';`, 300, ['date @$(($(date +%s) - 259200))', 'settings put global auto_time 1']],
   ['guns', `SS.unlock.all(); SS.save.best = SS.save.stage = 14; SS.save.gems = 500; SS.PANELS.guns();`, 1200],
   ['shop', `SS.closePanel(); SS.shop.open(); return 'shop: ' + SS.mon.mode + ', prices ' + document.querySelectorAll('.mz-buy').length;`, 1500],
+  ['team', `SS.closePanel(); SS.nav.go('team');`, 1200],
+  ['village', `SS.closePanel(); document.getElementById('villageBtn').click();`, 1200],
+  ['pass', `SS.closePanel(); SS.nav.go('pass');`, 1500],
+  ['rebirth', `SS.closePanel(); SS.nav.go('rebirth');`, 1200],
   ['ask', `SS.closePanel(); SS.ask({ title: 'Oyundan çıkılsın mı?', text: 'Takımın sen yokken de savaşmaya devam eder.', ok: 'ÇIK', color: 'red', icon: 'ic_team' });`, 700],
   ['fight', `document.querySelector('.dlg-ov').shut(); SS.closePanel(); SS.save.team = 3; SS.save.gun = SS.save.wbest = 3; SS.save.lv = { power: 70, speed: 40, money: 40 }; SS.setupHeroes(); SS.R.en.length = 0; SS.startWave();`, 5000],
+  ['boss', `SS.save.bossReady = true; SS.startBoss();`, 2500],
 ]

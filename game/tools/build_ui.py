@@ -188,6 +188,30 @@ for y in range(8):
         if k in (0, 5): p[x, y] = (255, 255, 255, 13)
         elif k == 3: p[x, y] = (0, 0, 0, 26)
 save(im, 'weave')
+# the loading curtain, ready dyed: cloth, weave, waves and a fold every 48 pixels in one opaque tile. Four layered patterns
+# over the whole screen brought down an old software renderer (the CI emulator's) right at the start of the game
+im = new(48, 24, mix(N1, N2, .55)); wv = Image.open(os.path.join(OUT, 'sashiko_wave.png')).convert('RGBA'); wc = Image.open(os.path.join(OUT, 'weave.png')).convert('RGBA')
+for y in range(0, 24, 8):
+    for x in range(0, 48, 8): im.alpha_composite(wc, (x, y))
+for y in range(0, 24, 12):
+    for x in range(0, 48, 24): im.alpha_composite(wv, (x, y))
+p = im.load()
+for y in range(24):
+    for x, k in ((45, .1), (46, .3), (47, .16)): p[x, y] = mix(p[x, y], INK, k)
+im = im.convert('RGB'); save(im, 'curtain')
+# the same for the other large cloths: the menus' ground (crosses), the lamplit stages (waves), the boss curtain (red)
+wcr = Image.open(os.path.join(OUT, 'sashiko_cross.png')).convert('RGBA')
+for name, base, pat, weave in (('cloth_cross', N1, wcr, 1), ('cloth_wave', N1, wv, 0), ('cloth_red', H('571a2a'), wv, 1)):
+    im = new(24, 24, base)
+    for y in range(0, 24, 8):
+        for x in range(0, 24, 8):
+            if weave: im.alpha_composite(wc, (x, y))
+    for y in range(0, 24, pat.height):
+        for x in range(0, 24, pat.width): im.alpha_composite(pat, (x, y))
+    im = im.convert('RGB'); save(im, name)
+im = new(1, 6); p = im.load()   # its hem: a running stitch from top to bottom
+for y in range(4): p[0, y] = COT[:3] + (140,)
+save(im, 'hem')
 
 # ---- hanko: the red seal over something done or worn (15x15)
 im = new(15, 15); p = im.load()

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Builds game/assets from ONE art source: the "Ninja Adventure" asset pack by Pixel-boy & AAA (CC0).
 
-Usage:  python3 game/tools/build_assets.py "<path to 'Ninja Adventure - Asset Pack'>" [<path to @fontsource/pixelify-sans package>]
+Usage:  python3 game/tools/build_assets.py "<path to 'Ninja Adventure - Asset Pack'>"
 
-Everything in the game (heroes, monsters, bosses, ground tiles, decor, projectiles, effects, UI frames, icons,
-sounds and music) comes from that single pack, so palette, pixel density and outline style match everywhere.
+Everything on the field (heroes, monsters, bosses, ground tiles, decor, projectiles, effects), the item icons, sounds and
+music comes from that single pack, so palette, pixel density and outline style match everywhere. The interface has tools
+of its own, to be run after this one: build_ui.py (assets/ui/kit), build_font.js + build_glyphs.py (the typeface and the
+numbers in the atlas), build_icon.py (the app icon).
 
 Produces:
   assets/atlas.png + assets/atlas.js   in-game sprites at native 1x pixel size, drawn with nearest-neighbour
                                        scaling (window.ATLAS = {frames: {name: [x, y, w, h]}, anim: {base: n}})
   assets/ui/*.png                      interface images, pre-scaled with nearest-neighbour (shown with
                                        image-rendering: pixelated)
-  assets/ui/theme/*.png                9-slice frames for panels, buttons and cards (4x)
   assets/sfx.js                        short sound effects as base64 mp3 (works from file:// too)
   assets/music/*.mp3                   one calm music loop per biome
-  assets/fonts/*                       Pixelify Sans (OFL) - pixel font with full Turkish coverage
 """
 import base64
 import glob
@@ -29,14 +29,12 @@ import numpy as np
 from PIL import Image
 
 NA = sys.argv[1] if len(sys.argv) > 1 else '/home/user/na/src/Assets/Art/Ninja Adventure - Asset Pack'
-PXF = sys.argv[2] if len(sys.argv) > 2 else None
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, '..', 'assets'))
 UIDIR = os.path.join(OUT, 'ui')
-THEME = os.path.join(UIDIR, 'theme')
 for d in (UIDIR, os.path.join(OUT, 'music')):
     shutil.rmtree(d, ignore_errors=True)
-os.makedirs(THEME)
+os.makedirs(UIDIR)
 os.makedirs(os.path.join(OUT, 'music'))
 
 
@@ -417,56 +415,6 @@ def gear_icon():
 
 save_ui('ic_gear', gear_icon())
 
-# 9-slice frames (4x) + palette-swapped button colours
-TW = A('Ui', 'Theme', 'ThemeWood')
-for n, p in {'panel': 'nine_path_panel.png', 'panel_light': 'nine_path_panel_3.png', 'cell': 'inventory_cell.png',
-             'bg': 'nine_path_bg.png', 'bg2': 'nine_path_bg_2.png', 'btn': 'button_normal.png',
-             'btn_down': 'button_pressed.png', 'tab': 'tab_selected.png', 'tab_off': 'tab_unselected.png',
-             'slider': 'slider_progress.png', 'arrow_l': 'arrow_left.png', 'arrow_r': 'arrow_right.png',
-             'check': 'checked.png', 'uncheck': 'unchecked.png'}.items():
-    up(load(os.path.join(TW, p))).save(os.path.join(THEME, n + '.png'))
-for n in ['ThemeWood2', 'ThemeMetal', 'ThemeMap', 'ThemeDark', 'ThemeBamboo', 'ThemeRed', 'ThemeBubble']:
-    up(load(A('Ui', 'Theme', 'Wip', n, 'nine_path_panel.png'))).save(os.path.join(THEME, n.lower().replace('theme', 'p_') + '.png'))
-for n, p in {'dialog': 'DialogueBoxSimple.png', 'facebox': 'FacesetBox.png'}.items():
-    up(load(A('Ui', 'Dialog', p))).save(os.path.join(THEME, n + '.png'))
-
-
-def hx(s):
-    return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
-
-
-ORANGE = ['#9b513c', '#f06733', '#ffad55']   # dark rim, face, highlight (the pack's wood theme)
-RAMPS = {'green': ['#345a52', '#74a334', '#adbc3a'], 'blue': ['#2d697b', '#548789', '#79b8ce'],
-         'purple': ['#543c52', '#a5608b', '#d3a2c0'], 'red': ['#8f3e56', '#e0394c', '#ef9597'],
-         'grey': ['#4e484a', '#8e7c73', '#b3957f'], 'yellow': ['#d78b4a', '#f1c471', '#ffe18d'],
-         'sage': ['#46402e', '#56634d', '#8d977f']}
-
-
-def swap(im, ramp):
-    src = [hx(c) for c in ORANGE]
-    dst = [hx(c) for c in ramp]
-    out = im.copy()
-    px = out.load()
-    for yy in range(out.height):
-        for xx in range(out.width):
-            p = px[xx, yy]
-            if p in src:
-                px[xx, yy] = dst[src.index(p)]
-    return out
-
-
-for col, ramp in RAMPS.items():
-    for n, p in {'btn': 'button_normal.png', 'btn_down': 'button_pressed.png', 'slider': 'slider_progress.png'}.items():
-        up(swap(load(os.path.join(TW, p)), ramp)).save(os.path.join(THEME, f'{n}_{col}.png'))
-
-# app icon: leader faceset on the wood panel
-face = load(A('Actor', 'Characters', 'NinjaBlue', 'Faceset.png'))
-panel = load(os.path.join(TW, 'nine_path_panel_3.png'))
-ic = Image.new('RGBA', (64, 64))
-ic.alpha_composite(panel.resize((64, 64), Image.NEAREST))
-ic.alpha_composite(face.resize((38, 38), Image.NEAREST), (13, 11))
-ic.resize((512, 512), Image.NEAREST).save(os.path.join(OUT, '..', 'icon.png'), optimize=True)
-
 # ------------------------------------------------------------------ audio (soft, relaxing mix)
 # Effects are the pack's softest (lowest spectral centroid) sounds, high-cut and loudness-matched so nothing is
 # shrill; a few "reward" sounds get a short room echo. Music: one calm, warm track per biome (loudness -24 LUFS).
@@ -505,29 +453,10 @@ for k, v in MUSIC.items():
                     os.path.join(OUT, 'music', k + '.mp3')], check=True)
 shutil.rmtree(tmp)
 
-# ------------------------------------------------------------------ font
-if PXF:
-    fd = os.path.join(OUT, 'fonts')
-    shutil.rmtree(fd, ignore_errors=True)
-    os.makedirs(fd)
-    for s in ('latin', 'latin-ext'):
-        shutil.copy(os.path.join(PXF, 'files', f'pixelify-sans-{s}-700-normal.woff2'), fd)
-    shutil.copy(os.path.join(PXF, 'LICENSE'), os.path.join(fd, 'OFL.txt'))
-# numbers use the pack's own pixel font (clearer digits); subset to digits and number punctuation
-from fontTools import subset
-opts = subset.Options()
-opts.flavor = 'woff2'
-fnt = subset.load_font(A('Ui', 'Font', 'NormalFont.ttf'), opts)
-sub = subset.Subsetter(opts)
-sub.populate(text='0123456789.,/+-:')
-sub.subset(fnt)
-subset.save_font(fnt, os.path.join(OUT, 'fonts', 'squadnum.woff2'), opts)
-
 with open(os.path.join(OUT, 'LICENSE-ASSETS.txt'), 'w') as f:
     f.write('Graphics, sound effects and music: "Ninja Adventure" asset pack by Pixel-boy and AAA\n'
             '(https://pixel-boy.itch.io/ninja-adventure-asset-pack), Creative Commons Zero (CC0).\n'
-            'Number font: NormalFont from the same pack (CC0).\n'
-            'Font: Pixelify Sans by Stefie Justprince, SIL Open Font License 1.1 (via @fontsource/pixelify-sans).\n')
+            'Interface (assets/ui/kit), typeface "Shinobi" and app icon: drawn for this game (tools/build_ui.py, build_font.js, build_icon.py).\n')
 # extra art drawn on the pixel grid: Neo Ninja weapons + effect skins (atlas), one-icon-per-meaning set (ui)
 subprocess.run([sys.executable, os.path.join(HERE, 'build_neo.py')], check=True)
 subprocess.run([sys.executable, os.path.join(HERE, 'build_icons.py'), NA], check=True)

@@ -139,5 +139,7 @@ function woff2(T, size) {   // WOFF2 with untransformed glyf and loca (transform
 for (const [kind, weight, space] of [['regular', 400, 4], ['bold', 700, 5]]) {
   const g = read(path.join(DIR, `glyphs-${kind}.txt`), MARKS[kind]), f = font(g, weight, space), t = ttf(f.T), w = woff2(f.T, t.length);
   fs.writeFileSync(path.join(OUT, `shinobi-${kind}.woff2`), w);
+  // the finished letters as pixels, for the picture tools (tools/build_feature.py): char -> [width, [[x, y above the baseline], ...]]
+  fs.writeFileSync(path.join(DIR, `letters-${kind}.json`), JSON.stringify(Object.fromEntries([...g].map(([c, o]) => [c, [o.w, o.px]]))));
   console.log(`shinobi-${kind}.woff2: ${f.chars} characters, ${t.length} → ${w.length} bytes`);
 }

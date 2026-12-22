@@ -114,41 +114,44 @@ def icon(base, thread=COT):
         for x in range(N):
             if fp[x, y][3] and x + 1 < N and y + 2 < N: sp[x + 1, y + 2] = (11, 19, 34, 90)
     im.alpha_composite(sh); im.alpha_composite(fig); im.alpha_composite(star(), (49, 4)); return im
-if len(sys.argv) > 1:
-    bases = ['1d3155', 'ee7a33', 'f6bd3f', 'd5434d', '3f9fb2', '8f74c9']; W = 6 * 270; out = Image.new('RGB', (W, 420), (255, 255, 255)); d = ImageDraw.Draw(out); d.rectangle((0, 290, W, 420), fill=(32, 33, 36))
-    for i, b in enumerate(bases):
-        ic = icon(H(b)); out.paste(ic.resize((256, 256), 0).convert('RGB'), (i * 270 + 7, 10)); m = Image.new('L', (96, 96), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 95, 95), 19, fill=255)
-        s = ic.resize((512, 512), 0).resize((96, 96), Image.LANCZOS).convert('RGB'); out.paste(s, (i * 270 + 20, 306), m); s2 = s.resize((48, 48), Image.LANCZOS); out.paste(s2, (i * 270 + 150, 330), m.resize((48, 48)))
-    out.save(sys.argv[1]); sys.exit()
+def main():
+    if len(sys.argv) > 1:
+        bases = ['1d3155', 'ee7a33', 'f6bd3f', 'd5434d', '3f9fb2', '8f74c9']; W = 6 * 270; out = Image.new('RGB', (W, 420), (255, 255, 255)); d = ImageDraw.Draw(out); d.rectangle((0, 290, W, 420), fill=(32, 33, 36))
+        for i, b in enumerate(bases):
+            ic = icon(H(b)); out.paste(ic.resize((256, 256), 0).convert('RGB'), (i * 270 + 7, 10)); m = Image.new('L', (96, 96), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 95, 95), 19, fill=255)
+            s = ic.resize((512, 512), 0).resize((96, 96), Image.LANCZOS).convert('RGB'); out.paste(s, (i * 270 + 20, 306), m); s2 = s.resize((48, 48), Image.LANCZOS); out.paste(s2, (i * 270 + 150, 330), m.resize((48, 48)))
+        out.save(sys.argv[1]); sys.exit()
 
-BASE = H('d5434d')
-full = icon(BASE)
-for n, path in ((8, 'store/icon-512.png'), (16, 'store/icon-1024.png'), (8, 'icon.png')): full.resize((N * n, N * n), 0).convert('RGB').save(os.path.join(G, path), optimize=True)
-# Android: an adaptive icon is a 108 dp canvas of which a 72 dp shape is seen. The figure stands with its head in the
-# middle of that shape; the cloth behind it fills the canvas. The monochrome layer is for themed icons (Android 13+)
-RES = os.path.join(G, 'android/app/src/main/res'); C = 92                      # canvas in art pixels: 64 of them are seen 75 dp wide
-fig = ninja(); fp = fig.load(); fg = new(C, C); sh = new(); sp = sh.load()
-for y in range(N):
-    for x in range(N):
-        if fp[x, y][3] and x + 1 < N and y + 2 < N: sp[x + 1, y + 2] = (11, 19, 34, 90)
-at = (C // 2 - 31, C // 2 - 34); fg.alpha_composite(sh, at); fg.alpha_composite(fig, at); fg.alpha_composite(star(), (at[0] + 43, at[1] + 5))
-bg = cloth(BASE, C, C); mono = new(C, C); mp, gp = mono.load(), fg.load()
-for y in range(C):
-    for x in range(C):
-        r, g, b, a = gp[x, y]
-        if a == 255 and (r, g, b) != INK[:3] and not (at[1] + 28 <= y <= at[1] + 39 and at[0] + 13 <= x <= at[0] + 47 and (r, g, b) != COT[:3]): mp[x, y] = (255, 255, 255, 255)
-for d, k in (('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhdpi', 4)):
-    o = os.path.join(RES, 'mipmap-' + d); s = round(108 * k); big = lambda im: im.resize((C * 12, C * 12), 0).resize((s, s), Image.LANCZOS)
-    big(fg).save(os.path.join(o, 'ic_launcher_foreground.png'), optimize=True); big(bg).convert('RGB').save(os.path.join(o, 'ic_launcher_background.png'), optimize=True); big(mono).save(os.path.join(o, 'ic_launcher_monochrome.png'), optimize=True)
-    q = round(48 * k); sm = full.resize((N * 12, N * 12), 0)   # older Androids: a ready-made square and round icon
-    for name, r in (('ic_launcher', .2), ('ic_launcher_round', .5)):
-        m = Image.new('L', sm.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sm.width - 1, sm.height - 1), int(sm.width * r), fill=255); t = sm.copy(); t.putalpha(m); t.resize((q, q), Image.LANCZOS).save(os.path.join(o, name + '.png'), optimize=True)
-XML = '''<?xml version="1.0" encoding="utf-8"?>
+    BASE = H('d5434d')
+    full = icon(BASE)
+    for n, path in ((8, 'store/icon-512.png'), (16, 'store/icon-1024.png'), (8, 'icon.png')): full.resize((N * n, N * n), 0).convert('RGB').save(os.path.join(G, path), optimize=True)
+    # Android: an adaptive icon is a 108 dp canvas of which a 72 dp shape is seen. The figure stands with its head in the
+    # middle of that shape; the cloth behind it fills the canvas. The monochrome layer is for themed icons (Android 13+)
+    RES = os.path.join(G, 'android/app/src/main/res'); C = 92                      # canvas in art pixels: 64 of them are seen 75 dp wide
+    fig = ninja(); fp = fig.load(); fg = new(C, C); sh = new(); sp = sh.load()
+    for y in range(N):
+        for x in range(N):
+            if fp[x, y][3] and x + 1 < N and y + 2 < N: sp[x + 1, y + 2] = (11, 19, 34, 90)
+    at = (C // 2 - 31, C // 2 - 34); fg.alpha_composite(sh, at); fg.alpha_composite(fig, at); fg.alpha_composite(star(), (at[0] + 43, at[1] + 5))
+    bg = cloth(BASE, C, C); mono = new(C, C); mp, gp = mono.load(), fg.load()
+    for y in range(C):
+        for x in range(C):
+            r, g, b, a = gp[x, y]
+            if a == 255 and (r, g, b) != INK[:3] and not (at[1] + 28 <= y <= at[1] + 39 and at[0] + 13 <= x <= at[0] + 47 and (r, g, b) != COT[:3]): mp[x, y] = (255, 255, 255, 255)
+    for d, k in (('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhdpi', 4)):
+        o = os.path.join(RES, 'mipmap-' + d); s = round(108 * k); big = lambda im: im.resize((C * 12, C * 12), 0).resize((s, s), Image.LANCZOS)
+        big(fg).save(os.path.join(o, 'ic_launcher_foreground.png'), optimize=True); big(bg).convert('RGB').save(os.path.join(o, 'ic_launcher_background.png'), optimize=True); big(mono).save(os.path.join(o, 'ic_launcher_monochrome.png'), optimize=True)
+        q = round(48 * k); sm = full.resize((N * 12, N * 12), 0)   # older Androids: a ready-made square and round icon
+        for name, r in (('ic_launcher', .2), ('ic_launcher_round', .5)):
+            m = Image.new('L', sm.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sm.width - 1, sm.height - 1), int(sm.width * r), fill=255); t = sm.copy(); t.putalpha(m); t.resize((q, q), Image.LANCZOS).save(os.path.join(o, name + '.png'), optimize=True)
+    XML = '''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background"/>
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
     <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
 </adaptive-icon>
 '''
-for n in ('ic_launcher', 'ic_launcher_round'): open(os.path.join(RES, 'mipmap-anydpi-v26', n + '.xml'), 'w', newline='\n').write(XML)
-print('icons written')
+    for n in ('ic_launcher', 'ic_launcher_round'): open(os.path.join(RES, 'mipmap-anydpi-v26', n + '.xml'), 'w', newline='\n').write(XML)
+    print('icons written')
+
+if __name__ == '__main__': main()

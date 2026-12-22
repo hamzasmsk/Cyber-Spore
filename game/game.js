@@ -1070,6 +1070,8 @@ function drawGroundTiles() {
   }
 }
 
+// the boss's bar at the top; the side pouches move down and hang from its fuse (html.bossing, ui/hud.css)
+const bossUi = on => { $('bossHud').classList.toggle('hidden', !on); document.documentElement.classList.toggle('bossing', on); };
 // ================================================================ waves: advance (scroll) → fight → advance ...
 function startAdvance(dist, spd) { R.phase = 'advance'; R.advLeft = dist; R.advSpd = spd; }
 function startWave() {
@@ -1150,7 +1152,7 @@ function startBoss(ex) {
   R.boss = { x: p.x, y: p.y, hp, maxHp: hp, t: ex ? ex.time : bossTime(), flash: 0, anim: 0, key, name: bd.name, col: bd.col, arrive: 0, leaving: 0, atkT: 1.6, seq: 0, tele: 0, teleK: '', burst: [], ex: ex || null, spd: ex && ex.spd || 1 };
   if (ex && ex.rage) R.boss.rage = true;
   $('bossImg').src = `assets/ui/boss_${key}.png`;
-  $('bossHud').classList.remove('hidden');
+  bossUi(true);
   putT($('bossName'), bd.name); putW($('bossFuse'), '100%');
   const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${guardian() ? 'Bölge Muhafızı' : biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; }
   sfx('boss', 0); R.shake = 5; uiKey = '';
@@ -1160,7 +1162,7 @@ function startBoss(ex) {
 }
 // shared clean-up when a special fight ends (win or lose): back to the normal march
 function endSpecial(b, won) {
-  R.boss = null; R.eb.length = 0; $('bossHud').classList.add('hidden'); toastQ.length = 0;
+  R.boss = null; R.eb.length = 0; bossUi(false); toastQ.length = 0;
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   if (won) { bossDie(b); for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110); R.stop = 0.15; R.cheerT = 2; sfx('win', 0); }
   else { b.dash = b.leap = null; b.z = 0; b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.leavingBoss = b; sfx('fail', 0); }
@@ -1331,7 +1333,7 @@ function bossWin() {
   setTimeout(() => { const mon = window.SS && window.SS.mon; if (mon) mon.bossReward(gems); }, 1400);
   R.bossFails = 0; R.stop = 0.32; R.cheerT = 2; R.flash = 0.35; R.shake = 8;   // the kill blow freezes for a beat
   save.stage++; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best, save.stage);
-  $('bossHud').classList.add('hidden');
+  bossUi(false);
   banner('ZAFER!', `Bölüm ${save.stage - 1} geçildi`, 'win'); sfx('win', 0);
   persist();
   setTimeout(() => { newBiomeAhead(); musicUpdate(); }, 1100);
@@ -1364,7 +1366,7 @@ function bossFail() {
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   b.dash = b.leap = null; b.z = 0;
   b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0;
-  $('bossHud').classList.add('hidden');
+  bossUi(false);
   const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
   ddaAfterBoss(false, 0); R.lastLeft = 0;
   banner('BOSS KAÇTI!', `Canı %${left} kaldı · güçlen, tekrar dene`); sfx('fail', 0);
@@ -3708,7 +3710,7 @@ function rebirthNow(gain, hold) {
   const rg = rebirthGems(gain); if (rg) { save.gems += rg; caps.take('rebirth'); } runHooks('rebirth', gain);
   save.rp += gain; save.rebirths++; save.stage = 1; save.sub = 1; save.kills = 0; save.bossReady = false; save.money = 0; save.lv = { power: 0, speed: 0, money: 0 };
   save.dda.k = Math.max(1, save.dda.k); R.lastLeft = 0;   // a rebirth is a stronger start: the adaptive factor does not stay at a wall's low
-  R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; $('bossHud').classList.add('hidden'); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
+  R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; bossUi(false); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
   persist(); R.bioEdge = -1e9; R.oldBio = null; chunks.clear();
   if (hold) R.phase = 'wait'; else startAdvance(150 * U, 110 * U);
   musicUpdate(); uiKey = '';
@@ -3804,7 +3806,7 @@ document.addEventListener('visibilitychange', () => {
   musicUpdate();
 });
 window.addEventListener('pagehide', persist);
-const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123'), save.lang === 'ru' ? document.fonts.load('700 20px "Pixelify Sans"', 'Жжй') : null]).catch(() => {}) : Promise.resolve();
+const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Shinobi'), document.fonts.load('400 20px Shinobi')]).catch(() => {}) : Promise.resolve();
 Promise.resolve(fontReady).then(() => { if (window.SSBoot) window.SSBoot.fonts(); }, () => {});
 Promise.all([atlasReady, clock.ready, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();

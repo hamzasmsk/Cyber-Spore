@@ -133,7 +133,8 @@ body:has(.pk-ov,.ch-ov) #bar{transform:translateY(130%)}
 @keyframes spark{50%{transform:scale(.6) rotate(45deg);background:#fff}}
 
 /* events hang from the top on a cord: omamori pouches, a little swing when there is something in them */
-.side{position:absolute;top:calc(100px + var(--safe-t));display:flex;flex-direction:column;gap:13px}
+.side{--sd:0px;position:absolute;top:calc(100px + var(--sd) + var(--safe-t));display:flex;flex-direction:column;gap:13px;transition:top .32s var(--ease)}
+html.bossing .side{--sd:29px}html.bossing .side .sbtn:first-child::before{height:14px}   /* hung from the boss's fuse */
 .side.left{left:max(7px,var(--safe-l))}.side.right{right:max(7px,var(--safe-r))}
 .side .sbtn{--pc:url(../assets/ui/kit/pouch_cloth.png);position:relative;width:calc(23*var(--u));height:calc(27*var(--u));display:block;transform-origin:50% 0;background:var(--pc) center/calc(22*var(--u)) auto no-repeat}
 .side .sbtn::before{content:"";position:absolute;left:50%;bottom:100%;width:var(--u);height:15px;margin-left:calc(-.5*var(--u));background:var(--cot);box-shadow:var(--u) 0 0 rgba(11,19,34,.45)}
@@ -278,7 +279,7 @@ html.sheet .side,html.sheet .goal{transform:none;transition:opacity .15s}
 
 /* ---------------- small and large screens */
 @media (max-width:359px){.top{gap:0 5px}.me{width:40px;height:40px}.me img{width:30px;height:30px}.chip b{font-size:var(--t1)}.lbl img{display:none}.nav{grid-template-columns:1fr 1fr 68px 1fr 1fr}.medal{width:68px;height:68px}}
-@media (max-height:640px){:root{--nav:54px}.side{gap:10px;top:calc(88px + var(--safe-t))}.medal{width:68px;height:68px}}
+@media (max-height:640px){:root{--nav:54px}.side{gap:10px;top:calc(88px + var(--sd) + var(--safe-t))}.medal{width:68px;height:68px}}
 html.uiz #ui,html.uiz #panel,html.uiz #bar{right:auto;bottom:auto;width:var(--uiw);height:var(--uih);transform:scale(var(--uiz));transform-origin:0 0}
 html.col body{background:var(--ink) url(../assets/ui/kit/sashiko_wave.png) 0 0/calc(24*var(--u)) auto}
 html.col #ui,html.col #panel,html.col #bar{left:var(--gx);right:auto;width:var(--colw)}
