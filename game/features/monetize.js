@@ -445,6 +445,14 @@
     o.shown = now(); M.lastPopup = now(); SS.persist();
     offerOpen(id, opts); return true;
   }
+  // "no ads" means most right after an ad the player did not ask for: offered then, at every third one, at most once in
+  // three days
+  SS.HOOKS.interstitial.push(ok => {
+    if (!ok) return; M.ivSeen = (M.ivSeen || 0) + 1;
+    if (M.owned.noads || !IAP.enabled || M.ivSeen % 3 !== 2 || now() - (M.naAt || 0) < 3 * DAY) return;
+    const f = () => { if (!document.getElementById('panel').classList.contains('hidden')) return false; M.naAt = now(); SS.persist(); offerOpen('ss_noads', { title: 'Reklamsız', img: 'ic_noads.png' }); };
+    if (SS.flow) SS.flow.request('noads', f, 3, false); else setTimeout(f, 900);
+  });
   const activeOffer = () => { const o = M.offers.ss_offer_power; return o && o.until > now() && !(o.bought && o.bought > o.shown) ? 'ss_offer_power' : null; };
   // triggers
   SS.HOOKS.bossFail = SS.HOOKS.bossFail || [];

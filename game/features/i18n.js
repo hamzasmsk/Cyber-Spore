@@ -213,6 +213,14 @@
     '+{0} puan': '+{0} points',
     // the rebirth patch: a short word (a zero-width space keeps it apart from the long one)
     'Doğuş​': 'Rebirth​',
+    // the shop in three pages
+    'Fırsatlar': 'Deals',
+    'ÜCRETSİZ': 'FREE',
+    'Hediye: +{0} elmas · +{1} altın': 'Gift: +{0} gems · +{1} gold',
+    '{0} elmas eksik': '{0} gems short',
+    'Mağazadan alabilir ya da bosslardan, madenden ve görevlerden toplayabilirsin.': 'Buy them in the shop, or collect them from bosses, the mine and quests.',
+    'ELMAS AL': 'GET GEMS',
+    'Bugün {0} hak': '{0} left today',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {

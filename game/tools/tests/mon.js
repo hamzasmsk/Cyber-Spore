@@ -18,8 +18,8 @@ const { chromium, devices } = require('playwright');
   await page.click('.mz-ov .btn.green'); await page.waitForTimeout(600); await page.screenshot({ path: `${S}/05-bought.png` });
   console.log('after starter', await page.evaluate(() => JSON.stringify({ gems: SS.save.gems, owned: SS.save.mon.owned, skin: SS.save.skins && SS.save.skins.owned, boost: SS.save.boost })));
   // free gems via test ad (the shop re-opened itself after the purchase)
-  await page.evaluate(() => { if (document.getElementById('panel').classList.contains('hidden')) SS.shop.open(); }); await page.waitForTimeout(300);
-  const adBtn = await page.$('.fb-shop .row-card:has(.mz-ad-p) .btn'); await adBtn.click(); await page.waitForTimeout(800); await page.screenshot({ path: `${S}/06-ad.png` });
+  await page.evaluate(() => { SS.shop.open('gems'); }); await page.waitForTimeout(300);
+  const adBtn = await page.$('.fb-shop .s-free .btn'); await adBtn.click(); await page.waitForTimeout(800); await page.screenshot({ path: `${S}/06-ad.png` });
   await page.waitForTimeout(2400);
   console.log('after ad', await page.evaluate(() => JSON.stringify({ gems: SS.save.gems, ads: SS.save.mon.ads })));
   await page.evaluate(() => SS.closePanel());

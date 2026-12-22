@@ -1218,5 +1218,11 @@
     "{0} / {1} gems": "{0} / {1} gemmes",
     "+{0} points": "+{0} points",
     "Rebirth​": "Renaître",
+    "Deals": "Offres",
+    "FREE": "GRATUIT",
+    "Gift: +{0} gems · +{1} gold": "Cadeau : +{0} gemmes · +{1} or",
+    "{0} gems short": "Il manque {0} gemmes",
+    "Buy them in the shop, or collect them from bosses, the mine and quests.": "Achète-les en boutique ou gagne-les avec les boss, la mine et les quêtes.",
+    "GET GEMS": "GEMMES",
   },
 };

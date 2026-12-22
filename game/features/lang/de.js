@@ -1218,5 +1218,11 @@
     "{0} / {1} gems": "{0} / {1} Edelst.",
     "+{0} points": "+{0} Punkte",
     "Rebirth​": "Neustart",
+    "Deals": "Angebote",
+    "FREE": "GRATIS",
+    "Gift: +{0} gems · +{1} gold": "Geschenk: +{0} Edelsteine · +{1} Gold",
+    "{0} gems short": "{0} Edelsteine fehlen",
+    "Buy them in the shop, or collect them from bosses, the mine and quests.": "Kaufe sie im Shop oder sammle sie bei Bossen, in der Mine und durch Aufgaben.",
+    "GET GEMS": "EDELSTEINE",
   },
 };

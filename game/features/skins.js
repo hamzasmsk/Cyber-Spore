@@ -77,7 +77,7 @@ function boot() {
         }
         else if (!eq) b.onclick = () => {
           if (!owned) {
-            if (save.gems < it.cost) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
+            if (save.gems < it.cost) { SS.shop.need(it.cost - save.gems); return; }
             save.gems -= it.cost; K.owned[it.id] = true; SS.sfx('buy'); SS.toast(`${it.name} açıldı!`);
           } else SS.sfx('accept');
           look = null; equip(it.id); SS.persist(); SS.refreshUI(); open(true);

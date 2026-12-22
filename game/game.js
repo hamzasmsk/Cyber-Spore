@@ -3456,6 +3456,7 @@ function openPanel(title, color, build) {
   runHooks('panelOpen', title, body);   // features/nav.js: the open menu's place in the bar, the way back, the tilt of the field
 }
 function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
+const noGems = c => { const S = window.SS && window.SS.shop; if (S) S.need(c - save.gems); else { sfx('no'); toast('Yeterli elmas yok'); } };   // how many are missing, and the way to them (features/shop.js)
 // a question inside the game's own frame (confirm() opens a grey system box with the page's address on it).
 // ask({ title, text, ok, no, color, icon }) -> Promise<boolean>; a tap outside or Android's back button means no
 function ask(o) {
@@ -3587,20 +3588,20 @@ const PANELS = {
       const b = row.querySelector('.btn');
       if (b.classList.contains('up')) b.onclick = () => {
         const c = starCost(i, st), stone = (save.inv && save.inv.star) > 0;
-        if (stone) save.inv.star--; else { if (save.gems < c) { sfx('no'); toast('Yeterli elmas yok'); return; } save.gems -= c; }
+        if (stone) save.inv.star--; else { if (save.gems < c) { noGems(c); return; } save.gems -= c; }
         save.wstar[i] = st + 1; persist(); uiKey = ''; runHooks('star');
         if (st + 1 >= 5) { closePanel(); evolveMoment(g); } else { sfx('buy', 0, undefined, PENTA[st + 2]); vfx('burst', g.glow || 'gold', W / 2, H / 2, 1, 0.3); PANELS.guns(i); }
       };
       if (b.classList.contains('awk')) b.onclick = async () => {
         const c = awakeCost(i);
-        if (save.gems < c) { sfx('no'); toast(`Uyanış için ${fmt(c)} elmas gerekir`); return; }
+        if (save.gems < c) { noGems(c); return; }
         if (!(await ask({ title: 'Silahı uyandır', text: `Her atışa +1 bıçak eklenir. Bedeli ${fmt(c)} elmas.`, ok: 'Uyandır', color: 'yellow', icon: 'wi_' + g.spr }))) return;
         if (save.gems < c || awakened(i)) return;
         save.gems -= c; save.wawake[i] = true; persist(); uiKey = ''; runHooks('star'); closePanel(); awakenMoment(g);
       };
       if (b.classList.contains('eq')) b.onclick = () => { save.gun = i; persist(); uiKey = ''; sfx('accept', 0); PANELS.guns(i); };
       if (b.classList.contains('buy')) b.onclick = () => {
-        if (save.gems < g.cost) { sfx('no'); toast('Yeterli elmas yok'); return; }
+        if (save.gems < g.cost) { noGems(g.cost); return; }
         save.gems -= g.cost; save.wbest = i; if (!GUNS[save.gun].excl) save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g);   // a store weapon stays equipped (it grows with the line)
       };
       if (b.classList.contains('iap')) b.onclick = async () => {

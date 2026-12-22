@@ -72,7 +72,7 @@ const H = 36e5, D = 864e5;
       const s = SS.save, out = {}; SS.unlock.all(); s.login.last = SS.clock.dayStr(); SS.closePanel();
       s.dex.m.GoldRacoon = 5; for (const b of SS.BIOMES) for (const k of b.pool) s.dex.m[k] = 5;
       let g = s.gems; for (let i = 0; i < 90; i++) { SS.R.phase = 'fight'; SS.spawnTreasure(); const e = SS.R.en.find(x => x.treasure && !x.dead); if (e) SS.kill(e); SS.R.en.length = 0; } out.treasure = s.gems - g;
-      g = s.gems; for (let i = 0; i < 40; i++) { SS.shop.open(); const rows = [...document.querySelectorAll('.fb-shop .fb-pack')].slice(-2); rows[i % 2].querySelector('.btn').click(); s.money = 1e30; } out.exchange = s.gems - g; SS.closePanel();
+      g = s.gems; for (let i = 0; i < 40; i++) { SS.shop.open('gems'); const rows = [...document.querySelectorAll('.fb-shop .fb-pack')].slice(-2); rows[i % 2].querySelector('.btn').click(); s.money = 1e30; } out.exchange = s.gems - g; SS.closePanel();
       let n = 0; for (let i = 0; i < 30; i++) { const l = SS.missions.state().list; if (!l.length) break; l[0].p = l[0].goal; SS.missions.open(); const c = document.querySelector('.fa-claim.green'); if (!c) break; c.click(); n++; } out.missions = n; out.done = !!document.querySelector('.fa-alldone'); out.more = !!document.querySelector('.fa-more'); SS.closePanel();
       const reb = st => { s.stage = st; const q = s.gems; SS.rebirthNow(SS.rebirthGain()); return s.gems - q; };
       s.best = 40; out.low = reb(20); out.reb = [reb(24), reb(30), reb(40), reb(40)]; s.stage = 40; SS.PANELS.rebirth('r'); out.why = (document.querySelector('.rb-why') || {}).textContent || ''; SS.closePanel();
@@ -100,7 +100,7 @@ const H = 36e5, D = 864e5;
       const buy = SS.IAP.buy('ss_gems_5'); await new Promise(r => setTimeout(r, 100)); out.ask = (document.querySelector('.dlg-ov .btn.green') || {}).textContent; document.querySelector('.dlg-ov .btn.grey').click(); out.bought = await buy; out.gems = SS.save.gems - g;
       SS.shop.open(); out.price = document.querySelectorAll('.mz-buy').length; out.restore = !!document.querySelector('.mz-restore'); SS.closePanel(); return out;
     });
-    ok(r.mode === 'preview' && !r.dev, 'a public page runs as a preview without the test panel'); ok(r.ask === 'Google Play' && r.bought === false && r.gems === 0, 'a buy button leads to Google Play and gives nothing'); ok(r.price > 8 && !r.restore, 'the shop still shows what there is');
+    ok(r.mode === 'preview' && !r.dev, 'a public page runs as a preview without the test panel'); ok(r.ask === 'Google Play' && r.bought === false && r.gems === 0, 'a buy button leads to Google Play and gives nothing'); ok(r.price > 3 && !r.restore, 'the shop still shows what there is');
     await p.context().close();
   }
   // ---------------- 5. purchases arrive once, also when the app was closed too early; ads never touch the settings

@@ -107,7 +107,7 @@
     on('.fx-eq', () => { equip(id); reopen(); });
     on('.fx-gem', () => {
       const c = gemCost(s);
-      if (save.gems < c) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
+      if (save.gems < c) { SS.shop.need(c - save.gems); return; }
       save.gems -= c; give(id, true); equip(id); SS.sfx('buy'); SS.toast(`${s.name} açıldı!`); SS.refreshUI(); reopen();
     });
     on('.fx-iap', async () => { if (await IAP().buy(s.sku)) reopen(); });

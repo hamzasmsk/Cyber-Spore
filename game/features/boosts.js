@@ -59,7 +59,7 @@
   }
   function buyRate() {
     if (rateOn()) return;
-    if ((save.gems || 0) < RATE_COST) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
+    if ((save.gems || 0) < RATE_COST) { SS.shop.need(RATE_COST - (save.gems || 0)); return; }
     save.gems -= RATE_COST;
     st().rateEnd = now() + RATE_DUR;
     SS.persist(); SS.refreshUI(); SS.sfx('buy'); vib(40);
@@ -90,7 +90,7 @@
     else if (cd) { put(lbl, mmss(b.adCd - t)); wid('0%'); }
     else { put(lbl, 'Boost'); wid('0%'); }
     const free = SS.mon && SS.mon.adfree;   // a build without ads: no AD badge
-    const bd = !btn.classList.contains('m-lock') && (a || (!cd && !free)) ? '' : 'none';   // a locked menu shows only its lock if (badge.style.display !== bd) badge.style.display = bd;
+    const bd = !btn.classList.contains('m-lock') && (a || (!cd && !free)) ? '' : 'none'; if (badge.style.display !== bd) badge.style.display = bd;   // a locked menu shows only its lock
     put(badge, a ? 'x2' : 'AD');
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {
       if (refs.state !== stateKey()) open();

@@ -1,7 +1,7 @@
 /* Shuriken Squad feature: Fener Festivali — a weekend event (Friday 00:00 → Monday 00:00, local time).
    While it runs, enemies drop lanterns (Fener): a few % of kills, every elite, treasure monsters and bosses.
    Lanterns buy limited items in the festival shop, including the festival-only costume. Lanterns never expire,
-   item stocks refill each festival. Lives as a tab in the Ödül panel; the Ödül button shows a lantern badge. */
+   item stocks refill each festival. Opened from its own pouch at the right of the field (features/nav.js). */
 'use strict';
 (() => {
   const SS = window.SS;
@@ -46,17 +46,10 @@
   SS.HOOKS.tower.push(() => { const L = SS.leader; if (L) drop(5, L.x, L.y - 30 * SS.P); });
 
   const left = () => { const ms = cur().end - SS.now(), h = Math.floor(ms / 3.6e6); return h >= 24 ? `${Math.floor(h / 24)}g ${h % 24}sa` : `${h}sa ${Math.floor(ms % 3.6e6 / 6e4)}dk`; };
-  function tabs(body, k) {
-    if (!active()) return;
-    const t = SS.el(`<div class="dex-tabs"><button class="btn ${k === 'daily' ? 'green' : 'grey'}" data-k="daily">Günlük</button><button class="btn ${k === 'ev' ? 'red' : 'grey'}" data-k="ev">Festival</button></div>`);
-    t.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.k === k) return; SS.sfx('tick', 0); if (b.dataset.k === 'ev') open(); else SS.daily.open(); });
-    body.appendChild(t);
-  }
   function open() {
     sync();
     const sc = document.getElementById('pTitle').dataset.k === 'Fener Festivali' ? document.getElementById('pBody').scrollTop : 0;
     SS.openPanel('Fener Festivali', 'red', body => {
-      tabs(body, 'ev');
       body.appendChild(SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>Bitişe ${left()} · düşmanlar, elitler, hazine ve bosslar fener düşürür</span></div></div>`));
       for (const it of ITEMS) {
         const got = E.bought[it.id] || 0, out = got >= it.stock || (it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) || (it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon')), can = !out && E.fen >= it.cost;
@@ -73,9 +66,11 @@
     });
     if (sc) document.getElementById('pBody').scrollTop = sc;
   }
-  // lantern badge on the Ödül button + one banner when a festival starts
-  function paint() { const b = document.getElementById('dailyBtn'); if (b) b.classList.toggle('ev-on', active()); }
-  setInterval(paint, 30000); setTimeout(paint, 0);
+  // while a festival runs, its pouch hangs at the right (a red knot: a lantern item is in reach); one banner when it starts
+  const btn = SS.addSideButton({ side: 'right', label: 'Festival', icon: ICON, id: 'festBtn', onClick: () => open() }); btn.classList.add('hidden');
+  const inReach = () => ITEMS.some(it => E.fen >= it.cost && (E.bought[it.id] || 0) < it.stock && !(it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) && !(it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon')));
+  function paint() { btn.classList.toggle('hidden', !(active() && (!SS.unlocked || SS.unlocked('dailyBtn')))); btn.classList.toggle('notify', inReach()); }
+  setInterval(paint, 5000); setTimeout(paint, 0);
   setTimeout(() => { if (active() && (!SS.unlocked || SS.unlocked('dailyBtn'))) { sync(); if (E.seen !== E.key) { E.seen = E.key; SS.persist(); (SS.flow ? f => SS.flow.request('fest', f, 6) : f => f())(() => SS.banner('FESTİVAL!', 'Fener Festivali: hafta sonu fener topla')); } } }, 4000);
-  SS.events = { open, active, tabs, ITEMS };
+  SS.events = { open, active, ITEMS };
 })();

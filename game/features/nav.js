@@ -17,8 +17,9 @@
 
   // ---------------- sizes
   function scale() {
-    const cb = SS.colBox ? SS.colBox() : { w: innerWidth, h: innerHeight }, z0 = Math.min(cb.w / 390, cb.h / 760), z = z0 > 1.15 ? Math.min(1.6, z0) : 1;
-    root.classList.toggle('uiz', z > 1);   // tablets, wide windows: drawn for a phone and scaled up as a whole
+    const cb = SS.colBox ? SS.colBox() : { w: innerWidth, h: innerHeight }, z0 = Math.min(cb.w / 390, cb.h / 760);
+    const z = z0 > 1.15 ? Math.min(1.6, z0) : cb.w < 310 || cb.h < 520 ? Math.max(0.45, Math.min(1, cb.w / 340, cb.h / 600)) : 1;
+    root.classList.toggle('uiz', z !== 1);   // tablets, wide windows, a phone on its side: drawn for a phone and scaled as a whole
     st.setProperty('--uiz', z.toFixed(3)); st.setProperty('--uiw', (cb.w / z).toFixed(1) + 'px'); st.setProperty('--uih', (cb.h / z).toFixed(1) + 'px');
     const d = (window.devicePixelRatio || 1) * z;
     // k CSS px per drawn pixel, moved to a whole number of device pixels when that is close enough
@@ -40,7 +41,7 @@
   }
   place(); document.addEventListener('DOMContentLoaded', place);
   $('settingsTop').onclick = () => { SS.audioInit(); SS.sfx('click'); if (isOpen() && title.dataset.k === 'Ayarlar') SS.closePanel(); else SS.settings.open(); };
-  $('gemChip').onclick = () => { if (SS.unlocked && !SS.unlocked('shopBtn')) return; SS.audioInit(); SS.sfx('click'); SS.shop.open(); };
+  $('gemChip').onclick = () => { if (SS.unlocked && !SS.unlocked('shopBtn')) return; SS.audioInit(); SS.sfx('click'); SS.shop.open('gems'); };
 
   // a timed offer that is running hangs at the right, its time under it (tap: the shop, where it is on top)
   const offer = SS.addSideButton({ side: 'right', label: '', icon: 'assets/ui/chest_open.png', id: 'offerBtn', onClick: () => SS.shop.open() });

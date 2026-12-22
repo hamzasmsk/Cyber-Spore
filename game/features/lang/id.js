@@ -1214,5 +1214,11 @@
     "{0} / {1} gems": "{0} / {1} permata",
     "+{0} points": "+{0} poin",
     "Rebirth​": "Lahir lagi",
+    "Deals": "Penawaran",
+    "FREE": "GRATIS",
+    "Gift: +{0} gems · +{1} gold": "Hadiah: +{0} permata · +{1} emas",
+    "{0} gems short": "Kurang {0} permata",
+    "Buy them in the shop, or collect them from bosses, the mine and quests.": "Beli di toko, atau kumpulkan dari bos, tambang, dan misi.",
+    "GET GEMS": "PERMATA",
   },
 };

@@ -46,10 +46,12 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
     await p.evaluate(() => { const c = document.querySelector('.pk-ov .pk-card'); if (c) c.click(); }); await p.waitForTimeout(1500); await clean();
     // 4 weapons (Legend section)
     await p.evaluate(() => SS.PANELS.guns()); await p.waitForTimeout(400); await p.evaluate(() => { const h = document.querySelector('#pBody .leg-sec'); if (h) h.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(200); await shot(3); await clean();
-    // 5 the weapon's own trails on the field: a fresh pack in range so the throws, trails and hits fill the frame
+    // 5 the flurry (features/motion.js), held still in the middle of its cuts
     await p.waitForTimeout(1200);
-    await p.evaluate(() => { const R = SS.R; for (let i = 0; i < 22; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 170 + Math.random() * 200; e.x = 60 + Math.random() * (SS.W - 120); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } });
-    await p.waitForTimeout(500); await tidy(); await p.waitForTimeout(300); await shot(4); await p.evaluate(() => { SS.R.noText = false; });
+    await p.evaluate(() => { const R = SS.R; for (let i = 0; i < 40; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 170 + Math.random() * 210; e.x = 50 + Math.random() * (SS.W - 100); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } });
+    await p.waitForTimeout(400); await tidy();
+    await p.evaluate(() => new Promise(r => { SS.motion.flurry(); const t0 = SS.R.t; const w = () => { if (SS.R.t - t0 > 0.33) { SS.R.timeScale = 0.0001; r(); } else requestAnimationFrame(w); }; w(); }));
+    await shot(4); await p.evaluate(() => { SS.R.timeScale = 1; SS.R.noText = false; });
     // 6 soul tree
     await p.evaluate(() => SS.PANELS.rebirth('t')); await p.waitForTimeout(400); await shot(5); await clean();
     // 7 tower
