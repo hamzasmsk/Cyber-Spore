@@ -1,6 +1,6 @@
 // Store screenshot frames: puts a raw in-game capture (1080x1920) into a 1080x1920 marketing frame — big two-line
-// headline on a curtain, dyed cloth behind, the gameplay sewn on as a patch and the game's own sprites in front of
-// it. Used by tools/store_shots.js; every sprite is drawn at a whole-number scale with hard pixels.
+// headline on a lacquer band, a painted region behind, the gameplay in a gold frame and the game's own sprites in
+// front of it. Used by tools/store_shots.js; every sprite is drawn at a whole-number scale with hard pixels.
 const path = require('path'), { pathToFileURL } = require('url');
 const G = path.resolve(__dirname, '..');
 const fs = require('fs');
@@ -90,48 +90,50 @@ const TXT = {
   ],
 };
 
-// c: the dye of the cloth behind the phone, p: its sashiko pattern, n: the curtain with the headline
+// r: the region whose painted ground lies behind the phone, t: the red, blue ... of the band with the headline (light, face, foot)
 // s: a sprite from tools/store_sprites.py; ui: an icon from assets/ui drawn k times bigger
+const RED = ['#c23a44', '#8c1c2c', '#5c1220'], BLUE = ['#62b4ea', '#23689c', '#16466c'], VIOLET = ['#a98af0', '#6340b0', '#422a7a'], GREEN = ['#8ed06a', '#3f8230', '#27561d'], AMBER = ['#ffd062', '#b36d12', '#75460a'];
 const THEME = [
-  { c: '#1d3155', p: 'wave', n: '#ee7a33', on: '#0b1322', pops: [{ s: 'captain', x: 4, y: 1716 }, { s: 'red', x: 912, y: 1732 }, { s: 'shuriken', x: 900, y: 352 }] },
-  { c: '#571a2a', p: 'wave', n: '#d5434d', on: '#f7f0dd', pops: [{ s: 'tengu_red', x: 790, y: 1548 }] },
-  { c: '#2a4874', p: 'leaf', n: '#8f74c9', on: '#f7f0dd', pops: [{ ui: 'ic_magic', k: 2, x: -6, y: 1668 }, { ui: 'ic_fire', k: 2, x: 894, y: 1668 }] },
-  { c: '#4a1f1a', p: 'peak', n: '#f6bd3f', on: '#0b1322', pops: [{ ui: 'wi_Raijin', k: 2, x: -6, y: 1668 }, { ui: 'wi_Chakram', k: 2, x: 894, y: 1668 }] },
-  { c: '#14213a', p: 'wave', n: '#f7f0dd', on: '#0b1322', pops: [{ s: 'captain', x: 896, y: 1716 }] },
-  { c: '#2b2150', p: 'leaf', n: '#8f74c9', on: '#f7f0dd', pops: [{ s: 'master', x: 4, y: 1732 }, { s: 'spirit', x: 836, y: 1620 }] },
-  { c: '#1f3a4f', p: 'peak', n: '#3f9fb2', on: '#0b1322', pops: [{ s: 'tengu_blue', x: 776, y: 1532 }] },
-  { c: '#21402b', p: 'leaf', n: '#7fae3f', on: '#0b1322', pops: [{ ui: 'ic_mine', k: 2, x: 894, y: 1668 }, { s: 'coin', x: 10, y: 1780 }, { s: 'coin', x: 70, y: 1716 }, { s: 'coin', x: 2, y: 1660 }] },
+  { r: 'grass', t: RED, pops: [{ s: 'captain', x: 4, y: 1716 }, { s: 'red', x: 912, y: 1732 }] },
+  { r: 'ash', t: RED, pops: [{ s: 'tengu_red', x: 790, y: 1548 }] },
+  { r: 'forest', t: VIOLET, pops: [{ ui: 'ic_magic', k: 2, x: -6, y: 1668 }, { ui: 'ic_fire', k: 2, x: 894, y: 1668 }] },
+  { r: 'sand', t: AMBER, pops: [{ ui: 'wi_Raijin', k: 2, x: -6, y: 1668 }, { ui: 'wi_Chakram', k: 2, x: 894, y: 1668 }] },
+  { r: 'snow', t: BLUE, pops: [{ s: 'captain', x: 896, y: 1716 }] },
+  { r: 'forest', t: VIOLET, pops: [{ s: 'master', x: 4, y: 1732 }, { s: 'spirit', x: 836, y: 1620 }] },
+  { r: 'sand', t: RED, pops: [{ s: 'tengu_blue', x: 776, y: 1532 }] },
+  { r: 'grass', t: GREEN, pops: [{ ui: 'ic_mine', k: 2, x: 894, y: 1668 }, { s: 'coin', x: 10, y: 1780 }, { s: 'coin', x: 70, y: 1716 }, { s: 'coin', x: 2, y: 1660 }] },
 ];
 
 function html(lang, i, raw, sprDir) {
-  const [l1, l2, sub] = TXT[lang][i], t = THEME[i], kit = n => url(path.join(G, 'assets/ui/kit', n + '.png')), font = n => url(path.join(G, 'assets/fonts', n));
+  const [l1, l2, sub] = TXT[lang][i], t = THEME[i], font = n => url(path.join(G, 'assets/fonts', n));
   const pops = t.pops.map(p => p.s
     ? `<img class="pop" src="${url(path.join(sprDir, p.s + '.png'))}" style="left:${p.x}px;top:${p.y}px">`
     : `<img class="pop" src="${url(path.join(G, 'assets/ui', p.ui + '.png'))}" style="left:${p.x}px;top:${p.y}px;width:${pngW(path.join(G, 'assets/ui', p.ui + '.png')) * p.k}px">`).join('');
-  const PW = { wave: 24, leaf: 32, peak: 16 }[t.p] * 6, st = (y, c = '#f7f0dd') => `repeating-linear-gradient(90deg,${c} 0 24px,transparent 24px 36px) 0 ${y}/100% 6px no-repeat`;
+  // the frame of the menus (ui/hud.css), one art pixel = 6: a gold ring and the line, both with a corner less
+  const U = 6, INK = '#10111c', ring = [`0 -${U}px 0 #ffe58c`, `0 ${U}px 0 #96580f`, `${U}px 0 0 #e8a12c`, `-${U}px 0 0 #e8a12c`, ...[[1, 1], [-1, 1], [1, -1], [-1, -1], [0, -2], [0, 2], [2, 0], [-2, 0]].map(([x, y]) => `${x * U}px ${y * U}px 0 ${INK}`)].join(',');
+  const [hi, face, foot] = t.t, stops = [[INK, 1], ['#ffd769', 2], ['#b8741f', 3], [INK, 4], [hi, 5]].map(([c, n]) => `${c} 0 ${n * U}px`).join(','), ends = [[face, 6], [foot, 4], [INK, 3], ['#ffd769', 2], ['#b8741f', 1]].map(([c, n]) => `${c} 0 calc(100% - ${n * U}px)`).join(',');
+  const o = n => [[n, 0], [-n, 0], [0, n], [0, -n], [n, n], [-n, n], [n, -n], [-n, -n], [0, 2 * n]].map(([x, y]) => `${x}px ${y}px 0 ${INK}`).join(',');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:S;font-weight:400;src:url(${font('shinobi-regular.woff2')})}@font-face{font-family:S;font-weight:700;src:url(${font('shinobi-bold.woff2')})}
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:${t.c};font-family:S;-webkit-font-smoothing:none}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:${INK};font-family:S;-webkit-font-smoothing:none}
 *{image-rendering:pixelated}
-#bg{position:absolute;inset:0;background:url(${kit('sashiko_' + t.p)}) 0 0/${PW}px auto;opacity:.17}
-#sh{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 60%,transparent 40%,rgba(11,19,34,.62))}
-/* the pole and the curtain: the headline is printed on it */
-#rod{position:absolute;left:-12px;right:-12px;top:26px;height:48px;border:solid transparent;border-width:0 30px;border-image:url(${kit('pole')}) 0 5 fill/0 30px stretch}
-#cur{position:absolute;left:52px;right:52px;top:62px;height:248px;color:${t.on};text-align:center;background:${st('186px', t.on)},repeating-linear-gradient(90deg,transparent 0 114px,rgba(11,19,34,.12) 114px 120px),linear-gradient(${t.n},${t.n} calc(100% - 18px),rgba(11,19,34,.35) 0),${t.n};
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,calc(66.6% + 6px) 100%,66.6% calc(100% - 42px),calc(66.6% - 6px) 100%,calc(33.3% + 6px) 100%,33.3% calc(100% - 42px),calc(33.3% - 6px) 100%,6px 100%,0 calc(100% - 6px))}
-#cur b{display:block;width:max-content;margin:0 auto;white-space:nowrap;font-size:80px;line-height:86px}#cur b:first-child{padding-top:10px}#cur b+b{font-size:90px;line-height:92px}
-#sub{position:absolute;left:0;right:0;top:322px;text-align:center;font-weight:700;font-size:40px;line-height:48px;color:#f7f0dd;text-shadow:0 5px 0 #0b1322;white-space:nowrap}#sub span{display:inline-block}
-/* the phone, sewn on */
-#pan{position:absolute;left:108px;top:386px;width:864px;height:1500px;border-image:url(${kit('patch')}) 6 fill/48px round;border:24px solid transparent;box-sizing:border-box;filter:drop-shadow(0 16px 0 rgba(11,19,34,.5))}
-#pan img{position:absolute;left:24px;top:24px;width:768px;height:1404px;object-fit:cover;object-position:50% 0;box-shadow:0 0 0 6px #0b1322}
-.pop{position:absolute;filter:drop-shadow(0 10px 0 rgba(11,19,34,.45))}
+#bg{position:absolute;inset:0;background:url(${url(path.join(G, 'assets/world', t.r + '_ground.png'))}) 50% 0/1536px auto}
+#sh{position:absolute;inset:0;background:linear-gradient(rgba(16,17,28,.25),rgba(16,17,28,.5))}
+/* the band across the top: the headline between two gold lines */
+#band{position:absolute;left:0;right:0;top:24px;height:270px;text-align:center;color:#fff;background:linear-gradient(${stops},${ends},${INK} 0)}
+#band b{display:block;width:max-content;margin:0 auto;white-space:nowrap;font-size:80px;line-height:88px;text-shadow:${o(8)}}#band b:first-child{padding-top:34px;color:#ffd769}#band b+b{margin-top:10px;font-size:90px;line-height:92px}
+#sub{position:absolute;left:0;right:0;top:308px;text-align:center;font-weight:700;font-size:40px;line-height:50px;color:#fff;text-shadow:${o(4)};white-space:nowrap}#sub span{display:inline-block}
+/* the phone in a gold frame */
+#pan{position:absolute;left:126px;top:388px;width:828px;height:1514px;box-shadow:${ring}}
+#pan img{position:absolute;left:0;top:0;width:828px;height:1514px;object-fit:cover;object-position:50% 0}
+.pop{position:absolute;filter:drop-shadow(0 10px 0 rgba(16,17,28,.45))}
 </style></head><body><div id="bg"></div><div id="sh"></div>
 <div id="pan"><img src="${url(raw)}"></div>
 ${pops}
-<div id="cur"><b>${l1}</b><b>${l2}</b></div><div id="rod"></div><div id="sub"><span>${sub}</span></div>
+<div id="band"><b>${l1}</b><b>${l2}</b></div><div id="sub"><span>${sub}</span></div>
 <script>
 // whole font pixels: 10 px of type size per step of one pixel
-window.fit = () => { for (const [el, max] of [...[...document.querySelectorAll('#cur b')].map(e => [e, 930]), [document.querySelector('#sub span'), 1000]]) { let fs = parseFloat(getComputedStyle(el).fontSize); while (el.getBoundingClientRect().width > max && fs > 30) { fs -= 10; el.style.fontSize = fs + 'px'; } } };
+window.fit = () => { for (const [el, max] of [...[...document.querySelectorAll('#band b')].map(e => [e, 1000]), [document.querySelector('#sub span'), 1000]]) { let fs = parseFloat(getComputedStyle(el).fontSize); while (el.getBoundingClientRect().width > max && fs > 30) { fs -= 10; el.style.fontSize = fs + 'px'; } } };
 </script></body></html>`;
 }
 

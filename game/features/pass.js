@@ -169,7 +169,7 @@
   const bonusChests = () => { const s = st(); return Math.max(0, Math.floor((s.xp - LEVELS * XP_PER) / BONUS_XP)) - (s.bonus || 0); };
   const tasksReady = () => { const s = st(); return s.tasks.list.concat(s.week.list).filter(t => !t.done && t.n >= def(t.id).goal).length; };
   const claimable = () => { const s = st(), L = level(); let n = bonusChests(); for (let l = 1; l <= L; l++) { if (!s.free[l]) n++; if (s.premium && !s.prem[l]) n++; } return n + tasksReady(); };
-  const btn = SS.addSideButton({ side: 'left', label: 'Ninja Yolu', icon: 'assets/ui/ic_sun.png', color: 'purple', id: 'passBtn', onClick: () => open() });
+  const btn = SS.addSideButton({ side: 'left', label: 'Ninja Yolu', icon: 'assets/ui/ic_pass.png', color: 'purple', id: 'passBtn', onClick: () => open() });
   function paintDot() { btn.classList.toggle('notify', claimable() > 0); }
 
   function claimLevel(l, prem) {
@@ -241,7 +241,7 @@
         row.appendChild(cl); row.appendChild(sk); body.appendChild(row);
         body.appendChild(SS.el(`<div class="np-cols"><b>Ücretsiz</b><span></span><b class="pp">Premium${s.premium ? '' : ' <img src="assets/ui/lock.png" alt="">'}</b></div>`));
         const path = SS.el('<div class="np-path"></div>');
-        path.appendChild(SS.el('<div class="np-row np-start done"><span></span><div class="np-node"><img src="assets/ui/ic_sun.png" alt=""></div><span></span></div>'));
+        path.appendChild(SS.el('<div class="np-row np-start done"><span></span><div class="np-node"><img src="assets/ui/ic_pass.png" alt=""></div><span></span></div>'));
         for (let l = 1; l <= LEVELS; l++) {
           const f = resolve(FREE[l]), p = resolve(PREM[l]), reached = l <= L;
           const r = SS.el(`<div class="np-row ${reached ? 'done' : ''} ${l === L + 1 ? 'next' : ''} ${f.chest ? 'mile' : ''}" data-l="${l}">

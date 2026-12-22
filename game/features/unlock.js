@@ -17,7 +17,7 @@
     ['boostBtn', 5, 'Güçlendirme', 'Kısa süreli x2 güç ve altın.', 'ic_boost'],
     ['mineBtn', 5, 'Maden', 'Sen yokken bile elmas üretir. Sık sık topla!', 'ic_mine'],
     ['skinBtn', 6, 'Kostüm', 'Kaptanın görünümünü değiştir; her kostümün bir bonusu var.', 'ic_skins'],
-    ['passBtn', 7, 'Ninja Yolu', 'Oynadıkça XP topla, sezon ödüllerini aç.', 'ic_sun'],
+    ['passBtn', 7, 'Ninja Yolu', 'Oynadıkça XP topla, sezon ödüllerini aç.', 'ic_pass'],
     ['rebirth', 8, 'Yeniden Doğuş', 'Takıldığında baştan başla: kalıcı güç ve Ruh Ağacı için ruh kazan.', 'ic_rebirth'],
     ['dexBtn', 9, 'Koleksiyon', 'Yendiğin her canavar ve boss burada kayıtlı.', 'ic_book'],
     ['piggyBtn', 10, 'Kumbara', 'Düşmanlar kumbaraya elmas biriktirir.', 'ic_piggy'],

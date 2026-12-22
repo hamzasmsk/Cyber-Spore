@@ -30,7 +30,7 @@ const { chromium } = require('playwright'), path = require('path');
 
   // ---- a store weapon: the shop row, a test-mode purchase, damage = best line weapon x rel, it stays equipped
   await clean();
-  await p.evaluate(() => document.getElementById('shopBtn').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => SS.shop.open('arms')); await p.waitForTimeout(300);   // the shop's third page
   ok(await p.evaluate(() => document.querySelectorAll('#pBody .mz-wpn').length === 3), 'shop lists three store weapons');
   await p.evaluate(() => document.querySelector('#pBody .mz-buy[data-sku="ss_w_scythe"]').click()); await p.waitForTimeout(300);
   await p.evaluate(() => { const b = document.querySelector('.mz-ov .btn.green'); b && b.click(); }); await p.waitForTimeout(500);

@@ -603,7 +603,7 @@ const teamPower = () => 1 + TUNE.teamShare * (Math.max(1, save.team) - 1);
 const REGION = 5;
 let tourBio = -1;   // the owner's test panel shows another region without touching the save
 const bioIdx = (st = save.stage) => tourBio >= 0 && st === save.stage ? tourBio : Math.floor((Math.max(1, st) - 1) / REGION) % BIOMES.length;
-const tour = i => { if (i === undefined) return bioIdx(); tourBio = i; R.oldBio = null; R.en.length = 0; R.eb.length = 0; if (!R.boss) startWave(); musicUpdate(); };
+const tour = i => { if (i === undefined) return bioIdx(); tourBio = i; R.oldBio = null; R.en.length = 0; R.eb.length = 0; uiKey = ''; if (!R.boss) startWave(); musicUpdate(); };
 const biomeAt = st => BIOMES[bioIdx(st)];
 const biome = () => biomeAt(save.stage);
 const bossKeyAt = st => { const b = biomeAt(st); return b.bosses[(Math.max(1, st) - 1) % REGION % b.bosses.length]; };
@@ -3376,7 +3376,7 @@ function updateUI(dt) {
   }
   road.classList.toggle('hot', save.bossReady);
   // the same way round the boss medal: 18 lights for the whole stage (a strip of 19 pictures, ui/hud.css)
-  { const n = String(save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18)), bb = $('bossBtn'); if (bb.style.getPropertyValue('--n') !== n) bb.style.setProperty('--n', n); }
+  { const n = save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18), bb = $('bossBtn'); if (bb._n !== n) { const up = n > bb._n; bb._n = n; bb.style.setProperty('--n', n); if (up && !save.eco) { bb.classList.remove('lit'); void bb.offsetWidth; bb.classList.add('lit'); } } }   // one more light: the ring flashes once
   putSrc($('meFace'), `assets/ui/face_${heroId(0)}.png`);
   { const g = rebirthGain(); putT($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? `+${fmt(g)} puan` : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
   for (const c of cards) {
@@ -3413,7 +3413,7 @@ function updateUI(dt) {
   let tgt = null, txt = '';
   if (!save.tut.power && save.lv.power >= 3) save.tut.power = true;   // restored or older saves
   if (!save.tut.power && save.money >= COST.power(save.lv.power)) { tgt = document.querySelector('.ucard[data-up="power"]'); txt = 'Dokun: Güç al'; }
-  if (tgt) { const r = uiRect(tgt); tp.style.left = Math.max(66, r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
+  if (tgt) { const r = uiRect(tgt); tp.style.left = Math.max(72, r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
   else tp.classList.add('hidden');
 }
 function buy(k, quiet) {

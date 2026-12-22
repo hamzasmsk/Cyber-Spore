@@ -34,31 +34,34 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
     };
     // gold pop-ups stacked at the top of the field read as clutter in a still: cleared right before a field shot
     const tidy = () => p.evaluate(() => { SS.R.noText = true; SS.R.txt.length = 0; });   // damage and gold numbers: a wall of digits in a still
+    // each shot shows another of the painted regions; the numbers stay those of an early stage, so they can be read
+    const land = i => p.evaluate(async i => { await SS.worldOf(i).done; SS.tour(i); }, i);
     // 1 horde: a real horde spread over the field, the squad in the middle of it
     await clean(); await p.waitForTimeout(1500);
     await p.evaluate(() => { const R = SS.R; R.horde = true; for (let i = 0; i < 46; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 150 + Math.random() * 260; e.x = 40 + Math.random() * (SS.W - 80); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } /* tough enough to still be there for the still: the Legend weapon would clear a stage-3 horde in a blink */ });
     await p.waitForTimeout(650); await clean(); await tidy(); await p.waitForTimeout(250); await shot(0); await p.evaluate(() => { SS.R.noText = false; });
     // 2 boss + weak spot
-    await p.evaluate(() => { SS.save.bossReady = true; SS.startBoss(); const b = SS.R.boss; b.maxHp = b.hp = SS.dmgPerShot() * 900; b.t = 99; }); await p.waitForFunction(() => SS.weakspot.spot, null, { timeout: 15000 }); await p.waitForTimeout(400); await shot(1);
-    await p.evaluate(() => { if (SS.R.boss) SS.bossWin(); });
-    // 3 perks: the card choice opens by itself after a boss win
-    await p.waitForSelector('.pk-ov .pk-card', { timeout: 12000 }); await p.waitForTimeout(700); await shot(2);
+    await land(4); await p.evaluate(() => SS.startBoss({ key: 'GiantFlam', hp: SS.dmgPerShot() * 900, time: 99, sub: '' })); await p.waitForFunction(() => SS.weakspot.spot, null, { timeout: 15000 }); await p.waitForTimeout(400); await shot(1);
+    await p.evaluate(() => { if (SS.R.boss) SS.bossWin(); }); await p.waitForTimeout(1500); await clean();
+    // 3 perks: the choice of cards after a boss
+    await land(1); await p.evaluate(() => { SS.perks.offer(); }); await p.waitForSelector('.pk-ov .pk-card', { timeout: 12000 }); await p.waitForTimeout(700); await shot(2);
     await p.evaluate(() => { const c = document.querySelector('.pk-ov .pk-card'); if (c) c.click(); }); await p.waitForTimeout(1500); await clean();
     // 4 weapons (Legend section)
-    await p.evaluate(() => SS.PANELS.guns()); await p.waitForTimeout(400); await p.evaluate(() => { const h = document.querySelector('#pBody .leg-sec'); if (h) h.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(200); await shot(3); await clean();
+    await land(2); await p.evaluate(() => SS.PANELS.guns()); await p.waitForTimeout(400); await p.evaluate(() => { const h = document.querySelector('#pBody .leg-sec'); if (h) h.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(200); await shot(3); await clean();
     // 5 the flurry (features/motion.js), held still in the middle of its cuts
+    await land(3);
     await p.waitForTimeout(1200);
     await p.evaluate(() => { const R = SS.R; for (let i = 0; i < 40; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 170 + Math.random() * 210; e.x = 50 + Math.random() * (SS.W - 100); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } });
     await p.waitForTimeout(400); await tidy();
     await p.evaluate(() => new Promise(r => { SS.motion.flurry(); const t0 = SS.R.t; const w = () => { if (SS.R.t - t0 > 0.33) { SS.R.timeScale = 0.0001; r(); } else requestAnimationFrame(w); }; w(); }));
     await shot(4); await p.evaluate(() => { SS.R.timeScale = 1; SS.R.noText = false; });
     // 6 soul tree
-    await p.evaluate(() => SS.PANELS.rebirth('t')); await p.waitForTimeout(400); await shot(5); await clean();
+    await land(1); await p.evaluate(() => SS.PANELS.rebirth('t')); await p.waitForTimeout(400); await shot(5); await clean();
     // 7 tower
-    await p.evaluate(() => SS.tower && SS.tower.open()); await p.waitForTimeout(400); await p.evaluate(() => { document.getElementById('pBody').scrollTop = 0; }); await p.waitForTimeout(100); await shot(6); await clean();
+    await land(2); await p.evaluate(() => SS.tower && SS.tower.open()); await p.waitForTimeout(400); await p.evaluate(() => { document.getElementById('pBody').scrollTop = 0; }); await p.waitForTimeout(100); await shot(6); await clean();
     // 8 offline reward
     // (tMax is the newest time the game has seen: both go back 4 hours, or no time counts as away)
-    await p.evaluate(() => { SS.save.t = SS.save.tMax = Date.now() - 4 * 3600e3; SS.R.offOpen = false; SS.save.rate = SS.save.rate || 1e12; SS.offlineReward(); }); await p.waitForTimeout(700); await shot(7);
+    await land(0); await p.evaluate(() => { SS.save.t = SS.save.tMax = Date.now() - 4 * 3600e3; SS.R.offOpen = false; SS.save.rate = SS.save.rate || 1e12; SS.offlineReward(); }); await p.waitForTimeout(700); await shot(7);
     await ctx.close();
   }
   for (const lang of LANGS) {

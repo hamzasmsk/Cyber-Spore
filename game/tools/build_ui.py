@@ -221,4 +221,32 @@ for line in open(os.path.join(HERE, 'kit_icons.txt'), encoding='utf8').read().sp
     if line.startswith('@'): icon(); name, rows = line[1:], []
     elif line: rows.append(line)
 icon()
+# ---- Ninja Yolu's own picture beside the pack's icons (assets/ui/ic_*.png: 24 across, stored four times larger): a crown
+CROWN = '''
+........k........
+.......kYk.......
+.k.....kyk.....k.
+kYk...kYYyk...kYk
+kYyk..kYyyk..kyyk
+kYyyk.kYyyk.kyyok
+kYyyykYYyyykyyyok
+kYyyyyyyrryyyyyok
+kYyyyyyyrRyyyyyok
+kyyyyyyyyyyyyyook
+.kkkkkkkkkkkkkkk.
+.kYyyyyyyyyyyook.
+.kkkkkkkkkkkkkkk.'''.strip('\n').split('\n')
+im = new(24, 24, H('6d47c9')); p = im.load(); cp = {'k': H('141c1b'), 'y': GOLD[1], 'Y': GOLD[0], 'o': GOLD[2], 'r': RED[2], 'R': RED[3]}
+for y in range(24):
+    for x in range(24):
+        if (x + y) % 24 > 15: p[x, y] = H('5c39b3')
+ox, oy = 3, 6; at = {(ox + x, oy + y): ch for y, r in enumerate(CROWN) for x, ch in enumerate(r) if ch in cp}
+for (x, y) in at:
+    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if (x + a, y + b) not in at and 0 <= x + a < 24 and 0 <= y + b < 24: p[x + a, y + b] = H('c5a6ff')
+for (x, y), ch in at.items(): p[x, y] = cp[ch]
+for sx, sy in ((4, 3), (19, 20)):   # two glints like the pack's
+    for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)): p[sx + a, sy + b] = H('ffffff')
+for x, y in ((0, 0), (23, 0), (0, 23), (23, 23)): p[x, y] = T
+im.resize((96, 96), Image.NEAREST).save(os.path.join(HERE, '..', 'assets', 'ui', 'ic_pass.png'), optimize=True)
 print(len(os.listdir(OUT)), 'parts in assets/ui/kit')

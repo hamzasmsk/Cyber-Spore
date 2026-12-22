@@ -96,7 +96,7 @@ button.row-card:active{transform:translateY(var(--u))}
 
 /* ---------------- Köy: a square seen from above, its buildings are the buttons */
 /* pages that are one painted picture reach to the edges of the sheet */
-#pBody:has(>.v-town),#pBody:has(>.jm-map){margin:0 -5px;padding:0 0 10px}#pBody:has(>.jm-map)>*:not(.jm-map){margin-inline:8px}#pBody:has(>.v-town) .v-town,#pBody:has(>.jm-map) .jm-map{margin:0}
+#pBody:has(>.v-town),#pBody:has(>.jm-map){margin:0 -5px;padding:0 0 18px}#pBody:has(>.jm-map)>*:not(.jm-map){margin-inline:8px}#pBody:has(>.v-town) .v-town,#pBody:has(>.jm-map) .jm-map{margin:0}
 .v-town{position:relative;flex:none;margin:0 -5px;overflow:hidden;background:#37704c 50% 0/auto no-repeat}
 .v-tile{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;animation:plant .34s var(--ease) backwards;animation-delay:calc(var(--i)*26ms)}
 @keyframes plant{from{opacity:0;transform:translateY(12px)}}

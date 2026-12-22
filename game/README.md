@@ -26,11 +26,12 @@ Telefon için **dikey idle nişancı**. Saf HTML5 Canvas + JavaScript, hiçbir k
 ## Sanat yönü: tek kaynak, piksel-mükemmel
 Savaş alanındaki bütün grafikler, efektler ve eşya simgeleri **tek bir paketten** gelir:
 **Ninja Adventure** — Pixel-boy & AAA, CC0 (ticari kullanım serbest). Böylece palet, piksel yoğunluğu ve kontur
-stili her yerde aynıdır. Arayüz ("Çivit ve İplik": boyalı kumaş, sashiko dikişi, noren), yazı tipi (Shinobi) ve uygulama
+stili her yerde aynıdır. Arayüz ("Lake ve Altın": koyu lake tepsiler, altın kenar), yazı tipi (Shinobi) ve uygulama
 simgesi bu oyun için çizildi; kuralları [DESIGN.md](DESIGN.md) dosyasında.
 - Sprite'lar 1x yerel boyutta atlasa konur ve tek bir tam-sayı ölçekle (`P`, cihaz pikseline oturtulmuş) yumuşatmasız çizilir.
   Piksel sanatı serbestçe döndürülmez (dönen yıldızlar kare değiştirir, diğerleri 16 yöne oturur).
-- Arayüz parçaları `tools/build_ui.py` ile `assets/ui/kit/` içine çizilir; bulanık gölge, harmanlama (blend) ve saydam
+- Arayüzün çerçeveleri CSS gölgesiyle çizilir (`ui/hud.css`), madalya ve küçük resimleri `tools/build_ui.py` ile
+  `assets/ui/kit/` içine; bulanık gölge, harmanlama (blend) ve saydam
   `radial-gradient` yok (eski ekran kartlarını yorar, bkz. DESIGN.md).
 - Yazı: Shinobi (`tools/font/glyphs-*.txt` → `node tools/build_font.js`), sekiz dilin bütün harfleri.
 - Ses: paketin en yumuşak efektleri seçilip tiz kısmı kesilir ve ses seviyesi eşitlenir; her bölgede sakin bir müzik çalar
@@ -41,7 +42,7 @@ dosyalarını üretir (Ninja Adventure paketi gerekir); arkasından arayüzün k
 
 ```
 python3 game/tools/build_assets.py "<.../Ninja Adventure - Asset Pack>"
-python3 game/tools/build_ui.py       # assets/ui/kit: kumaşlar, düğmeler, keseler, simgeler
+python3 game/tools/build_ui.py       # assets/ui/kit: boss madalyası, halkalar, küçük çizimler, simgeler
 node game/tools/build_font.js        # assets/fonts/shinobi-*.woff2
 python3 game/tools/build_glyphs.py   # savaş alanındaki rakamlar (atlasın altına)
 python3 game/tools/build_icon.py     # uygulama simgesi

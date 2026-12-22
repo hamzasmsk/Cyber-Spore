@@ -157,6 +157,8 @@ html.bossing .side{--sd:40px}
 .side.left{left:max(9px,var(--safe-l));align-items:flex-start}.side.right{right:max(9px,var(--safe-r));align-items:flex-end}
 .side .sbtn{--f:var(--ink);--h:#ffe58c;--r:#e09a2a;--l:#96580f;position:relative;display:block;width:calc(24*var(--u));height:calc(24*var(--u))}
 .side .sbtn img{display:block;width:calc(24*var(--u));height:calc(24*var(--u))}
+/* a timed offer: an open chest on warm lacquer */
+#offerBtn{--f:#5a3d14;display:grid;place-items:center}#offerBtn.hidden{display:none}#offerBtn img{width:calc(16*var(--u));height:calc(14*var(--u));margin-top:-9px}
 .side .sbtn span{position:absolute;left:50%;top:calc(100% - 3*var(--u));transform:translateX(-50%);padding:0 5px 1px;font-weight:700;font-size:var(--t1);line-height:1.35;color:var(--cot);background:var(--ink);white-space:nowrap;clip-path:var(--cut)}
 .side.left .sbtn span{left:calc(-2*var(--u));transform:none}.side.right .sbtn span{left:auto;right:calc(-2*var(--u));transform:none}
 .side .sbtn:active{transform:translateY(var(--u))}
@@ -229,6 +231,8 @@ html.sheet .medal i.m-ring{background-position-y:100%}   /* no horns over the fo
 .medal.locked i.m-win img{filter:saturate(.7) brightness(.72)}
 .medal.locked .m-lb{color:#d5dcef;text-shadow:none;background:#3b4462;box-shadow:inset 0 var(--u) 0 #5b678f,0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
 .medal.ready i.m-ring{background-image:url(../assets/ui/kit/medal_hot.png)}
+.medal.lit i.m-ring{animation:ringlit .36s linear}
+@keyframes ringlit{0%{filter:brightness(1.7)}100%{filter:none}}
 .medal.ready{animation:beat 1s var(--ease) infinite}
 @keyframes beat{0%{transform:scale(1.07)}40%,100%{transform:none}}
 .medal:active i.m-win img{transform:translateY(var(--u))}
@@ -257,7 +261,7 @@ html[lang=en] .sbtn.is-new::after{content:"NEW"!important}html[lang=es] .sbtn.is
 
 /* the next goal: a slim plate under the road */
 .goal{position:absolute;left:calc(max(7px,var(--safe-l)) + 60px);top:calc(56px + var(--safe-t));z-index:4;max-width:min(270px,calc(100vw - 156px));display:flex;align-items:center;gap:5px;height:22px;padding:0 6px 1px 4px;color:var(--cot);pointer-events:auto}
-.goal>img{flex:none}
+.goal img{--px:var(--e);flex:none}
 .goal span{min-width:0;max-width:250px;font-size:var(--t1);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:max-width .3s var(--ease)}
 .goal b{flex:none;display:flex;align-items:center;gap:2px;font-size:var(--t1);color:var(--asagi-t)}
 .goal b:empty{display:none}
