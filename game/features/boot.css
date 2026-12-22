@@ -3,7 +3,8 @@
    are drawn apart onto the field (features/boot.js). */
 #loading{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cot)}
 #loading>.ld-door{position:absolute;top:-6px;bottom:0;width:50.4%;will-change:transform;
-  background:url(../assets/ui/kit/curtain.png) 0 0/calc(48*var(--u)) auto}
+  background:url(../assets/ui/kit/curtain.png) 0 0/calc(44*var(--u)) auto}
+#loading>.ld-door.r{background-position:100% 0;transform:scaleX(1)}
 #loading>.ld-door.l{left:0;box-shadow:inset calc(-1*var(--u)) 0 0 var(--ink),inset calc(-2*var(--u)) 0 0 var(--n4)}
 #loading>.ld-door.r{right:0;box-shadow:inset var(--u) 0 0 var(--ink),inset calc(2*var(--u)) 0 0 var(--n4)}
 /* the stitched hem along the opening */

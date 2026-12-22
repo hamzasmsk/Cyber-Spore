@@ -167,19 +167,19 @@ function btext(s, x, y, col = 'w', sc = 1) {
 
 // ================================================================ data
 const BIOMES = [
-  { name: 'Bambu Vadisi', ground: 'forest', tint: '#ffcb8d', edge: ['big_green', 'trio_light', 'trio_round', 'tree_light', 'tree_round', 'tree_light2'],
+  { name: 'Bambu Vadisi', ground: 'forest', base: '#37704c', tint: '#ffcb8d', edge: ['big_green', 'trio_light', 'trio_round', 'tree_light', 'tree_round', 'tree_light2'],
     small: ['bush0', 'bush1', 'bush2', 'bush3', 'flower_sun', 'flower_white', 'flower_red', 'clover', 'stump_small', 'rock_brown_s'],
     pool: ['Slime3', 'Mushroom', 'Snake2', 'Butterfly'], bosses: ['GiantSlime2', 'GiantFrog'], amb: 'q_Leaf', bits: 'q_Grass', orb: 'EnergyBall' },
-  { name: 'Kara Orman', ground: 'grass', tint: '#b8dce5', edge: ['trio_pine', 'tree_pine', 'tree_dark', 'tree_pine', 'trio_dead'],
+  { name: 'Kara Orman', ground: 'grass', base: '#284a47', tint: '#b8dce5', edge: ['trio_pine', 'tree_pine', 'tree_dark', 'tree_pine', 'trio_dead'],
     small: ['bush4', 'bush5', 'bush6', 'bush7', 'leafy', 'leafy2', 'stump_dark', 'clover', 'bush8'],
     pool: ['Bamboo', 'KappaGreen', 'Racoon', 'SpiderRed', 'BlueBat'], bosses: ['GiantBamboo', 'GiantRacoon'], amb: 'q_Leaf', bits: 'q_Leaf', orb: 'PlantSpike' },
-  { name: 'Kızıl Kanyon', ground: 'sand', tint: '#ffbc75', edge: ['palm', 'palm2', 'rocks_brown', 'rock_brown', 'big_orange'],
+  { name: 'Kızıl Kanyon', ground: 'sand', base: '#b8603a', tint: '#ffbc75', edge: ['palm', 'palm2', 'rocks_brown', 'rock_brown', 'big_orange'],
     small: ['drybush', 'rock_brown_s', 'crystal_o', 'bush9', 'stump_small'],
     pool: ['Lizard', 'Mole', 'Reptile2', 'YellowsBat', 'Skull'], bosses: ['DemonCyclop', 'GiantRacoonGold'], amb: null, bits: 'q_Rock', orb: 'Fireball' },
-  { name: 'Buz Geçidi', ground: 'snow', tint: '#79b8ce', edge: ['trio_snowpine', 'trio_snow', 'tree_snowpine', 'tree_snowpine2', 'tree_snowround', 'big_white'],
+  { name: 'Buz Geçidi', ground: 'snow', base: '#c3d4e4', tint: '#79b8ce', edge: ['trio_snowpine', 'trio_snow', 'tree_snowpine', 'tree_snowpine2', 'tree_snowround', 'big_white'],
     small: ['snowrock', 'snowball', 'icespike', 'crystal_t', 'tealrock', 'boulder_snow'],
     pool: ['Slime', 'AxolotBlue', 'Octopus2', 'Eye', 'SkullBlue'], bosses: ['GiantSpirit', 'TenguBlue'], amb: 'q_Snow', bits: 'q_Snow', orb: 'IceSpike' },
-  { name: 'Kül Diyarı', ground: 'ash', tint: '#a5608b', edge: ['trio_dead', 'tree_dead', 'rocks_grey', 'rock_grey', 'big_pink'],
+  { name: 'Kül Diyarı', ground: 'ash', base: '#3a3238', tint: '#a5608b', edge: ['trio_dead', 'tree_dead', 'rocks_grey', 'rock_grey', 'big_pink'],
     small: ['rock_grey_s', 'tealspike', 'crystal_p', 'stump_dark', 'drybush'],
     pool: ['Flam', 'Spirit2', 'Cyclope', 'Beast2', 'LanternRed'], bosses: ['GiantFlam', 'TenguRed'], amb: 'q_Fire', bits: 'q_RockGray', orb: 'Fireball' },
 ];
@@ -999,61 +999,76 @@ const dirOf = (dx, dy) => Math.abs(dy) > Math.abs(dx) * 0.8 ? (dy > 0 ? 'd' : 'u
 // World row r sits at screen y = r*T + R.cam; R.cam grows while the squad advances, so the ground slides down.
 const CH = 10;   // tile rows per chunk
 const chunks = new Map();
+// the world's own pictures (tools/build_world.py): for every region a strip of ground that repeats from top to bottom, its
+// road down the middle, and a sheet with what stands beside the road. A region's two pictures load when the road nears it
+const WORLD = window.WORLD || { _: { w: 256, h: 640, cx: 128 } }, WM = WORLD._, worlds = {};
+function world(bi) {
+  const g = BIOMES[bi].ground; let w = worlds[g]; if (w) return w;
+  w = worlds[g] = { d: WORLD[g], ready: false, sheet: new Image(), ground: new Image(), lean: new Map() };
+  // its light and weather come after, the game does not wait for them
+  const later = k => { const i = new Image(); i.onload = () => { w[k] = i; if (k === 'glow') chunks.clear(); }; i.src = `assets/world/${g}_${k}.png?f=${WM.v || 0}`; };
+  w.done = new Promise(r => { let n = 2; const one = () => { if (--n) return; w.ready = w.ground.naturalWidth > 0 && w.sheet.naturalWidth > 0; for (const [c, ch] of chunks) if (BIOMES[ch.bi].ground === g) chunks.delete(c); r(); later('air'); if (w.d && w.d.glow) later('glow'); }; for (const [k, f] of [['sheet', ''], ['ground', '_ground']]) { w[k].onload = w[k].onerror = one; w[k].src = `assets/world/${g}${f}.png?f=${WM.v || 0}`; } });
+  return w;
+}
 const chunkBio = c => (c < R.bioEdge || R.oldBio === null) ? bioIdx() : R.oldBio;
-function makeChunk(c) {
-  const bi = chunkBio(c), b = BIOMES[bi], gk = b.ground, T = 16 * P;
-  const rnd = mulberry32(c * 7919 + bi * 104729 + 17), rr = (a, z) => a + rnd() * (z - a), rp = a => a[Math.floor(rnd() * a.length)];
-  const g = document.createElement('canvas'); g.width = BW; g.height = Math.ceil(CH * T / L);
-  const x2 = g.getContext('2d'); x2.imageSmoothingEnabled = false;
-  const px0 = W / 2 - 1.5 * T, gx0 = px0 - Math.ceil(px0 / T) * T, cols = Math.ceil((W - gx0) / T) + 1, pc = Math.round((px0 - gx0) / T), ts = T / L;
-  // each tile spans whole pixels from its edge to the next one's: a fractional tile width left hairline gaps on some screens
-  const tx = q => Math.round((gx0 + q * T) / L), ty = r => Math.round(r * ts);
-  for (let r = 0; r < CH; r++) for (let q = 0; q < cols; q++) {
-    const k = q - pc;
-    let n;
-    if (k === 0) n = 'pl'; else if (k === 2) n = 'pr';
-    else if (k === 1) n = rnd() < 0.06 ? rp(['pc2', 'pc3']) : 'pc';
-    else n = rnd() < 0.16 ? rp(['d1', 'd2', 'd3', 'd4']) : 'fill';
-    const f = AF[`t_${gk}_${n}`];
-    x2.drawImage(atlasImg, f[0], f[1], 16, 16, tx(q), ty(r), tx(q + 1) - tx(q), ty(r + 1) - ty(r));
-  }
-  const deco = [], hgt = CH * T;
+// what stands beside the road in one chunk, from the back to the front, always the same for the same chunk. Groves overlap;
+// landmarks stand a step nearer the road, in a clearing of their own
+function things(c) {
+  const bi = chunkBio(c), w = world(bi), out = []; if (!w.ready) return out;
+  const D = w.d, rows = CH * 16, half = W / P / 2, rnd = mulberry32(c * 7919 + bi * 104729 + 71), rr = (a, z) => a + rnd() * (z - a), rp = a => a[Math.floor(rnd() * a.length)];
+  const put = (n, ax, y, flip, live) => { const f = D.frames[n]; if (f) out.push({ n, f, w, x: W / 2 + ax * P, y: y * P, flip, live: live && !!D.sway, lean: !!D.sway && D.sway.includes(n) }); };
   for (const side of [-1, 1]) {
-    let y = rr(0, 60) * U;
-    while (y < hgt) {
-      const n = rp(b.edge), f = AF['d_' + n], w = f[2] * P;
-      deco.push({ n: 'd_' + n, x: side < 0 ? rr(-0.45, -0.2) * w + w / 2 : W - rr(-0.45, -0.2) * w - w / 2, y: y + f[3] * P, flip: rnd() < 0.5 });
-      y += f[3] * P * rr(0.85, 1.25) + rr(10, 60) * U;
+    let y = rr(4, 40), k = Math.floor(rnd() * 9), last = false;
+    while (y < rows) {
+      if (!last && rnd() < 0.22) { put(rp(D.rare), side * Math.min(half - 16, rr(54, 64)), y, side > 0, true); last = true; y += 74 + rr(0, 16); continue; }   // the next grove starts far enough below not to hide it
+      put(D.edge[k++ % D.edge.length], side * (half - rr(-8, 6)), y, rnd() < 0.5, true); last = false; y += rr(D.gap ? D.gap[0] : 34, D.gap ? D.gap[1] : 54);
     }
   }
-  for (let i = 0; i < 7; i++) { const x = rr(30, W - 30); if (Math.abs(x - W / 2) < 2.2 * T) continue; deco.push({ n: 'd_' + rp(b.small), x, y: rr(0, hgt), flip: rnd() < 0.5 }); }
-  deco.sort((a, z) => a.y - z.y);
-  return { cv: g, deco, bi };
+  for (let i = 0; i < 6; i++) put(rp(D.small), rr(36, half - 6) * (rnd() < 0.5 ? -1 : 1), rr(0, rows), rnd() < 0.5, false);
+  return out.sort((p, q) => p.y - q.y);
 }
-// wind: tree crowns and bushes lean one art pixel with the gusts; the trunk stays put (strips of the sprite)
-const SWAY = /tree|trio|big_|palm|bush|leafy|drybush|clover|flower/;
-function sway(d, y) {
-  const f = AF[d.n]; if (!f) return;
-  const gust = Math.sin(R.t * 0.7) * 0.6 + Math.sin(R.t * 0.23 + 1.7) * 0.5, ph = d.x * 0.013 + d.y * 0.007;
-  const top = Math.round((Math.sin(R.t * 1.6 + ph) * 0.6 + gust) * (f[3] > 24 ? 1 : 0.6));
-  const w = f[2] * P, h = f[3] * P, x0 = snap(d.x - w / 2), y0 = snap(y - h), s = d.flip ? -1 : 1;
-  // the three strips (crown, middle, trunk) shifted by o0 / o1 / 0 art pixels come baked as one picture per sprite and
-  // lean (a lean takes 5 x 5 values at most): one draw per tree instead of three
-  const c = swayBake(d.n, f, top * s, Math.round(top / 2) * s);
-  if (!d.flip) { ctx.drawImage(c, x0 - SWAY_M * P, y0, c.width * P, h); return; }
-  ctx.save(); ctx.translate(snap(d.x) * 2, 0); ctx.scale(-1, 1); ctx.drawImage(c, x0 - SWAY_M * P, y0, c.width * P, h); ctx.restore();
-}
-const SWAY_M = 2, swayCache = new Map();   // art-pixel margin each side; name -> bakes by lean
-function swayBake(name, f, o0, o1) {
-  let a = swayCache.get(name); if (!a) { a = []; swayCache.set(name, a); }
-  const i = (clamp(o0, -2, 2) + 2) * 5 + clamp(o1, -2, 2) + 2; let c = a[i]; if (c) return c;
-  c = document.createElement('canvas'); c.width = f[2] + 2 * SWAY_M; c.height = f[3];
-  const g = c.getContext('2d'), c1 = Math.floor(f[3] * 0.35), c2 = Math.floor(f[3] * 0.65);
-  for (let k = 0; k < 3; k++) {
-    const off = k === 0 ? o0 : k === 1 ? o1 : 0, sy = k === 0 ? 0 : k === 1 ? c1 : c2, sh = (k === 0 ? c1 : k === 1 ? c2 : f[3]) - sy; if (sh <= 0) continue;
-    g.drawImage(atlasImg, f[0], f[1] + sy, f[2], sh, SWAY_M + clamp(off, -2, 2), sy, f[2], sh);
+function makeChunk(c) {
+  const bi = chunkBio(c), b = BIOMES[bi], w = world(bi), T = 16 * P, hgt = CH * T, HP = CH * 32;   // one art pixel is two canvas pixels
+  const rnd = mulberry32(c * 7919 + bi * 104729 + 17);
+  const g = document.createElement('canvas'); g.width = BW; g.height = HP; const x2 = g.getContext('2d'); x2.imageSmoothingEnabled = false;
+  if (!w.ready) { x2.fillStyle = b.base; x2.fillRect(0, 0, BW, HP); return { cv: g, deco: [], bi }; }
+  const rows = CH * 16, sy = ((c % (WM.h / rows)) + WM.h / rows) % (WM.h / rows) * rows, x0 = Math.round(BW / 2) - WM.cx * 2;
+  const strip = (img, y, dy, h) => { for (let k = -Math.ceil(Math.max(0, x0) / (WM.w * 2)); x0 + k * WM.w * 2 < BW; k++) { x2.save(); x2.translate(x0 + k * WM.w * 2, 0); if (k % 2) { x2.translate(WM.w * 2, 0); x2.scale(-1, 1); } x2.drawImage(img, 0, y, WM.w, h, 0, dy * 2, WM.w * 2, h * 2); x2.restore(); } };
+  strip(w.ground, sy, 0, rows);
+  // where a region ends, the one below reaches into it with a ragged edge
+  const bj = chunkBio(c + 1), v = bj !== bi ? world(bj) : null;
+  if (v && v.ready) {
+    x2.save(); x2.beginPath(); let hh = 14; for (let x = 0; x < BW; x += 6) { hh = clamp(hh + (rnd() - 0.5) * 9, 5, 26); x2.rect(x, HP - Math.round(hh) * 2, 6, Math.round(hh) * 2); } x2.clip();
+    strip(v.ground, sy, 0, rows); x2.restore();
   }
-  a[i] = c; return c;
+  let glow = null;
+  if (w.glow) { glow = document.createElement('canvas'); glow.width = BW; glow.height = HP; const g2 = glow.getContext('2d'); g2.imageSmoothingEnabled = false; g2.drawImage(w.glow, 0, sy, WM.w, rows, x0, 0, WM.w * 2, HP); }
+  // what does not move is painted into the ground once: this chunk's own things, then the tops of the next chunk's that
+  // reach up into it. What sways in the wind is drawn every frame
+  const own = things(c); for (const [list, dy] of [[own, 0], [things(c + 1), hgt]]) for (const d of list) if (!d.live) { const f = d.f; x2.save(); x2.translate(Math.round(d.x / P) * 2, Math.round((d.y + dy) / P) * 2 - f[5] * 2); if (d.flip) x2.scale(-1, 1); x2.drawImage(d.w.sheet, f[0], f[1], f[2], f[3], -f[4] * 2, 0, f[2] * 2, f[3] * 2); x2.restore(); }
+  const deco = own.filter(d => d.live);
+  return { cv: g, deco, bi, glow };
+}
+// a window onto a region's ground for menus and pictures: (x, y, w, h) in the target's units, s units to an art pixel. The
+// road's middle falls on cx (left out: a stretch of open ground beside the road)
+function paintGround(c2, bi, x, y, w, h, s, cx) {
+  const r = world(bi), im = r.ground; c2.save(); c2.beginPath(); c2.rect(x, y, w, h); c2.clip(); c2.fillStyle = BIOMES[bi].base; c2.fillRect(x, y, w, h);
+  if (r.ready) { c2.imageSmoothingEnabled = false; const x0 = cx === undefined ? x - 4 * s : cx - WM.cx * s, w1 = cx === undefined ? 74 : WM.w; for (let yy = y; yy < y + h; yy += WM.h * s) for (let k = 0, xx = x0; xx < x + w; k++, xx += w1 * s) { c2.save(); c2.translate(xx, yy); if (k % 2) { c2.translate(w1 * s, 0); c2.scale(-1, 1); } c2.drawImage(im, cx === undefined ? 14 : 0, 0, w1, WM.h, 0, 0, w1 * s, WM.h * s); c2.restore(); } }
+  c2.restore(); return r;
+}
+// wind: tall things lean with the gusts, the foot stays put. A lean takes five values, each baked once per sprite: rows
+// shifted a little more toward the top
+function leant(d, k) {
+  const key = d.n + k; let c = d.w.lean.get(key); if (c) return c;
+  const f = d.f; c = document.createElement('canvas'); c.width = f[2] + 4; c.height = f[3]; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  let y = 0; while (y < f[3]) { const o = Math.round(k * Math.pow(1 - y / f[3], 1.4)); let h = 1; while (y + h < f[3] && Math.round(k * Math.pow(1 - (y + h) / f[3], 1.4)) === o) h++; g.drawImage(d.w.sheet, f[0], f[1] + y, f[2], h, 2 + o, y, f[2], h); y += h; }
+  d.w.lean.set(key, c); return c;
+}
+function drawThing(d, y) {
+  const f = d.f, gust = Math.sin(R.t * 0.7) * 0.6 + Math.sin(R.t * 0.23 + 1.7) * 0.5, k = d.lean && !save.eco && !R.fx ? clamp(Math.round((Math.sin(R.t * 1.3 + d.x * 0.013 + d.y * 0.007) * 0.8 + gust) * 1.1), -2, 2) : 0;
+  const c = leant(d, d.flip ? -k : k), w = c.width * P, h = f[3] * P, ax = (f[4] + 2) * P, x = snap(d.x), yy = snap(y - f[5] * P);
+  if (!d.flip) { ctx.drawImage(c, x - snap(ax), yy, w, h); return; }
+  ctx.save(); ctx.translate(x * 2, 0); ctx.scale(-1, 1); ctx.drawImage(c, x - snap(ax), yy, w, h); ctx.restore();
 }
 function drawGroundTiles() {
   const CHT = CH * 16 * P, c0 = Math.floor(-R.cam / CHT), c1 = Math.floor((H - R.cam) / CHT);
@@ -1061,12 +1076,12 @@ function drawGroundTiles() {
     let ch = chunks.get(c);
     if (!ch || ch.bi !== chunkBio(c)) { ch = makeChunk(c); chunks.set(c, ch); }
     ctx.drawImage(ch.cv, 0, snap(c * CHT + R.cam), ch.cv.width * L, ch.cv.height * L);
+    if (ch.glow && !save.eco && R.fx < 2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 + 0.18 * Math.sin(R.t * 1.7) + 0.08 * Math.sin(R.t * 4.3); const sw = Math.floor(BW * 0.36), gy = snap(c * CHT + R.cam); ctx.drawImage(ch.glow, 0, 0, sw, ch.glow.height, 0, gy, sw * L, ch.glow.height * L); ctx.drawImage(ch.glow, BW - sw, 0, sw, ch.glow.height, (BW - sw) * L, gy, sw * L, ch.glow.height * L); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   }
   for (const [c] of chunks) if (c < c0 - 2 || c > c1 + 2) chunks.delete(c);
-  for (let c = c0 - 1; c <= c1; c++) {   // decor (tree crowns may hang over chunk edges)
-    const ch = chunks.get(c); if (!ch) continue;
-    const y0 = c * CHT + R.cam;
-    for (const d of ch.deco) { const y = y0 + d.y; if (y < -10 || y - 300 > H) continue; if (SWAY.test(d.n) && !save.eco && !R.fx) sway(d, y); else spr(d.n, d.x, y, 1, 0.5, 1, d.flip); }
+  for (let c = c0; c <= c1 + 1; c++) {   // tall things of the chunk below reach up into the screen
+    let ch = chunks.get(c); if (!ch) { ch = makeChunk(c); chunks.set(c, ch); }
+    const y0 = c * CHT + R.cam; for (const d of ch.deco) { const y = y0 + d.y; if (y < -6 * P || y - d.f[3] * P > H) continue; drawThing(d, y); }
   }
 }
 
@@ -3540,8 +3555,7 @@ function startPreview(canvas, gi) {
     const keep = ctx; ctx = pc;
     try {
       ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
-      const T = 16 * P, gk = biome().ground;
-      for (let x = 0; x < CW + T; x += T) for (let y = 0; y < CH + T; y += T) { const f = AF[`t_${gk}_fill`]; ctx.drawImage(atlasImg, f[0], f[1], 16, 16, x, y, T, T); }
+      paintGround(ctx, bioIdx(), 0, 0, CW, CH, P);
       ctx.globalAlpha = 0.8; spr('shadow', hero.x, hero.y + P); spr('shadow', TX, GY + P); ctx.globalAlpha = 1;
       spr(`m_${mon}_l${Math.floor(t * 4) % 4}`, TX, GY);
       if (flash > 0) spr(`m_${mon}_l0`, TX, GY, 1, 0.5, 1, false, 0, '#ffffff');
@@ -3802,7 +3816,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', persist);
 const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Shinobi'), document.fonts.load('400 20px Shinobi')]).catch(() => {}) : Promise.resolve();
 Promise.resolve(fontReady).then(() => { if (window.SSBoot) window.SSBoot.fonts(); }, () => {});
-Promise.all([atlasReady, clock.ready, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
+Promise.all([atlasReady, clock.ready, world(bioIdx()).done, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
   if (window.SSBoot) window.SSBoot.done();   // the doors open onto the running game (features/boot.js)
   else { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }
@@ -3862,7 +3876,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 window.SS = {
   now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

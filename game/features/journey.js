@@ -133,8 +133,6 @@
     const Q = 5, GW = 216, GH = 270, cv = document.createElement('canvas'); cv.width = GW * Q; cv.height = GH * Q;
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(Q, Q);
     const T = x => SS.t ? SS.t(x) : x, INK = '#0b1322', COT = '#f7f0dd', C = { n1: '#14213a', n2: '#1d3155', n3: '#2a4874', red: '#d5434d', red2: '#9c2b39', gold: '#f6bd3f', kaki: '#ee7a33', dim: '#a9bdd0' };
-    const pic = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-    const [wave, weave] = await Promise.all([pic('assets/ui/kit/sashiko_wave.png'), pic('assets/ui/kit/weave.png')]);
     try { await Promise.all([document.fonts.load('700 50px Shinobi', 'SQUAD Жй'), document.fonts.load('400 50px Shinobi', 'SQUAD Жй')]); } catch (e) { /* fallback font */ }
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     const tile = (im, x, y, w, h) => { if (!im) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let yy = y; yy < y + h; yy += im.height) for (let xx = x; xx < x + w; xx += im.width) g.drawImage(im, xx, yy); g.restore(); };
@@ -146,13 +144,13 @@
       if (edge) { g.fillStyle = edge; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, 1], [0, 2]]) g.fillText(s, x + a, y + b); }
       g.fillStyle = c; g.fillText(s, x, y);
     };
-    box(0, 0, GW, GH, C.n1); tile(wave, 0, 0, GW, GH); tile(weave, 0, 0, GW, GH); stitch(4, 4, GW - 8, GH - 8, COT);
+    box(0, 0, GW, GH, C.n1); stitch(4, 4, GW - 8, GH - 8, COT);
     // the window: this player's own region, trees at its sides, the squad on the path
     const wx = 11, wy = 34, ww = GW - 22, wh = 128, b = SS.biome(), A = SS.AF, at = SS.atlasImg;
     const put = (n, x, y, k = 1, flip) => { const f = A[n]; if (!f) return; const w = f[2] * k, h = f[3] * k; g.save(); g.translate(Math.round(x), 0); if (flip) g.scale(-1, 1); g.drawImage(at, f[0], f[1], f[2], f[3], -Math.round(w / 2), Math.round(y - h), w, h); g.restore(); };
     g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
-    for (let r = 0; r * 16 < wh; r++) for (let q = 0; q * 16 < ww + 16; q++) { const k = q - 5, f = A[`t_${b.ground}_${k === 0 ? 'pl' : k === 1 ? 'pc' : k === 2 ? 'pr' : (r * 7 + q * 5) % 6 ? 'fill' : 'd' + (1 + (r + q) % 4)}`]; if (f) g.drawImage(at, f[0], f[1], 16, 16, wx + q * 16 - 7, wy + r * 16, 16, 16); }
-    b.edge.slice(0, 4).forEach((n, i) => put('d_' + n, i % 2 ? wx + ww - 6 : wx + 8, wy + 46 + i * 24)); b.small.slice(0, 4).forEach((n, i) => put('d_' + n, i % 2 ? wx + ww - 46 : wx + 44, wy + 24 + i * 12));
+    const wd = SS.paintGround(g, SS.BIOMES.indexOf(b), wx, wy, ww, wh, 1, GW / 2);
+    if (wd.ready) for (const [n, x, y, flip] of [[wd.d.edge[0], wx + 6, wy + 78], [wd.d.edge[1], wx + ww - 6, wy + 88, 1], [wd.d.rare[0], wx + 40, wy + 104], [wd.d.edge[2], wx + 2, wy + 150], [wd.d.edge[3], wx + ww - 2, wy + 156, 1]]) { const f = wd.d.frames[n]; g.save(); g.translate(x, y - f[5]); if (flip) g.scale(-1, 1); g.drawImage(wd.sheet, f[0], f[1], f[2], f[3], -f[4], 0, f[2], f[3]); g.restore(); }
     const sh = g.createLinearGradient(0, wy, 0, wy + wh); sh.addColorStop(0, 'rgba(11,19,34,.5)'); sh.addColorStop(0.45, 'rgba(11,19,34,0)'); g.fillStyle = sh; g.fillRect(wx, wy, ww, wh);
     const team = [...R.heroes].sort((x, y) => x.slot - y.slot), n = team.length;
     // the captain in front, twice the size of a mate; the mates half a step behind him
@@ -165,13 +163,13 @@
     words(`${T(b.name)} · ${save.stage}-${save.sub}`, GW / 2, wy + wh - 5, 1, COT, ww - 16, true, INK);
     // the pole and the name on its cloth
     box(6, 10, GW - 12, 5, INK); box(6, 11, GW - 12, 3, '#a86b3c'); box(6, 11, GW - 12, 1, '#d39a63'); for (const x of [6, GW - 11]) { box(x, 9, 5, 7, INK); box(x + 1, 10, 3, 5, C.gold); }
-    box(12, 14, GW - 24, 30, INK); box(13, 14, GW - 26, 28, C.red); tile(weave, 13, 14, GW - 26, 28); box(13, 14, GW - 26, 2, C.red2); box(13, 39, GW - 26, 3, C.red2); for (let x = 16; x < GW - 18; x += 6) box(x, 37, 4, 1, COT);
+    box(12, 14, GW - 24, 30, INK); box(13, 14, GW - 26, 28, C.red); box(13, 14, GW - 26, 2, C.red2); box(13, 39, GW - 26, 3, C.red2); for (let x = 16; x < GW - 18; x += 6) box(x, 37, 4, 1, COT);
     for (const x of [GW / 2 - 34, GW / 2 + 33]) { box(x, 38, 1, 6, INK); }
     words('SHURIKEN SQUAD', GW / 2, 33, 2, COT, GW - 34, true, INK);
     // four records
     const rows = [['En yüksek bölüm', save.best || 1], ['Kule katı', (save.tower && save.tower.best) || 0], ['Arena rekoru', (save.surv && save.surv.best) || 0], ['Doğuş', save.rebirths || 0]];
     rows.forEach(([a, v], i) => {
-      const w = 95, h = 36, x = 11 + (i % 2) * 99, y = 170 + (i >> 1) * 40; box(x, y, w, h, INK); box(x + 1, y + 1, w - 2, h - 2, i % 3 ? C.n2 : C.n3); tile(weave, x + 1, y + 1, w - 2, h - 2); stitch(x + 3, y + 3, w - 6, h - 6, 'rgba(247,240,221,.55)');
+      const w = 95, h = 36, x = 11 + (i % 2) * 99, y = 170 + (i >> 1) * 40; box(x, y, w, h, INK); box(x + 1, y + 1, w - 2, h - 2, i % 3 ? C.n2 : C.n3); stitch(x + 3, y + 3, w - 6, h - 6, 'rgba(247,240,221,.55)');
       words(T(a), x + w / 2, y + 13, 1, C.dim, w - 12, false); words(String(v), x + w / 2, y + 31, 2, i ? COT : C.gold, w - 14, true, INK);
     });
     words(T('Takımımı geçebilir misin?'), GW / 2, GH - 9, 1, C.gold, GW - 30, true, INK);

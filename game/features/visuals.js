@@ -14,11 +14,11 @@
   const save = SS.save, R = SS.R;
   // region: [darkness alpha, darkness colour, cloud shadows?, weather kinds]
   const LOOK = {
-    forest: [0.06, '19,27,27', true, ['fireflies', 'rain']],
-    grass: [0.24, '14,24,30', true, ['rain', 'fireflies']],
-    sand: [0.04, '60,30,14', true, ['dust']],
-    snow: [0.1, '20,34,52', true, ['snow']],
-    ash: [0.5, '20,8,14', false, ['ash']],
+    forest: [0.05, '12,32,40', true, ['fireflies', 'rain']],
+    grass: [0.16, '8,16,34', true, ['rain', 'fireflies']],
+    sand: [0.05, '60,20,40', true, ['dust']],
+    snow: [0.06, '20,40,84', true, ['snow']],
+    ash: [0.24, '16,6,16', false, ['ash']],
   };
   const LIGHT_COL = { fire: '#ff9554', magic: '#d3a2c0', ice: '#8feff1', gold: '#ffe18d', leaf: '#adbc3a', ink: '#8d977f' };
   const lc = document.createElement('canvas'), lx = lc.getContext('2d');
@@ -62,6 +62,18 @@
     const k = ctx.canvas.width / W; ctx.drawImage(lc, 0, 0, w * ds * k, h * ds * k); ctx.restore();
     // a warm additive tint where fire lights the ash land
     if (b.ground === 'ash') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07; for (const h of R.heroes.slice(0, 1)) SS.spr('vx_glow40_fire', h.x, h.y - 8 * P, 2, 0.5, 0.5); ctx.restore(); }
+  }
+
+  // ---------------- the air: a see-through tile per region (assets/world/<region>_air.png) sliding over the field; shafts
+  // of light stand on the ground, mist and dust drift on their own. [sideways, down (art pixels a second), how much it
+  // follows the ground, strength]
+  const AIR = { forest: [1.2, 0, 1, 0.9], grass: [5, 1, 1.12, 1], sand: [26, 2, 1.06, 0.9], snow: [-9, 5, 1.1, 0.9], ash: [3, -7, 1.05, 0.9] };
+  let airPat = null, airOf = null;
+  function airPass(ctx) {
+    const g = SS.biome().ground, w = SS.world(g), a = AIR[g]; if (save.eco || R.fx || !w || !w.air || !a) return;
+    if (airOf !== w.air) { const c = document.createElement('canvas'); c.width = w.air.width * 2; c.height = w.air.height * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(w.air, 0, 0, c.width, c.height); airPat = ctx.createPattern(c, 'repeat'); airOf = w.air; airPat._w = c.width; airPat._h = c.height; }
+    const k = 2 / SS.P, ox = Math.round(R.t * a[0] * 2) % airPat._w, oy = Math.round(R.cam * k * a[2] + R.t * a[1] * 2) % airPat._h;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, ox - airPat._w, oy - airPat._h); ctx.globalAlpha = a[3] * (g === 'forest' ? 0.8 + 0.2 * Math.sin(R.t * 0.5) : 1); ctx.fillStyle = airPat; ctx.fillRect(0, 0, ctx.canvas.width + airPat._w * 2, ctx.canvas.height + airPat._h * 2); ctx.restore();
   }
 
   // ---------------- weather
@@ -150,6 +162,7 @@
   SS.HOOKS.light.push(ctx => {
     const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000) * (R.paused ? 0 : 1); lastT = now;
     bitsPass(ctx, dt);
+    airPass(ctx);
     lightPass(ctx);
     weatherPass(ctx);   // the boss entrance bars live in features/juice.js
   });

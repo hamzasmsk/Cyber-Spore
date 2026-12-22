@@ -7,5 +7,6 @@
   var S = window.SS && window.SS.save; if (!S) return;
   var L = ['tr', 'en', 'es', 'pt', 'de', 'fr', 'id', 'ru'], l = S.lang;
   if (L.indexOf(l) < 0) { var n = String(navigator.language || '').slice(0, 2).toLowerCase(); if (n === 'in') n = 'id'; l = S.lang = L.indexOf(n) >= 0 ? n : 'en'; }
-  if (l !== 'tr' && l !== 'en') document.write('<script src="features/lang/' + l + '.js"><\/script>');
+  var q = String((document.currentScript || {}).src || '').split('?')[1];   // the web edition's ?v=...: a new version brings its own dictionary, not the browser's old copy
+  if (l !== 'tr' && l !== 'en') document.write('<script src="features/lang/' + l + '.js' + (q ? '?' + q : '') + '"><\/script>');
 })();
