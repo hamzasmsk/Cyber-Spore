@@ -198,6 +198,18 @@ for r, row in enumerate(['.......', '......#', '.....##', '#...##.', '##.##..', 
         if ch == '#': p[c_ + 4, r + 4] = COT
 save(im, 'seal')
 
+# ---- the light behind a victory: stitches running outward (a picture, not a masked gradient: cheap on any phone)
+im = new(168, 168); p = im.load()
+for k in range(24):
+    a = k * math.pi / 12
+    for r in range(18, 82):
+        if (r + (k % 2) * 4) % 9 > 5: continue
+        x, y = 84 + r * math.cos(a), 84 + r * math.sin(a); al = int(210 * min(1, (r - 14) / 12) * max(0, 1 - (r - 40) / 44) if r > 40 else 210 * min(1, (r - 14) / 12))
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if r > 34 else ((0, 0),):
+            q = (int(x) + dx, int(y) + dy)
+            if 0 <= q[0] < 168 and 0 <= q[1] < 168 and al > p[q][3]: p[q] = (255, 255, 255, al)
+save(im, 'rays')
+
 # ---- crest icons (tools/kit_icons.txt): cotton left white in the dye, a dark outline around each
 PAL = {'#': COT, '+': mix(COT, N4, .45), 'o': KAKI, 'y': UKON, 'k': INK, 'a': N5}
 name, rows = None, []

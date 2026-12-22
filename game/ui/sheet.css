@@ -25,10 +25,13 @@ html.uiz #panel .panel{max-height:calc(var(--uih)*.64)}
 @keyframes noren{0%{transform:perspective(260px) rotateX(-70deg)}35%{transform:perspective(260px) rotateX(20deg)}65%{transform:perspective(260px) rotateX(-9deg)}100%{transform:none}}
 .pclose,.pback{position:absolute;top:calc(5*var(--u));z-index:4}
 .pclose{right:max(5px,var(--safe-r))}.pback{left:max(5px,var(--safe-l))}
-#pBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:auto;overscroll-behavior:contain;padding:10px 1px 14px;margin-top:2px;touch-action:pan-y;scrollbar-width:none;
-  --m1:0px;--m2:0px;-webkit-mask:linear-gradient(transparent,#000 var(--m1),#000 calc(100% - var(--m2)),transparent);mask:linear-gradient(transparent,#000 var(--m1),#000 calc(100% - var(--m2)),transparent)}
+#pBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:auto;overscroll-behavior:contain;padding:10px 1px 14px;margin-top:2px;touch-action:pan-y;scrollbar-width:none}
 #pBody::-webkit-scrollbar{display:none}
-.panel.p-up>#pBody{--m1:22px}.panel.p-dn>#pBody{--m2:26px}
+/* more above or below: the page sinks into the cloth at that edge */
+#panel .panel.pop::after,.rod::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s}
+#panel .panel.pop::after{bottom:0;height:26px;background:linear-gradient(rgba(20,33,58,0),var(--n1))}
+.rod::after{left:calc(-5*var(--u));right:calc(-5*var(--u));top:calc(8*var(--u) + var(--rb,38px));height:20px;background:linear-gradient(var(--n1),rgba(20,33,58,0))}
+#panel .panel.pop.p-dn::after,.panel.p-up>.rod::after{opacity:1}
 #pBody>*{flex:none}
 
 /* ---------------- rows: patches, each piece of cloth from another vat */

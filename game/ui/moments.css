@@ -15,10 +15,9 @@
 #banner.warn{color:var(--ukon-t)}
 /* won: the strip in turmeric and ink, stitched lights running outward behind it */
 #banner.win{color:var(--ink)}#banner.win small{color:#4a3a14}#banner.win::before{--c:var(--ukon);background:repeating-linear-gradient(90deg,var(--ink) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(3*var(--u))/100% var(--u) no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(100% - 3*var(--u))/100% var(--u) no-repeat,var(--weave),var(--c)}
-#banner.win::after,#banner.soul::after{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:min(150vw,640px);aspect-ratio:1;margin:calc(min(150vw,640px)/-2) 0 0 calc(min(150vw,640px)/-2);--r:255,211,107;
-  background:repeating-conic-gradient(rgba(var(--r),.5) 0 3deg,transparent 3deg 15deg);-webkit-mask:repeating-radial-gradient(circle,#000 0 16px,transparent 16px 26px),radial-gradient(circle closest-side,#000 30%,transparent);-webkit-mask-composite:source-in;mask:repeating-radial-gradient(circle,#000 0 16px,transparent 16px 26px),radial-gradient(circle closest-side,#000 30%,transparent);mask-composite:intersect;animation:rays 2.3s linear forwards}
+#banner.win::after,#banner.soul::after{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:calc(168*2.4*var(--u));height:calc(168*2.4*var(--u));margin:calc(-84*2.4*var(--u)) 0 0 calc(-84*2.4*var(--u));background:url(../assets/ui/kit/rays.png) center/100% no-repeat;image-rendering:pixelated;animation:rays 2.3s linear forwards}
 @keyframes rays{0%{transform:scale(.3)}25%{transform:scale(1) rotate(3deg)}100%{transform:scale(1.12) rotate(14deg)}}
-#banner.soul{color:var(--cot)}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:#4d3b86}#banner.soul::after{--r:205,186,247}
+#banner.soul{color:var(--cot)}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:#4d3b86}
 /* a new region: its name on the curtain of the road */
 #banner.region{font-size:min(var(--t5),9vw);letter-spacing:.02em}#banner.region small{display:table;margin:7px auto 0;padding:1px 10px 2px;font-weight:700;color:var(--ink);background:var(--kaki);clip-path:var(--cut)}
 /* small callouts in the fight */

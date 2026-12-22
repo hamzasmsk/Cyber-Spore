@@ -114,6 +114,7 @@
   // the camera tilts up until the squad stands in the strip between the top of the screen and the sheet
   function tilt() {
     if (!isOpen()) return;
+    panel.style.setProperty('--rb', (title.offsetHeight + title.offsetTop - 14) + 'px');   // where the page begins under the curtain (its upper fade)
     // offsetTop: where the sheet will rest, whatever its entrance is doing now
     const z = root.classList.contains('uiz') ? parseFloat(st.getPropertyValue('--uiz')) || 1 : 1, top = panel.querySelector('.panel').offsetTop * z, head = document.querySelector('.top').getBoundingClientRect().bottom;
     const sy = SS.leader ? SS.leader.y : SS.H * 0.62, want = head + (top - head) * 0.74;
