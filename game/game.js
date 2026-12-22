@@ -601,7 +601,9 @@ const teamPower = () => 1 + TUNE.teamShare * (Math.max(1, save.team) - 1);
 // regions: each lasts REGION stages (Bambu Vadisi 1-5, Kara Orman 6-10 ... then round again), its two bosses
 // take turns; a new region is a moment of its own (title card, new song) instead of a new look every stage
 const REGION = 5;
-const bioIdx = (st = save.stage) => Math.floor((Math.max(1, st) - 1) / REGION) % BIOMES.length;
+let tourBio = -1;   // the owner's test panel shows another region without touching the save
+const bioIdx = (st = save.stage) => tourBio >= 0 && st === save.stage ? tourBio : Math.floor((Math.max(1, st) - 1) / REGION) % BIOMES.length;
+const tour = i => { if (i === undefined) return bioIdx(); tourBio = i; R.oldBio = null; R.en.length = 0; R.eb.length = 0; if (!R.boss) startWave(); musicUpdate(); };
 const biomeAt = st => BIOMES[bioIdx(st)];
 const biome = () => biomeAt(save.stage);
 const bossKeyAt = st => { const b = biomeAt(st); return b.bosses[(Math.max(1, st) - 1) % REGION % b.bosses.length]; };
@@ -3876,7 +3878,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 window.SS = {
   now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

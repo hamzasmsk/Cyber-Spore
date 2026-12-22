@@ -34,6 +34,7 @@
       ['+5 taş / bilet', () => { save.inv = save.inv || {}; save.inv.star = (save.inv.star || 0) + 5; save.inv.ticket = (save.inv.ticket || 0) + 5; ok('+5 Yıldız Taşı, +5 Boss Bileti'); }],
     ]],
     ['İlerleme', [
+      ['Sonraki bölgeyi gez', closeAnd(() => { const i = (SS.tour() + 1) % SS.BIOMES.length; SS.tour(i); SS.toast(`${SS.BIOMES[i].name}: yalnızca görüntü, bölümün değişmez`); })],
       ['Bölüm seç…', () => { const v = parseInt(prompt('Hangi bölüm?', save.stage), 10); if (v > 0) { save.stage = v; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best || 1, v); R.en.length = 0; ok(`Bölüm ${v}`); } }],
       ['Aşamayı bitir', () => { save.kills = SS.killsNeed() - 1; ok('Bir düşman daha: aşama biter'); }],
       ['Boss\'u başlat', closeAnd(() => { save.sub = SS.SUBS; save.bossReady = true; SS.startBoss(); })],
