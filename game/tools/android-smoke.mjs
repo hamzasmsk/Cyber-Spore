@@ -38,7 +38,7 @@ async function page() {
     const pid = tryAdb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
     if (pid) {
       tryAdb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
-      try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(); const p = l.find(x => x.type === 'page' && x.webSocketDebuggerUrl); if (p) return p; } catch (e) { /* not up yet */ }
+      try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(); const p = l.find(x => x.type === 'page' && x.webSocketDebuggerUrl && /^https?:\/\/localhost/.test(x.url)); if (p) return p;   // not one of the ad SDK's own pages } catch (e) { /* not up yet */ }
     }
     await sleep(1500);
   }
