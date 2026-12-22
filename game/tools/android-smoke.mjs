@@ -1,0 +1,80 @@
+// Runs the APK on a real Android (a CI emulator) and looks at it the way a player does.
+//   node tools/android-smoke.mjs <app.apk> <outDir>
+// Installs the app, opens it, takes screenshots while it starts, talks to the game inside the WebView (debug builds
+// allow it over adb) and fails when something only a phone shows is wrong: Android's own title bar over the game (it
+// was there until 1.0.63: the window was built with the launch theme), a page that never starts, script errors.
+// Results are also printed as ::notice:: / ::error:: lines, so they show on the run's page.
+import { execFileSync, execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const [apk, out] = process.argv.slice(2), PKG = 'com.shurikensquad.game';
+fs.mkdirSync(out, { recursive: true });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
+const tryAdb = (...a) => { try { return adb(...a); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shot = name => { fs.writeFileSync(path.join(out, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); };
+const fails = [], notes = [];
+const ok = (c, m) => { if (!c) fails.push(m); };
+
+tryAdb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
+adb('install', '-r', '-g', apk);
+tryAdb('logcat', '-c');
+const t0 = Date.now();
+adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
+for (const [ms, name] of [[700, '1-start'], [1800, '2-start'], [3500, '3-start'], [9000, '4-start']]) { await sleep(Math.max(0, ms - (Date.now() - t0))); shot(name); }
+
+// ---- the window: no title bar of Android's own
+const top = tryAdb('shell', 'dumpsys', 'activity', 'top');
+fs.writeFileSync(path.join(out, 'window.txt'), top);
+const mine = top.slice(top.indexOf(PKG));
+const bar = /action_bar_container|ActionBarContainer/.test(mine);
+notes.push('title bar: ' + (bar ? 'PRESENT' : 'none'));
+ok(!bar, 'Android\'s title bar is on the screen (action_bar_container in the window)');
+
+// ---- the game inside the WebView, over the debug bridge
+async function page() {
+  for (let i = 0; i < 40; i++) {
+    const pid = tryAdb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
+    if (pid) {
+      tryAdb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+      try { const l = await (await fetch('http://127.0.0.1:9333/json')).json(); const p = l.find(x => x.type === 'page' && x.webSocketDebuggerUrl); if (p) return p; } catch (e) { /* not up yet */ }
+    }
+    await sleep(1500);
+  }
+  return null;
+}
+const pg = await page();
+ok(pg, 'the WebView never opened a page');
+if (pg) {
+  const ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  let id = 0; const wait = new Map(), errs = [];
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } if (d.method === 'Runtime.exceptionThrown') errs.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); };
+  const send = (method, params = {}) => new Promise(r => { const n = ++id; wait.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+  const js = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception || {}).description || 'eval'); return r.result && r.result.result && r.result.result.value; };
+  await send('Runtime.enable');
+  let up = false; for (let i = 0; i < 60 && !up; i++) { up = await js('!!(window.SS && SS.R && SS.R.heroes.length && document.getElementById("loading").classList.contains("hidden"))').catch(() => false); if (!up) await sleep(1000); }
+  ok(up, 'the game did not start');
+  shot('5-game');
+  if (up) {
+    const info = await js(`(() => { const r = e => { const q = document.querySelector(e); if (!q) return null; const b = q.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+      const cs = getComputedStyle(document.documentElement);
+      return JSON.stringify({ version: window.SS_VERSION, view: innerWidth + 'x' + innerHeight + '@' + devicePixelRatio, ua: (navigator.userAgent.match(/Chrome\\/[0-9.]+/) || [])[0], mode: SS.mon && SS.mon.mode, safeT: cs.getPropertyValue('--safe-t'), top: r('#ui .top'), title: document.title }); })()`);
+    notes.push(info);
+    // steps a build can bring along: tools/android-smoke.steps.js returns [[name, script], ...], each run and photographed
+    const stepsFile = path.join(path.dirname(process.argv[1]), 'android-smoke.steps.js');
+    if (fs.existsSync(stepsFile)) for (const [name, src, ms] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
+      try { await js(`(async () => { ${src} })()`); } catch (e) { fails.push(`step ${name}: ${e.message.split('\n')[0]}`); }
+      await sleep(ms || 900); shot('step-' + name);
+    }
+    await sleep(4000); shot('9-end');
+    ok(!errs.length, 'script errors: ' + errs.slice(0, 3).join(' | '));
+  }
+  ws.close();
+}
+const log = tryAdb('logcat', '-d', '-v', 'brief'); fs.writeFileSync(path.join(out, 'logcat.txt'), log);
+ok(!/FATAL EXCEPTION/.test(log), 'the app crashed (FATAL EXCEPTION in logcat)');
+for (const n of notes) console.log('::notice title=Android smoke::' + n);
+for (const f of fails) console.log('::error title=Android smoke::' + f);
+fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ notes, fails }, null, 1));
+process.exit(fails.length ? 1 : 0);
