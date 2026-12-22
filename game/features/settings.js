@@ -19,7 +19,7 @@
   }
   SS.HOOKS.bossWin.push(() => SS.vibrate(80));
 
-  // hidden side button: the top-left square (#settingsTop, see layout.js) clicks it
+  // hidden side button: the top-left square (#settingsTop, see nav.js) clicks it
   const btn = SS.addSideButton({ side: 'left', label: 'Ayarlar', icon: 'assets/ui/ic_settings.png', color: 'grey', id: 'settingsBtn', onClick: () => open() });
   btn.classList.add('fa-settings-btn');
 

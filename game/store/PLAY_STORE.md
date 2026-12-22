@@ -9,8 +9,8 @@ kurman bile gerekmez. Aşağıdaki adımlar sırayla.
 |---|---|
 | `../android/` | Android projesi (uygulama kimliği `com.shurikensquad.game`, dikey ekran, ikonlar, açılış ekranı, imzalama ayarı) |
 | `/.github/workflows/android-release.yml` | Bulutta imzalı `.aab` üreten iş |
-| `icon-512.png` | Mağaza ikonu (512×512) — `python3 tools/build_store_art.py` ile üretilir (uygulama ikonları da) |
-| `feature-graphic-1024x500.png` / `-en.png` | Mağaza tanıtım görseli (Türkçe / İngilizce) |
+| `icon-512.png` | Mağaza ikonu (512×512) — `python3 tools/build_icon.py` ile üretilir (uygulama ikonları da) |
+| `feature-graphic-1024x500.png` / `-<dil>.png` | Mağaza tanıtım görseli (Türkçe / öteki 7 dil) — `python3 tools/build_feature.py` |
 | `screenshots/tr/*.png`, `screenshots/en/*.png` | 8'er telefon ekran görüntüsü (1080×1920, başlıklı) — `node tools/store_shots.js` ile oyunun kendisinden çekilir |
 | `privacy-policy.html` | Gizlilik politikası (Türkçe + İngilizce) |
 | Bu dosyanın sonu | Mağaza metinleri, Veri güvenliği ve içerik derecelendirme cevapları |

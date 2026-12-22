@@ -61,7 +61,6 @@
     "Tomorrow": "Besok",
     "Weapons": "Senjata",
     "Tower": "Menara",
-    "Achievements": "Pencapaian",
     "Awards": "Prestasi",
     "Arena": "Arena",
     "Daily Reward": "Hadiah Harian",

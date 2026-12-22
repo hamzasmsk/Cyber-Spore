@@ -25,6 +25,7 @@ const T0 = Date.now();
 const ok = (c, m) => { if (!c) fails.push(m); };
 
 tryAdb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
+tryAdb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');   // a slow emulator: "Pixel Launcher isn't responding" over every picture
 // a fresh emulator may refuse the first install while its services are still coming up
 for (let i = 1; ; i++) {
   tryAdb('wait-for-device');

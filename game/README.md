@@ -24,23 +24,30 @@ Telefon için **dikey idle nişancı**. Saf HTML5 Canvas + JavaScript, hiçbir k
 - **Kayıt kodu**: Ayarlar → Kayıt kodu ile ilerleme başka cihaza taşınır.
 
 ## Sanat yönü: tek kaynak, piksel-mükemmel
-Bütün grafik, efekt, arayüz çerçevesi, ikon, ses ve müzik **tek bir paketten** gelir:
+Savaş alanındaki bütün grafikler, efektler ve eşya simgeleri **tek bir paketten** gelir:
 **Ninja Adventure** — Pixel-boy & AAA, CC0 (ticari kullanım serbest). Böylece palet, piksel yoğunluğu ve kontur
-stili her yerde aynıdır.
+stili her yerde aynıdır. Arayüz ("Çivit ve İplik": boyalı kumaş, sashiko dikişi, noren), yazı tipi (Shinobi) ve uygulama
+simgesi bu oyun için çizildi; kuralları [DESIGN.md](DESIGN.md) dosyasında.
 - Sprite'lar 1x yerel boyutta atlasa konur ve tek bir tam-sayı ölçekle (`P`, cihaz pikseline oturtulmuş) yumuşatmasız çizilir.
   Piksel sanatı serbestçe döndürülmez (dönen yıldızlar kare değiştirir, diğerleri 16 yöne oturur).
-- Arayüz paketin ahşap 9-dilim çerçeveleri, buton rampaları ve ikon karolarıyla yapılır; gradyan / bulanık gölge yok.
-- Yazı: Pixelify Sans (OFL, Türkçe karakterler) + rakamlar için paketin kendi piksel fontu.
+- Arayüz parçaları `tools/build_ui.py` ile `assets/ui/kit/` içine çizilir; bulanık gölge, harmanlama (blend) ve saydam
+  `radial-gradient` yok (eski ekran kartlarını yorar, bkz. DESIGN.md).
+- Yazı: Shinobi (`tools/font/glyphs-*.txt` → `node tools/build_font.js`), sekiz dilin bütün harfleri.
 - Ses: paketin en yumuşak efektleri seçilip tiz kısmı kesilir ve ses seviyesi eşitlenir; her bölgede sakin bir müzik çalar
   (yavaş geçişli). Oyun içinde yumuşak bir kompresör ve alçak geçiren filtre üst üste binen sesleri törpüler.
 
-`tools/build_assets.py` paketten `assets/atlas.png` + `assets/atlas.js`, `assets/ui/`, `assets/sfx.js`, `assets/music/`
-ve `assets/fonts/` dosyalarını üretir:
+`tools/build_assets.py` paketten `assets/atlas.png` + `assets/atlas.js`, `assets/ui/`, `assets/sfx.js` ve `assets/music/`
+dosyalarını üretir (Ninja Adventure paketi gerekir); arkasından arayüzün kendi araçları çalıştırılır:
 
 ```
-# Ninja Adventure paketi (CC0) ve @fontsource/pixelify-sans (npm pack) gerekir
-python3 game/tools/build_assets.py "<.../Ninja Adventure - Asset Pack>" <pixelify-sans paket klasörü>
+python3 game/tools/build_assets.py "<.../Ninja Adventure - Asset Pack>"
+python3 game/tools/build_ui.py       # assets/ui/kit: kumaşlar, düğmeler, keseler, simgeler
+node game/tools/build_font.js        # assets/fonts/shinobi-*.woff2
+python3 game/tools/build_glyphs.py   # savaş alanındaki rakamlar (atlasın altına)
+python3 game/tools/build_icon.py     # uygulama simgesi
 ```
+
+Mağaza görselleri: `python3 game/tools/build_feature.py` (kapak, 8 dil) ve `node game/tools/store_shots.js` (ekran görüntüleri).
 
 ## Para kazanma
 Ödüllü reklamlar (yalnızca isteğe bağlı), uygulama içi satın almalar, Ninja Yolu sezon bileti, kumbara ve bağlama göre
@@ -55,7 +62,8 @@ npm run ios        # veya: npm run android
 ```
 
 ## Dosyalar
-- `index.html`, `game.css`, `game.js` — oyun çekirdeği ve eklenti API'si (`window.SS`)
-- `features/*.js|css` — ek modüller (görevler, maden, kumbara, güçlendirme, mağaza, kostüm, koleksiyon, Ninja Yolu, Ruh Ağacı, yetenek kartları, Kule, başarımlar, günlük ödül, festival, ayarlar, para kazanma, uygulama köprüsü)
+- `index.html`, `game.js` — oyun çekirdeği ve eklenti API'si (`window.SS`)
+- `ui/hud.css` (savaş ekranı, düğmeler, alt çubuk), `ui/sheet.css` (menüler), `ui/moments.css` (afişler, kartlar, pencereler), `features/boot.css` (açılış perdesi)
+- `features/*.js` — ek modüller (görevler, maden, kumbara, güçlendirme, mağaza, kostüm, koleksiyon, Ninja Yolu, Ruh Ağacı, yetenek kartları, Kule, başarımlar, günlük ödül, festival, ayarlar, para kazanma, uygulama köprüsü)
 - `monetize.config.js`, `package.json`, `capacitor.config.json`, `tools/build-www.js` — para kazanma ayarları ve uygulama paketleme
 - `assets/` — üretilmiş varlıklar ve lisanslar (`assets/LICENSE-ASSETS.txt`)

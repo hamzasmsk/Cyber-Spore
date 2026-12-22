@@ -30,7 +30,7 @@ ajanların ortak kurallarıdır; her çalıştırmada önce bu dosya, sonra `BAC
    uyumluluğu koru (yeni `save` alanlarına varsayılan değer ver, eski alanları silme).
 5. **Para kazanma kuralları:** zorunlu reklam yok, ücretli rastgele sandık yok, fiyatları/ürün kimliklerini değiştirme
    (`monetize.config.js` ürün kimlikleri mağazayla eşleşmeli).
-6. **Sanat tutarlılığı:** tek sanat kaynağı (Ninja Adventure paketi, `assets/atlas.*`). Dışarıdan karışık stilde görsel
+6. **Sanat tutarlılığı:** savaş alanında tek sanat kaynağı (Ninja Adventure paketi, `assets/atlas.*`); arayüzün kuralları `DESIGN.md`'de. Dışarıdan karışık stilde görsel
    ekleme. Var olan bir oyunun karakter/isim/görselini kopyalama.
 7. **Dil:** oyun içi metinler Türkçe. Commit mesajları İngilizce, kısa; sonuna şu satırlar:
    ```

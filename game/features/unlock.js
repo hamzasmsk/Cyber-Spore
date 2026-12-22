@@ -1,4 +1,4 @@
-/* Shuriken Squad — menus unlock step by step (loads after layout.js).
+/* Shuriken Squad — menus unlock step by step (loads after nav.js).
    A new player starts with the three upgrade cards, the boss button and nothing else; each menu appears when it
    becomes useful (best stage reached), with a short introduction card the first time. Locked menus stay on screen
    greyed out with the stage they open at; apart from Silah and Takım they only show up 2 stages before. Players already past a step (older saves) simply have it open. The Görev panel's Kule / Başarım tabs follow the same rule. */

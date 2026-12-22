@@ -65,7 +65,6 @@
     "Tomorrow": "Amanhã",
     "Weapons": "Armas",
     "Tower": "Torre",
-    "Achievements": "Conquistas",
     "Awards": "Prêmios",
     "Arena": "Arena",
     "Daily Reward": "Prêmio diário",

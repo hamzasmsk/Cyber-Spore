@@ -82,8 +82,8 @@ body:has(.pk-ov,.ch-ov) #bar{transform:translateY(130%)}
 .me:active{transform:translateY(var(--u))}
 /* the stage: its name, and the thread it is sewn along */
 .hd{min-width:0;padding-top:1px}
-.stage{display:block;max-width:100%;pointer-events:auto;cursor:pointer;font-weight:700;font-size:var(--t2);line-height:1.15;color:var(--cot);text-shadow:var(--o);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.stage b{color:var(--ukon-t)}
+.stage{display:flex;gap:.32em;max-width:100%;pointer-events:auto;cursor:pointer;font-weight:700;font-size:var(--t2);line-height:1.15;color:var(--cot);text-shadow:var(--o);white-space:nowrap;text-align:left}
+.stage span{min-width:0;margin-left:-2px;padding-left:2px;overflow:hidden;text-overflow:ellipsis}.stage b{flex:none}
 .road{position:relative;display:flex;align-items:center;height:30px;margin-top:1px;padding-right:2px}
 .road::before{content:"";position:absolute;left:-4px;right:12px;top:7px;bottom:7px;background:rgba(11,19,34,.62);clip-path:var(--cut)}
 .seg{position:relative;flex:1;min-width:0;height:calc(4*var(--u));background:url(../assets/ui/kit/thread_off.png) 0 0/calc(8*var(--u)) 100% repeat-x}

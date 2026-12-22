@@ -1,7 +1,7 @@
 // Shinobi, the game's own pixel typeface: turns the drawings in tools/font/glyphs-*.txt into assets/fonts/shinobi-*.woff2
 //   from game/:  node tools/build_font.js [preview.html]
 // One drawn pixel = 100 font units, 10 pixels to the em: at font-size 10n device pixels every drawn pixel is exactly n
-// device pixels (html --f1 ... in features/layout.js picks such sizes). Accented letters are put together from a base
+// device pixels (html --t1 ... in features/nav.js picks such sizes). Accented letters are put together from a base
 // letter and a mark; Cyrillic letters that look like Latin ones share their drawing.
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const DIR = path.join(__dirname, 'font'), OUT = path.join(__dirname, '..', 'assets', 'fonts');

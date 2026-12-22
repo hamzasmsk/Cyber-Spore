@@ -3345,7 +3345,7 @@ function updateUI(dt) {
   const gShown = Math.max(0, save.gems - Math.round(R.gemsHold || 0));
   if (gShown > (R.gemsShown ?? gShown) && !(R.gemsHold > 0)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops (flying gems pop it as they land)
   R.gemsShown = gShown; putT($('gems'), fmt(gShown));
-  putT($('stageLbl'), `${biome().name} · ${save.stage}-${save.sub}`);
+  putT($('stgName'), biome().name); putT($('stgNo'), `· ${save.stage}-${save.sub}`);   // apart, so a long region name gives way to the number
   // the stage is sewn: one stretch of thread per step with a knot at its end, the boss at the end of the last
   const part = save.bossReady ? 1 : Math.min(1, save.kills / killsNeed()), road = $('nodes');
   if (!road.children.length) for (let i = 1; i <= SUBS; i++) road.append(el('<div class="seg"><i></i></div>'), el(i === SUBS ? '<div class="knot boss"><img alt=""></div>' : '<div class="knot"></div>'));
@@ -3794,12 +3794,6 @@ function frame(now) {
   if (saveT > 5) { saveT = 0; persist(); }
   requestAnimationFrame(frame);
 }
-// interface blinking (notification dots, the current stage node, the boss timer, hint rings, the gem glint): as CSS
-// step animations they made the browser recompute the page's styles on every frame of the fight. One shared clock
-// flips classes on <html> instead, only when they change (game.css / features/*.css: html.bf / .bm / .bs / .gl):
-// bf every 0.25 s, bm every 0.5 s, bs every 0.75 s, gl a short glint every 5 s.
-{ let n = 0; const c = document.documentElement.classList;
-  setInterval(() => { if (document.hidden) return; n++; c.toggle('bf', n % 2 === 1); c.toggle('bm', n % 4 >= 2); c.toggle('bs', n % 6 >= 3); c.toggle('gl', n % 20 === 19); }, 250); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { persist(); for (const k in tracks) tracks[k].pause(); }
   else { last = performance.now(); if (AC && AC.state !== 'running') AC.resume().catch(() => {}); }   // Android suspends the audio graph in the background: without this the game stayed silent until the next tap
@@ -3828,7 +3822,7 @@ function snapImg(im) {
   // measured in layout px (offsetWidth): a rect would include the panel's pop-in animation and snap the picture a
   // size too small or too large depending on the frame it was measured in
   const rr = im.dataset.r ? im.dataset.r.split(',').map(Number) : null, r = rr ? { width: rr[0], height: rr[1] } : { width: im.offsetWidth, height: im.offsetHeight }; if (!r.width) return;
-  // the HUD and panels may be scaled as a whole on tablets (html.uiz, features/layout.js): device px per layout px
+  // the HUD and panels may be scaled as a whole on tablets (html.uiz, features/nav.js): device px per layout px
   const z = document.documentElement.classList.contains('uiz') && im.closest('#ui,#panel') ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1) : 1;
   // fit inside the box CSS gives (a wide chest in a square slot is limited by its width, not its height), in whole
   // device pixels per art pixel, rounding up only while it still fits
