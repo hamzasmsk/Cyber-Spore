@@ -15,6 +15,13 @@ const tryAdb = (...a) => { try { return adb(...a); } catch (e) { return String(e
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shot = name => { fs.writeFileSync(path.join(out, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); };
 const fails = [], notes = [];
+// the emulator itself died: say so (and what its process did) instead of waiting for a device that is not there
+function gone(when) {
+  let ps = '', mem = ''; try { ps = execSync('ps aux | grep -c "[q]emu-system"', { encoding: 'utf8' }).trim(); } catch (e) { ps = '0'; } try { mem = execSync('free -m | sed -n 2p; dmesg 2>/dev/null | tail -3 || true', { encoding: 'utf8' }).trim(); } catch (e) { /* no matter */ }
+  console.log(`::error title=Android smoke::the emulator is gone ${when} (${Math.round((Date.now() - T0) / 1000)} s after the start; qemu processes ${ps}; memory ${mem.replace(/\s+/g, ' ').slice(0, 200)})`);
+  fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ notes, fails: ['emulator gone ' + when] }, null, 1)); process.exit(1);
+}
+const T0 = Date.now();
 const ok = (c, m) => { if (!c) fails.push(m); };
 
 tryAdb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
@@ -43,6 +50,7 @@ ok(!bar, 'Android\'s title bar is on the screen (action_bar_container in the win
 // (the game's page: the ad SDK opens pages of its own in the same process)
 async function page() {
   for (let i = 0; i < 40; i++) {
+    if (i > 2 && /not found|no devices/.test(tryAdb('get-state'))) gone('while looking for the page');
     const pid = tryAdb('shell', 'pidof', PKG).trim().split(/\s+/)[0];
     if (pid) {
       tryAdb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
@@ -62,6 +70,7 @@ if (pg) {
   const send = (method, params = {}) => new Promise(r => { const n = ++id; wait.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
   const js = async expression => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result && r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception || {}).description || 'eval'); return r.result && r.result.result && r.result.result.value; };
   await reach();
+  // half a minute of play first: what the phone's graphics make of it shows here, before anything else is tried
   let up = false; for (let i = 0; i < 60 && !up; i++) { up = await js('!!(window.SS && SS.R && SS.R.heroes.length && document.getElementById("loading").classList.contains("hidden"))').catch(() => false); if (!up) await sleep(1000); }
   ok(up, 'the game did not start');
   shot('5-game');
