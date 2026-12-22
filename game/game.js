@@ -1088,7 +1088,7 @@ function drawGroundTiles() {
 }
 
 // the boss's bar at the top; the side pouches move down and hang from its fuse (html.bossing, ui/hud.css)
-const bossUi = on => { $('bossHud').classList.toggle('hidden', !on); document.documentElement.classList.toggle('bossing', on); };
+const bossUi = on => { if (on) $('toast').classList.remove('show'); $('bossHud').classList.toggle('hidden', !on); document.documentElement.classList.toggle('bossing', on); };
 // ================================================================ waves: advance (scroll) → fight → advance ...
 function startAdvance(dist, spd) { R.phase = 'advance'; R.advLeft = dist; R.advSpd = spd; }
 function startWave() {
@@ -2374,7 +2374,7 @@ function koCard() {
   const SSx = window.SS, can = k => !SSx || !SSx.unlocked || SSx.unlocked(k), gunIco = ($('gunIcoImg') || document.querySelector('.gunico') || {}).src || 'assets/ui/wi_Shuriken.png';
   const c = el(`<div id="koCard" class="ko-card"><b>YENİLDİN!</b><span>Bir aşama geri: ${save.stage}-${save.sub}</span>
     <small>Düşmanlar seni geçti. Biraz güçlen, sonra devam!</small>
-    <div class="ko-acts"><button class="btn green" data-k="power"><img src="assets/ui/ic_power.png" alt="">Güç</button>${can('guns') ? `<button class="btn blue" data-k="guns"><img src="${gunIco}" alt="">Silah</button>` : ''}${can('team') ? '<button class="btn purple" data-k="team"><img src="assets/ui/ic_team.png" alt="">Takım</button>' : ''}</div></div>`);
+    <div class="ko-acts"><button class="btn green" data-k="power"><img src="assets/ui/kit/i_sword.png" alt="">Güç</button>${can('guns') ? `<button class="btn blue" data-k="guns"><img src="assets/ui/kit/i_shuriken.png" alt="">Silah</button>` : ''}${can('team') ? '<button class="btn purple" data-k="team"><img src="assets/ui/kit/i_hood.png" alt="">Takım</button>' : ''}</div></div>`);
   // get back up at once and keep the step (rewarded ad; in the ad-free release it is simply given)
   const Ads = SSx && SSx.Ads, prev = R.koPrev;
   if (Ads && Ads.available && Ads.available('revive') && prev) {
@@ -3354,6 +3354,8 @@ function ctrlBadge() {   // the Otomatik badge was removed: the squad just follo
 const putT = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
 const putW = (e, v) => { if (e && e.style.width !== v) e.style.width = v; };
 const putSrc = (e, v) => { if (e && e.getAttribute('src') !== v) e.src = v; };
+// where a part of the HUD is, in the HUD's own px: on wide windows it sits in the middle column and is enlarged as a whole
+function uiRect(e) { const u = $('ui'), o = u.getBoundingClientRect(), z = o.width / (u.offsetWidth || o.width) || 1, r = e.getBoundingClientRect(); return { left: (r.left - o.left) / z, top: (r.top - o.top) / z, width: r.width / z, height: r.height / z, bottom: (r.bottom - o.top) / z }; }
 function updateUI(dt) {
   uiT -= dt; if (uiT > 0 && uiKey) return; uiT = 0.12;
   const key = [Math.floor(save.money), save.gems, Math.floor(R.moneyHold || 0), Math.round(R.gemsHold || 0), R.bossFails, save.stage, save.sub, save.kills, save.bossReady, !!R.boss, R.boss ? Math.ceil(R.boss.hp) : 0, R.boss ? Math.ceil(R.boss.t) : 0, save.lv.power, save.lv.speed, save.lv.money, save.gun, save.team, save.auto, save.sound, R.phase].join('|');
@@ -3365,17 +3367,16 @@ function updateUI(dt) {
   putT($('stgName'), biome().name); putT($('stgNo'), `· ${save.stage}-${save.sub}`);   // apart, so a long region name gives way to the number
   // the stage is sewn: one stretch of thread per step with a knot at its end, the boss at the end of the last
   const part = save.bossReady ? 1 : Math.min(1, save.kills / killsNeed()), road = $('nodes');
-  if (!road.children.length) for (let i = 1; i <= SUBS; i++) road.append(el('<div class="seg"><i></i></div>'), el(i === SUBS ? '<div class="knot boss"><img alt=""></div>' : '<div class="knot"></div>'));
+  if (!road.children.length) for (let i = 1; i <= SUBS; i++) road.append(el('<div class="seg"><i></i></div>'), el(i === SUBS ? '<div class="knot boss"><img src="assets/ui/kit/i_skull.png" alt=""></div>' : '<div class="knot"></div>'));
   for (let i = 1; i <= SUBS; i++) {
     const sg = road.children[i * 2 - 2], kn = road.children[i * 2 - 1], done = i < save.sub, now = i === save.sub;
     putW(sg.firstChild, done ? '100%' : now ? (part * 100).toFixed(1) + '%' : '0%'); sg.classList.toggle('now', now && part < 1);
     if (done && !kn.classList.contains('done') && R.t > 2) { kn.classList.remove('npop'); void kn.offsetWidth; kn.classList.add('npop'); }   // a step just done: its knot is tied
     kn.classList.toggle('done', done); kn.classList.toggle('cur', now && i < SUBS);
-    if (i === SUBS) putSrc(kn.firstChild, `assets/ui/boss_${bossKey()}.png`);
   }
   road.classList.toggle('hot', save.bossReady);
-  // the same way round the boss medal: 18 stitches for the whole stage
-  { const n = save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18), rg = $('bossBtn').querySelector('.on'), d = n ? Array(n).fill('7 3.47').join(' ') + ' 0 999' : '0 999'; if (rg && rg._n !== n) { rg._n = n; rg.style.strokeDasharray = d; } }
+  // the same way round the boss medal: 18 lights for the whole stage (a strip of 19 pictures, ui/hud.css)
+  { const n = String(save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18)), bb = $('bossBtn'); if (bb.style.getPropertyValue('--n') !== n) bb.style.setProperty('--n', n); }
   putSrc($('meFace'), `assets/ui/face_${heroId(0)}.png`);
   { const g = rebirthGain(); putT($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? `+${fmt(g)} puan` : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
   for (const c of cards) {
@@ -3412,7 +3413,7 @@ function updateUI(dt) {
   let tgt = null, txt = '';
   if (!save.tut.power && save.lv.power >= 3) save.tut.power = true;   // restored or older saves
   if (!save.tut.power && save.money >= COST.power(save.lv.power)) { tgt = document.querySelector('.ucard[data-up="power"]'); txt = 'Dokun: Güç al'; }
-  if (tgt) { const r = tgt.getBoundingClientRect(); tp.style.left = Math.max(66, r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
+  if (tgt) { const r = uiRect(tgt); tp.style.left = Math.max(66, r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
   else tp.classList.add('hidden');
 }
 function buy(k, quiet) {
@@ -3450,7 +3451,7 @@ function toastShow(text) {
   const t = $('toast'); t.textContent = text; t.classList.remove('show');
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
   t.style.top = ''; let low = 0;
-  for (const sel of ['.top', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, e.getBoundingClientRect().bottom + 6); }   // below the HUD and a knockout card
+  for (const sel of ['.top', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
   if (low > t.offsetTop) t.style.top = low + 'px';
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
@@ -3593,11 +3594,11 @@ const PANELS = {
       const awk = awakened(i);
       const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.name}</b> · ${g.evo.desc}` : evo ? `<b class="evo">${g.evo.name}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
       let btn;
-      if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_luck.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/gem.png" alt="">${starCost(i, st)}</button>`;
-      else if (cur && !awk) btn = `<button class="btn yellow awk"><img src="assets/ui/gem.png" alt="">${fmt(awakeCost(i))}</button>`;
+      if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_luck.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
+      else if (cur && !awk) btn = `<button class="btn yellow awk"><img src="assets/ui/kit/gem_s.png" alt="">${fmt(awakeCost(i))}</button>`;
       else if (cur) btn = '<button class="btn purple off">UYANMIŞ</button>';
       else if (owned) btn = '<button class="btn green eq">TAK</button>';
-      else if (next) btn = `<button class="btn yellow buy"><img src="assets/ui/gem.png" alt="">${g.cost}</button>`;
+      else if (next) btn = `<button class="btn yellow buy"><img src="assets/ui/kit/gem_s.png" alt="">${g.cost}</button>`;
       else if (g.excl) btn = IAP && IAP.enabled && IAP.product(g.excl) ? `<button class="btn purple iap">${IAP.price(g.excl)}</button>` : '<button class="btn grey off sm">MAĞAZA</button>';
       else btn = '<button class="btn grey off"><img src="assets/ui/lock.png" alt=""></button>';
       const nsh = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots')), shot = `<span class="wsh ${nsh > g.shots ? 'up' : ''}">${nsh} atış</span>`;
@@ -3642,11 +3643,11 @@ const PANELS = {
     TEAM.forEach((h, i) => {
       const owned = i < save.team, next = i === save.team, lv = hlv(i), sc2 = save.scrolls[i] || 0, need = scrollNeed(lv), max = lv >= HERO_MAX, cost = heroCost(lv), can = owned && !max && sc2 >= need;
       const on = fld.includes(i), seat = owned && i > 0 && save.team > FIELD ? `<button class="fld ${on ? 'on' : ''} ${fieldPick === i ? 'pick' : ''} ${on && fieldPick !== null ? 'swap' : ''}">${on ? (fieldPick !== null ? 'ÇIKAR' : 'SAHADA') : 'YEDEK'}</button>` : '';
-      const bar = owned && !max ? `<div class="hl-bar ${sc2 >= need ? 'full' : ''}"><i style="width:${Math.min(100, sc2 / need * 100)}%"></i><span><img src="assets/ui/ic_scroll.png" alt="">${sc2} / ${need}</span></div>` : '';
+      const bar = owned && !max ? `<div class="hl-bar ${sc2 >= need ? 'full' : ''}"><i style="width:${Math.min(100, sc2 / need * 100)}%"></i><span><img src="assets/ui/kit/scroll_s.png" alt="">${sc2} / ${need}</span></div>` : '';
       const row = el(`<div class="row-card hl-row ${owned || next ? '' : 'lock'} ${owned && !on ? 'bench' : ''}"><div class="ico face"><img src="assets/ui/face_${heroId(i)}.png" alt="">${owned ? `<span class="hl-lv">${max ? 'MAKS' : 'Sv.' + lv}</span>` : ''}</div>
         <div class="info"><h4>${h.name}${seat}</h4><p>${owned && !(i === 0 && lv <= 1) ? PERK_TXT[i](lv) : h.perk}${owned && lv > 1 ? ` · <b>+%${Math.round((heroMul(i) - 1) * 100)} hasar</b>` : ''}</p>${bar}</div>
-        ${owned ? (max ? '<button class="btn grey off">MAKS</button>' : `<button class="btn ${can ? 'green' : 'grey off'} up"><img src="assets/ui/coin.png" alt="">${fmt(cost)}</button>`)
-          : next && teamOpen(i) ? `<button class="btn yellow"><img src="assets/ui/coin.png" alt="">${fmt(teamCost(i))}</button>` : `<button class="btn grey off hl-st"><img src="assets/ui/lock.png" alt="">${!owned && !teamOpen(i) ? 'Bölüm ' + h.st : ''}</button>`}</div>`);
+        ${owned ? (max ? '<button class="btn grey off">MAKS</button>' : `<button class="btn ${can ? 'green' : 'grey off'} up"><img src="assets/ui/kit/coin_s.png" alt="">${fmt(cost)}</button>`)
+          : next && teamOpen(i) ? `<button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt="">${fmt(teamCost(i))}</button>` : `<button class="btn grey off hl-st"><img src="assets/ui/lock.png" alt="">${!owned && !teamOpen(i) ? 'Bölüm ' + h.st : ''}</button>`}</div>`);
       const b = row.querySelector('.btn');
       if (next && teamOpen(i)) b.onclick = () => {
         const c = teamCost(i); if (save.money < c) { sfx('no'); toast('Yeterli altın yok'); return; }
@@ -3706,7 +3707,7 @@ const PANELS = {
     const pk = window.SS && window.SS.perks ? window.SS.perks.list() : [];
     if (pk.length) body.appendChild(el(`<div class="pk-have"><b>Bu turun kartları (Doğuşta sıfırlanır)</b><div>${pk.map(p => `<span class="${p.r}" title="${p.name}"><img src="assets/ui/${p.icon}.png" alt="">${p.n > 1 ? `<i>${p.n}</i>` : ''}</span>`).join('')}</div></div>`));
     const why = open ? rebirthGemsWhy() : '';
-    if (why) slot.appendChild(el(`<p class="big-note rb-why"><img src="assets/ui/gem.png" alt="">${why === 'day' ? 'Bugünkü 3 Doğuş elmasını aldın. Puan ve ruh yine gelir, elmas yarın.' : `Elmas ödülü ${rebirthGemStage()}. bölümden başlar (rekorunun %60'ı).`}</p>`));
+    if (why) slot.appendChild(el(`<p class="big-note rb-why"><img src="assets/ui/kit/gem_s.png" alt="">${why === 'day' ? 'Bugünkü 3 Doğuş elmasını aldın. Puan ve ruh yine gelir, elmas yarın.' : `Elmas ödülü ${rebirthGemStage()}. bölümden başlar (rekorunun %60'ı).`}</p>`));
     body.appendChild(el(`<p class="big-note rb-tip">${open ? 'Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.' : `${REBIRTH_MIN}. bölüme ulaşınca açılır. Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.`}</p>`));
     const btn = el(`<button class="btn purple wide ${open ? '' : 'off'}">YENİDEN DOĞ</button>`);
     btn.onclick = () => {
@@ -3755,7 +3756,7 @@ function offlineReward() {
       ${full ? `<small>Sınır doldu: ${capH} saatten sonrası sayılmadı. Ruh Ağacı'ndaki Derin Uyku sınırı uzatır.</small>` : ''}</div>`));
     if (mine >= 1) body.appendChild(el(`<div class="off-mine"><img src="assets/ui/ic_mine.png" alt=""><span>Madende <b>${mine}</b> elmas birikti</span></div>`));
     const Ads = SSx && SSx.Ads, two = Ads && Ads.available('offline');
-    const row = el(`<div class="btnrow"><button class="btn green"><img src="assets/ui/coin.png" alt="">TOPLA</button>${two ? `<button class="btn yellow"><img src="assets/ui/play.png" alt="">x2 TOPLA<small class="off-left">${Ads.remaining('offline')}/3</small></button>` : ''}</div>`);
+    const row = el(`<div class="btnrow"><button class="btn green"><img src="assets/ui/kit/coin_s.png" alt="">TOPLA</button>${two ? `<button class="btn yellow"><img src="assets/ui/play.png" alt="">x2 TOPLA<small class="off-left">${Ads.remaining('offline')}/3</small></button>` : ''}</div>`);
     // paid exactly once: buttons lock on the first tap, and closing the panel any other way (X, backdrop, back
     // button) still pays the plain amount
     let paid = false;
@@ -3833,7 +3834,9 @@ window.addEventListener('pointerdown', audioInit, { once: true });
 // UI PNGs are stored pre-scaled (portraits x3, everything else x4). Whatever size CSS asks for, each image is
 // snapped to a whole multiple of its art pixels so no pixel is drawn wider than its neighbour.
 function snapImg(im) {
-  if (!im || !im.naturalWidth || im.dataset.px || !/assets\/ui\//.test(im.src) || /\/theme\//.test(im.src)) return;
+  if (!im || !im.naturalWidth || im.dataset.px || !/assets\/ui\//.test(im.src)) return;
+  // the kit's own drawings (one image pixel per art pixel): exactly --u per pixel, or what their place asks for with --px
+  if (/\/kit\//.test(im.src)) { im.style.width = `calc(${im.naturalWidth}*var(--px,var(--u)))`; im.style.height = `calc(${im.naturalHeight}*var(--px,var(--u)))`; im.style.maxWidth = im.style.maxHeight = 'none'; im.dataset.px = '1'; return; }
   const f = /\/(face|mon|boss|wi)_/.test(im.src) ? 3 : /lever/.test(im.src) ? 2 : 4, aw = im.naturalWidth / f, ah = im.naturalHeight / f;
   // measured in layout px (offsetWidth): a rect would include the panel's pop-in animation and snap the picture a
   // size too small or too large depending on the frame it was measured in
@@ -3867,6 +3870,7 @@ document.addEventListener('load', e => { const im = e.target; if (im && im.tagNa
 const resnap = im => { if (im.dataset.px) unsnap(im); queueSnap(im); };
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.tagName === 'IMG') resnap(n); else if (n.querySelectorAll) n.querySelectorAll('img').forEach(resnap); } }).observe(document.body, { childList: true, subtree: true });
 window.addEventListener('resize', () => { document.querySelectorAll('img[data-px]').forEach(unsnap); requestAnimationFrame(() => snapAll()); });
+snapAll();   // the pictures that stand in index.html: some are loaded before this file runs and never send another 'load'
 
 // ---------------- plugin API used by features/*.js
 function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id }) {

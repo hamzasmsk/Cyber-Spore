@@ -64,14 +64,14 @@
     { id: 'tower', txt: 'Kule\'de 3. katı geç', ok: () => ((save.tower && save.tower.best) || 0) >= 3, gems: 6, when: () => (save.best || 1) >= 12, act: () => SS.tower && SS.tower.open() },
   ];
   const current = () => GOALS.find(g => !G.done[g.id] && (!g.when || g.when()));
-  const chip = SS.el('<button id="goal" class="goal"><img src="assets/ui/ic_goal.png" alt=""><span></span><b></b></button>');
+  const chip = SS.el('<button id="goal" class="goal"><img src="assets/ui/kit/flag_s.png" alt=""><span></span><b></b></button>');
   document.getElementById('ui').appendChild(chip);
   let shown = null, foldT = 0, lastTxt = '', lastGems = -1;
   // the chip's text and gem count are written only when they change: rebuilding the gem <img> twice a second made
   // the page measure its layout again every time (interface image snapping) during the fight
   const setChip = (txt, gems) => {
     if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; }
-    if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/gem.png" alt="">${gems}` : ''; }
+    if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/kit/gem_s.png" alt="">${gems}` : ''; }
   };
   // the full text stays a few seconds, then folds to the icon so the top of the field stays clear. A new player's first
   // goals never fold: an icon and a number alone say nothing yet

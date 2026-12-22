@@ -118,7 +118,7 @@
       const rate = SS.el(`<div class="row-card fa-boostrow ${r ? 'fa-active' : ''}">
         <div class="ico fa-x"><img src="assets/ui/ic_rapid.png" alt=""><em>x1.5</em></div>
         <div class="info"><h4>Hızlı Ateş</h4><p></p></div>
-        ${r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/gem.png" alt="">${RATE_COST}</button>`}</div>`);
+        ${r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/kit/gem_s.png" alt="">${RATE_COST}</button>`}</div>`);
       if (!r) rate.querySelector('.btn').onclick = buyRate;
       wrap.appendChild(ad); wrap.appendChild(rate);
       body.appendChild(wrap);

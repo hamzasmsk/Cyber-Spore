@@ -100,9 +100,9 @@
       if (!save.vol || typeof save.vol !== 'object') save.vol = { master: 0.8, music: 0.6, sfx: 0.8 };
       const vols = SS.el('<div class="toggles"></div>');
       [['master', 'Genel', 'ic_volume'], ['music', 'Müzik', 'ic_music'], ['sfx', 'Efekt', 'ic_sound_on']].forEach(([k, label, ic]) => {
-        const row = SS.el(`<div class="vol"><img src="assets/ui/${ic}.png" alt=""><label>${label}</label><input type="range" min="0" max="100" step="5" value="${Math.round((save.vol[k] ?? 0.7) * 100)}"><em>${Math.round((save.vol[k] ?? 0.7) * 100)}</em></div>`);
+        const row = SS.el(`<div class="vol"><img src="assets/ui/${ic}.png" alt=""><label>${label}</label><input type="range" min="0" max="100" step="5" value="${Math.round((save.vol[k] ?? 0.7) * 100)}" style="--v:${Math.round((save.vol[k] ?? 0.7) * 100)}%"><em>${Math.round((save.vol[k] ?? 0.7) * 100)}</em></div>`);
         const inp = row.querySelector('input'), out = row.querySelector('em');
-        inp.addEventListener('input', () => { save.vol[k] = inp.value / 100; out.textContent = inp.value; SS.applyVol && SS.applyVol(); });
+        inp.addEventListener('input', () => { save.vol[k] = inp.value / 100; out.textContent = inp.value; inp.style.setProperty('--v', inp.value + '%'); SS.applyVol && SS.applyVol(); });
         inp.addEventListener('change', () => { SS.sfx(k === 'music' ? 'tick' : 'coin', 0); SS.persist(); });
         vols.appendChild(row);
       });

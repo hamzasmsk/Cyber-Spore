@@ -24,8 +24,14 @@
     const d = (window.devicePixelRatio || 1) * z;
     // k CSS px per drawn pixel, moved to a whole number of device pixels when that is close enough
     const whole = k => { const q = Math.max(1, Math.round(k * d)) / d; return Math.abs(q - k) / k <= 0.15 ? q : k; };
-    st.setProperty('--u', whole(2).toFixed(4) + 'px'); st.setProperty('--e', whole(1.5).toFixed(4) + 'px');
+    const dev = v => (Math.max(1, Math.round(v)) / d).toFixed(4) + 'px';
+    st.setProperty('--u', whole(2).toFixed(4) + 'px');
+    // finer and coarser pixels of the pictures: --s small icons (the small letters' pixel), --e in between, --b big pictures
+    st.setProperty('--s', dev(1.1 * d)); st.setProperty('--e', dev(1.5 * d)); st.setProperty('--b', dev(3 * d));
     [1.1, 1.4, 1.9, 2.6, 3.8].forEach((k, i) => st.setProperty('--t' + (i + 1), (whole(k) * 10).toFixed(3) + 'px'));
+    // the pictures' own pixels, whole device pixels too: a portrait (38) and a weapon (32) in a 24-pixel frame, and the face
+    // that has to fill the medal's window
+    const U = whole(2) * d; st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(Math.ceil(23 * U / 38 - 0.02)));
   }
   scale(); addEventListener('resize', scale);
   const dockSize = () => { const h = document.querySelector('.dock').offsetHeight; if (h) st.setProperty('--dock', h + 'px'); };

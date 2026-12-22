@@ -168,7 +168,7 @@
           <div class="ico ${m.type === 'kill' || m.type === 'boss' ? 'face' : ''}"><img src="${icon(m.type)}" alt=""></div>
           <div class="info"><h4>${TYPES[m.type].text(m)}</h4>
             <div class="fa-bar ${done ? 'full' : ''}"><i style="width:${(pct(m) * 100).toFixed(1)}%"></i><span>${progTxt(m)}</span></div>
-            <div class="fa-rew"><span><img src="assets/ui/gem.png" alt="">${m.gems}</span>${m.cash > 0 ? `<span><img src="assets/ui/coin.png" alt="">${SS.fmt(m.cash)}</span>` : ''}</div>
+            <div class="fa-rew"><span><img src="assets/ui/kit/gem_s.png" alt="">${m.gems}</span>${m.cash > 0 ? `<span><img src="assets/ui/kit/coin_s.png" alt="">${SS.fmt(m.cash)}</span>` : ''}</div>
           </div>
           ${done ? '<button class="btn green fa-claim">AL</button>' : '<button class="btn grey off fa-claim">AL</button>'}</div>`);
         if (done) row.querySelector('.fa-claim').onclick = () => claim(m);

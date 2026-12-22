@@ -1,11 +1,11 @@
-/* Shuriken Squad — "Çivit ve İplik", part 3: the moments. What the game announces is printed on a strip of cloth that
-   unrolls over the field; a boss comes through a curtain; rewards are sewn on, sealed or fly to the purse. */
+/* Shuriken Squad — "Lake ve Altın", part 3: the moments. What the game announces stands on a dark band between two gold
+   lines; a boss comes through two red doors; rewards are plates that fly to the purse. */
 
-/* ---------------- announcements: a strip unrolls from the middle, the words are on it */
-#banner{position:absolute;left:0;right:0;top:31%;z-index:5;padding:13px 14px 15px;text-align:center;font-weight:700;font-size:min(var(--t5),9.6vw);line-height:1.08;color:var(--cot);opacity:0;pointer-events:none;text-wrap:balance}
-#banner::before{content:"";position:absolute;inset:0;z-index:-1;--c:var(--n2);
-  background:repeating-linear-gradient(90deg,var(--cot) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(3*var(--u))/100% var(--u) no-repeat,repeating-linear-gradient(90deg,var(--cot) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(100% - 3*var(--u))/100% var(--u) no-repeat,var(--weave),var(--c);box-shadow:0 0 0 var(--u) var(--ink),0 calc(3*var(--u)) 0 rgba(11,19,34,.4)}
-#banner small{display:block;margin-top:5px;font-weight:400;font-size:var(--t2);line-height:1.3;color:var(--fg2);text-wrap:balance}
+/* ---------------- announcements: the band opens from the middle, the words are on it */
+#banner{position:absolute;left:0;right:0;top:31%;z-index:5;padding:14px 14px 16px;text-align:center;font-weight:700;font-size:min(var(--t5),9.6vw);line-height:1.08;color:#fff;text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
+#banner::before{content:"";position:absolute;inset:0;z-index:-1;--c:rgba(16,17,28,.93);
+  background:linear-gradient(90deg,transparent,#ffd769 14% 86%,transparent) 0 0/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#b8741f 14% 86%,transparent) 0 var(--u)/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#ffd769 14% 86%,transparent) 0 calc(100% - var(--u))/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#b8741f 14% 86%,transparent) 0 100%/100% var(--u) no-repeat,linear-gradient(90deg,transparent,var(--c) 16% 84%,transparent)}
+#banner small{display:block;margin-top:6px;font-weight:400;font-size:var(--t2);line-height:1.3;color:var(--fg2);text-shadow:none;text-wrap:balance}
 #banner.show{animation:say 2.3s linear forwards}
 @keyframes say{0%{opacity:1}90%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 #banner.show::before{animation:unroll .34s var(--ease) both}
@@ -13,33 +13,33 @@
 #banner.show{clip-path:none}
 #banner .bimg{display:block;width:72px;height:72px;margin:-52px auto 4px}
 #banner.warn{color:var(--ukon-t)}
-/* won: the strip in turmeric and ink, stitched lights running outward behind it */
-#banner.win{color:var(--ink)}#banner.win small{color:#4a3a14}#banner.win::before{--c:var(--ukon);background:repeating-linear-gradient(90deg,var(--ink) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(3*var(--u))/100% var(--u) no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(100% - 3*var(--u))/100% var(--u) no-repeat,var(--weave),var(--c)}
-#banner.win::after,#banner.soul::after{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:calc(168*2.4*var(--u));height:calc(168*2.4*var(--u));margin:calc(-84*2.4*var(--u)) 0 0 calc(-84*2.4*var(--u));background:url(../assets/ui/kit/rays.png) center/100% no-repeat;image-rendering:pixelated;animation:rays 2.3s linear forwards}
-@keyframes rays{0%{transform:scale(.3)}25%{transform:scale(1) rotate(3deg)}100%{transform:scale(1.12) rotate(14deg)}}
-#banner.soul{color:var(--cot)}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:#4d3b86}
-/* a new region: its name on the curtain of the road */
-#banner.region{font-size:min(var(--t5),9vw);letter-spacing:.02em}#banner.region small{display:table;margin:7px auto 0;padding:1px 10px 2px;font-weight:700;color:var(--ink);background:var(--kaki);clip-path:var(--cut)}
+/* won: red and gold, sparks flying outward behind it */
+#banner.win{color:#ffd769}#banner.win small{color:#ffe9c4}#banner.win::before{--c:#8c1c2c}
+#banner.win::after,#banner.soul::after{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:calc(168*2.4*var(--u));height:calc(168*2.4*var(--u));margin:calc(-84*2.4*var(--u)) 0 0 calc(-84*2.4*var(--u));background:url(../assets/ui/kit/burst.png) center/100% no-repeat;animation:burstout 2.3s linear forwards}
+@keyframes burstout{0%{transform:scale(.2);opacity:0}8%{opacity:1}22%{transform:scale(1)}70%{opacity:1}100%{transform:scale(1.14);opacity:0}}
+#banner.soul{color:#fff}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:#4a3389}
+/* a new region: its name on the band, what it is on a plate under it */
+#banner.region{font-size:min(var(--t5),9vw);letter-spacing:.02em}#banner.region small{display:table;margin:8px auto 0;padding:1px 10px 2px;font-weight:700;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
 /* small callouts in the fight */
 #evoTag{position:absolute;left:0;right:0;top:calc(150px + var(--safe-t));z-index:4;padding:0 14px;text-align:center;font-weight:700;font-size:var(--t4);line-height:1.15;color:var(--ukon-t);text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
 #evoTag.hot{font-size:var(--t3);color:var(--akane-t)}
 #evoTag.show{animation:callout 1.5s linear forwards}#evoTag.hot.show{animation-duration:1.9s}
 @keyframes callout{0%{opacity:1;transform:scale(1.6)}9%{transform:scale(.96)}14%{transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
-/* what a beaten boss leaves: tags sewn on under the strip, one after another */
+/* what a beaten boss leaves: plates under the band, one after another */
 #loot{position:absolute;left:14px;right:14px;top:calc(31% + 104px);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;opacity:0;pointer-events:none}
 #loot.show{opacity:1}#loot.out{opacity:0;transition:opacity .3s}
-#loot .lt{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 1px 2px;font-weight:700;font-size:var(--t2);line-height:1;white-space:nowrap;border:calc(2*var(--u)) solid transparent;border-image:url(../assets/ui/kit/chip.png) 4 fill/calc(4*var(--u)) stretch;animation:sew .36s var(--ease) both}
+#loot .lt{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px 1px 5px;font-weight:700;font-size:var(--t2);line-height:1;white-space:nowrap;animation:sew .36s var(--ease) both}
 #loot .lt img{width:20px;height:20px}#loot .lt.up{animation:catch .4s var(--ease)}
 @keyframes sew{0%{opacity:0;transform:translateY(16px) rotate(-7deg) scale(.7)}100%{opacity:1;transform:none}}
 
-/* ---------------- a boss: two halves of a curtain close over the field, its name between them, then they part */
-#bossCard{position:absolute;left:0;right:0;top:27%;height:min(196px,24vh);z-index:7;overflow:hidden;pointer-events:none;visibility:hidden}
-#bossCard .bc-l,#bossCard .bc-r{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,var(--cot) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(3*var(--u))/100% var(--u) no-repeat,repeating-linear-gradient(90deg,var(--cot) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 calc(100% - 3*var(--u))/100% var(--u) no-repeat,url(../assets/ui/kit/cloth_red.png?2) 0 0/calc(36*var(--u)) auto;box-shadow:inset 0 0 0 var(--u) var(--ink)}
+/* ---------------- a boss: two red lacquer doors close over the field, its face and name on them, then they part */
+#bossCard{position:absolute;left:0;right:0;top:27%;height:min(190px,24vh);z-index:7;overflow:hidden;pointer-events:none;visibility:hidden}
+#bossCard .bc-l,#bossCard .bc-r{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#c23a44 0 calc(5*var(--u)),#8c1c2c 0 calc(100% - 7*var(--u)),#5c1220 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)}
 #bossCard .bc-l{left:0}#bossCard .bc-r{right:0}
-#bossCard .bc-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px}
-#bossCard img{flex:none;width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 calc(2*var(--u)) 0 rgba(11,19,34,.6))}
-#bossCard b{display:block;font-size:min(var(--t5),9vw);line-height:1.02;color:var(--cot);text-shadow:0 calc(1.5*var(--u)) 0 var(--ink)}
-#bossCard span{display:inline-block;margin-top:7px;padding:1px 9px 2px;font-weight:700;font-size:var(--t2);line-height:1.3;color:var(--ink);background:var(--ukon);clip-path:var(--cut)}
+#bossCard .bc-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px}
+#bossCard img{flex:none;width:calc(38*var(--b));height:calc(38*var(--b));box-shadow:0 0 0 var(--u) var(--ink),0 0 0 calc(2*var(--u)) #ffd769,0 0 0 calc(3*var(--u)) #b8741f,0 0 0 calc(4*var(--u)) var(--ink)}
+#bossCard b{display:block;font-size:min(var(--t5),9vw);line-height:1.02;color:#fff;text-shadow:var(--o)}
+#bossCard span{display:inline-block;margin-top:9px;padding:1px 9px 2px;font-weight:700;font-size:var(--t2);line-height:1.3;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
 #bossCard.show{visibility:visible;animation:gone 2.4s linear forwards}@keyframes gone{0%,99%{visibility:visible}100%{visibility:hidden}}
 #bossCard.show .bc-l{animation:drawL 2.4s var(--ease) both}#bossCard.show .bc-r{animation:drawR 2.4s var(--ease) both}
 @keyframes drawL{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.3,0,.1,1)}12%{transform:none}80%{transform:none;animation-timing-function:cubic-bezier(.7,0,.3,1)}100%{transform:translateX(-101%)}}
@@ -47,33 +47,31 @@
 #bossCard.show img{animation:mask 2.4s linear both}@keyframes mask{0%,10%{transform:scale(2.4);opacity:0}16%{transform:scale(.9);opacity:1}20%{transform:none}48%{transform:scale(1.05)}78%{transform:none;opacity:1}84%,100%{transform:scale(1.3);opacity:0}}
 #bossCard.show b,#bossCard.show span{animation:name 2.4s var(--ease) both}#bossCard.show span{animation-delay:.07s}@keyframes name{0%,14%{transform:translateX(46px);opacity:0}24%{transform:none;opacity:1}78%{transform:none;opacity:1}84%,100%{transform:translateX(-26px);opacity:0}}
 
-/* ---------------- questions, offers, test ads: a patch in the middle of the screen */
-.mz-ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(11,19,34,.72);animation:veilin .14s linear}@keyframes veilin{0%{opacity:0}}
-.mz-box{width:min(330px,92vw);display:flex;flex-direction:column;gap:9px;padding:12px 10px 8px;text-align:center;color:var(--cot);border:calc(3*var(--u)) solid transparent;border-image:url(../assets/ui/kit/patch2.png) 6 fill/calc(6*var(--u)) round;animation:sewbox .26s var(--ease)}
+/* ---------------- questions, offers, test ads: a tray in the middle of the screen */
+.mz-ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(16,17,28,.74);animation:veilin .14s linear}@keyframes veilin{0%{opacity:0}}
+.mz-box{width:min(326px,90vw);display:flex;flex-direction:column;gap:9px;padding:16px 10px 8px;text-align:center;color:var(--cot);animation:sewbox .26s var(--ease)}
 @keyframes sewbox{0%{transform:translateY(18px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
 .mz-box h4{font-size:var(--t3);line-height:1.15;text-wrap:balance}.mz-box p{margin:0;font-size:var(--t2);line-height:1.4;color:var(--fg2);text-wrap:balance}.mz-box p b{color:var(--ukon-t)}
-.mz-box .ribbon{align-self:center;padding:2px 12px;font-weight:700;font-size:var(--t1);color:var(--ink);background:var(--ukon);clip-path:var(--cut)}
+.mz-box .ribbon{align-self:center;padding:2px 12px;font-weight:700;font-size:var(--t1);color:#3a2204;background:var(--ukon);clip-path:var(--cut)}
 .mz-warn{font-size:var(--t1)!important;color:var(--akane-t)!important}.mz-ad>img{align-self:center;width:44px;height:44px}
 .dlg-ico{display:grid;place-items:center;height:56px}.dlg-ico img{max-width:54px;max-height:54px;width:auto;height:auto}
 .dlg .btnrow{margin-top:4px}
-/* ---------------- after a boss: pick a card. Three cloth amulets; the rarity is the colour of the cloth */
-.pk-ov,.ch-ov{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:12px;pointer-events:auto;background:rgba(11,19,34,.76);animation:veilin .16s linear}
-.pk-box{width:min(390px,100%);display:flex;flex-direction:column;gap:12px}
-.pk-title,.ch-title{text-align:center;font-weight:700;font-size:var(--t4);line-height:1.1;color:var(--cot)}.pk-title small{display:block;margin-top:4px;font-weight:400;font-size:var(--t1);color:var(--fg2)}
-.pk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:14px}
-.pk-card{--c:#3c608c;--d:#24416a;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 6px 11px;text-align:center;color:var(--cot);background:repeating-linear-gradient(45deg,rgba(247,240,221,.07) 0 var(--u),transparent 0 calc(5*var(--u))),repeating-linear-gradient(-45deg,rgba(247,240,221,.07) 0 var(--u),transparent 0 calc(5*var(--u))),linear-gradient(var(--c),var(--d));
-  clip-path:polygon(24% 0,76% 0,100% 26px,100% calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,0 calc(100% - var(--u)),0 26px);animation:deal .5s var(--ease) both;transform-origin:50% -40px}
-.pk-card::before{content:"";position:absolute;left:50%;top:5px;width:calc(6*var(--u));height:calc(4*var(--u));margin-left:calc(-3*var(--u));background:var(--cot);clip-path:polygon(0 0,35% 0,50% 40%,65% 0,100% 0,100% 100%,65% 100%,50% 60%,35% 100%,0 100%)}
+/* ---------------- after a boss: pick a card. The rarity is the colour of its frame and head */
+.pk-ov,.ch-ov{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:12px 8px;pointer-events:auto;background:rgba(16,17,28,.8);animation:veilin .16s linear}
+.pk-box{width:min(396px,100%);display:flex;flex-direction:column;gap:12px}
+.pk-title,.ch-title{text-align:center;font-weight:700;font-size:var(--t4);line-height:1.1;color:#ffd769;text-shadow:var(--o)}.pk-title small{display:block;margin-top:5px;font-weight:400;font-size:var(--t1);color:var(--fg2);text-shadow:none}
+.pk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-top:10px}
+.pk-card{--f:#2f3850;--h:#b4c1e2;--r:#6a78a4;--l:#3b4566;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 5px 11px;text-align:center;color:var(--cot);animation:deal .5s var(--ease) both;transform-origin:50% -40px}
 @keyframes deal{0%{transform:translateY(-120px) rotate(-12deg);opacity:0}60%{transform:rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
-.pk-card.r{--c:#2b86a6;--d:#185067}.pk-card.e{--c:#7e63bd;--d:#4a3780}.pk-card.l{--c:#d99a2b;--d:#8a5a12}
+.pk-card.r{--f:#1d3f63;--h:#a9e2ff;--r:#2f8fd6;--l:#1a5592}.pk-card.e{--f:#3b2a6c;--h:#dcc8ff;--r:#8357dd;--l:#4c2f94}.pk-card.l{--f:#5a3d14;--h:#fff0b0;--r:#f0a92a;--l:#96580f}
 .pk-card:active{transform:translateY(calc(2*var(--u)))}
 .pk-card.chosen{animation:taken .38s var(--ease) forwards}@keyframes taken{40%{transform:scale(1.1);filter:brightness(1.35)}100%{transform:translateY(-60px) scale(.7);opacity:0}}
-.pk-rar{font-size:var(--t1);line-height:1;opacity:.85}
-.pk-ico{width:52px;height:52px;display:grid;place-items:center;background:rgba(11,19,34,.45);clip-path:var(--cut)}.pk-ico img{width:44px;height:44px}
-.pk-card b{min-height:2.2em;display:flex;align-items:center;font-size:var(--t2);line-height:1.08}.pk-card p{margin:0;min-height:4.2em;font-size:var(--t1);line-height:1.35}
-.pk-lv{display:flex;gap:3px;min-height:9px;font-size:var(--t1)}.pk-lv i{width:9px;height:9px;background:rgba(11,19,34,.5)}.pk-lv i.on{background:var(--cot)}.pk-lv i.new{background:var(--ukon);animation:blinkk .7s steps(2) infinite}@keyframes blinkk{50%{opacity:.35}}
+.pk-rar{align-self:stretch;margin:0 -5px 3px;padding:3px 0 4px;font-weight:700;font-size:var(--t1);line-height:1.1;color:#fff;text-shadow:var(--o);background:var(--r);box-shadow:inset 0 calc(-1*var(--u)) 0 var(--l)}
+.pk-ico{--f:#171a27;--h:var(--r);--r:var(--r);width:calc(24*var(--b));height:calc(24*var(--b));margin:0;display:grid;place-items:center;overflow:hidden}.pk-ico img{width:calc(24*var(--b));height:calc(24*var(--b))}
+.pk-card b{min-height:2.2em;display:flex;align-items:center;font-size:var(--t2);line-height:1.08}.pk-card p{margin:0;min-height:4.2em;font-size:var(--t1);line-height:1.35;color:#dbe2f3}
+.pk-lv{display:flex;gap:3px;min-height:9px;font-size:var(--t1)}.pk-lv i{width:calc(5*var(--u));height:calc(4*var(--u));background:rgba(16,17,28,.6)}.pk-lv i.on{background:#fff}.pk-lv i.new{background:var(--ukon);animation:blinkk .7s steps(2) infinite}@keyframes blinkk{50%{opacity:.35}}
 .pk-foot{display:flex;justify-content:center;gap:8px}.pk-foot .btn{min-height:40px}
-.pk-t{height:calc(3*var(--u));background:repeating-linear-gradient(90deg,rgba(247,240,221,.22) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 50%/100% var(--u) no-repeat}.pk-t i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--kaki) 0 calc(4*var(--u)),transparent 0 calc(6*var(--u))) 0 50%/100% var(--u) no-repeat}
+.pk-t{height:calc(3*var(--u));margin:0 calc(2*var(--u));background:rgba(253,243,220,.16)}.pk-t i{display:block;height:100%;width:100%;background:linear-gradient(#ffe58c 0 var(--u),#ffb02e 0)}
 /* ---------------- a chest */
 .ch-ov{z-index:26}.ch-ov.out{animation:fadeaway .22s linear forwards}@keyframes fadeaway{100%{opacity:0}}
 .ch-box{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(310px,86vw)}
@@ -82,26 +80,26 @@
 .ch-chest.shake{animation:rattle .62s linear}@keyframes rattle{10%{transform:rotate(-5deg)}25%{transform:rotate(5deg)}40%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-9deg)}85%{transform:scale(.88)}100%{transform:none}}
 .ch-chest.burst::before{opacity:1}.ch-chest.burst img{animation:burst .45s var(--ease)}
 .ch-items{display:flex;flex-direction:column;gap:6px;align-self:stretch}
-.ch-item{display:flex;align-items:center;gap:11px;padding:4px 8px;font-weight:700;font-size:var(--t2);border:calc(3*var(--u)) solid transparent;border-image:url(../assets/ui/kit/patch_gold.png) 6 fill/calc(6*var(--u)) round;animation:sew .4s var(--ease) both}.ch-item img{width:32px;height:32px;object-fit:contain}
+.ch-item{--f:#4b3b22;--h:#ffe58c;--r:#e8a12c;--l:#96580f;display:flex;align-items:center;gap:11px;padding:6px 12px;font-weight:700;font-size:var(--t2);animation:sew .4s var(--ease) both}.ch-item img{width:32px;height:32px;object-fit:contain}
 .ch-ok{min-width:150px;opacity:0;pointer-events:none}.ch-ok.show{opacity:1;pointer-events:auto;transition:opacity .2s}.ch-hint{font-size:var(--t1);color:var(--fg2)}
 
 /* ---------------- cards over the field: a new menu, double gems, knocked out */
-.un-card,.mz-card,.fl-card{position:absolute;left:50%;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:4px 6px;pointer-events:auto;border:calc(3*var(--u)) solid transparent;border-image:url(../assets/ui/kit/patch_gold.png) 6 fill/calc(6*var(--u)) round;filter:drop-shadow(0 calc(2*var(--u)) 0 rgba(11,19,34,.5));animation:cardin .36s var(--ease) both}
+.un-card,.mz-card,.fl-card{--h:#ffe58c;--r:#e8a12c;--l:#96580f;position:absolute;left:50%;z-index:20;margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:6px 6px 6px 8px;pointer-events:auto;animation:cardin .36s var(--ease) both}
 @keyframes cardin{0%{transform:translate(-50%,-26px) scale(.9);opacity:0}100%{transform:translateX(-50%);opacity:1}}
 .un-card{top:calc(140px + var(--safe-t));width:min(340px,92vw)}.un-card.out,.mz-card.out{animation:cardout .22s var(--ease-in) forwards}@keyframes cardout{100%{transform:translate(-50%,-16px);opacity:0}}
-.un-ico{flex:none;width:46px;height:46px;display:grid;place-items:center;background:var(--n1);clip-path:var(--cut)}.un-ico img{width:40px;height:40px}
+.un-ico{--f:var(--n1);flex:none;width:calc(24*var(--u));height:calc(24*var(--u));margin:0 calc(2*var(--u));display:grid;place-items:center;overflow:hidden}.un-ico img{width:calc(24*var(--u));height:auto;max-height:calc(24*var(--u))}
 .un-txt{flex:1;min-width:0;display:flex;flex-direction:column}.un-txt small{font-size:var(--t1);color:var(--ukon-t)}.un-txt b{font-size:var(--t2);line-height:1.15}.un-txt span{font-size:var(--t1);line-height:1.3;color:var(--fg2)}.un-card .btn{flex:none;min-height:38px;min-width:58px}
-.mz-card{bottom:calc(var(--dock,170px) + 40px);white-space:nowrap}.mz-card>img{width:24px;height:22px}.mz-card b{font-size:var(--t3)}.mz-card span{font-size:var(--t1);color:var(--fg2)}.mz-card .btn{min-height:38px}
+.mz-card{bottom:calc(var(--dock,170px) + 40px);white-space:nowrap}.mz-card b{font-size:var(--t3)}.mz-card span{font-size:var(--t1);color:var(--fg2)}.mz-card .btn{min-height:38px}
 .mz-t{position:absolute;left:0;right:0;bottom:-1px;height:var(--u);background:var(--ukon);animation:drain 7s linear forwards;transform-origin:0 50%}@keyframes drain{100%{transform:scaleX(0)}}
-.ko-card{position:fixed;left:50%;top:42%;z-index:16;transform:translate(-50%,-50%);width:min(308px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 12px 12px;text-align:center;color:var(--cot);background:#4a1826;box-shadow:inset 0 0 0 var(--u) var(--ink),inset 0 0 0 calc(2*var(--u)) #8f2f3c;clip-path:var(--cut);animation:fall .4s var(--ease) both}
+.ko-card{--f:#4a1a28;--h:#ff9d8c;--r:#c8323c;--l:#6a1424;position:fixed;left:50%;top:42%;z-index:16;margin:0;transform:translate(-50%,-50%);width:min(306px,calc(100vw - 36px));display:flex;flex-direction:column;align-items:center;gap:4px;padding:15px 9px 9px;text-align:center;color:var(--cot);animation:fall .4s var(--ease) both}
 @keyframes fall{0%{transform:translate(-50%,-50%) scale(1.5);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}
 .ko-card>b{font-size:var(--t4);line-height:1.1;color:var(--akane-t)}.ko-card>span{font-weight:700;font-size:var(--t2);color:var(--ukon-t)}.ko-card>small{font-size:var(--t1);line-height:1.35;color:#d9bfc4}
-.ko-acts{display:flex;gap:6px;width:100%;margin-top:7px}.ko-acts .btn{flex:1;min-width:0;gap:5px;padding-inline:3px}.ko-acts .btn img{height:20px}.ko-card.out{opacity:0;transition:opacity .2s}
-.ko-rev{width:100%;margin-top:6px;flex-wrap:wrap;gap:1px 6px;min-height:46px}.ko-rev small{flex-basis:100%;font-weight:400;font-size:var(--t1)}
+.ko-acts{display:flex;gap:0;width:100%;margin-top:7px}.ko-acts .btn{flex:1;min-width:0;gap:5px;padding-inline:2px}.ko-acts .btn img{--px:var(--e);margin:-2px 0}.ko-card.out{opacity:0;transition:opacity .2s}
+.ko-rev{align-self:stretch;flex-wrap:wrap;gap:1px 6px;min-height:46px}.ko-rev small{flex-basis:100%;font-weight:400;font-size:var(--t1)}
 .fl-card{top:calc(140px + var(--safe-t));width:min(340px,92vw)}.fl-revive{top:auto;bottom:calc(var(--dock,170px) + 40px)}
 
 /* ---------------- rewards on their way to the purse */
-.p-fly{position:fixed;left:0;top:0;z-index:40;width:22px;height:22px;margin:-11px 0 0 -11px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(11,19,34,.55));will-change:transform}
+.p-fly{position:fixed;left:0;top:0;z-index:40;width:22px;height:22px;margin:-11px 0 0 -11px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(16,17,28,.55));will-change:transform}
 .fb-fly{position:fixed;z-index:40;width:26px;height:24px;margin:-12px 0 0 -13px;pointer-events:none;opacity:0;animation:toss .9s var(--ease) forwards}
 @keyframes toss{0%{transform:none;opacity:1}50%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) - 30px));opacity:0}}
 
@@ -128,6 +126,6 @@
 .ps-knob{position:absolute;left:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;background:#1c2941;clip-path:var(--cut)}.ps-knob i{width:12px;height:16px;background:#a4b0c0;clip-path:polygon(0 0,100% 50%,0 100%)}
 .ps-note{font-size:var(--t1);color:#3d4859}
 body.ps-on #ui,body.ps-on #bar,body.ps-on #c{visibility:hidden}
-.fa-ad{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(11,19,34,.86);pointer-events:auto}.fa-adbox{width:min(310px,84vw);display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 12px;background:var(--n2);clip-path:var(--cut)}.fa-adbox>img{width:48px;height:48px}.fa-adbox .fa-bar{align-self:stretch}
+.fa-ad{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(16,17,28,.86);pointer-events:auto}.fa-adbox{width:min(310px,84vw);display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 12px}.fa-adbox>img{width:48px;height:48px}.fa-adbox .fa-bar{align-self:stretch}
 
 @media (prefers-reduced-motion:reduce){#banner.show::before,#banner.win::after,#banner.soul::after,#evoTag.show,#loot .lt,.pk-card,.ch-chest.shake,.ch-chest.burst img,.ch-item,.un-card,.mz-card,.ko-card,.ps-hero,.ps-zz{animation-duration:.01s!important}#evoTag.show{animation-duration:1.5s!important}#bossCard.show *{animation:none!important}.p-fly{display:none!important}}

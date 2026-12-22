@@ -23,8 +23,8 @@
     list.sort((a, b) => a[2] - b[2]);
     for (const [n, ax, ay, flip] of list) { const f = D.frames[n]; x.save(); x.translate(Math.round(ax), Math.round(ay - f[5])); if (flip) x.scale(-1, 1); x.drawImage(w.sheet, f[0], f[1], f[2], f[3], -f[4], 0, f[2], f[3]); x.restore(); }
     // dusk: the game's own column stays the bright place in the window
-    x.fillStyle = 'rgba(11,19,34,.56)'; x.fillRect(0, 0, W, H);
-    for (const side of [-1, 1]) for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(11,19,34,${0.085})`; const a = cx + side * half, r = 4 + i * 4; x.fillRect(side < 0 ? a - r : a, 0, r, H); }
+    x.fillStyle = 'rgba(16,17,28,.56)'; x.fillRect(0, 0, W, H);
+    for (const side of [-1, 1]) for (let i = 0; i < 9; i++) { x.fillStyle = `rgba(16,17,28,${0.085})`; const a = cx + side * half, r = 4 + i * 4; x.fillRect(side < 0 ? a - r : a, 0, r, H); }
   }
   setInterval(paint, 700); addEventListener('resize', () => setTimeout(paint, 60)); setTimeout(paint, 0);
   SS.sides = { paint };

@@ -57,8 +57,8 @@ function boot() {
       </div>`);
       body.appendChild(wrap); SS.scene.mine(wrap.querySelector('.fb-mine-scene'));
       body.appendChild(SS.el('<p class="big-note">Maden sen oyunda olmasan da elmas kazar. Depo dolunca üretim durur, sık sık topla!</p>'));
-      const collect = SS.el('<button class="btn green wide"><img src="assets/ui/gem.png" alt="">TOPLA</button>');
-      const up = SS.el('<div class="row-card fb-up"><div class="ico"><img src="assets/ui/ic_settings.png" alt=""></div><div class="info"><h4>Madeni Geliştir</h4><p class="fb-upinfo"></p></div><button class="btn yellow"><img src="assets/ui/coin.png" alt=""><span>0</span></button></div>');
+      const collect = SS.el('<button class="btn green wide"><img src="assets/ui/kit/gem_s.png" alt="">TOPLA</button>');
+      const up = SS.el('<div class="row-card fb-up"><div class="ico"><img src="assets/ui/ic_settings.png" alt=""></div><div class="info"><h4>Madeni Geliştir</h4><p class="fb-upinfo"></p></div><button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt=""><span>0</span></button></div>');
       // x2 collect with a rewarded ad (twice a day): only offered when there is something worth doubling
       const col2 = SS.Ads && SS.Ads.offer('mine') ? SS.el(`<button class="btn yellow wide fb-x2"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? 'x2 TOPLA' : 'İZLE · x2 TOPLA'}</button>`) : null;
       body.appendChild(collect); if (col2) body.appendChild(col2); body.appendChild(up);

@@ -128,16 +128,16 @@
   if (lbl) { let down = 0; lbl.style.pointerEvents = 'auto'; lbl.addEventListener('pointerdown', () => { down = performance.now(); }); lbl.addEventListener('pointerup', () => { if (performance.now() - down < 500) { SS.sfx('open', 0); openMap(); } }); }
 
   // ================================================================ share card
-  // 216 x 270 art pixels, 5 to one: a noren with the name over a window onto the player's own field, the squad in it, and
-  // the four records on dyed patches. The picture is drawn on a canvas, so the words are translated here
+  // 216 x 270 art pixels, 5 to one: a lacquer tray in a gold frame; the name on a red band over a window onto the player's
+  // own field with the squad in it, and the four records. Drawn on a canvas, so the words are translated here
   async function share() {
     const Q = 5, GW = 216, GH = 270, cv = document.createElement('canvas'); cv.width = GW * Q; cv.height = GH * Q;
     const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(Q, Q);
-    const T = x => SS.t ? SS.t(x) : x, INK = '#0b1322', COT = '#f7f0dd', C = { n1: '#14213a', n2: '#1d3155', n3: '#2a4874', red: '#d5434d', red2: '#9c2b39', gold: '#f6bd3f', kaki: '#ee7a33', dim: '#a9bdd0' };
+    const T = x => SS.t ? SS.t(x) : x, INK = '#10111c', COT = '#fdf3dc', C = { n0: '#171a27', n2: '#2a3046', gold: '#ffc53d', dim: '#aeb9d3' }, METAL = ['#ffe58c', '#e8a12c', '#96580f'], LACQ = ['#5b678f', '#3b4462', '#1b1f2e'];
     try { await Promise.all([document.fonts.load('700 50px Shinobi', 'SQUAD Жй'), document.fonts.load('400 50px Shinobi', 'SQUAD Жй')]); } catch (e) { /* fallback font */ }
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-    const tile = (im, x, y, w, h) => { if (!im) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let yy = y; yy < y + h; yy += im.height) for (let xx = x; xx < x + w; xx += im.width) g.drawImage(im, xx, yy); g.restore(); };
-    const stitch = (x, y, w, h, c) => { for (let i = 0; i + 3 < w; i += 6) { box(x + i, y, 4, 1, c); box(x + i, y + h - 1, 4, 1, c); } for (let i = 3; i + 3 < h; i += 6) { box(x, y + i, 1, 4, c); box(x + w - 1, y + i, 1, 4, c); } };
+    // the frame of the menus (ui/hud.css): the line with round corners, a ring lit from above, the face
+    const frame = (x, y, w, h, f, [hi, mid, lo]) => { box(x + 2, y, w - 4, h, INK); box(x + 1, y + 1, w - 2, h - 2, INK); box(x, y + 2, w, h - 4, INK); box(x + 2, y + 1, w - 4, 1, hi); box(x + 2, y + h - 2, w - 4, 1, lo); box(x + 1, y + 2, 1, h - 4, mid); box(x + w - 2, y + 2, 1, h - 4, mid); box(x + 2, y + 2, w - 4, h - 4, f); };
     // a line of words, n art pixels to a drawn one; it steps down a size when it would not fit
     const words = (s, x, y, n, c, max, bold = true, edge) => {
       let px = n * 10; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -145,32 +145,30 @@
       if (edge) { g.fillStyle = edge; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, 1], [0, 2]]) g.fillText(s, x + a, y + b); }
       g.fillStyle = c; g.fillText(s, x, y);
     };
-    box(0, 0, GW, GH, C.n1); stitch(4, 4, GW - 8, GH - 8, COT);
+    box(0, 0, GW, GH, INK); frame(2, 2, GW - 4, GH - 4, C.n0, METAL); frame(9, 34, GW - 18, 130, INK, LACQ);
     // the window: this player's own region, trees at its sides, the squad on the path
-    const wx = 11, wy = 34, ww = GW - 22, wh = 128, b = SS.biome(), A = SS.AF, at = SS.atlasImg;
+    const wx = 11, wy = 36, ww = GW - 22, wh = 126, b = SS.biome(), A = SS.AF, at = SS.atlasImg;
     const put = (n, x, y, k = 1, flip) => { const f = A[n]; if (!f) return; const w = f[2] * k, h = f[3] * k; g.save(); g.translate(Math.round(x), 0); if (flip) g.scale(-1, 1); g.drawImage(at, f[0], f[1], f[2], f[3], -Math.round(w / 2), Math.round(y - h), w, h); g.restore(); };
     g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
     const wd = SS.paintGround(g, SS.BIOMES.indexOf(b), wx, wy, ww, wh, 1, GW / 2);
     if (wd.ready) for (const [n, x, y, flip] of [[wd.d.edge[0], wx + 6, wy + 78], [wd.d.edge[1], wx + ww - 6, wy + 88, 1], [wd.d.rare[0], wx + 40, wy + 104], [wd.d.edge[2], wx + 2, wy + 150], [wd.d.edge[3], wx + ww - 2, wy + 156, 1]]) { const f = wd.d.frames[n]; g.save(); g.translate(x, y - f[5]); if (flip) g.scale(-1, 1); g.drawImage(wd.sheet, f[0], f[1], f[2], f[3], -f[4], 0, f[2], f[3]); g.restore(); }
-    const sh = g.createLinearGradient(0, wy, 0, wy + wh); sh.addColorStop(0, 'rgba(11,19,34,.5)'); sh.addColorStop(0.45, 'rgba(11,19,34,0)'); g.fillStyle = sh; g.fillRect(wx, wy, ww, wh);
+    const sh = g.createLinearGradient(0, wy, 0, wy + wh); sh.addColorStop(0, 'rgba(16,17,28,.5)'); sh.addColorStop(0.45, 'rgba(16,17,28,0)'); g.fillStyle = sh; g.fillRect(wx, wy, ww, wh);
     const team = [...R.heroes].sort((x, y) => x.slot - y.slot), n = team.length;
     // the captain in front, twice the size of a mate; the mates half a step behind him
     team.map((h, i) => ({ h, i })).sort((x, y) => y.i - x.i).forEach(({ h, i }) => {
       const k = i ? 3 : 4, side = i % 2 ? -1 : 1, x = GW / 2 + (i ? side * (44 + 34 * Math.floor((i - 1) / 2)) : 0), y = wy + (i ? 98 : 114);
-      g.fillStyle = 'rgba(11,19,34,.38)'; g.beginPath(); g.ellipse(x, y - 2, 6.4 * k, 2.1 * k, 0, 0, Math.PI * 2); g.fill(); put(`h_${h.id}_d0`, x, y, k);
+      g.fillStyle = 'rgba(16,17,28,.38)'; g.beginPath(); g.ellipse(x, y - 2, 6.4 * k, 2.1 * k, 0, 0, Math.PI * 2); g.fill(); put(`h_${h.id}_d0`, x, y, k);
     });
     if (n && SS.save.pet && SS.save.pet.on) put(`m_${SS.save.pet.on}_d0`, GW / 2 + 26, wy + 122, 2);
-    g.restore(); g.fillStyle = INK; for (const r of [[wx - 1, wy - 1, ww + 2, 1], [wx - 1, wy + wh, ww + 2, 1], [wx - 1, wy, 1, wh], [wx + ww, wy, 1, wh]]) g.fillRect(...r);
+    g.restore();
     words(`${T(b.name)} · ${save.stage}-${save.sub}`, GW / 2, wy + wh - 5, 1, COT, ww - 16, true, INK);
-    // the pole and the name on its cloth
-    box(6, 10, GW - 12, 5, INK); box(6, 11, GW - 12, 3, '#a86b3c'); box(6, 11, GW - 12, 1, '#d39a63'); for (const x of [6, GW - 11]) { box(x, 9, 5, 7, INK); box(x + 1, 10, 3, 5, C.gold); }
-    box(12, 14, GW - 24, 30, INK); box(13, 14, GW - 26, 28, C.red); box(13, 14, GW - 26, 2, C.red2); box(13, 39, GW - 26, 3, C.red2); for (let x = 16; x < GW - 18; x += 6) box(x, 37, 4, 1, COT);
-    for (const x of [GW / 2 - 34, GW / 2 + 33]) { box(x, 38, 1, 6, INK); }
-    words('SHURIKEN SQUAD', GW / 2, 33, 2, COT, GW - 34, true, INK);
+    // the red band between gold edges, the name on it
+    [INK, '#ffd769', '#b8741f', INK, '#c23a44'].forEach((c, i) => box(4, 8 + i, GW - 8, 1, c)); box(4, 13, GW - 8, 22, '#8c1c2c'); ['#5c1220', INK, '#ffd769', '#b8741f', INK].forEach((c, i) => box(4, 35 + i, GW - 8, 1, c));
+    words('SHURIKEN SQUAD', GW / 2, 31, 2, '#ffd769', GW - 30, true, INK);
     // four records
     const rows = [['En yüksek bölüm', save.best || 1], ['Kule katı', (save.tower && save.tower.best) || 0], ['Arena rekoru', (save.surv && save.surv.best) || 0], ['Doğuş', save.rebirths || 0]];
     rows.forEach(([a, v], i) => {
-      const w = 95, h = 36, x = 11 + (i % 2) * 99, y = 170 + (i >> 1) * 40; box(x, y, w, h, INK); box(x + 1, y + 1, w - 2, h - 2, i % 3 ? C.n2 : C.n3); stitch(x + 3, y + 3, w - 6, h - 6, 'rgba(247,240,221,.55)');
+      const w = 95, h = 36, x = 11 + (i % 2) * 99, y = 170 + (i >> 1) * 40; frame(x, y, w, h, i ? C.n2 : '#4b3b22', i ? LACQ : METAL);
       words(T(a), x + w / 2, y + 13, 1, C.dim, w - 12, false); words(String(v), x + w / 2, y + 31, 2, i ? COT : C.gold, w - 14, true, INK);
     });
     words(T('Takımımı geçebilir misin?'), GW / 2, GH - 9, 1, C.gold, GW - 30, true, INK);

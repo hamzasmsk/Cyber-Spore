@@ -1,29 +1,29 @@
-/* Shuriken Squad — the loading screen: a noren of two dyed halves hangs over the game from a pole. The spinning
-   shuriken, the name, and a thread being sewn as the game loads, the captain running at its needle; then the halves
-   are drawn apart onto the field (features/boot.js). */
+/* Shuriken Squad — the loading screen: two lacquer doors with gold edges stand closed over the game. On the band across
+   them the spinning shuriken, the name, and a groove filling with light as the game loads, the captain running at its
+   head; then the doors are drawn apart onto the field (features/boot.js). Plain colours only: an old software renderer
+   (the CI emulator's) broke down on stacked see-through patterns here. */
 #loading{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cot)}
-#loading>.ld-door{position:absolute;top:-6px;bottom:0;width:50.4%;will-change:transform;
-  background:url(../assets/ui/kit/curtain.png?2) 0 0/calc(44*var(--u)) auto}
-#loading>.ld-door.r{background-position:100% 0;transform:scaleX(1)}
-#loading>.ld-door.l{left:0;box-shadow:inset calc(-1*var(--u)) 0 0 var(--ink),inset calc(-2*var(--u)) 0 0 var(--n4)}
-#loading>.ld-door.r{right:0;box-shadow:inset var(--u) 0 0 var(--ink),inset calc(2*var(--u)) 0 0 var(--n4)}
-/* the stitched hem along the opening */
-#loading>.ld-door::after{content:"";position:absolute;top:0;bottom:0;width:var(--u);background:url(../assets/ui/kit/hem.png) 0 0/100% calc(6*var(--u)) repeat-y}
-#loading>.ld-door.l::after{right:calc(5*var(--u))}#loading>.ld-door.r::after{left:calc(5*var(--u))}
-#loading .ld-mid{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 30px 26px;transition:opacity .18s linear,transform .3s var(--ease)}
-/* the crest on the curtain: the cloth left white in a round */
-#loading .ld-mid::before{content:"";position:absolute;left:50%;top:50%;width:min(330px,86vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--n1);box-shadow:inset 0 0 0 calc(3*var(--u)) var(--cot),0 0 0 calc(2*var(--u)) var(--n1);z-index:-1}
-#loading .ld-mid>img{width:64px;height:64px;animation:whirl .9s linear infinite}
+#loading>.ld-door{position:absolute;top:0;bottom:0;width:50.4%;will-change:transform;background:#1b1f2f}
+#loading>.ld-door.l{left:0;box-shadow:inset calc(-1*var(--u)) 0 0 var(--ink),inset calc(-2*var(--u)) 0 0 #ffd769,inset calc(-3*var(--u)) 0 0 #b8741f,inset calc(-4*var(--u)) 0 0 var(--ink)}
+#loading>.ld-door.r{right:0;box-shadow:inset var(--u) 0 0 var(--ink),inset calc(2*var(--u)) 0 0 #ffd769,inset calc(3*var(--u)) 0 0 #b8741f,inset calc(4*var(--u)) 0 0 var(--ink)}
+/* the panel let into each door */
+#loading>.ld-door::before{content:"";position:absolute;inset:calc(var(--safe-t) + 12*var(--u)) calc(12*var(--u)) calc(var(--safe-b) + 12*var(--u));box-shadow:inset 0 0 0 var(--u) #10121b,inset 0 0 0 calc(2*var(--u)) #2a3046}
+/* the band across both */
+#loading>.ld-door::after{content:"";position:absolute;left:0;right:0;top:50%;height:calc(148*var(--u));margin-top:calc(-74*var(--u));
+  background:linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#8c1c2c 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)}
+#loading .ld-mid{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;transition:opacity .18s linear,transform .3s var(--ease)}
+#loading .ld-mid>img{width:calc(32*var(--b));height:calc(32*var(--b));margin:-4px 0 0;animation:whirl .9s linear infinite}
 @keyframes whirl{to{transform:rotate(360deg)}}
-#loading .loading-title{font-weight:700;font-size:min(var(--t4),7vw);line-height:1;color:var(--cot);white-space:nowrap}
-#loading .ld-track{position:relative;width:min(210px,54vw);padding-top:30px}
-#loading .ld-bar{position:relative;height:calc(4*var(--u));background:url(../assets/ui/kit/thread_off.png) 0 0/calc(8*var(--u)) 100% repeat-x}
-#loading .ld-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:url(../assets/ui/kit/thread_on.png) 0 0/calc(8*var(--u)) 100% repeat-x}
-#loading .ld-run{position:absolute;z-index:1;top:-2px;left:-22px;width:32px;height:34px}
-#loading .ld-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:min(210px,54vw);font-size:var(--t1);color:#a9bdd4}
-#loading .ld-pct{font-weight:700;color:var(--ukon-t);font-variant-numeric:tabular-nums}
+#loading .loading-title{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t5);line-height:1;color:#ffd769;text-shadow:var(--o);white-space:nowrap}
+#loading .loading-title b+b{color:#fff}
+#loading .ld-track{position:relative;width:min(220px,58vw);padding-top:28px}
+#loading .ld-bar{position:relative;height:calc(6*var(--u));background:#33101a;box-shadow:0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
+#loading .ld-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#fff0b0 0 var(--u),#ffc53d 0 calc(4*var(--u)),#d98419 0)}
+#loading .ld-run{position:absolute;z-index:1;top:-6px;left:-22px;width:calc(16*var(--u));height:calc(17*var(--u))}
+#loading .ld-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:min(220px,58vw);font-size:var(--t1);color:#f0cfc4}
+#loading .ld-pct{font-weight:700;color:#ffd769;font-variant-numeric:tabular-nums}
 #loading.open .ld-mid{opacity:0;transform:scale(1.08)}
 #loading.open>.ld-door{transition:transform .62s cubic-bezier(.7,0,.2,1) .12s}
-#loading.open>.ld-door.l{transform:translateX(-102%) skewX(3deg);transform-origin:0 0}#loading.open>.ld-door.r{transform:translateX(102%) skewX(-3deg);transform-origin:100% 0}
+#loading.open>.ld-door.l{transform:translateX(-102%)}#loading.open>.ld-door.r{transform:translateX(102%)}
 #loading.fade{opacity:0;transition:opacity .25s linear}
 @media (prefers-reduced-motion:reduce){#loading .ld-mid>img{animation:none}}

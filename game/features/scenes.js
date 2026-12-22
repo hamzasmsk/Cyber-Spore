@@ -20,7 +20,7 @@
   const put = (x, im, f, ax, ay, flip) => { if (!f || !im.naturalWidth) return; x.save(); x.translate(Math.round(ax), Math.round(ay - f[5])); if (flip) x.scale(-1, 1); x.drawImage(im, f[0], f[1], f[2], f[3], -f[4], 0, f[2], f[3]); x.restore(); };
   const actor = (x, name, ax, ay, k = 1) => { const f = SS.AF[name]; if (f) x.drawImage(SS.atlasImg, f[0], f[1], f[2], f[3], Math.round(ax - f[2] * k / 2), Math.round(ay - f[3] * k), f[2] * k, f[3] * k); };
   const seeded = s => () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  const fade = (x, w, h, a, b, c = '11,19,34') => { const n = 12; for (let i = 0; i < n; i++) { const y0 = Math.floor(h * i / n), y1 = Math.floor(h * (i + 1) / n); x.fillStyle = `rgba(${c},${a + (b - a) * i / (n - 1)})`; x.fillRect(0, y0, w, y1 - y0); } };
+  const fade = (x, w, h, a, b, c = '16,17,28') => { const n = 12; for (let i = 0; i < n; i++) { const y0 = Math.floor(h * i / n), y1 = Math.floor(h * (i + 1) / n); x.fillStyle = `rgba(${c},${a + (b - a) * i / (n - 1)})`; x.fillRect(0, y0, w, y1 - y0); } };
   // a page is put together before it is on the screen and has a width: the painting waits for that
   const when = (host, fn) => { let n = 0; const go = () => { if (host.clientWidth > 20) fn(); else if (n++ < 40) requestAnimationFrame(go); }; go(); };
   // a picture cut from the village sheet as an element
@@ -76,8 +76,8 @@
       const list = []; for (const q of runs) { const W0 = SS.worldOf(q.bi), D = W0.d; if (!D) continue; let k = q.bi; for (let y = q.y0 + 46; y < q.y1 + 8; y += 30 + r() * 10) for (const side of [0, 1]) { const rare = r() < 0.16; list.push([W0.sheet, D.frames[rare ? D.rare[k++ % D.rare.length] : D.edge[k++ % D.edge.length]], side ? w + 6 - (rare ? 26 : r() * 10) : -6 + (rare ? 26 : r() * 10), y + r() * 12, side]); } }
       list.sort((a, c) => a[3] - c[3]).forEach(a => put(x, ...a));
       // the way still ahead lies in the dark, the way behind is sewn along the road
-      const line = yOf(Math.max(save.stage, best)) - 26; if (line > 0) { const st = 9; for (let i = 0; i < st; i++) { x.fillStyle = 'rgba(11,19,34,.075)'; x.fillRect(0, 0, w, Math.max(0, line - i * 9)); } } x.fillStyle = 'rgba(11,19,34,.16)'; x.fillRect(0, 0, w, h);
-      for (let s = from; s < to; s++) { const x0 = xOf(s), y0 = yOf(s), x1 = xOf(s + 1), y1 = yOf(s + 1), L = Math.hypot(x1 - x0, y1 - y0); for (let t = 17; t < L - 17; t += 5) for (let i = 0; i < 3; i++) { const p = (t + i) / L, X = Math.round(x0 + (x1 - x0) * p), Y = Math.round(y0 + (y1 - y0) * p); x.fillStyle = '#0b1322'; x.fillRect(X, Y + 1, 2, 1); x.fillStyle = s < save.stage ? '#ee7a33' : 'rgba(247,240,221,.75)'; x.fillRect(X, Y, 2, 1); } }
+      const line = yOf(Math.max(save.stage, best)) - 26; if (line > 0) { const st = 9; for (let i = 0; i < st; i++) { x.fillStyle = 'rgba(16,17,28,.075)'; x.fillRect(0, 0, w, Math.max(0, line - i * 9)); } } x.fillStyle = 'rgba(16,17,28,.16)'; x.fillRect(0, 0, w, h);
+      for (let s = from; s < to; s++) { const x0 = xOf(s), y0 = yOf(s), x1 = xOf(s + 1), y1 = yOf(s + 1), L = Math.hypot(x1 - x0, y1 - y0); for (let t = 17; t < L - 17; t += 5) for (let i = 0; i < 3; i++) { const p = (t + i) / L, X = Math.round(x0 + (x1 - x0) * p), Y = Math.round(y0 + (y1 - y0) * p); x.fillStyle = '#10111c'; x.fillRect(X, Y + 1, 2, 1); x.fillStyle = s < save.stage ? '#f2702c' : 'rgba(247,240,221,.75)'; x.fillRect(X, Y, 2, 1); } }
     };
     paint(); Promise.all(runs.map(q => SS.worldOf(q.bi).done)).then(() => { if (box.isConnected) paint(); });
     const pb = document.getElementById('pBody'); pb.scrollTop = box.offsetTop + yOf(save.stage) * u - pb.clientHeight * 0.55;   // the captain in the middle
@@ -97,7 +97,7 @@
       x.fillStyle = '#f7ecc8'; x.beginPath(); x.arc(Math.round(w * 0.8), 15, 8, 0, 7); x.fill(); x.fillStyle = `rgb(${top})`; x.beginPath(); x.arc(Math.round(w * 0.8) - 4, 13, 7, 0, 7); x.fill();
       const f = F.tier, cx = Math.round(w * 0.3); for (let i = -1; i < 4; i++) { const y = 46 + 24 * (1 - i) + 0; put(x, sh, f, cx, y, false); }
       for (const c of cl) { const cx2 = (c[0] + n * 0.25) % (w + 60) - 30; x.fillStyle = 'rgba(200,205,235,.16)'; x.fillRect(Math.round(cx2), c[1], Math.round(c[2]), 3); x.fillRect(Math.round(cx2) + 5, c[1] - 2, Math.round(c[2] * 0.6), 2); }
-      const hop = n % 26 < 3 ? 2 : 0; x.fillStyle = 'rgba(11,19,34,.35)'; x.fillRect(cx + 26, 45, 10, 1); actor(x, `h_${SS.heroId(0)}_l${n % 26 > 22 ? 'a' : '0'}`, cx + 31, 46 - hop);
+      const hop = n % 26 < 3 ? 2 : 0; x.fillStyle = 'rgba(16,17,28,.35)'; x.fillRect(cx + 26, 45, 10, 1); actor(x, `h_${SS.heroId(0)}_l${n % 26 > 22 ? 'a' : '0'}`, cx + 31, 46 - hop);
     }));
   }
 
@@ -107,7 +107,7 @@
     const M = [...Array(11)].map((_, i) => ({ a: i / 11 * 6.283 + r() * 0.4, d: 0.3 + r() * 0.7, v: 0.006 + r() * 0.006, k: pool[Math.floor(r() * pool.length)], hit: 0 })); let shot = null;
     Promise.all([ready(sh), W0.done]).then(() => live(b, n => {
       SS.paintGround(x, bi, 0, 0, w, h, 1); fade(x, w, h, 0.5, 0.2); put(x, sh, F.arena, cx, cy + 14); const act = [{ y: cy, f: () => { actor(x, `h_${SS.heroId(0)}_${shot ? shot.dir + 'a' : 'd0'}`, cx, cy + 4); } }];
-      for (const m of M) { m.d -= m.v; if (m.d < 0.24) { m.d = 1.05; m.a = r() * 6.283; } if (m.hit) m.hit--; const X = cx + Math.cos(m.a) * m.d * w * 0.52, Y = cy + Math.sin(m.a) * m.d * 32 + 4; m.X = X; m.Y = Y; const dir = Math.abs(Math.cos(m.a)) > 0.6 ? Math.cos(m.a) > 0 ? 'l' : 'r' : Math.sin(m.a) > 0 ? 'u' : 'd'; act.push({ y: Y, f: () => { x.fillStyle = 'rgba(11,19,34,.3)'; x.fillRect(Math.round(X) - 5, Math.round(Y) - 1, 10, 2); if (!m.hit || n % 2) actor(x, `m_${m.k}_${dir}${(n >> 1) % 4}`, X, Y); } }); }
+      for (const m of M) { m.d -= m.v; if (m.d < 0.24) { m.d = 1.05; m.a = r() * 6.283; } if (m.hit) m.hit--; const X = cx + Math.cos(m.a) * m.d * w * 0.52, Y = cy + Math.sin(m.a) * m.d * 32 + 4; m.X = X; m.Y = Y; const dir = Math.abs(Math.cos(m.a)) > 0.6 ? Math.cos(m.a) > 0 ? 'l' : 'r' : Math.sin(m.a) > 0 ? 'u' : 'd'; act.push({ y: Y, f: () => { x.fillStyle = 'rgba(16,17,28,.3)'; x.fillRect(Math.round(X) - 5, Math.round(Y) - 1, 10, 2); if (!m.hit || n % 2) actor(x, `m_${m.k}_${dir}${(n >> 1) % 4}`, X, Y); } }); }
       act.sort((p, q) => p.y - q.y).forEach(p => p.f());
       if (!shot && n % 9 === 0) { const t = M.reduce((p, q) => q.d < p.d ? q : p); shot = { t, p: 0, dir: Math.abs(t.X - cx) > Math.abs(t.Y - cy) ? t.X > cx ? 'r' : 'l' : t.Y > cy ? 'd' : 'u' }; }
       if (shot) { shot.p += 0.34; const t = shot.t; actor(x, `p_Shuriken_${n % 2}`, cx + (t.X - cx) * shot.p, cy + 2 + (t.Y - cy) * shot.p); if (shot.p >= 1) { t.d = 1.05; t.a = r() * 6.283; t.hit = 2; shot = null; } }
@@ -128,7 +128,7 @@
   // a long road in the dark behind a list (Ninja Yolu)
   const path = host => when(host, () => {
     const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), bi = bio(save.stage), W0 = SS.worldOf(bi); host.classList.add('has-scn');
-    W0.done.then(() => { const x = b.x, D = W0.d, r = seeded(bi + 5); SS.paintGround(x, bi, 0, 0, w, h, 1, w / 2); for (let y = 30, k = 0; y < h + 60; y += 34 + r() * 12) for (const s of [0, 1]) put(x, W0.sheet, D.frames[D.edge[k++ % D.edge.length]], s ? w + 8 - r() * 10 : -8 + r() * 10, y + r() * 10, s); x.fillStyle = 'rgba(11,19,34,.5)'; x.fillRect(0, 0, w, h); });
+    W0.done.then(() => { const x = b.x, D = W0.d, r = seeded(bi + 5); SS.paintGround(x, bi, 0, 0, w, h, 1, w / 2); for (let y = 30, k = 0; y < h + 60; y += 34 + r() * 12) for (const s of [0, 1]) put(x, W0.sheet, D.frames[D.edge[k++ % D.edge.length]], s ? w + 8 - r() * 10 : -8 + r() * 10, y + r() * 10, s); x.fillStyle = 'rgba(16,17,28,.5)'; x.fillRect(0, 0, w, h); });
   });
 
   // the festival: the village gate at night under strings of paper lanterns
@@ -137,7 +137,7 @@
     ready(g).then(() => live(b, n => {
       x.drawImage(g, Math.round((w - g.width) / 2), -4); x.fillStyle = 'rgba(16,10,48,.66)'; x.fillRect(0, 0, w, h);
       for (const [y0, sag] of [[-4, 17], [4, 26]]) for (let i = 0; i < w; i++) { x.fillStyle = '#3a2420'; x.fillRect(i, Math.round(y0 + Math.sin(i / w * Math.PI) * sag), 1, 1); }
-      for (const [X, Y, , , i] of L) { const s = Math.round(Math.sin(n * 0.16 + i * 1.3) * 1.2), a = Math.round(X) + s, c = Math.round(Y) + 2, hot = (n + i * 5) % 31 > 2; x.fillStyle = 'rgba(255,140,60,.10)'; x.beginPath(); x.arc(a, c + 4, 12, 0, 7); x.fill(); x.fillStyle = 'rgba(255,150,70,.16)'; x.beginPath(); x.arc(a, c + 4, 8, 0, 7); x.fill(); x.fillStyle = '#7a1f28'; x.fillRect(a - 3, c, 7, 8); x.fillStyle = i % 3 === 1 ? '#f6a03f' : '#d5434d'; x.fillRect(a - 4, c + 1, 9, 6); x.fillStyle = hot ? '#ffd98a' : '#f2a25a'; x.fillRect(a - 2, c + 2, 4, 4); x.fillStyle = '#2a1a1c'; x.fillRect(a - 2, c - 1, 5, 1); x.fillRect(a - 2, c + 8, 5, 1); }
+      for (const [X, Y, , , i] of L) { const s = Math.round(Math.sin(n * 0.16 + i * 1.3) * 1.2), a = Math.round(X) + s, c = Math.round(Y) + 2, hot = (n + i * 5) % 31 > 2; x.fillStyle = 'rgba(255,140,60,.10)'; x.beginPath(); x.arc(a, c + 4, 12, 0, 7); x.fill(); x.fillStyle = 'rgba(255,150,70,.16)'; x.beginPath(); x.arc(a, c + 4, 8, 0, 7); x.fill(); x.fillStyle = '#7a1f28'; x.fillRect(a - 3, c, 7, 8); x.fillStyle = i % 3 === 1 ? '#f6a03f' : '#dc3a42'; x.fillRect(a - 4, c + 1, 9, 6); x.fillStyle = hot ? '#ffd98a' : '#f2a25a'; x.fillRect(a - 2, c + 2, 4, 4); x.fillStyle = '#2a1a1c'; x.fillRect(a - 2, c - 1, 5, 1); x.fillRect(a - 2, c + 8, 5, 1); }
       actor(x, `h_${save.skins && save.skins.owned && save.skins.owned.Princess ? 'Princess' : SS.heroId(0)}_d${n % 40 > 36 ? 'j' : '0'}`, w / 2, 58 - (n % 40 > 36 ? 3 : 0));
     }));
   });

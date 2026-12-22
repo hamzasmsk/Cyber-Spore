@@ -55,7 +55,7 @@
         const r = SS.el(`<div class="row-card ac-row ${can ? 'can' : ''} ${done ? 'done' : ''}"><div class="ico tile"><img src="assets/ui/${a.icon}.png" alt=""></div>
           <div class="info"><h4>${a.name} <span class="ac-tier">${a.tiers.map((_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span></h4>
           <p>${done ? 'Tamamlandı!' : a.txt(goal)}</p>${done ? '' : `<div class="fa-bar ${can ? 'full' : ''}"><i style="width:${Math.min(100, v / goal * 100).toFixed(1)}%"></i><span>${SS.fmt(Math.min(v, goal))} / ${SS.fmt(goal)}</span></div>`}</div>
-          ${done ? '<button class="btn grey off">✓</button>' : `<button class="btn ${can ? 'green' : 'grey off'}"><img src="assets/ui/gem.png" alt="">${GEMS[Math.min(k, GEMS.length - 1)]}</button>`}</div>`);
+          ${done ? '<button class="btn grey off">✓</button>' : `<button class="btn ${can ? 'green' : 'grey off'}"><img src="assets/ui/kit/gem_s.png" alt="">${GEMS[Math.min(k, GEMS.length - 1)]}</button>`}</div>`);
         if (can) r.querySelector('.btn').onclick = () => claim(a);
         body.appendChild(r);
       }

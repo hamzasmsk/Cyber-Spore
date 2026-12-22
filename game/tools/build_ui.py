@@ -1,205 +1,190 @@
-# The interface kit "Çivit ve İplik" (indigo and thread): dyed cloth, sashiko stitching, braided cord, omamori pouches.
-# Draws every frame, tile and small part of the menus into assets/ui/kit/ at 1 art pixel = 1 image pixel; ui.css shows
-# them at --u CSS pixels per art pixel (a whole number of device pixels).   py tools/build_ui.py
-import os, math
+# The drawn parts of the interface "Lake ve Altın" (lacquer and gold): the horned boss medal, rings, beads, stars, small
+# icons, lamplight. Frames are not here: they are box shadows (ui/hud.css). Everything goes into assets/ui/kit/ at one
+# image pixel per art pixel; the page shows it at --u CSS pixels per art pixel, or at what --px asks for (snapImg in
+# game.js).   py tools/build_ui.py
+import os, math, random
 from PIL import Image
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui', 'kit'); os.makedirs(OUT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'assets', 'ui', 'kit'); os.makedirs(OUT, exist_ok=True)
 H = lambda s, a=255: (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16), a)
 mix = lambda a, b, t: tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
 T = (0, 0, 0, 0)
-# the dye vat, from the first dip to the last; cotton; the thread colours
-INK, N1, N2, N3, N4, N5 = H('0b1322'), H('14213a'), H('1d3155'), H('2a4874'), H('44709c'), H('86b7c9')
-COT, COT2, COT3 = H('f7f0dd'), H('e3d6b8'), H('b9a98a')
-KAKI, UKON, AKANE, MATCHA, ASAGI, FUJI = H('ee7a33'), H('f6bd3f'), H('d5434d'), H('7fae3f'), H('3f9fb2'), H('8f74c9')
-
+# the line, paper, and the two metals of a lacquer box from light to shade
+INK, COT = H('10111c'), H('fdf3dc')
+GOLD = [H('fff3b8'), H('ffd75a'), H('eda92c'), H('b8701a'), H('7a430f')]
+RED = [H('ffc2a8'), H('ff7a55'), H('e8402f'), H('a8242b'), H('6a1424')]
+UKON, AKANE = H('ffc53d'), H('dc3a42')
 def new(w, h, c=T): return Image.new('RGBA', (w, h), c)
 def save(im, name): im.save(os.path.join(OUT, name + '.png'), optimize=True)
-def cut(im, n):   # corners cut by a pixel stair of n
-    p = im.load(); w, h = im.size
-    for y in range(n):
-        for x in range(n - y):
-            for a, b in ((x, y), (w - 1 - x, y), (x, h - 1 - y), (w - 1 - x, h - 1 - y)): p[a, b] = T
-def ring(im, i, c, corner=0):   # a one-pixel rectangle i pixels in, its corners left out by `corner`
-    p = im.load(); w, h = im.size
-    for x in range(i + corner, w - i - corner): p[x, i] = c; p[x, h - 1 - i] = c
-    for y in range(i + corner, h - i - corner): p[i, y] = c; p[w - 1 - i, y] = c
 
-# ---- patches (rows, cards): a piece of cloth sewn on. 24x24, slice 6: seam, fold light, a running stitch 3 pixels in;
-# the stitch repeats every 6 pixels, so the edges tile
-def patch(name, face, thread, seam=INK, light=None, dark=None, on=4, per=6):
-    im = new(24, 24, face); p = im.load(); light = light or mix(face, COT, .16); dark = dark or mix(face, INK, .38)
-    ring(im, 0, seam); ring(im, 1, light)
-    for x in range(1, 23): p[x, 22] = dark
-    for y in range(2, 23): p[22, y] = dark
-    for k in range(6, 18):
-        if (k - 6) % per < on: p[k, 3] = p[k, 20] = p[3, k] = p[20, k] = thread
-    for a, b in ((3, 3), (20, 3), (3, 20), (20, 20)): p[a, b] = thread   # a knot at each corner
-    cut(im, 1); q = im.load()
-    for a, b in ((1, 1), (22, 1), (1, 22), (22, 22)): q[a, b] = seam
-    save(im, name)
-# boro: a panel's rows are pieces of different dye, like a mended coat
-patch('patch', H('233b63'), mix(H('233b63'), COT, .52))
-patch('patch2', H('2b4a73'), mix(H('2b4a73'), COT, .52))
-patch('patch3', H('27426b'), mix(H('27426b'), COT, .52))
-patch('patch4', H('30507a'), mix(H('30507a'), COT, .5))
-patch('patch_on', H('f3ead3'), KAKI, light=H('fffaee'), dark=H('d8c8a3'))       # chosen / worn: undyed cotton, persimmon thread
-patch('patch_gold', H('2b3a63'), UKON, light=mix(H('2b3a63'), UKON, .35))       # offers, ready to collect
-patch('patch_dim', H('192a48'), mix(H('192a48'), COT, .22), light=H('213657'))  # not yet open
-patch('patch_dark', H('111d33'), mix(H('111d33'), COT, .3), light=H('1c2c4a'))  # wells and stages
+# ---- the boss medal: horns, a metal ring, a track of 18 lights and a round window for the face behind it
+W, HH, CX, CY, SEG = 46, 48, 23.0, 29.0, 18
+def horn(im, side, tones):
+    # a horn grows out of the ring, leans outward and curls up: circles along a curve, wide at the root
+    A, B, C = (8.4, -15.0), (20.6, -17.4), (17.4, -27.0); pts = []
+    for i in range(60):
+        t = i / 59; x = (1 - t) ** 2 * A[0] + 2 * t * (1 - t) * B[0] + t * t * C[0]; y = (1 - t) ** 2 * A[1] + 2 * t * (1 - t) * B[1] + t * t * C[1]
+        pts.append((CX + side * x, CY + y, 3.7 * (1 - t) ** .85 + .35))
+    p = im.load()
+    for y in range(HH):
+        for x in range(W):
+            d = min((math.hypot(x + .5 - a, y + .5 - b) - r, a, b, k) for k, (a, b, r) in enumerate(pts))
+            if d[0] < 0:
+                lit = (x + .5 - d[1]) * -.75 + (y + .5 - d[2]) * -.65
+                p[x, y] = tones[1] if lit > .9 else tones[0] if lit > -.6 else tones[2]
+                if d[3] > 40: p[x, y] = tones[3]
+            elif d[0] < 1.0: p[x, y] = INK
+def medal(n, metal, light, horns, dark):
+    im = Image.new('RGBA', (W, HH), T); p = im.load()
+    for s in (-1, 1) if horns else (): horn(im, s, horns)
+    for y in range(HH):
+        for x in range(W):
+            dx, dy = x + .5 - CX, y + .5 - CY; r = math.hypot(dx, dy)
+            if r > 19.2: continue
+            if r < 11.0: p[x, y] = T; continue
+            nx, ny = dx / r, dy / r; lit = -.62 * nx - .78 * ny; ang = (math.degrees(math.atan2(dx, -dy)) + 360) % 360
+            if r > 18.1 or 14.7 < r <= 15.6 or r <= 12.0: p[x, y] = INK
+            elif r > 15.6:
+                k = lit if r > 16.6 else -lit * .8      # the outer edge catches the light, the inner one the shade
+                p[x, y] = metal[0] if k > .72 else metal[1] if k > .12 else metal[2] if k > -.45 else metal[3]
+            else:
+                i = int(ang // (360 / SEG)); f = ang % (360 / SEG); gap = f < 4.2
+                on = i < n and not gap
+                p[x, y] = INK if gap else (light[0] if r > 13.8 else light[1] if r > 12.9 else light[2]) if on else (dark[0] if r > 13.8 else dark[1])
+    return im
+def strip(name, metal, light, horns, dark):
+    o = Image.new('RGBA', (W * (SEG + 1), HH * 2), T)   # lower row: without horns, for the bar under an open menu
+    for n in range(SEG + 1): o.paste(medal(n, metal, light, horns, dark), (W * n, 0)); o.paste(medal(n, metal, light, None, dark), (W * n, HH))
+    save(o, name)
+IVORY = [H('f3e3c0'), H('fffaf0'), H('b89a6c'), H('8a4a34')]
+strip('medal', GOLD, [H('ffe08a'), H('ff9a2e'), H('d9601c')], IVORY, [H('1c2030'), H('2c3248')])
+strip('medal_hot', GOLD, [H('fff0c0'), H('ff6a3c'), H('d9281f')], [H('ff8a55'), H('ffd9a0'), H('c02a24'), H('ffe9a0')], [H('3a1420'), H('5a1c28')])
 
-# ---- buttons: 16x18, slice 6 5 8 5. face, lit top edge, a lip below; a stitched line on the face of the big ones
-def btn(name, c, txt=None):
-    lt, lip, lip2 = mix(c, COT, .42), mix(c, INK, .34), mix(c, INK, .52)
-    im = new(16, 18); p = im.load()
-    for y in range(17):
-        for x in range(16): p[x, y] = c
-    for x in range(16): p[x, 0] = INK; p[x, 17] = INK
-    for y in range(18): p[0, y] = INK; p[15, y] = INK
-    for x in range(1, 15): p[x, 1] = lt; p[x, 14] = lip; p[x, 15] = lip; p[x, 16] = lip2
-    for y in range(2, 14): p[1, y] = mix(c, COT, .16); p[14, y] = mix(c, INK, .12)
-    cut(im, 2); p = im.load()
-    for a, b in ((1, 1), (14, 1), (1, 16), (14, 16)): p[a, b] = INK
-    save(im, 'btn_' + name)
-    dn = new(16, 18); q = dn.load()   # pressed: two pixels lower, the lip gone
-    for y in range(18):
-        for x in range(16):
-            if y >= 2: q[x, y] = p[x, y - 2] if y < 15 else (0, 0, 0, 0)
-    for y in range(15, 18):
-        for x in range(16): q[x, y] = p[x, y] if y > 15 else mix(c, INK, .2) if 0 < x < 15 else INK
-    for x in range(1, 15): q[x, 3] = mix(c, INK, .16)
-    save(dn, 'btn_' + name + '_dn')
-for n, c in dict(kaki=KAKI, gold=UKON, green=MATCHA, blue=ASAGI, purple=FUJI, red=AKANE, cloth=H('3b5d8a'), off=H('48556b')).items(): btn(n, c)
+# ---- a red bead with an exclamation mark: something is waiting
+im = Image.new('RGBA', (11, 11), T); p = im.load()
+for y in range(11):
+    for x in range(11):
+        d = math.hypot(x - 5, y - 5)
+        if d < 5.6: p[x, y] = INK
+        if d < 4.6: p[x, y] = RED[1] if x + y < 7 else RED[2] if x + y < 13 else RED[3]
+for y in (2, 3, 4, 5, 7): p[5, y] = COT; p[4, y] = COT if y < 5 or y == 7 else p[4, y]
+save(im, 'badge')
 
-# ---- wallet chip and small tag: 12x12, slice 4
-def chip(name, face, edge, a=235):
-    im = new(12, 12, face[:3] + (a,)); ring(im, 0, INK[:3] + (a,)); ring(im, 1, edge[:3] + (a,)); p = im.load()
-    for x in range(1, 11): p[x, 10] = mix(face, INK, .5)[:3] + (a,)
-    cut(im, 1); q = im.load()
-    for u, v in ((1, 1), (10, 1), (1, 10), (10, 10)): q[u, v] = INK[:3] + (a,)
-    save(im, name)
-chip('chip', H('14213a'), H('2f4a72')); chip('chip_hot', H('5a1f2f'), AKANE); chip('tag', KAKI, mix(KAKI, COT, .4), 255); chip('tag_gold', UKON, mix(UKON, COT, .5), 255); chip('tag_red', AKANE, mix(AKANE, COT, .35), 255); chip('tag_green', MATCHA, mix(MATCHA, COT, .4), 255); chip('tag_cloth', N3, mix(N3, COT, .3), 255)
-
-# ---- bars: the trough (10x8, slice 3) and a braided cord that fills it (tiles sideways, 8 wide)
-im = new(10, 8, H('0f1a2f')); ring(im, 0, INK); p = im.load()
-for x in range(1, 9): p[x, 1] = H('0a1220'); p[x, 6] = H('22365a')
-cut(im, 1); save(im, 'trough')
-def cord(name, c, h=6):
-    im = new(8, h); p = im.load(); d, l, ll = mix(c, INK, .34), mix(c, COT, .3), mix(c, COT, .62)
-    for y in range(h):
-        for x in range(8):
-            k = (x + (y if y < h / 2 else h - 1 - y) * 1) % 4 if True else 0
-            p[x, y] = ll if k == 0 and 0 < y < h - 1 else l if k == 1 and 0 < y < h - 1 else c
-        if y == h - 1:
-            for x in range(8): p[x, y] = d
-        if y == 0:
-            for x in range(8): p[x, y] = l
-    save(im, 'cord_' + name)
-for n, c in dict(kaki=KAKI, gold=UKON, green=MATCHA, red=AKANE, blue=ASAGI, purple=FUJI).items(): cord(n, c)
-
-# ---- the stage as sewing: thread not yet sewn, sewn, and the knots of the four steps (9x9)
-for n, c, sh in (('thread_off', mix(N3, COT, .22), T), ('thread_on', KAKI, mix(KAKI, INK, .45))):
-    im = new(8, 4); p = im.load()
-    for x in range(5): p[x, 1] = mix(c, COT, .35) if n == 'thread_on' else c; p[x, 2] = c
-    if sh != T:
-        for x in range(5): p[x, 3] = sh
-    save(im, n)
-def knot(name, c, hole=None):
-    rows = ['..###..', '.#ooo#.', '#oooo-#', '#oooo-#', '#ooo--#', '.#---#.', '..###..']; im = new(9, 9); p = im.load()
+# ---- drawn small, one art pixel per interface pixel: skull, coin, gem, gear
+PAL = {'#': COT, '+': H('c9b48a'), 'k': INK, 'y': GOLD[1], 'Y': GOLD[0], 'o': GOLD[2], 'O': GOLD[3], 'r': RED[2], 'c': H('7fe3ff'), 'C': H('e8fbff'), 'b': H('2fa9e6'), 'B': H('1b6fb8'), 'g': H('8f9cc4'), 'G': H('cfd8f0')}
+def crest(name, art, pal=None):
+    pal = pal or PAL
+    rows = art.strip('\n').split('\n'); w = max(map(len, rows)); im = Image.new('RGBA', (w + 2, len(rows) + 2), T); p = im.load()
     for y, r in enumerate(rows):
         for x, ch in enumerate(r):
-            if ch == '#': p[x + 1, y + 1] = INK
-            if ch == 'o': p[x + 1, y + 1] = c
-            if ch == '-': p[x + 1, y + 1] = mix(c, INK, .3)
-    p[3, 3] = mix(c, COT, .7); p[4, 2] = mix(c, COT, .45)
+            if ch in pal: p[x + 1, y + 1] = pal[ch]
+    q = im.copy().load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if q[x, y][3] == 0 and any(0 <= x + a < im.width and 0 <= y + b < im.height and q[x + a, y + b][3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): p[x, y] = INK
     save(im, name)
-knot('knot_off', H('3a527a')); knot('knot_on', KAKI); knot('knot_now', COT)
-
-# ---- the pole a curtain hangs from (6 high; ends 5 wide, middle tiles 8) and the loops of the curtain (8 wide, 8 high)
-WOOD, WOODL, WOODD = H('8a5a3a'), H('c08a55'), H('583723')
-im = new(18, 8); p = im.load()
-for x in range(18):
-    for y in range(1, 7): p[x, y] = WOODL if y == 2 else WOOD if y < 5 else WOODD
-    p[x, 0] = p[x, 7] = INK
-for x in (0, 17):
-    for y in range(8): p[x, y] = INK
-for x in (1, 2, 3, 14, 15, 16):   # brass caps
-    for y in range(1, 7): p[x, y] = mix(UKON, COT, .4) if y == 2 else UKON if y < 5 else mix(UKON, INK, .4)
-for x in (4, 13):
-    for y in range(1, 7): p[x, y] = WOODD
-cut(im, 1); save(im, 'pole')
-
-# ---- omamori: the hanging pouch of an event button (22x26: cord on top, brocade body); one per colour
-def pouch(name, c):
-    im = new(22, 27); p = im.load(); l, d = mix(c, COT, .3), mix(c, INK, .32)
-    body = lambda x, y: 5 <= y <= 25 and (2 if y > 8 else 2 + (9 - y)) <= x <= (19 if y > 8 else 19 - (9 - y))
-    for y in range(27):
-        for x in range(22):
-            if not body(x, y): continue
-            edge = not (body(x - 1, y) and body(x + 1, y) and body(x, y - 1) and body(x, y + 1))
-            p[x, y] = INK if edge else (l if y == 6 or not body(x - 2, y) and y > 6 else d if y >= 24 or not body(x + 2, y) else c)
-    # brocade: a faint lattice in the cloth
-    for y in range(8, 24):
-        for x in range(4, 18):
-            if p[x, y] == c and ((x + y) % 6 == 0 or (x - y) % 6 == 0): p[x, y] = mix(c, COT, .1)
-    # white cord: two loops and the knot
-    for x, y in ((10, 0), (11, 0), (9, 1), (12, 1), (9, 2), (12, 2), (10, 3), (11, 3), (8, 4), (9, 4), (12, 4), (13, 4), (7, 5), (14, 5), (8, 6), (9, 6), (12, 6), (13, 6)): p[x, y] = COT
-    for x in (10, 11):
-        for y in (4, 5): p[x, y] = mix(COT, KAKI, .25)
-    for x, y in ((10, 6), (11, 6), (10, 7), (11, 7)): p[x, y] = COT2
-    save(im, 'pouch_' + name)
-for n, c in dict(red=H('c8404a'), purple=H('7a5fb8'), gold=H('d99a2b'), green=H('5f9440'), blue=H('2f86a3'), cloth=H('31517e')).items(): pouch(n, c)
-
-# ---- sashiko: running stitches on dyed cloth, one tile each. The see-through is in the picture (a cool white that looks
-# like cotton thread blended into indigo): a blend mode in the CSS costs an extra pass and killed the emulator's graphics
-S = (224, 244, 255, 61)
-def tile(name, w, h, segs, on=3, gap=2):
-    im = new(w, h); p = im.load()
-    for x0, y0, x1, y1 in segs:
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(n):
-            if i % (on + gap) < on: p[round(x0 + (x1 - x0) * i / n) % w, round(y0 + (y1 - y0) * i / n) % h] = S
+crest('i_skull', '''
+..#####..
+.#######.
+#########
+#kk###kk#
+#kkk#kkk#
+#kkk#kkk#
++###k###+
+.+#####+.
+..#k#k#..
+..#k#k#..''')
+crest('coin_s', '''
+..yyyy..
+.yYYyyo.
+yYyyyyoo
+yYyOOyoo
+yyyOOyoo
+yyyyyyoo
+.yyyooO.
+..OOOO..''')
+crest('gem_s', '''
+.ccccccc.
+cCCcccbbb
+cCccccbbb
+cccccbbbB
+.cccbbbB.
+..ccbbB..
+...cbB...
+....B....''')
+crest('gear_s', '''
+...GG...
+.GGGGGG.
+.GGggGG.
+GGgkkgGG
+GGgkkgGG
+.GGggGG.
+.GGGGGG.
+...GG...''')
+# stars of a weapon, a monster: lit, not yet, evolved (7x7, no line: they stand on lacquer)
+STAR = ['...#...', '..###..', '#######', '.#####.', '.#####.', '##...##', '#.....#']
+for n, (a, b, c) in dict(star_on=(H('fff0b0'), H('ffc53d'), H('d98419')), star_off=(H('4a5475'), H('3b4462'), H('323a55')), star_evo=(H('efe4ff'), H('b48cff'), H('7a4fd0'))).items():
+    im = Image.new('RGBA', (7, 7), T); p = im.load()
+    for y, r in enumerate(STAR):
+        for x, ch in enumerate(r):
+            if ch == '#': p[x, y] = a if x + y < 5 else c if y > 4 or x > 5 else b
+    save(im, n)
+crest('moon_s', '''
+..##....
+.##...y.
+##...yyy
+##....y.
+##......
+###...#.
+.#####..
+..###...''')
+crest('flag_s', '''
+#rrr...
+#rrrrr.
+#rrrrrr
+#rrrrr.
+#rrr...
+#......
+#......
+#......''')
+crest('scroll_s', '''
+.+#####+
++######+
+.+rrrr#.
+.+####+.
+.+rrr##.
+.+####+.
++######+
++#####+.''')
+# ---- a victory: sparks flying outward (four-pointed, larger near the middle)
+random.seed(11); im = Image.new('RGBA', (168, 168), T); p = im.load(); placed = []
+while len(placed) < 62:
+    a, r = random.random() * 2 * math.pi, random.uniform(20, 82); x, y = round(84 + r * math.cos(a)), round(84 + r * math.sin(a))
+    if any(math.hypot(x - u, y - v) < 11 for u, v in placed): continue
+    placed.append((x, y)); k = 3 if r < 46 and len(placed) % 3 == 0 else 2 if r < 66 else 1; c = [H('fff6d0'), H('ffd769'), H('ffb02e'), H('ffffff')][len(placed) % 4]
+    for d in range(-k, k + 1):
+        for q in ((x + d, y), (x, y + d)):
+            if 0 <= q[0] < 168 and 0 <= q[1] < 168: p[q] = c if abs(d) < k else mix(c, GOLD[2], .5)
+    if k > 1: p[x, y] = H('ffffff')
+save(im, 'burst')
+# ---- rings: a round window for a face (the road map): 28 across, the window 22
+def ringpic(name, metal):
+    n = 28; im = Image.new('RGBA', (n, n), T); p = im.load(); c = n / 2
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + .5 - c, y + .5 - c; r = math.hypot(dx, dy)
+            if r > 14.1 or r < 10.4: continue
+            lit = (-.62 * dx - .78 * dy) / r
+            p[x, y] = INK if r > 13.1 or r <= 11.3 else metal[0] if lit > .72 else metal[1] if lit > .1 else metal[2] if lit > -.5 else metal[3]
     save(im, name)
-# hemp leaf (asanoha): six-pointed leaves on a 32x18 half-drop grid
-a = 32; b = 18
-tile('sashiko_leaf', a, b * 2, [s for (cx, cy) in ((0, 0), (16, 18)) for s in ((cx, cy, cx + 16, cy + 9), (cx, cy, cx + 16, cy - 9), (cx, cy, cx, cy + 18), (cx, cy, cx + 5, cy + 9), (cx + 5, cy + 9, cx, cy + 18), (cx + 5, cy + 9, cx + 16, cy + 9), (cx, cy, cx - 5, cy + 9), (cx - 5, cy + 9, cx, cy + 18), (cx - 5, cy + 9, cx - 16, cy + 9), (cx, cy, cx + 10, cy), (cx, cy, cx - 10, cy), (cx + 10, cy, cx + 16, cy + 9), (cx + 10, cy, cx + 16, cy - 9), (cx - 10, cy, cx - 16, cy + 9), (cx - 10, cy, cx - 16, cy - 9))], 2, 2)
-# mountains (yamagata), crosses (jūji)
-tile('sashiko_peak', 16, 10, [(0, 8, 8, 0), (8, 0, 16, 8)], 3, 1)
-im = new(12, 12); p = im.load()
-for cx, cy in ((3, 3), (9, 9)):
-    for k in (-1, 0, 1): p[cx + k, cy] = S; p[cx, cy + k] = S
-save(im, 'sashiko_cross')
-# waves (seigaiha), three arcs in each scale
-im = new(24, 12); p = im.load()
-for cy, off in ((12, 0), (6, 12), (18, 12)):
-    for cx in (off, off + 24, off - 24):
-        for r in (11, 7, 3):
-            for t in range(0, 180, 4):
-                x, y = cx + r * math.cos(math.radians(t)), cy - r * math.sin(math.radians(t)) * .98
-                if 0 <= round(x) < 24 and 0 <= round(y) < 12 and (t // 8) % 4 != 3:
-                    # scales in front hide the ones behind
-                    if any(math.hypot(round(x) - (fx), round(y) - fy) < 11.4 for fy, fo in ((12, 0), (6, 12), (18, 12)) if fy > cy for fx in (fo, fo + 24, fo - 24)): continue
-                    p[round(x), round(y)] = S
-save(im, 'sashiko_wave')
-# weave: the cloth itself, two threads apart in tone
-im = new(8, 8); p = im.load()
+ringpic('ring_gold', GOLD); ringpic('ring_slate', [H('c4d0ee'), H('8797c4'), H('5f6d98'), H('3f4a6d')]); ringpic('ring_red', [H('ffd0b8'), H('ff7a55'), H('e8402f'), H('a8242b')])
+# a small red bead without a mark, for a knot of the soul tree that can be bought
+im = Image.new('RGBA', (8, 8), T); p = im.load()
 for y in range(8):
     for x in range(8):
-        k = (x * 3 + y * 5) % 8
-        if k in (0, 5): p[x, y] = (255, 255, 255, 13)
-        elif k == 3: p[x, y] = (0, 0, 0, 26)
-save(im, 'weave')
-# the curtains (loading, a boss's entrance): plain cloth in soft upright folds, one opaque tile. No small patterns on large
-# surfaces: they read as blur, and four see-through layers brought down an old software renderer (the CI emulator's)
-def folds(name, base, w=44):
-    im = new(w, 4); p = im.load(); hi, lo, dk = mix(base, COT, .07), mix(base, INK, .16), mix(base, INK, .34)
-    for x in range(w):
-        c = hi if x < 9 else base if x < w - 13 else lo if x < w - 4 else dk
-        for y in range(4): p[x, y] = c
-    im = im.convert('RGB'); save(im, name)
-folds('curtain', mix(N1, N2, .7)); folds('cloth_red', H('5e1c2d'), 36)
-im = new(1, 6); p = im.load()   # its hem: a running stitch from top to bottom
-for y in range(4): p[0, y] = COT[:3] + (140,)
-save(im, 'hem')
+        d = math.hypot(x - 3.5, y - 3.5)
+        if d < 4.2: p[x, y] = INK
+        if d < 3.1: p[x, y] = RED[1] if x + y < 5 else RED[2] if x + y < 9 else RED[3]
+save(im, 'bead')
 
 # ---- hanko: the red seal over something done or worn (15x15)
 im = new(15, 15); p = im.load()
@@ -210,18 +195,6 @@ for r, row in enumerate(['.......', '......#', '.....##', '#...##.', '##.##..', 
     for c_, ch in enumerate(row):
         if ch == '#': p[c_ + 4, r + 4] = COT
 save(im, 'seal')
-
-# ---- the light behind a victory: stitches running outward (a picture, not a masked gradient: cheap on any phone)
-im = new(168, 168); p = im.load()
-for k in range(24):
-    a = k * math.pi / 12
-    for r in range(18, 82):
-        if (r + (k % 2) * 4) % 9 > 5: continue
-        x, y = 84 + r * math.cos(a), 84 + r * math.sin(a); al = int(210 * min(1, (r - 14) / 12) * max(0, 1 - (r - 40) / 44) if r > 40 else 210 * min(1, (r - 14) / 12))
-        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)) if r > 34 else ((0, 0),):
-            q = (int(x) + dx, int(y) + dy)
-            if 0 <= q[0] < 168 and 0 <= q[1] < 168 and al > p[q][3]: p[q] = (255, 255, 255, al)
-save(im, 'rays')
 
 # ---- lamplight: soft pools of light in steps of the game's own pixels (ordered dither), as pictures. A see-through
 # radial gradient is computed for every pixel at every repaint, and one of them ended the emulator's renderer
@@ -235,26 +208,17 @@ def light(name, w, h, col, top, steps=9, soft=1.5):
             v = (1 - r) ** soft * steps; k = min(steps, int(v + (BAYER[y % 4][x % 4] + .5) / 16))
             if k: p[x, y] = col[:3] + (round(255 * top * k / steps),)
     save(im, name)
-light('lamp', 184, 84, UKON, .34); light('lamp_soul', 176, 92, H('cdbaf7'), .42); light('lamp_ice', 130, 100, H('92dcea'), .3)
+light('lamp', 184, 84, UKON, .34); light('lamp_soul', 176, 92, H('cdbaf7'), .42)
 light('spot_ice', 48, 30, H('92dcea'), .34); light('spot_gold', 48, 48, UKON, .5)
 
-# ---- crest icons (tools/kit_icons.txt): cotton left white in the dye, a dark outline around each
-PAL = {'#': COT, '+': mix(COT, N4, .45), 'o': KAKI, 'y': UKON, 'k': INK, 'a': N5}
+# ---- the bar's and the cards' icons (tools/kit_icons.txt): paper white with a dark line round each
+PAL2 = {'#': COT, '+': H('a4b3d8'), 'o': H('f2702c'), 'y': UKON, 'k': INK, 'a': H('8fbfd6')}
 name, rows = None, []
-def crest():
-    if not name: return
-    w = max(map(len, rows)); im = new(w + 2, len(rows) + 2); p = im.load()
-    for y, r in enumerate(rows):
-        for x, ch in enumerate(r):
-            if ch in PAL: p[x + 1, y + 1] = PAL[ch]
-    q = im.copy().load()
-    for y in range(im.height):
-        for x in range(im.width):
-            if q[x, y][3] == 0 and any(0 <= x + a < im.width and 0 <= y + b < im.height and q[x + a, y + b][3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): p[x, y] = INK
-    save(im, 'i_' + name)
-for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kit_icons.txt'), encoding='utf8').read().splitlines():
+def icon():
+    if name: crest('i_' + name, '\n'.join(rows), PAL2)
+for line in open(os.path.join(HERE, 'kit_icons.txt'), encoding='utf8').read().splitlines():
     if line.startswith('# '): continue
-    if line.startswith('@'): crest(); name, rows = line[1:], []
+    if line.startswith('@'): icon(); name, rows = line[1:], []
     elif line: rows.append(line)
-crest()
+icon()
 print(len(os.listdir(OUT)), 'parts in assets/ui/kit')

@@ -83,10 +83,10 @@
   // slide to wake: drag the knob to the end of the track
   const track = $('.ps-slide'), knob = $('.ps-knob');
   let drag = null;
-  track.addEventListener('pointerdown', e => { drag = { x0: e.clientX, w: track.clientWidth - knob.clientWidth - 8 }; track.setPointerCapture(e.pointerId); });
+  track.addEventListener('pointerdown', e => { drag = { x0: e.clientX, z: track.getBoundingClientRect().width / track.offsetWidth || 1, w: track.clientWidth - knob.clientWidth - 8 }; track.setPointerCapture(e.pointerId); });
   track.addEventListener('pointermove', e => {
     if (!drag) return;
-    const k = Math.max(0, Math.min(1, (e.clientX - drag.x0) / drag.w));
+    const k = Math.max(0, Math.min(1, (e.clientX - drag.x0) / drag.z / drag.w));
     knob.style.transform = `translateX(${Math.round(k * drag.w)}px)`; track.style.setProperty('--k', k);
     if (k >= 0.92) { drag = null; knob.style.transform = ''; track.style.setProperty('--k', 0); SS.sfx && SS.sfx('accept', 0); exit(); }
   });
@@ -99,7 +99,7 @@
   setInterval(() => { if (save.psAuto && !R.psave && !document.hidden && Date.now() - lastTouch > save.psAuto * 60000) enter(true); }, 5000);
 
   // the moon above the upgrade patches
-  const btn = SS.el('<button class="psbtn" id="psBtn" aria-label="Güç Tasarrufu"><img src="assets/ui/kit/i_moon.png" alt=""></button>');
+  const btn = SS.el('<button class="psbtn" id="psBtn" aria-label="Güç Tasarrufu"><img src="assets/ui/kit/moon_s.png" alt=""></button>');
   document.getElementById('ui').appendChild(btn);
   btn.onclick = () => { SS.sfx && SS.sfx('click'); enter(false); };
 

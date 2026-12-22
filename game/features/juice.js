@@ -132,8 +132,8 @@
       g.addColorStop(0, 'rgba(10,8,12,0)'); g.addColorStop(1, `rgba(10,8,12,${a})`); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
     }
     ctx.save();
-    ctx.globalAlpha = 0.72 * k; SS.prect(0, 0, W, top, '#0b1322'); SS.prect(0, H - bot, W, bot, '#0b1322');
-    ctx.globalAlpha = 0.8 * k; for (let x = 0; x < W; x += 6 * P) { SS.prect(x, top - 3 * P, 4 * P, P, '#f7f0dd'); SS.prect(x, H - bot + 2 * P, 4 * P, P, '#f7f0dd'); }   // a running stitch along the hem
+    ctx.globalAlpha = 0.72 * k; SS.prect(0, 0, W, top, '#10111c'); SS.prect(0, H - bot, W, bot, '#10111c');
+    ctx.globalAlpha = 0.8 * k; for (let x = 0; x < W; x += 6 * P) { SS.prect(x, top - 3 * P, 4 * P, P, '#fdf3dc'); SS.prect(x, H - bot + 2 * P, 4 * P, P, '#fdf3dc'); }   // a running stitch along the hem
     ctx.restore();
     if (!lowFx()) vignette(ctx, '226,40,40', 0.22 * Math.exp(-t * 5));
   }

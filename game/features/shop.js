@@ -75,7 +75,7 @@ function boot() {
     if (!paid) return;
     if (mon.monthlyActive()) {
       const row = SS.el(`<div class="row-card mz-month-on"><div class="ico tile"><img src="assets/ui/ic_moon.png" alt=""></div>
-        <div class="info"><h4>Aylık Kart</h4><p class="mz-m-p"></p></div><button class="btn green"><img src="assets/ui/gem.png" alt="">+${save.mon.monthly.daily || 60}</button></div>`);
+        <div class="info"><h4>Aylık Kart</h4><p class="mz-m-p"></p></div><button class="btn green"><img src="assets/ui/kit/gem_s.png" alt="">+${save.mon.monthly.daily || 60}</button></div>`);
       row.querySelector('.btn').onclick = () => { mon.claimMonthly(); paints.forEach(f => f()); refreshBtn(); }; root.appendChild(row);
       paints.push(() => { const can = mon.monthlyClaimable(), left = Math.ceil((save.mon.monthly.end - SS.now()) / DAY); row.querySelector('.mz-m-p').textContent = `${left} gün kaldı · ${can ? 'bugünkü elmasın hazır' : 'yarın tekrar gel'}`; row.querySelector('.btn').className = 'btn ' + (can ? 'green' : 'grey off'); });
     }
@@ -126,7 +126,7 @@ function boot() {
     root.appendChild(sec('Altın Paketleri', 'coin.png'));
     const g2 = SS.el('<div class="s-grid"></div>'); root.appendChild(g2);
     PACKS.forEach(p => {
-      const t = tile(p.img, '', `${p.min >= 60 ? p.min / 60 + ' sa' : p.min + ' dk'} gelir`, `<button class="btn blue"><img src="assets/ui/gem.png" alt="">${p.gems}</button>`, p.tag || '');
+      const t = tile(p.img, '', `${p.min >= 60 ? p.min / 60 + ' sa' : p.min + ' dk'} gelir`, `<button class="btn blue"><img src="assets/ui/kit/gem_s.png" alt="">${p.gems}</button>`, p.tag || '');
       t.querySelector('.btn').onclick = () => {
         if (save.gems < p.gems) { need(p.gems - save.gems); return; }
         const v = income() * p.min * 60; save.gems -= p.gems; SS.addMoney(v, SS.W / 2, SS.H * 0.45, 24);
@@ -141,7 +141,7 @@ function boot() {
     EXCH.forEach(x => {
       const row = SS.el(`<div class="row-card fb-pack"><div class="ico"><img src="assets/ui/${x.img}" alt=""></div>
         <div class="info"><h4>${x.gems} Elmas</h4><p>${x.min} dk gelir</p></div>
-        <button class="btn yellow"><img src="assets/ui/coin.png" alt=""><span></span></button></div>`);
+        <button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt=""><span></span></button></div>`);
       row.querySelector('.btn').onclick = () => {
         const c = income() * x.min * 60;
         if (SS.caps.left('exchange') < x.gems) { SS.sfx('no'); SS.toast('Bugünlük takas hakkın bitti'); return; }

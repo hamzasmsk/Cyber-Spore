@@ -2,13 +2,13 @@
   "appId": "com.shurikensquad.game",
   "appName": "Shuriken Squad",
   "webDir": "www",
-  "backgroundColor": "#131b1b",
+  "backgroundColor": "#1b1f2f",
   "ios": {
     "contentInset": "never"
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#131b1b"
+    "backgroundColor": "#1b1f2f"
   },
   "plugins": {
     "SystemBars": {

@@ -88,7 +88,7 @@
     wood.appendChild(grid);
     const capRow = SS.el('<div class="tr-cap"><span class="tr-cap-t">Usta düğümleri</span></div>'); NODES.filter(o => o.cap).forEach(o => capRow.appendChild(node(o))); wood.appendChild(capRow);
     const sp = spent();
-    const foot = SS.el(`<div class="btnrow"><button class="btn grey ${sp ? '' : 'off'}"><img src="assets/ui/gem.png" alt="">${RESPEC_GEMS} · Sıfırla</button></div>`);
+    const foot = SS.el(`<div class="btnrow"><button class="btn grey ${sp ? '' : 'off'}"><img src="assets/ui/kit/gem_s.png" alt="">${RESPEC_GEMS} · Sıfırla</button></div>`);
     foot.querySelector('.btn').onclick = async () => {
       if (!sp) return;
       if (save.gems < RESPEC_GEMS) { SS.shop.need(RESPEC_GEMS - save.gems); return; }

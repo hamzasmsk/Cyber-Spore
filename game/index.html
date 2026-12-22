@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#131b1b">
+<meta name="theme-color" content="#1b1f2f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,14 +21,14 @@
 
 <div id="ui">
   <div class="top">
-    <button class="me" id="settingsTop" aria-label="Ayarlar"><img id="meFace" src="assets/ui/face_NinjaBlue.png" alt=""></button>
+    <button class="me" id="settingsTop" aria-label="Ayarlar"><i><img id="meFace" src="assets/ui/face_NinjaBlue.png" alt=""></i></button>
     <div class="hd"><button class="stage" id="stageLbl"><span id="stgName">Bambu Vadisi</span><b id="stgNo">· 1-1</b></button><div class="road" id="nodes"></div></div>
     <div class="wallet">
       <div class="chip money"><img src="assets/ui/coin.png" alt=""><b id="money">0</b></div>
       <button class="chip gems" id="gemChip" aria-label="Mağaza"><img src="assets/ui/gem.png" alt=""><b id="gems">0</b><i class="add"></i></button>
     </div>
     <div id="bossHud" class="hidden">
-      <img id="bossImg" src="assets/ui/boss_GiantSlime2.png" alt="">
+      <i><img id="bossImg" src="assets/ui/boss_GiantSlime2.png" alt=""></i>
       <div class="bh"><b id="bossName"></b><div class="bossbar"><b id="bossLag"></b><i id="bossFill"></i><em></em><span id="bossHpTxt"></span></div></div>
       <div class="btimer" id="bossTime">30</div>
       <div class="fuse"><i id="bossFuse"></i></div>
@@ -42,9 +42,9 @@
   <div class="dock">
     <div class="cards">
       <button class="buyx" id="buyX" aria-label="Alım miktarı">x1</button>
-      <button class="ucard" data-up="power"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_sword.png" alt=""><span>Güç</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></span></button>
-      <button class="ucard" data-up="speed"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_wing.png" alt=""><span>Hız</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></span></button>
-      <button class="ucard" data-up="money"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_coin.png" alt=""><span>Altın</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/coin.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="power"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_sword.png" alt=""><span>Güç</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/kit/coin_s.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="speed"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_wing.png" alt=""><span>Hız</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/kit/coin_s.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="money"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_coin.png" alt=""><span>Altın</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/kit/coin_s.png" alt=""><b>0</b></span></button>
       <button class="rcard" data-open="rebirth"><span class="lbl"><img src="assets/ui/kit/i_lotus.png" alt=""><span>Doğuş&#8203;</span></span><span class="val" id="rbVal">x1</span><span class="cost"><b id="rbTxt"></b></span></button>
     </div>
   </div>
@@ -70,13 +70,13 @@
   <nav class="nav" id="nav">
     <button class="sbtn" data-open="guns"><img src="assets/ui/kit/i_shuriken.png" alt=""><span>Silah</span></button>
     <button class="sbtn" data-open="team"><img src="assets/ui/kit/i_hood.png" alt=""><span>Takım</span></button>
-    <button class="medal boss" id="bossBtn"><svg class="ring" viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="30"/><circle class="on" cx="34" cy="34" r="30" stroke-dasharray="0 999"/></svg><img id="bossBtnImg" src="assets/ui/boss_GiantSlime2.png" alt=""><span>BOSS</span></button>
+    <button class="medal boss" id="bossBtn"><i class="m-win"><img id="bossBtnImg" src="assets/ui/boss_GiantSlime2.png" alt=""></i><i class="m-ring"></i><span class="m-lb">BOSS</span></button>
     <button class="sbtn" id="villageBtn"><img src="assets/ui/kit/i_torii.png" alt=""><span>Köy</span></button>
   </nav>
 </div>
 
 <section id="loading" class="screen"><div class="ld-door l"></div><div class="ld-door r"></div>
-  <div class="ld-mid"><img src="assets/ui/shuriken.png" alt=""><div class="loading-title">Shuriken Squad</div>
+  <div class="ld-mid"><img src="assets/ui/shuriken.png" alt=""><div class="loading-title"><b>Shuriken</b><b>Squad</b></div>
     <div class="ld-track"><canvas class="ld-run" id="ldRun" width="16" height="17"></canvas><div class="ld-bar"><i id="ldFill"></i></div></div>
     <div class="ld-row"><span class="loading-txt">Yükleniyor…</span><span class="ld-pct" id="ldPct">0%</span></div></div></section>
 

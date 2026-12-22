@@ -18,9 +18,9 @@
 
   // ---------------- 1. scarves
   // colour: cloth, its shaded underside
-  const CLOTH = { NinjaBlue: ['#ee7a33', '#b04f1c'], NinjaRed: ['#f7f0dd', '#c9b897'], RedNinja3: ['#f7f0dd', '#c9b897'], NinjaMasked: ['#4aa3b5', '#25707f'], NinjaYellow: ['#4aa3b5', '#25707f'], NinjaBomb: ['#8f74c9', '#5d4693'], NinjaDark: ['#d5434d', '#97262f'], KnightGold: ['#d5434d', '#97262f'], SamuraiBlue: ['#f6bd3f', '#b9821b'], Princess: ['#f7f0dd', '#c9b897'] };
-  const SEAT = [['#ee7a33', '#b04f1c'], ['#4aa3b5', '#25707f'], ['#f7f0dd', '#c9b897'], ['#8f74c9', '#5d4693'], ['#d5434d', '#97262f']];
-  const TRAIL = { gold: ['#ffd35c', '#c98a2e'], magic: ['#d3a2c0', '#8f5a86'], fire: ['#ff8a4a', '#c2452a'], ice: ['#8feff1', '#3f9fb2'], leaf: ['#b4c84a', '#6f8a2a'], ink: ['#5a6478', '#2f3646'] };
+  const CLOTH = { NinjaBlue: ['#f2702c', '#b04f1c'], NinjaRed: ['#fdf3dc', '#c9b897'], RedNinja3: ['#fdf3dc', '#c9b897'], NinjaMasked: ['#4aa3b5', '#25707f'], NinjaYellow: ['#4aa3b5', '#25707f'], NinjaBomb: ['#8f63e6', '#5d4693'], NinjaDark: ['#dc3a42', '#97262f'], KnightGold: ['#dc3a42', '#97262f'], SamuraiBlue: ['#ffc53d', '#b9821b'], Princess: ['#fdf3dc', '#c9b897'] };
+  const SEAT = [['#f2702c', '#b04f1c'], ['#4aa3b5', '#25707f'], ['#fdf3dc', '#c9b897'], ['#8f63e6', '#5d4693'], ['#dc3a42', '#97262f']];
+  const TRAIL = { gold: ['#ffd35c', '#c98a2e'], magic: ['#d3a2c0', '#8f5a86'], fire: ['#ff8a4a', '#c2452a'], ice: ['#8feff1', '#35a6e0'], leaf: ['#b4c84a', '#6f8a2a'], ink: ['#5a6478', '#2f3646'] };
   const N = 7, chains = new Map();
   let wind = 0;
   function chain(o) {
@@ -59,7 +59,7 @@
     // along the chain in half steps: ink underneath, then cloth that narrows to its end
     const pts = []; for (let i = 0; i < N - 1; i++) for (let k = 0; k < 2; k++) { const t = k / 2; pts.push(c.x[i] + (c.x[i + 1] - c.x[i]) * t + ox * (1 - (i + t) / N), c.y[i] + (c.y[i + 1] - c.y[i]) * t + oy * (1 - (i + t) / N)); }
     const n = pts.length / 2, s = SS.snap, w = i => i < 3 ? 2 : i < n - 3 ? 3 : 2;
-    ctx.fillStyle = '#0b1322'; ctx.beginPath();
+    ctx.fillStyle = '#10111c'; ctx.beginPath();
     for (let i = 0; i < n; i++) { const q = w(i); ctx.rect(s(pts[i * 2] - q * u / 2) - u, s(pts[i * 2 + 1] - u) - u, q * u + 2 * u, 4 * u); }
     ctx.fill(); ctx.fillStyle = dark; ctx.beginPath();
     for (let i = 0; i < n; i++) { const q = w(i); ctx.rect(s(pts[i * 2] - q * u / 2), s(pts[i * 2 + 1] - u), q * u, 2 * u); }
@@ -82,8 +82,8 @@
     const c = cut; if (!c) return; const W = SS.W, H = SS.H, P = SS.P, t = c.t, grow = Math.min(1, t / 0.09), thin = t < 0.26 ? 1 : Math.max(0, 1 - (t - 0.26) / 0.22), L = Math.hypot(W, H);
     if (thin <= 0) return;
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a);
-    ctx.globalAlpha = 0.9 * thin; ctx.fillStyle = '#0b1322'; ctx.fillRect(-L * grow, -3 * P * thin, 2 * L * grow, 6 * P * thin);
-    ctx.fillStyle = '#ee7a33'; ctx.fillRect(-L * grow, -2 * P * thin, 2 * L * grow, 4 * P * thin);
+    ctx.globalAlpha = 0.9 * thin; ctx.fillStyle = '#10111c'; ctx.fillRect(-L * grow, -3 * P * thin, 2 * L * grow, 6 * P * thin);
+    ctx.fillStyle = '#f2702c'; ctx.fillRect(-L * grow, -2 * P * thin, 2 * L * grow, 4 * P * thin);
     ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(-L * grow, -P * thin, 2 * L * grow, 2 * P * thin);
     ctx.restore(); ctx.globalAlpha = 1;
   }
@@ -95,15 +95,15 @@
     const now = performance.now(), L = SS.leader; if (low() || !L || now - lastBuy < 140 || threads.length > 5) return; lastBuy = now;
     const card = document.querySelector(`.ucard[data-up="${k}"]`), cv = document.getElementById('c'); if (!card || !cv) return;
     const r = card.getBoundingClientRect(), q = cv.getBoundingClientRect(); if (!r.width || !q.width) return;
-    threads.push({ x: (r.left + r.width / 2 - q.left) * SS.W / q.width, y: (r.top - q.top) * SS.H / q.height, t: 0, c: COL[k] || '#f7f0dd', bow: (Math.random() - 0.5) * 90 });
+    threads.push({ x: (r.left + r.width / 2 - q.left) * SS.W / q.width, y: (r.top - q.top) * SS.H / q.height, t: 0, c: COL[k] || '#fdf3dc', bow: (Math.random() - 0.5) * 90 });
   });
   function drawThreads(ctx) {
     const L = SS.leader, P = SS.P; if (!L) return;
     for (const h of threads) {
       const head = Math.min(1, h.t / 0.26), tail = Math.max(0, (h.t - 0.12) / 0.26), tx = L.x, ty = L.y - 8 * P, cx = (h.x + tx) / 2 + h.bow, cy = (h.y + ty) / 2;
       const at = k => { const u = 1 - k; return [u * u * h.x + 2 * u * k * cx + k * k * tx, u * u * h.y + 2 * u * k * cy + k * k * ty]; };
-      ctx.fillStyle = '#0b1322'; ctx.beginPath(); const pts = [];
-      for (let i = 0; i < 36; i++) { const k = i / 36; if (k < tail || k > head || i % 5 > 2) continue; const [x, y] = at(k); pts.push(x, y); ctx.rect(SS.snap(x) - P, SS.snap(y) - P, 4 * P, 4 * P); }
+      ctx.fillStyle = '#10111c'; ctx.beginPath(); const pts = [];
+      for (let i = 0; i < 44; i++) { const k = i / 44; if (k < tail || k > head) continue; const [x, y] = at(k); pts.push(x, y); ctx.rect(SS.snap(x) - P, SS.snap(y) - P, 4 * P, 4 * P); }
       ctx.fill(); ctx.fillStyle = h.c; ctx.beginPath(); for (let i = 0; i < pts.length; i += 2) ctx.rect(SS.snap(pts[i]), SS.snap(pts[i + 1]), 2 * P, 2 * P); ctx.fill();
       if (head < 1) { const [x, y] = at(head); ctx.fillStyle = '#ffffff'; ctx.fillRect(SS.snap(x) - P, SS.snap(y) - P, 2 * P, 2 * P); }
     }
@@ -151,15 +151,15 @@
   });
   function drawFlurry(ctx) {
     const P = SS.P, id = SS.heroId ? SS.heroId(0) : 'NinjaBlue';
-    ctx.globalAlpha = 0.34 * Math.min(1, fl.t / 0.1); ctx.fillStyle = '#0b1322'; ctx.fillRect(-20, -20, SS.W + 40, SS.H + 40); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.34 * Math.min(1, fl.t / 0.1); ctx.fillStyle = '#10111c'; ctx.fillRect(-20, -20, SS.W + 40, SS.H + 40); ctx.globalAlpha = 1;
     for (let i = 0; i < fl.lines.length; i++) {
       const l = fl.lines[i], t = fl.t - 0.1 - i * STEP; if (t < 0 || t > 0.24) continue;
       const g = Math.min(1, t / 0.06), th = t < 0.09 ? 1 : 1 - (t - 0.09) / 0.15, dir = i % 2 ? -1 : 1;
       ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.a); ctx.scale(dir, 1);
       const x0 = -l.L, x1 = -l.L + 2 * l.L * g;
-      for (const [w, col] of [[4.5, '#ee7a33'], [2.4, '#ffffff']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo((x0 + x1) / 2, -w * P * th); ctx.lineTo(x1, 0); ctx.lineTo((x0 + x1) / 2, w * P * th); ctx.fill(); }
+      for (const [w, col] of [[4.5, '#f2702c'], [2.4, '#ffffff']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo((x0 + x1) / 2, -w * P * th); ctx.lineTo(x1, 0); ctx.lineTo((x0 + x1) / 2, w * P * th); ctx.fill(); }
       ctx.restore();
-      if (t < 0.13) { const c = Math.cos(l.a), s = Math.sin(l.a), d = (-l.L + 2 * l.L * g) * dir; SS.spr(`h_${id}_${c * dir > 0 ? 'r' : 'l'}a`, l.x + c * d, l.y + s * d + 9 * P, HS, 0.5, 1, false, 0, t > 0.07 ? '#f7f0dd' : null); }
+      if (t < 0.13) { const c = Math.cos(l.a), s = Math.sin(l.a), d = (-l.L + 2 * l.L * g) * dir; SS.spr(`h_${id}_${c * dir > 0 ? 'r' : 'l'}a`, l.x + c * d, l.y + s * d + 9 * P, HS, 0.5, 1, false, 0, t > 0.07 ? '#fdf3dc' : null); }
     }
   }
   SS.HOOKS.light.push(ctx => { if (fl) drawFlurry(ctx); });

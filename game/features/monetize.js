@@ -108,7 +108,7 @@
           this.privacy = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED');   // EEA / UK: Settings offers the form again
         }
         this.ok = true;
-        this.loadRv(); if (IC.enabled) this.loadIv();
+        this.loadRv(); this.loadIv();
       } catch (e) { console.warn('AdMob init', e); }
     },
     async loadRv() {
@@ -119,7 +119,7 @@
       finally { this.lrv = false; }
     },
     async loadIv() {
-      const A = plug('AdMob'); if (!A || !this.ok || this.iv || this.liv || !this.unit('interstitial')) return;
+      const A = plug('AdMob'); if (!A || !this.ok || this.iv || this.liv || !this.unit('interstitial') || !Inter.soon()) return;
       this.liv = true; const adId = this.unit('interstitial');
       try { await A.prepareInterstitial({ adId, isTesting: this.testing(adId) }); this.iv = true; this.fiv = 0; }
       catch (e) { this.fiv++; setTimeout(() => this.loadIv(), Math.min(120, 5 * 2 ** (this.fiv - 1)) * 1000); }
@@ -344,6 +344,9 @@
       if (now() - (M.lastRewarded || 0) < IC.afterRewardedSec * 1000) return 'rewarded';
       return '';
     },
+    // may one be shown in this session at all? Only then is it worth loading: for new players, buyers and Reklamsız owners
+    // it was fetched and thrown away (December 2026: 15 loaded, none ever shown)
+    soon() { return !['off', 'noads', 'payer', 'stage', 'new', 'cap'].includes(this.why()); },
     calm: () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.mz-ov,.mz-card,.ko-card,.un-card,.fl-card,.ch-ov') && !SS.R.boss && !SS.R.slowmo && !SS.R.paused && !Ads.busy,
     async maybe(where) {
       if (this.why() || !this.calm()) return false;
@@ -363,6 +366,7 @@
   SS.HOOKS.interstitial = SS.HOOKS.interstitial || [];
   // after a boss win, once the victory strip, the card pick and any reward card are gone (up to ~25 s later)
   SS.HOOKS.bossWin.push(() => {
+    if (mode === 'native') AdMobN.loadIv();   // the player may have grown into it since the start: ready for the next break
     if (Inter.why()) return;
     let n = 0; const tick = () => { if (++n > 25 || Inter.why()) return; if (Inter.calm() && n >= 6) { Inter.maybe('bossWin'); return; } setTimeout(tick, 1000); };
     setTimeout(tick, 1000);
@@ -389,7 +393,7 @@
     if (adfree) { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); if (SS.loot) SS.loot('gem', `+${gems * 2} · x2`, 'gems'); } }); return; }
     // after the card picker (it opens a moment after the win), never on top of it
     if (waited < 2 || (document.querySelector('.pk-ov') && waited < 60)) { setTimeout(() => bossReward(gems, waited + 1), 400); return; }
-    const card = SS.el(`<div class="mz-card"><img src="assets/ui/gem.png" alt=""><b>+${gems}</b><span>Zafer elması</span>
+    const card = SS.el(`<div class="mz-card"><img src="assets/ui/kit/gem_s.png" alt=""><b>+${gems}</b><span>Zafer elması</span>
       <button class="btn yellow"><img src="assets/ui/play.png" alt="">x2</button><i class="mz-t"></i></div>`);
     document.getElementById('ui').appendChild(card);
     let gone = false; const close = () => { if (gone) return; gone = true; card.classList.add('out'); setTimeout(() => card.remove(), 300); };
