@@ -80,7 +80,8 @@
       for (let s = from; s < to; s++) { const x0 = xOf(s), y0 = yOf(s), x1 = xOf(s + 1), y1 = yOf(s + 1), L = Math.hypot(x1 - x0, y1 - y0); for (let t = 17; t < L - 17; t += 5) for (let i = 0; i < 3; i++) { const p = (t + i) / L, X = Math.round(x0 + (x1 - x0) * p), Y = Math.round(y0 + (y1 - y0) * p); x.fillStyle = '#10111c'; x.fillRect(X, Y + 1, 2, 1); x.fillStyle = s < save.stage ? '#f2702c' : 'rgba(247,240,221,.75)'; x.fillRect(X, Y, 2, 1); } }
     };
     paint(); Promise.all(runs.map(q => SS.worldOf(q.bi).done)).then(() => { if (box.isConnected) paint(); });
-    const pb = document.getElementById('pBody'); pb.scrollTop = box.offsetTop + yOf(save.stage) * u - pb.clientHeight * 0.55;   // the captain in the middle
+    // the captain in the middle; once more a frame later: a page opened over another one is put back to its top after it is built
+    const pb = document.getElementById('pBody'), here = () => { if (box.isConnected) pb.scrollTop = box.offsetTop + yOf(save.stage) * u - pb.clientHeight * 0.55; }; here(); requestAnimationFrame(here);
     for (const q of runs) { const g = SS.BIOMES[q.bi], sg = SS.el(`<div class="jm-sign g-${g.ground}">${g.name}</div>`); sg.style.top = (Math.min(h - 4, yOf(q.lo) + ROW / 2 - 6)) * u + 'px'; box.appendChild(sg); }
   }
 

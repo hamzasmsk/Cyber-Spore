@@ -22,7 +22,7 @@
 #banner.region{font-size:min(var(--t5),9vw);letter-spacing:.02em}#banner.region small{display:table;margin:8px auto 0;padding:1px 10px 2px;font-weight:700;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
 /* small callouts in the fight */
 #evoTag{position:absolute;left:0;right:0;top:calc(150px + var(--safe-t));z-index:4;padding:0 14px;text-align:center;font-weight:700;font-size:var(--t4);line-height:1.15;color:var(--ukon-t);text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
-#evoTag.hot{font-size:var(--t3);color:var(--akane-t)}
+#evoTag.hot{font-size:var(--t3);color:var(--akane-t)}html.bossing #evoTag{top:calc(226px + var(--safe-t))}   /* under a note, which in a boss fight stands right below the boss's health */
 #evoTag.show{animation:callout 1.5s linear forwards}#evoTag.hot.show{animation-duration:1.9s}
 @keyframes callout{0%{opacity:1;transform:scale(1.6)}9%{transform:scale(.96)}14%{transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
 /* what a beaten boss leaves: plates under the band, one after another */
@@ -40,6 +40,7 @@
 #bossCard img{flex:none;width:calc(38*var(--b));height:calc(38*var(--b));box-shadow:0 0 0 var(--u) var(--ink),0 0 0 calc(2*var(--u)) #ffd769,0 0 0 calc(3*var(--u)) #b8741f,0 0 0 calc(4*var(--u)) var(--ink)}
 #bossCard b{display:block;font-size:min(var(--t5),9vw);line-height:1.02;color:#fff;text-shadow:var(--o)}
 #bossCard span{display:inline-block;margin-top:9px;padding:1px 9px 2px;font-weight:700;font-size:var(--t2);line-height:1.3;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
+@media (max-width:405px){#bossCard .bc-in{gap:14px;padding:0 12px}#bossCard span{font-size:var(--t1)}}
 #bossCard.show{visibility:visible;animation:gone 2.4s linear forwards}@keyframes gone{0%,99%{visibility:visible}100%{visibility:hidden}}
 #bossCard.show .bc-l{animation:drawL 2.4s var(--ease) both}#bossCard.show .bc-r{animation:drawR 2.4s var(--ease) both}
 @keyframes drawL{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.3,0,.1,1)}12%{transform:none}80%{transform:none;animation-timing-function:cubic-bezier(.7,0,.3,1)}100%{transform:translateX(-101%)}}

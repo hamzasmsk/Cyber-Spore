@@ -133,7 +133,7 @@
     }
     ctx.save();
     ctx.globalAlpha = 0.72 * k; SS.prect(0, 0, W, top, '#10111c'); SS.prect(0, H - bot, W, bot, '#10111c');
-    ctx.globalAlpha = 0.8 * k; for (let x = 0; x < W; x += 6 * P) { SS.prect(x, top - 3 * P, 4 * P, P, '#fdf3dc'); SS.prect(x, H - bot + 2 * P, 4 * P, P, '#fdf3dc'); }   // a running stitch along the hem
+    ctx.globalAlpha = k; for (const [y, c] of [[top - 2 * P, '#ffd769'], [top - P, '#b8741f'], [H - bot, '#ffd769'], [H - bot + P, '#b8741f']]) SS.prect(0, y, W, P, c);   // a gold edge, like the doors'
     ctx.restore();
     if (!lowFx()) vignette(ctx, '226,40,40', 0.22 * Math.exp(-t * 5));
   }

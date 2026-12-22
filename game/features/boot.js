@@ -1,8 +1,8 @@
 /* Shuriken Squad — the loading screen (index.html #loading, features/boot.css).
-   A curtain of two dyed halves covers the screen; on its crest the spinning shuriken, the name, and a thread that is
-   sewn as the game loads (page parsed → game code run → sprite atlas → fonts) with the captain running at its needle.
+   Two lacquer doors stand closed over the screen; on their band the spinning shuriken, the name, and a groove that fills
+   as the game loads (page parsed → game code run → sprite atlas → fonts) with the captain running at its head.
    It stays at least ~1.3 s, so a fast phone does not flash it, and when the game is ready (game.js calls SSBoot.done)
-   the crest fades and the halves are drawn apart onto the living field. Reduced motion: a plain fade. Under automation (tests) it
+   the name fades and the doors are drawn apart onto the living field. Reduced motion: a plain fade. Under automation (tests) it
    steps aside at once, as before. Loaded right after assets/atlas.js, before the game. */
 'use strict';
 (() => {
