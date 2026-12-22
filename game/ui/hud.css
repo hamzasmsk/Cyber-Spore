@@ -201,7 +201,8 @@ body:has(.pk-ov,.ch-ov) #bar{transform:translateY(130%)}
 .nav .sbtn:active img{transform:translateY(var(--u))}
 /* the open menu: its cloth is pulled up over the bar, a persimmon thread under its name */
 .nav .sbtn.here::before{content:"";position:absolute;inset:-6px 3px 0;background:linear-gradient(var(--n4),var(--n3));clip-path:var(--cut);box-shadow:inset 0 var(--u) 0 var(--n5);z-index:-1}
-.nav .sbtn.here img{transform:translateY(-3px)}
+.nav .sbtn.here img{transform:translateY(-3px);animation:hop .38s var(--ease)}
+@keyframes hop{0%{transform:none}35%{transform:translateY(-11px) rotate(-6deg)}100%{transform:translateY(-3px)}}
 .nav .sbtn.here span{color:var(--ukon-t)}
 .nav .sbtn.notify::after,.nav .sbtn .dot{right:calc(50% - 24px);top:7px}
 /* the boss: a mask on a round patch above the bar, ringed by the stage's stitches */
@@ -276,7 +277,7 @@ html.sheet .cards *,html.sheet .side *{pointer-events:none!important}
 html.sheet .side,html.sheet .goal{transform:none;transition:opacity .15s}
 
 /* ---------------- small and large screens */
-@media (max-width:359px){.top{gap:0 5px}.me{width:40px;height:40px}.me img{width:30px;height:30px}.chip b{font-size:var(--t1)}.lbl img{width:13px;height:13px}.nav{grid-template-columns:1fr 1fr 68px 1fr 1fr}.medal{width:68px;height:68px}}
+@media (max-width:359px){.top{gap:0 5px}.me{width:40px;height:40px}.me img{width:30px;height:30px}.chip b{font-size:var(--t1)}.lbl img{display:none}.nav{grid-template-columns:1fr 1fr 68px 1fr 1fr}.medal{width:68px;height:68px}}
 @media (max-height:640px){:root{--nav:54px}.side{gap:10px;top:calc(88px + var(--safe-t))}.medal{width:68px;height:68px}}
 html.uiz #ui,html.uiz #panel,html.uiz #bar{right:auto;bottom:auto;width:var(--uiw);height:var(--uih);transform:scale(var(--uiz));transform-origin:0 0}
 html.col body{background:var(--ink) url(../assets/ui/kit/sashiko_wave.png) 0 0/calc(24*var(--u)) auto;background-blend-mode:soft-light}

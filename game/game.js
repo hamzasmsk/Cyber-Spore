@@ -2859,6 +2859,7 @@ function drawEntities(list, t) {
       if (o.tele > 0 && Math.floor(t * 12) % 2) { ctx.globalAlpha = 0.45; sprBend(name, o.x, by, '#e0394c', lean, wv); }
       ctx.restore(); ctx.globalAlpha = 1;
     } else {
+      if (R.vanish && o.i === 0) continue;   // the captain is in the shadows (features/motion.js, the flurry)
       const sq = R.sq, ko = sq.ko > 0, free = o.atk <= 0 && !ko;
       let dir = o.dir, fr = o.atk > 0 ? 'a' : o.moving ? String(Math.floor(o.walk) % 4) : '0', lift = 0;
       if (R.rise > 0 && !ko) { dir = 'd'; fr = 'j'; lift = Math.round(R.rise / P) * P; }   // the rebirth ceremony lifts the squad into the light (features/rebirth.js)
@@ -3505,7 +3506,7 @@ function unlockMoment(g) {
 // live weapon preview in the Silahlar panel: a ninja throws the selected weapon at a training dummy
 let prevRun = 0;
 function startPreview(canvas, gi) {
-  const run = ++prevRun, g = GUNS[gi], CW = 300, CH = 116, GY = 104;
+  const run = ++prevRun, g = GUNS[gi], CW = Math.max(260, Math.min(480, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)), CH = 116, GY = 104, TX = CW - 50;   // TX: the training dummy
   const pw = Math.round(CW / L), ph = Math.round(CH / L);
   canvas.width = pw; canvas.height = ph; canvas.style.width = pw * L + 'px'; canvas.style.height = ph * L + 'px';
   const pc = canvas.getContext('2d'); pc.imageSmoothingEnabled = false;
@@ -3520,11 +3521,11 @@ function startPreview(canvas, gi) {
       parts.push({ a: nm(pj(pj('sxr_', PS.pal || 'steel'), '_'), 0), x: hero.x + 10 * P, y: hero.y - 8 * P, life: 0.1, max: 0.1, s: 1 }); } }
     for (const q of shots) {
       q.age += dt;
-      q.a = turn(q.a, Math.atan2(GY - 8 * P - q.y, 250 - q.x), dt * (g.curve ? 6 : 12));
+      q.a = turn(q.a, Math.atan2(GY - 8 * P - q.y, TX - q.x), dt * (g.curve ? 6 : 12));
       q.x += Math.cos(q.a) * g.sp * 0.5 * dt; q.y += Math.sin(q.a) * g.sp * 0.5 * dt; q.od = (q.od || 0) + g.sp * 0.5 * dt;
       trailPush(q.trail, q.x, q.y, PS.len * 0.7 * U);
       if (g.wobble) q.y += Math.cos(q.age * 16) * 40 * dt;
-      if (q.x > 244) { q.dead = true; flash = 0.08;
+      if (q.x > TX - 6) { q.dead = true; flash = 0.08;
         parts.push({ a: nm(pj(pj('sxh_', PS.pal || 'steel'), '_'), D8(q.a)), x: q.x, y: q.y, life: 0.16, max: 0.16, s: 1 }); if (g.boom) parts.push({ a: pj('sxc_', PS.pal || 'steel'), x: q.x, y: q.y, life: 0.24, max: 0.24, s: 1 });
         for (let i = 0; i < PS.sparks; i++) { const a = q.a + Math.PI + rand(-1.1, 1.1), sp = rand(120, 240) * U; parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.12, 0.22), max: 0.22 }); } }
     }
@@ -3536,9 +3537,9 @@ function startPreview(canvas, gi) {
       ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
       const T = 16 * P, gk = biome().ground;
       for (let x = 0; x < CW + T; x += T) for (let y = 0; y < CH + T; y += T) { const f = AF[`t_${gk}_fill`]; ctx.drawImage(atlasImg, f[0], f[1], 16, 16, x, y, T, T); }
-      ctx.globalAlpha = 0.8; spr('shadow', hero.x, hero.y + P); spr('shadow', 250, GY + P); ctx.globalAlpha = 1;
-      spr(`m_${mon}_l${Math.floor(t * 4) % 4}`, 250, GY);
-      if (flash > 0) spr(`m_${mon}_l0`, 250, GY, 1, 0.5, 1, false, 0, '#ffffff');
+      ctx.globalAlpha = 0.8; spr('shadow', hero.x, hero.y + P); spr('shadow', TX, GY + P); ctx.globalAlpha = 1;
+      spr(`m_${mon}_l${Math.floor(t * 4) % 4}`, TX, GY);
+      if (flash > 0) spr(`m_${mon}_l0`, TX, GY, 1, 0.5, 1, false, 0, '#ffffff');
       const hx = hero.x - (hero.recoil > 0 ? P : 0), fr = hero.atk > 0 ? 'a' : '0';
       spr(`h_${hero.id}_r${fr}`, hx, hero.y);
       if (g.held) spr(g.held, hx + 7 * P, hero.y - 8 * P, 1, 0.5, 0.5, false, -Math.PI / 2);
@@ -3677,13 +3678,14 @@ const PANELS = {
     const get = (ic, v, t) => `<div class="rb-get"><span class="rb-i"><img src="assets/ui/${ic}.png" alt=""></span><b>+${v}</b><small>${t}</small></div>`;
     if (open) body.appendChild(el(`<div class="rb-gets">${get('ic_rebirth', fmt(gain), 'Doğuş puanı')}${rebirthGems(gain) ? get('gem', rebirthGems(gain), 'Elmas') : ''}${souls ? get('ic_soul', souls, 'Ruh') : ''}</div>`));
     else body.appendChild(el(`<div class="rb-lock"><div class="fa-bar"><i style="width:${Math.min(100, save.stage / REBIRTH_MIN * 100).toFixed(1)}%"></i><span>Bölüm ${save.stage} / ${REBIRTH_MIN}</span></div></div>`));
+    const slot = el('<div class="rb-do"></div>'); body.appendChild(slot);   // the button's place: right under what it gives
     const li = (ic, t) => `<span><img src="assets/ui/${ic}.png" alt="">${t}</span>`;
     body.appendChild(el(`<div class="rb-cols"><div class="rb-col keep"><b>Kalır</b>${li('gem', 'Elmas')}${li('ic_weapon', 'Silahlar')}${li('ic_team', 'Takım ve ninja seviyeleri')}${li('ic_soul', 'Ruh Ağacı')}</div>
       <div class="rb-col lose"><b>Sıfırlanır</b>${li('ic_goal', 'Bölüm')}${li('ic_power', 'Güç, Hız, Altın seviyeleri')}${li('coin', 'Altın')}${li('ic_cards', 'Bu turun kartları')}</div></div>`));
     const pk = window.SS && window.SS.perks ? window.SS.perks.list() : [];
     if (pk.length) body.appendChild(el(`<div class="pk-have"><b>Bu turun kartları (Doğuşta sıfırlanır)</b><div>${pk.map(p => `<span class="${p.r}" title="${p.name}"><img src="assets/ui/${p.icon}.png" alt="">${p.n > 1 ? `<i>${p.n}</i>` : ''}</span>`).join('')}</div></div>`));
     const why = open ? rebirthGemsWhy() : '';
-    if (why) body.appendChild(el(`<p class="big-note rb-why"><img src="assets/ui/gem.png" alt="">${why === 'day' ? 'Bugünkü 3 Doğuş elmasını aldın. Puan ve ruh yine gelir, elmas yarın.' : `Elmas ödülü ${rebirthGemStage()}. bölümden başlar (rekorunun %60'ı).`}</p>`));
+    if (why) slot.appendChild(el(`<p class="big-note rb-why"><img src="assets/ui/gem.png" alt="">${why === 'day' ? 'Bugünkü 3 Doğuş elmasını aldın. Puan ve ruh yine gelir, elmas yarın.' : `Elmas ödülü ${rebirthGemStage()}. bölümden başlar (rekorunun %60'ı).`}</p>`));
     body.appendChild(el(`<p class="big-note rb-tip">${open ? 'Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.' : `${REBIRTH_MIN}. bölüme ulaşınca açılır. Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.`}</p>`));
     const btn = el(`<button class="btn purple wide ${open ? '' : 'off'}">YENİDEN DOĞ</button>`);
     btn.onclick = () => {
@@ -3694,7 +3696,7 @@ const PANELS = {
       const C = window.SS && window.SS.rebirthFx;   // the ceremony (features/rebirth.js) runs rebirthNow under its light
       if (C) C(gain, souls); else rebirthBanner(rebirthNow(gain), souls);
     };
-    body.appendChild(btn);
+    slot.appendChild(btn);
   }),
 };
 // the rebirth itself: points, gems and souls in, the run back to stage 1 (returns the gems given). hold: the

@@ -6,6 +6,8 @@
       picture stops, a white line crosses the whole screen, then its two halves slide off each other.
    3. The needle: a bought upgrade sends a stitched thread from its patch to the captain.
    4. The punch: the camera leans in for a blow that matters (a boss landing, the great cut, a knockout).
+   5. The flurry: a streak of fifty lets the captain step into the shadows and cross the crowd in five cuts, each for
+      what one throw does. At most every 18 seconds, never against a boss.
    Drawn on the game canvas in art pixels. Low graphics: no scarves, no thread; reduced motion: no camera punch. */
 'use strict';
 (() => {
@@ -129,5 +131,38 @@
   SS.HOOKS.update.push(() => { const b = R.boss; if (b && b.arrive >= 1 && landed !== b) { landed = b; punch(1.05, 420, b.x, b.y); } });
   SS.HOOKS.ko.push(() => { const L = SS.leader; if (L) punch(1.07, 700, L.x, L.y, 0.3); });
 
-  SS.motion = { scarf, punch, threads: () => threads.length, chain: i => chains.get(i) };
+  // ---------------- 5. the flurry
+  let fl = null, flAt = -99;
+  const ANG = [-0.5, 0.42, -0.12, 1.1, -0.95], STEP = 0.095;
+  function flurry() {
+    const T = R.en.filter(e => !e.dead && !e.treasure && e.y > 90); if (T.length < 5 || !SS.leader) return false;
+    let cx = 0, cy = 0; for (const e of T) { cx += e.x; cy += e.y; } cx /= T.length; cy /= T.length;
+    flAt = R.t; fl = { t: 0, n: 0, dmg: SS.dmgPerShot(), lines: ANG.map((a, i) => { const e = T[Math.floor(Math.random() * T.length)]; return { a, x: i ? (cx + e.x) / 2 : cx, y: (i ? (cy + e.y) / 2 : cy) - 8 * SS.P, L: SS.W * (0.42 + 0.1 * (i % 3)) }; }) };
+    R.vanish = true; SS.puff(SS.leader.x, SS.leader.y, 1.1); SS.sfx('skill', 0); return true;
+  }
+  SS.HOOKS.update.push(dt => {
+    if (!fl) { if (R.combo >= 50 && R.comboT > 0 && R.t - flAt > 18 && !R.boss && !R.mode && !R.reborn && !low() && !(R.sq && R.sq.ko > 0)) flurry(); return; }
+    fl.t += dt;
+    while (fl.n < fl.lines.length && fl.t > 0.1 + fl.n * STEP) {
+      const l = fl.lines[fl.n++], c = Math.cos(l.a), s = Math.sin(l.a); R.shake = Math.max(R.shake, 3); SS.sfx('hit2', 0, l.x, fl.n * 2);
+      for (const e of R.en.slice()) { if (e.dead || e.treasure) continue; const dx = e.x - l.x, dy = SS.aimY(e) - l.y; if (Math.abs(dx * c + dy * s) < l.L && Math.abs(-dx * s + dy * c) < 24 * SS.U) SS.damage(e, fl.dmg, false, false); }
+    }
+    if (fl.t > 0.1 + fl.lines.length * STEP + 0.12) { fl = null; R.vanish = false; const L = SS.leader; if (L) { SS.puff(L.x, L.y, 1); SS.vfx('ring', 'gold', L.x, L.y - 8 * SS.P, 0.9, 0.35); } }
+  });
+  function drawFlurry(ctx) {
+    const P = SS.P, id = SS.heroId ? SS.heroId(0) : 'NinjaBlue';
+    ctx.globalAlpha = 0.34 * Math.min(1, fl.t / 0.1); ctx.fillStyle = '#0b1322'; ctx.fillRect(-20, -20, SS.W + 40, SS.H + 40); ctx.globalAlpha = 1;
+    for (let i = 0; i < fl.lines.length; i++) {
+      const l = fl.lines[i], t = fl.t - 0.1 - i * STEP; if (t < 0 || t > 0.24) continue;
+      const g = Math.min(1, t / 0.06), th = t < 0.09 ? 1 : 1 - (t - 0.09) / 0.15, dir = i % 2 ? -1 : 1;
+      ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.a); ctx.scale(dir, 1);
+      const x0 = -l.L, x1 = -l.L + 2 * l.L * g;
+      for (const [w, col] of [[4.5, '#ee7a33'], [2.4, '#ffffff']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo((x0 + x1) / 2, -w * P * th); ctx.lineTo(x1, 0); ctx.lineTo((x0 + x1) / 2, w * P * th); ctx.fill(); }
+      ctx.restore();
+      if (t < 0.13) { const c = Math.cos(l.a), s = Math.sin(l.a), d = (-l.L + 2 * l.L * g) * dir; SS.spr(`h_${id}_${c * dir > 0 ? 'r' : 'l'}a`, l.x + c * d, l.y + s * d + 9 * P, HS, 0.5, 1, false, 0, t > 0.07 ? '#f7f0dd' : null); }
+    }
+  }
+  SS.HOOKS.light.push(ctx => { if (fl) drawFlurry(ctx); });
+
+  SS.motion = { flurry, scarf, punch, threads: () => threads.length, chain: i => chains.get(i) };
 })();

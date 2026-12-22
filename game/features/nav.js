@@ -96,8 +96,11 @@
     root.classList.toggle('sheet', isOpen());
     $('pBack').classList.toggle('hidden', !(INSIDE[k] && from));
   }
+  let shown = '', freshT = 0;
   SS.HOOKS.panelOpen.push((k, body) => {
     if (!INSIDE[k]) from = '';
+    // a page that has just been opened comes in row by row; the same page drawn again (a purchase, a tab) stands still
+    if (k !== shown || !root.classList.contains('sheet')) { shown = k; body.classList.add('p-fresh'); clearTimeout(freshT); freshT = setTimeout(() => body.classList.remove('p-fresh'), 620); }
     for (const pair of PAIRS) if (pair.some(p => p[0] === k) && !body.querySelector('.pair-tabs')) {
       const list = pair.filter(p => !p[2] || !SS.unlocked || SS.unlocked(p[2])); if (list.length < 2) continue;
       const t = SS.el(`<div class="dex-tabs pair-tabs">${list.map(p => `<button class="btn ${p[0] === k ? 'purple' : 'grey'}">${p[0]}</button>`).join('')}</div>`);

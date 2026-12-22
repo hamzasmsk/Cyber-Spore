@@ -1217,5 +1217,6 @@
     "Best {0}": "Record {0}",
     "{0} / {1} gems": "{0} / {1} gemmes",
     "+{0} points": "+{0} points",
+    "Rebirth​": "Renaître",
   },
 };

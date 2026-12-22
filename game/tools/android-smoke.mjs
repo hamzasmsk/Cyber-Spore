@@ -18,7 +18,14 @@ const fails = [], notes = [];
 const ok = (c, m) => { if (!c) fails.push(m); };
 
 tryAdb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
-adb('install', '-r', '-g', apk);
+// a fresh emulator may refuse the first install while its services are still coming up
+for (let i = 1; ; i++) {
+  tryAdb('wait-for-device');
+  const r = tryAdb('install', '-r', '-g', apk); if (/Success/.test(r)) break;
+  console.log('install try ' + i + ': ' + r.trim().slice(0, 300));
+  if (i >= 5) { console.log('::error title=Android smoke::the app could not be installed: ' + r.trim().split('\n').pop().slice(0, 200)); process.exit(1); }
+  await sleep(8000);
+}
 tryAdb('logcat', '-c');
 const t0 = Date.now();
 adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);

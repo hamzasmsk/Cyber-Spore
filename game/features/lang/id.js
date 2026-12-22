@@ -1213,5 +1213,6 @@
     "Best {0}": "Rekor {0}",
     "{0} / {1} gems": "{0} / {1} permata",
     "+{0} points": "+{0} poin",
+    "Rebirth​": "Lahir lagi",
   },
 };

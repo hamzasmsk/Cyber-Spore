@@ -124,7 +124,7 @@ button.row-card:active{transform:translateY(var(--u))}
 
 /* ---------------- Takım, Kostüm: the squad alive in lamplight */
 .tm-stage,.sk-hero,.np-hero,.rb-hero,.rk-hero{position:relative;flex:none;color:var(--cot);background:radial-gradient(62% 82% at 50% 66%,rgba(246,189,63,.26),rgba(246,189,63,.07) 56%,transparent 74%),url(../assets/ui/kit/sashiko_wave.png) 0 0/calc(24*var(--u)) auto,var(--n1);background-blend-mode:normal,soft-light,normal;clip-path:var(--cut);box-shadow:inset 0 0 0 var(--u) var(--ink)}
-.tm-stage{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:104px;padding-bottom:8px}
+.tm-stage{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:114px;padding-bottom:8px}
 .tm-stage::after,.stage-lit::after{content:"";position:absolute;left:14%;right:14%;bottom:7px;height:10px;background:#0a1120;clip-path:var(--cut);box-shadow:inset 0 var(--u) 0 rgba(247,240,221,.12)}
 .tm-ninja{position:relative;z-index:1;margin-bottom:6px}.tm-ninja.cap{margin:0 -4px 6px}
 .hl-lv{position:absolute;left:0;right:0;bottom:0;font-weight:700;font-size:var(--t1);line-height:1.2;text-align:center;color:var(--ink);background:var(--cot2)}
@@ -154,7 +154,7 @@ button.row-card:active{transform:translateY(var(--u))}
 .np-lv{flex:none;width:36px;height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--fuji);clip-path:var(--cut)}
 .np-lv small{font-size:var(--t1);line-height:.9}.np-lv b{font-size:var(--t3);line-height:.95}
 .np-xp .pbar{flex:1;min-width:0;margin:0}.np-xp .pbar i{background-image:url(../assets/ui/kit/cord_purple.png)}
-.np-prem{position:absolute;right:8px;top:8px;padding:0 5px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.45;color:var(--ink);background:var(--ukon);clip-path:var(--cut)}
+.np-hero>.np-prem{position:absolute;right:8px;top:8px;padding:0 5px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.45;color:var(--ink);background:var(--ukon);clip-path:var(--cut)}
 .ps-buy{display:flex;flex-direction:column;gap:6px;padding-left:4px}.ps-buy-btns{display:flex;gap:6px}.ps-buy-btns .btn{flex:1;min-width:0}
 .np-cols{display:grid;grid-template-columns:1fr 46px 1fr;gap:0 6px;margin:4px 2px 0;font-size:var(--t1);color:var(--fg2)}
 .np-cols b:first-child{text-align:right}.np-cols .pp{display:flex;align-items:center;gap:4px;color:var(--fuji-t)}.np-cols img{width:11px;height:13px}
@@ -178,7 +178,7 @@ button.row-card:active{transform:translateY(var(--u))}
 .np-get{position:absolute;top:4px;width:15px;height:15px;background:var(--matcha);clip-path:var(--cut)}
 .np-get::before{content:"";position:absolute;left:4px;top:3px;width:7px;height:9px;background:var(--ink);clip-path:polygon(28% 0,72% 0,72% 48%,100% 48%,50% 100%,0 48%,28% 48%)}
 .np-free .np-get{right:4px}.np-prem .np-get{left:4px}
-.np-cell.got{opacity:.42}.np-cell.locked{opacity:.8}.np-cell.locked .np-ico img{filter:grayscale(.6) brightness(.85)}
+.np-cell.got{opacity:.42}.np-cell.locked{color:#b7c6d8}.np-cell.locked .np-ico img{filter:grayscale(.6) brightness(.85)}
 .np-ok{position:absolute;top:4px;width:14px;height:12px;background:url(../assets/ui/kit/i_check.png) center/contain no-repeat}.np-free .np-ok{right:4px}.np-prem .np-ok{left:4px}
 .np-lock{position:absolute;left:4px;top:4px;width:11px;height:13px}
 .np-me{position:absolute;left:50%;z-index:2;transform:translateX(-50%);pointer-events:none}
@@ -253,6 +253,9 @@ button.row-card:active{transform:translateY(var(--u))}
 .ac-row h4{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px}
 .ac-tier{display:flex;gap:2px}.ac-tier i{width:7px;height:7px;background:rgba(134,183,201,.3)}.ac-tier i.on{background:var(--ukon)}.can .ac-tier i.on{background:var(--kaki)}
 .ac-row.done,.wk-card.done{opacity:.6}
+
+.fa-boostrow .ico em{position:absolute;right:0;bottom:0;padding:0 4px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.25;color:var(--ink);background:var(--ukon)}
+.fa-active .ico em{background:var(--matcha)}
 
 /* ---------------- Maden, Kumbara */
 .fb-store{display:flex;align-items:center;justify-content:center;gap:9px}.fb-store img{width:36px;height:33px}.fb-store b{font-size:var(--t5);line-height:1}.fb-store small{align-self:flex-end;font-size:var(--t2);color:var(--fg2)}
@@ -344,8 +347,13 @@ html[lang=en] .dex-card.new::after{content:"NEW"}html[lang=es] .dex-card.new::af
 .off-gold{display:flex;align-items:center;justify-content:center;gap:9px}.off-gold img{height:.8em;width:auto}.off-mine{display:flex;align-items:center;justify-content:center;gap:9px}.off-mine img{width:24px;height:24px}.off-left{margin-left:4px;font-size:var(--t1);opacity:.75}
 .pk-have{display:flex;flex-direction:column;gap:6px}.pk-have b{font-size:var(--t1);font-weight:400;color:var(--fg2)}.pk-have div{display:flex;flex-wrap:wrap;gap:4px}.pk-have span{position:relative;width:32px;height:32px;display:grid;place-items:center;background:var(--n3);clip-path:var(--cut)}.pk-have span.r{background:#1f6c86}.pk-have span.e{background:#5a448f}.pk-have span.l{background:#8a6418}.pk-have img{width:24px;height:24px}.pk-have i{position:absolute;right:0;bottom:0;padding:0 3px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.1;color:var(--cot);background:var(--ink)}
 
+/* a page just opened: its first rows are laid down one after another */
+#pBody.p-fresh>*,#pBody.p-fresh>.v-grid>*,#pBody.p-fresh>.fa-mwrap>*,#pBody.p-fresh>.fb-shop>*,#pBody.p-fresh>.fb-skins>*{animation:lay .34s var(--ease) backwards;animation-delay:calc(var(--n,9)*26ms + 60ms)}
+#pBody.p-fresh>.v-grid,#pBody.p-fresh>.fa-mwrap,#pBody.p-fresh>.fb-shop,#pBody.p-fresh>.fb-skins{animation:none}
+@keyframes lay{0%{opacity:0;transform:translateY(18px)}}
+#pBody :nth-child(1){--n:0}#pBody :nth-child(2){--n:1}#pBody :nth-child(3){--n:2}#pBody :nth-child(4){--n:3}#pBody :nth-child(5){--n:4}#pBody :nth-child(6){--n:5}#pBody :nth-child(7){--n:6}#pBody :nth-child(8){--n:7}#pBody :nth-child(9){--n:8}
 /* a new page of the same menu slides in from the side of its tab (features/feel.js) */
 #pBody.p-tabin .dex-tabs~*{animation:page .26s var(--ease) both}#pBody.p-tl{--tx:-16px}#pBody.p-tr{--tx:16px}
 @keyframes page{0%{opacity:0;transform:translateX(var(--tx,0))}100%{opacity:1;transform:none}}
 .btn.p-wrap{white-space:normal!important;line-height:1.05;text-align:center}.p-meas::before,.p-meas::after{display:none!important}
-@media (prefers-reduced-motion:reduce){#panel .panel.pop,#panel .panel.pop>.ribbon,#panel.hidden.p-closing,#pBody.p-tabin .dex-tabs~*,.fb-pick,.fb-mgem,.fb-bigpig,.rb-mote,.ico.wtile::after{animation:none!important}#panel.hidden.p-closing{display:none!important}}
+@media (prefers-reduced-motion:reduce){#pBody.p-fresh *,#panel .panel.pop,#panel .panel.pop>.ribbon,#panel.hidden.p-closing,#pBody.p-tabin .dex-tabs~*,.fb-pick,.fb-mgem,.fb-bigpig,.rb-mote,.ico.wtile::after{animation:none!important}#panel.hidden.p-closing{display:none!important}}

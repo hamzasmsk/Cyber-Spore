@@ -211,6 +211,8 @@
     'Rekor {0}': 'Best {0}',
     '{0} / {1} elmas': '{0} / {1} gems',
     '+{0} puan': '+{0} points',
+    // the rebirth patch: a short word (a zero-width space keeps it apart from the long one)
+    'Doğuş​': 'Rebirth​',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {
