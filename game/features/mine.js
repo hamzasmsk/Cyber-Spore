@@ -9,17 +9,18 @@ function boot() {
   const M = save.mine;
   if (!(M.lv >= 1)) M.lv = 1;
   if (!(M.stored >= 0)) M.stored = 0;
-  if (!(M.t > 0)) M.t = Date.now();
 
   // gems per hour, storage cap (hours of production), upgrade cost (scales with stage)
   const perHour = lv => 2 * Math.pow(1.12, Math.min(lv, MAX_LV) - 1);   // lv1: 2 gems / hour, lv12: ~7 / hour
   const capOf = lv => Math.max(16, Math.floor(perHour(lv) * 8)); // 8 hours of storage: one collection a night is enough
   const costOf = lv => (SS.reward ? SS.reward() : SS.enemyHp()) * (SS.moneyMul ? SS.moneyMul() : 1) * 45 * Math.pow(2.05, lv - 1);   // priced in real income, so rebirth bonuses do not make it free
 
+  // M.t only ever moves forward (a phone date set back and forth used to fill the storage every time)
   function accrue() {
-    const now = Date.now(), dt = Math.max(0, now - (M.t || now)) / 3.6e6;
-    M.stored = Math.min(capOf(M.lv), M.stored + dt * perHour(M.lv));
-    M.t = now;
+    if (!SS.clock.ok) return;
+    const t = SS.now(); if (!(M.t > 0)) M.t = t; if (t <= M.t) return;
+    M.stored = Math.min(Math.max(capOf(M.lv), M.stored), M.stored + (t - M.t) / 3.6e6 * perHour(M.lv));
+    M.t = t;
   }
   accrue();
 
@@ -138,6 +139,7 @@ function boot() {
     if (live) { if (live.body.isConnected && !document.getElementById('panel').classList.contains('hidden') && live.body.querySelector('.fb-mine')) live.paint(); else live = null; }
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { accrue(); refreshBtn(); } });
+  SS.clock.ready.then(() => { accrue(); refreshBtn(); });
   refreshBtn();
   SS.mine = { open, accrue, perHour, capOf, costOf };
 }

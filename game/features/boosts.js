@@ -14,7 +14,7 @@
     for (const k of ['adEnd', 'adCd', 'rateEnd']) if (typeof b[k] !== 'number' || !isFinite(b[k])) b[k] = 0;
     return b;
   };
-  const now = () => Date.now();
+  const now = SS.now;
   const adOn = () => st().adEnd > now();
   const adCooling = () => !adOn() && st().adCd > now();
   const rateOn = () => st().rateEnd > now();
@@ -23,7 +23,7 @@
   SS.MODS.dmg.push(() => adOn() ? 2 : 1);
   SS.MODS.money.push(() => adOn() ? 2 : 1);
   SS.MODS.rate.push(() => rateOn() ? 1.5 : 1);
-  const vib = ms => { if (save.vibrate !== false && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } };
+  const vib = ms => { if (SS.vibrate) SS.vibrate(ms); };   // the phone app vibrates through its own plugin (features/native.js)
 
   // ---------------- simulated ad
   let simulating = false;
@@ -89,8 +89,8 @@
     else if (r) { put(lbl, mmss(b.rateEnd - t)); wid(((b.rateEnd - t) / RATE_DUR * 100).toFixed(1) + '%'); }
     else if (cd) { put(lbl, mmss(b.adCd - t)); wid('0%'); }
     else { put(lbl, 'Boost'); wid('0%'); }
-    const free = SS.mon && SS.mon.mode === 'free';   // closed-test build: no ads, so no AD badge
-    const bd = a || (!cd && !free) ? '' : 'none'; if (badge.style.display !== bd) badge.style.display = bd;
+    const free = SS.mon && SS.mon.adfree;   // a build without ads: no AD badge
+    const bd = !btn.classList.contains('m-lock') && (a || (!cd && !free)) ? '' : 'none';   // a locked menu shows only its lock if (badge.style.display !== bd) badge.style.display = bd;
     put(badge, a ? 'x2' : 'AD');
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {
       if (refs.state !== stateKey()) open();
@@ -112,7 +112,7 @@
       const ad = SS.el(`<div class="row-card fa-boostrow ${a ? 'fa-active' : ''}">
         <div class="ico fa-x"><img src="assets/ui/ic_boost.png" alt=""><em>x2</em></div>
         <div class="info"><h4>Süper Güç</h4><p></p></div>
-        ${a ? '<button class="btn grey off">AKTİF</button>' : cd ? '<button class="btn grey off">BEKLE</button>' : (SS.mon && SS.mon.mode === 'free' ? '<button class="btn green">AL</button>' : '<button class="btn green"><img src="assets/ui/play.png" alt="">İZLE</button>')}</div>`);
+        ${a ? '<button class="btn grey off">AKTİF</button>' : cd ? '<button class="btn grey off">BEKLE</button>' : (SS.mon && SS.mon.adfree ? '<button class="btn green">AL</button>' : '<button class="btn green"><img src="assets/ui/play.png" alt="">İZLE</button>')}</div>`);
       if (!a && !cd) ad.querySelector('.btn').onclick = startAd;
       const canBuy = (save.gems || 0) >= RATE_COST, r = rateOn();
       const rate = SS.el(`<div class="row-card fa-boostrow ${r ? 'fa-active' : ''}">

@@ -30,7 +30,10 @@
   ];
 
   function resetAll() {
-    const keep = { sound: save.sound, music: save.music, eco: save.eco, vibrate: save.vibrate, vol: save.vol, noTrack: save.noTrack, lang: save.lang };
+    // what was bought for good stays, and the clock and today's marks go on (a new game is not a new day)
+    const keep = Object.assign({ sound: save.sound, music: save.music, eco: save.eco, vibrate: save.vibrate, vol: save.vol, noTrack: save.noTrack, lang: save.lang,
+      clk: save.clk, tMax: save.tMax, caps: save.caps, login: save.login && { day: 0, week: 0, last: save.login.last }, shop: save.shop && { daily: save.shop.daily, streak: 0 }, giftAt: save.giftAt }, SS.mon && SS.mon.keep ? SS.mon.keep() : {});
+    for (const k in keep) if (keep[k] === undefined) delete keep[k];
     for (const k of Object.keys(save)) delete save[k];
     Object.assign(save, {
       money: 0, gems: 0, stage: 1, sub: 1, kills: 0, bossReady: false, lv: { power: 0, speed: 0, money: 0 }, gun: 0, team: 1,
@@ -137,28 +140,20 @@
         rt.querySelector('.btn').onclick = () => { SS.sfx('click'); save.rated = Date.now(); SS.persist(); location.href = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game'; };
         wrap.appendChild(rt);
       }
-      const code = SS.el(`<div class="toggles"><div class="vol sv-code"><img src="assets/ui/key.png" alt=""><label>Kayıt kodu<small>Başka cihaza taşı</small></label>
-        <button class="btn blue">KOPYALA</button><button class="btn grey">YÜKLE</button></div></div>`);
-      const [cp, ld] = code.querySelectorAll('.btn');
-      cp.onclick = async () => {
-        SS.persist(); let c = '';
-        try { c = 'SS1.' + btoa(unescape(encodeURIComponent(localStorage.getItem(SAVE_KEY) || JSON.stringify(save)))); } catch (e) { c = ''; }
-        try { await navigator.clipboard.writeText(c); SS.toast('Kayıt kodu kopyalandı'); } catch (e) { prompt(SS.t ? SS.t('Kayıt kodun (kopyala):') : 'Kayıt kodun (kopyala):', c); }
-        SS.sfx('click');
-      };
-      ld.onclick = () => {
-        const c = (prompt(SS.t ? SS.t('Kayıt kodunu yapıştır (şu anki ilerleme silinir):') : 'Kayıt kodunu yapıştır (şu anki ilerleme silinir):') || '').trim();
-        if (!c) return;
-        try {
-          if (!c.startsWith('SS1.')) throw 0;
-          const j = JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));
-          if (!j || typeof j !== 'object' || typeof j.stage !== 'number') throw 0;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(j));
-          SS.R.noSave = true; SS.banner('KAYIT YÜKLENDİ', 'Yeniden başlıyor…');
-          setTimeout(() => location.reload(), 600);
-        } catch (e) { SS.sfx('no'); SS.toast('Geçersiz kayıt kodu'); }
-      };
-      wrap.appendChild(code);
+      // the save code is for the web edition only: the phone app has the cloud save, and a code anyone can edit would
+      // hand out gems there
+      if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) {
+        const code = SS.el(`<div class="toggles"><div class="vol sv-code"><img src="assets/ui/key.png" alt=""><label>Kayıt kodu<small>Başka cihaza taşı</small></label>
+          <button class="btn blue">KOPYALA</button><button class="btn grey">YÜKLE</button></div></div>`);
+        const [cp, ld] = code.querySelectorAll('.btn');
+        cp.onclick = async () => {
+          SS.persist(); let c = ''; SS.sfx('click');
+          try { c = 'SS1.' + btoa(unescape(encodeURIComponent(localStorage.getItem(SAVE_KEY) || JSON.stringify(save)))); } catch (e) { c = ''; }
+          try { await navigator.clipboard.writeText(c); SS.toast('Kayıt kodu kopyalandı'); } catch (e) { codePanel(c); }
+        };
+        ld.onclick = () => { SS.sfx('click'); codePanel(''); };
+        wrap.appendChild(code);
+      }
       const zone = SS.el('<div class="fa-danger"></div>');
       if (!confirming) {
         const r = SS.el(`<div class="fa-resetrow"><img src="assets/ui/ic_down.png" alt="">
@@ -176,6 +171,28 @@
       wrap.appendChild(zone);
       wrap.appendChild(SS.el(`<p class="fa-ver">Sürüm ${window.SS_VERSION || '?'}</p>`));   // which build is this (support, "I don't see the update")
       body.appendChild(wrap);
+    });
+  }
+
+  // the code to copy by hand (a browser without clipboard access), or an empty field to paste one into
+  function codePanel(c) {
+    SS.openPanel('Kayıt kodu', 'blue', body => {
+      body.appendChild(SS.el(`<p class="big-note">${c ? 'Kodu seçip kopyala, öteki cihazda yapıştır.' : 'Kodu yapıştır. Bu cihazdaki ilerlemenin yerine geçer.'}</p>`));
+      const ta = SS.el('<textarea class="sv-in" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'); ta.value = c; ta.readOnly = !!c; body.appendChild(ta);
+      const r = SS.el(`<div class="btnrow"><button class="btn grey">GERİ</button>${c ? '' : '<button class="btn green">YÜKLE</button>'}</div>`);
+      r.children[0].onclick = () => { SS.sfx('click'); open(); };
+      if (!c) r.children[1].onclick = () => {
+        try {
+          const v = ta.value.trim(); if (!v.startsWith('SS1.')) throw 0;
+          const j = JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));
+          if (!j || typeof j !== 'object' || typeof j.stage !== 'number') throw 0;
+          localStorage.setItem(SAVE_KEY, JSON.stringify(j));
+          SS.R.noSave = true; SS.closePanel(); SS.banner('KAYIT YÜKLENDİ', 'Yeniden başlıyor…');
+          setTimeout(() => location.reload(), 600);
+        } catch (e) { SS.sfx('no'); SS.toast('Geçersiz kayıt kodu'); }
+      };
+      body.appendChild(r);
+      if (c) setTimeout(() => { ta.focus(); ta.select(); }, 60);
     });
   }
 

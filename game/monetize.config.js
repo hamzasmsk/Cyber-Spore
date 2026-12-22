@@ -2,15 +2,18 @@
    See MONETIZATION.md for the store / AdMob / RevenueCat setup that goes with it.
 
    mode
-     'auto'  inside the native app (Capacitor) use the real SDKs; in a browser use the test mode below
+     'auto'  inside the native app (Capacitor) use the real SDKs; in a browser use webMode below
      'test'  always test mode: purchases and ads are simulated behind a clearly labelled "TEST" dialog
      'off'   no ads, no purchases (for a public web build: nothing is sold or simulated)
      'free'  no ads, no purchases, but every ad reward is given directly (closed tests: same game balance, nothing
              sold; the release workflow's "monetization: free" option sets this)
-   webMode: what 'auto' does in a browser ('test' while developing, 'off' for a public web release) */
+   webMode: what 'auto' does in a browser. 'test' simulates purchases and ads on development pages only (localhost, a
+            file, ?dev=1); on a public page it becomes 'preview': ad rewards without an ad, and the shop's buttons
+            lead to the Android app on Google Play. 'off' = no shop at all */
 window.MONETIZE = {
   mode: 'auto',
-  // Test Paneli (Ayarlar → TEST PANELİ, or long-press the stage name). The store release workflow sets this to false.
+  // Test Paneli (Ayarlar → TEST PANELİ, or long-press the stage name): on development pages, and for the owner of the
+  // web edition. The store release workflow sets this to false.
   devTools: true,
   webMode: 'test',
 
@@ -42,6 +45,7 @@ window.MONETIZE = {
       daily:      { cap: 1, label: 'Günlük ödül x2', bonus: true },
       mine:       { cap: 2, label: 'Maden x2', bonus: true },
       reroll:     { cap: 3, label: 'Kartları yenile', bonus: true },
+      missions:   { cap: 2, label: 'Ek görevler', bonus: true },
     },
   },
 

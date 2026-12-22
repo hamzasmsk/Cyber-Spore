@@ -1,11 +1,15 @@
 /* Shuriken Squad — Test Paneli (developer tools for the owner).
    Open: Ayarlar → "Test Paneli", or long-press the stage name at the top for ~0.7 s.
-   Only active while monetize.config.js has devTools: true (the release workflow switches it off for the store build).
+   Only active while monetize.config.js has devTools: true (the release workflow switches it off for the store build),
+   and then only on a development page or a test APK; on the public web edition only its owner gets it.
    Everything here changes the save directly so any system can be tried at once without grinding. */
 'use strict';
 (() => {
   const SS = window.SS, C = window.MONETIZE || {};
   if (!SS || !C.devTools) return;
+  if (SS.mon && SS.mon.devPage) setup();
+  else if (window.claude && window.claude.use) window.claude.use('user').then(u => u && u.isOwner && u.isOwner()).then(own => { if (own) setup(); }).catch(() => {});
+  function setup() {
   const save = SS.save, R = SS.R;
   if (!save.dev || typeof save.dev !== 'object') save.dev = {};
   const D = save.dev;
@@ -63,7 +67,7 @@
       ['Yetenek kartları', closeAnd(() => SS.perks && SS.perks.offer())],
       ['Hazine canavarı', closeAnd(() => { R.phase = 'fight'; SS.spawnTreasure(); })],
       ['Nakavt ol', closeAnd(() => SS.knockout())],
-      ['Çevrimdışı kazanç (3 sa)', () => { SS.closePanel(); save.t = Date.now() - 3 * 3600e3; save.rate = Math.max(save.rate || 0, SS.reward() * 2); SS.offlineReward(); }],
+      ['Çevrimdışı kazanç (3 sa)', () => { SS.closePanel(); save.t = save.tMax = SS.now() - 3 * 3600e3; save.rate = Math.max(save.rate || 0, SS.reward() * 2); SS.offlineReward(); }],
       ['Günlük ödülü yenile', () => { if (save.login) save.login.last = ''; ok('Ödül butonuna bak'); }],
       ['Kule haklarını yenile', () => { if (save.tower) save.tower.used = 0; ok('3 hak'); }],
       ['Ninja Yolu +1.500 XP', () => { SS.pass && SS.pass.addXp(1500); ok('+1.500 XP'); }],
@@ -121,4 +125,5 @@
     const w = document.querySelector('#pBody .fa-mwrap'); if (!w || w.querySelector('.dv-open')) return;
     const b = SS.el('<button class="btn purple wide dv-open">TEST PANELİ</button>'); b.onclick = () => { SS.sfx('click'); open(); }; w.insertBefore(b, w.firstChild);
   }).observe(document.getElementById('pBody'), { childList: true });
+  }
 })();

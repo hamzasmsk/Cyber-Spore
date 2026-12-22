@@ -5,16 +5,25 @@ import android.os.Bundle;
 import android.view.WindowManager;
 
 import androidx.activity.EdgeToEdge;
+import androidx.core.splashscreen.SplashScreen;
 
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(PlayGamesPlugin.class);   // local plugin: stage leaderboard (Google Play Games)
+        // The launch theme (AppTheme.NoActionBarLaunch) is only for the start-up picture. From here on the game's own
+        // theme counts, and it must be in place before anything touches the window: the first look at the window fixes
+        // its layout. Until 1.0.63 EdgeToEdge looked at it first, while the launch theme was still on, so Android built
+        // the window with its title bar ("Shu..." and the squashed start-up picture over the top of the game).
+        SplashScreen.installSplashScreen(this);
+        setTheme(R.style.AppTheme_NoActionBar);
+        registerPlugin(PlayGamesPlugin.class);   // local plugin: stage leaderboard, cloud save (Google Play Games)
+        registerPlugin(ClockPlugin.class);       // local plugin: time that changing the phone's date does not move
+        super.onCreate(savedInstanceState);
         // Android 15+ draws apps edge to edge; opt in explicitly (the SystemBars plugin keeps the UI clear of the bars)
         EdgeToEdge.enable(this);
-        super.onCreate(savedInstanceState);
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
         // phones stay in portrait; tablets, foldables and Chromebooks may rotate and resize freely (the game keeps a
         // centred portrait column on wide screens, game.js colBox), as Google Play asks for large screens
         if (getResources().getConfiguration().smallestScreenWidthDp < 600) {

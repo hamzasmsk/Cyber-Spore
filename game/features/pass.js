@@ -11,9 +11,9 @@
   const SS = window.SS;
   if (!SS) { console.warn('pass: SS missing'); return; }
   const save = SS.save, DAY = 864e5, SEASON_DAYS = 28, LEVELS = 30, XP_PER = 450, BONUS_XP = 600, SKIP_GEMS = 25;
-  const EPOCH = Date.UTC(2026, 0, 5);
-  const seasonNo = () => Math.floor((Date.now() - EPOCH) / (SEASON_DAYS * DAY)) + 1;
-  const seasonEnd = () => EPOCH + seasonNo() * SEASON_DAYS * DAY;
+  const EPOCH = Date.UTC(2026, 0, 5), CK = SS.clock;
+  const seasonNo = () => Math.floor((SS.now() - EPOCH) / (SEASON_DAYS * DAY)) + 1;
+  const seasonEnd = () => EPOCH + st().season * SEASON_DAYS * DAY;
   // the number players see counts from the game's launch (season 12 of the calendar above is "Sezon 1")
   const SHOWN0 = 11, shownNo = n => Math.max(1, n - SHOWN0);
 
@@ -38,7 +38,7 @@
     { name: 'Bambu Ruhu', skins: ['MaskRacoon', 'SamuraiRed'], trails: ['leaf', 'gold'], col: 'green' },
     { name: 'Gölge Dansı', skins: ['NinjaDark', 'Vampire'], trails: ['ink', 'magic'], col: 'purple' },
   ];
-  const theme = () => THEMES[(seasonNo() - 1) % THEMES.length];
+  const themeOf = n => THEMES[(n - 1) % THEMES.length], theme = () => themeOf(st().season);
   // costumes join the Kostüm list (marked as pass-only, so they cannot be bought with gems)
   if (SS.skins && SS.skins.SKINS) for (const [id, d] of Object.entries(SKINS)) {
     const ex = SS.skins.byId(id);
@@ -66,7 +66,7 @@
     { gems: 40 }, { boostMin: 60 }, { rapidMin: 45 }, { star: 1 }, C({ trail: 1, gems: 50 }, 1),
     { gems: 40 }, { ticket: 2 }, { mineH: 8 }, { star: 2 }, C({ gems: 80, boostMin: 60 }, 1),
     { boostMin: 120 }, { rapidMin: 45 }, { star: 2 }, { gems: 100 }, C({ skin: 1, gems: 150, star: 2 }, 1)];
-  const resolve = r => { const t = theme(), o = Object.assign({}, r); if ('skin' in r) o.skin = t.skins[r.skin]; if ('trail' in r) o.trail = t.trails[r.trail]; return o; };
+  const resolve = (r, t = theme()) => { const o = Object.assign({}, r); if ('skin' in r) o.skin = t.skins[r.skin]; if ('trail' in r) o.trail = t.trails[r.trail]; return o; };
 
   // label, icon and rarity of a reward
   const PARTS = [
@@ -86,8 +86,8 @@
     return { label: ks.map(p => p[1](r)).join(' + '), icon: r.chest && !r.skin && !r.trail ? 'chest.png' : ks.length ? ks[0][2](r) : 'gem.png', rarity: (ks.find(p => p[3]) || [0, 0, 0, ''])[3] };
   };
 
-  function give(r) {
-    const b = save.boost = save.boost || {}, now = Date.now();
+  function give(r, quiet) {   // quiet: several at once (the end of a season), no banner for each
+    const b = save.boost = save.boost || {}, now = SS.now();
     if (r.gems) save.gems += r.gems;
     if (r.goldMin) { const inc = SS.shop ? SS.shop.income() : 1; SS.addMoney(inc * r.goldMin * 60, SS.W / 2, SS.H / 2, 10); }
     if (r.boostMin) { b.adEnd = Math.max(now, b.adEnd || 0) + r.boostMin * 60000; b.adCd = Math.max(b.adCd || 0, b.adEnd); }
@@ -96,13 +96,12 @@
     if (r.mineH && SS.mine) save.gems += Math.floor(SS.mine.perHour((save.mine && save.mine.lv) || 1) * r.mineH);
     if (r.star) save.inv.star += r.star;
     if (r.ticket) save.inv.ticket += r.ticket;
-    if (r.skin) { save.skins = save.skins || {}; save.skins.owned = save.skins.owned || {}; save.skins.owned[r.skin] = true; SS.banner('YENİ KOSTÜM!', (SKINS[r.skin] || {}).name || r.skin, 'win'); }
-    if (r.trail) { save.cos.trails[r.trail] = true; if (!save.cos.trail) save.cos.trail = r.trail; SS.toast(`${TRAILS[r.trail].name} açıldı · Kostüm panelinden tak`); }
+    if (r.skin) { save.skins = save.skins || {}; save.skins.owned = save.skins.owned || {}; save.skins.owned[r.skin] = true; if (!quiet) SS.banner('YENİ KOSTÜM!', (SKINS[r.skin] || {}).name || r.skin, 'win'); }
+    if (r.trail) { save.cos.trails[r.trail] = true; if (!save.cos.trail) save.cos.trail = r.trail; if (!quiet) SS.toast(`${TRAILS[r.trail].name} açıldı · Kostüm panelinden tak`); }
   }
 
   // ---------------- state, XP and tasks
-  const weekKey = () => { const d = new Date(), day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); };
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => CK.dayStr();
   const DAILY = [
     { id: 'd_kill', text: 'Düşman yen', goal: 600, xp: 100, ev: 'kill' }, { id: 'd_boss', text: 'Boss yen', goal: 1, xp: 120, ev: 'boss' },
     { id: 'd_elite', text: 'Elit düşman yen', goal: 30, xp: 80, ev: 'elite' }, { id: 'd_tre', text: 'Hazine canavarı yakala', goal: 1, xp: 80, ev: 'treasure' },
@@ -113,16 +112,35 @@
     { id: 'w_tre', text: 'Hazine canavarı yakala', goal: 5, xp: 300, ev: 'treasure' }, { id: 'w_star', text: 'Silah yıldızı yükselt', goal: 2, xp: 300, ev: 'star' },
     { id: 'w_reb', text: 'Yeniden doğ', goal: 1, xp: 400, ev: 'rebirth' },
   ];
+  const fresh = n => ({ season: n, xp: 0, free: {}, prem: {}, premium: false, login: '', bonus: 0 });
+  // a season is over: every reward reached but not taken comes by itself (they used to vanish, bought ones too)
+  function settle(o) {
+    const L = Math.min(LEVELS, Math.floor(o.xp / XP_PER)), t = themeOf(o.season); let n = 0;
+    o.free = o.free || {}; o.prem = o.prem || {};
+    for (let l = 1; l <= L; l++) {
+      if (!o.free[l]) { o.free[l] = 1; give(resolve(FREE[l], t), true); n++; }
+      if (o.premium && !o.prem[l]) { o.prem[l] = 1; give(resolve(PREM[l], t), true); n++; }
+    }
+    for (let k = Math.max(0, Math.floor((o.xp - LEVELS * XP_PER) / BONUS_XP)) - (o.bonus || 0); k > 0; k--) { o.bonus = (o.bonus || 0) + 1; give(o.premium ? { gems: 35, rapidMin: 15 } : { gems: 10 }, true); n++; }
+    if (!n) return;
+    const tell = () => { SS.banner('SEZON BİTTİ', `Almadığın ${n} ödül hesabına eklendi`, 'win'); SS.sfx('bonus', 0); };
+    if (SS.flow) SS.flow.request('season', tell, 2, false); else setTimeout(tell, 3000);
+  }
   function st() {
     let s = save.pass;
-    if (!s || typeof s !== 'object' || s.season !== seasonNo()) s = save.pass = { season: seasonNo(), xp: 0, free: {}, prem: {}, premium: false, login: '', bonus: 0 };
+    if (!s || typeof s !== 'object' || !(s.season > 0)) s = save.pass = fresh(seasonNo());
+    if (CK.ok) {
+      const n = seasonNo(), old = save.passOld;
+      if (n > s.season) { settle(s); delete s.tasks; delete s.week; save.passOld = s; s = save.pass = fresh(n); SS.persist(); }   // only a LATER season starts a new path
+      else if (n < s.season && old && old.season === n) { old.premium = old.premium || s.premium; s = save.pass = old; delete save.passOld; }   // the phone's date had been ahead: back to the path that was running
+    }
     // the ad-free build sells nothing, so the premium path is open to everyone (no locked rewards nobody can get)
     if (!s.premium && SS.mon && SS.mon.mode === 'free') s.premium = true;
-    if (!s.tasks || s.tasks.day !== today()) {   // 3 daily tasks, rotated by date
+    if (!s.tasks || SS.newDay(s.tasks.day)) {   // 3 daily tasks, rotated by date
       const seed = [...today()].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7), pick = DAILY.slice().sort((a, b) => ((a.id.length * 7 + seed) % 5) - ((b.id.length * 3 + seed) % 5)).slice(0, 3);
       s.tasks = { day: today(), list: pick.map(t => ({ id: t.id, n: 0, done: false })) };
     }
-    if (!s.week || s.week.key !== weekKey()) s.week = { key: weekKey(), list: WEEKLY.map(t => ({ id: t.id, n: 0, done: false })) };
+    if (!s.week || CK.ok && CK.dayOf(s.week.key) < CK.monday()) s.week = { key: CK.dayStr(CK.monday()), list: WEEKLY.map(t => ({ id: t.id, n: 0, done: false })) };
     return s;
   }
   const def = id => DAILY.concat(WEEKLY).find(t => t.id === id);
@@ -140,13 +158,13 @@
   // XP from playing is capped per day (80 from enemies, 8 bosses x 15), so the season is a month of visits, not
   // an afternoon: a daily player finishes level 30 around day 17-22 of 28, a casual one reaches ~18-24
   const KILL_CAP = 80, BOSS_XP = 15, BOSS_CAP = 8;
-  const dayCap = () => { const s = st(); if (!s.cap || s.cap.day !== today()) s.cap = { day: today(), kill: 0, boss: 0 }; return s.cap; };
+  const dayCap = () => { const s = st(); if (!s.cap || SS.newDay(s.cap.day)) s.cap = { day: today(), kill: 0, boss: 0 }; return s.cap; };
   const killXp = n => { const c = dayCap(); const g = Math.min(n, KILL_CAP - c.kill); if (g > 0) { c.kill += g; addXp(g); } };
   SS.HOOKS.kill.push(e => { killXp(e && e.treasure ? 10 : e && e.elite ? 2 : Math.random() < 0.15 ? 1 : 0); progress('kill'); if (e && e.elite) progress('elite'); if (e && e.treasure) progress('treasure'); });
   SS.HOOKS.bossWin.push(() => { const c = dayCap(); if (c.boss < BOSS_CAP) { c.boss++; addXp(BOSS_XP); } progress('boss'); });
   SS.HOOKS.buy.push(() => progress('buy'));
   for (const ev of ['ult', 'star', 'rebirth']) { SS.HOOKS[ev] = SS.HOOKS[ev] || []; SS.HOOKS[ev].push(() => progress(ev)); }
-  { const s = st(); if (s.login !== today()) { s.login = today(); s.xp += 60; } }
+  CK.ready.then(() => { const s = st(); if (SS.newDay(s.login)) { s.login = today(); addXp(60); } paintDot(); });
 
   const bonusChests = () => { const s = st(); return Math.max(0, Math.floor((s.xp - LEVELS * XP_PER) / BONUS_XP)) - (s.bonus || 0); };
   const tasksReady = () => { const s = st(); return s.tasks.list.concat(s.week.list).filter(t => !t.done && t.n >= def(t.id).goal).length; };
@@ -169,7 +187,7 @@
   }
   function unlockPremium(plusLevels = 0) {
     const s = st(); s.premium = true;
-    if (plusLevels) s.xp = Math.max(s.xp, Math.min(LEVELS, level() + plusLevels) * XP_PER);
+    s.xp += plusLevels * XP_PER;   // levels past 30 become bonus chests (bought at level 25 they used to be lost)
     SS.persist(); paintDot();
     setTimeout(() => { claimAll(); if (!document.getElementById('panel').classList.contains('hidden')) open('r'); }, 300);
   }
@@ -186,7 +204,7 @@
     return `2 özel kostüm · 2 atış izi · ${sum('gems')} elmas · ${sum('star')} Yıldız Taşı · ${Math.round(sum('rapidMin'))} dk hızlı ateş · ${sum('ticket')} Boss Bileti · ${Math.round(sum('boostMin') / 60 * 10) / 10} sa x2 güç`;
   };
   let tab = 'r';
-  const timeLeft = () => { const ms = seasonEnd() - Date.now(), d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 3600e3); return d > 0 ? `${d} gün ${h} sa` : `${h} sa`; };
+  const timeLeft = () => { const ms = Math.max(0, seasonEnd() - SS.now()), d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 3600e3); return d > 0 ? `${d} gün ${h} sa` : `${h} sa`; };
   function rewardCell(r, side, got, locked, ready) {
     const d = describe(r);
     return `<div class="np-cell ${side} ${d.rarity} ${r.chest ? 'chest' : ''} ${got ? 'got' : ''} ${locked ? 'locked' : ''} ${ready ? 'ready' : ''}">
@@ -260,10 +278,10 @@
             body.appendChild(r);
           });
         };
-        const ms = new Date(); const hl = 24 - ms.getUTCHours();
+        const hl = Math.max(1, Math.ceil(CK.midnight() / 36e5));
         section('Günlük', s.tasks.list, `· ${hl} sa içinde yenilenir`);
         section('Haftalık', s.week.list, '· pazartesi yenilenir');
-        body.appendChild(SS.el('<p class="big-note">Oynarken de XP kazanırsın: düşman +1 · elit +4 · hazine +10 · boss +40 · günün ilk girişi +60</p>'));
+        body.appendChild(SS.el('<p class="big-note">Oynarken de XP kazanırsın: elit +2 · hazine +10 · boss +15 · günün ilk girişi +60</p>'));
       }
       paintDot();
     });

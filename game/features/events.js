@@ -10,23 +10,24 @@
   if (!save.ev || typeof save.ev !== 'object') save.ev = { fen: 0, key: '', bought: {}, seen: '' };
   const E = save.ev;
   const ICON = 'assets/ui/mon_LanternRed.png';
-  // festival window: this weekend (Fri-Sun); key = the Friday's date
+  const CK = SS.clock;
+  for (const k of ['key', 'seen']) if (E[k] && !/^(\d|test)/.test(E[k])) { const t = Date.parse(E[k]); E[k] = t ? CK.dayStr(CK.dayNo(t)) : ''; }   // older saves kept "Fri Dec 18 2026"
+  // festival window: this weekend (Fri-Sun) on the game's clock; key = the Friday's date
   function window_() {
-    const d = new Date(), day = d.getDay();   // 0 Sun ... 5 Fri 6 Sat
-    if (day !== 5 && day !== 6 && day !== 0) return null;
-    const fri = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (day === 0 ? 2 : day - 5));
-    const end = new Date(fri.getFullYear(), fri.getMonth(), fri.getDate() + 3);
-    return { key: fri.toDateString(), end: end.getTime() };
+    const n = CK.dayNo(), wd = n - CK.monday(n);   // 0 Mon ... 4 Fri 5 Sat 6 Sun
+    if (wd < 4) return null;
+    return { key: CK.dayStr(n - wd + 4), end: SS.now() + CK.midnight() + (6 - wd) * 864e5 };
   }
   const active = () => !!window_() || !!SS.forceEvent;
-  const cur = () => window_() || { key: 'test', end: Date.now() + 864e5 };
-  function sync() { const w = cur(); if (E.key !== w.key) { E.key = w.key; E.bought = {}; } }
+  const cur = () => window_() || { key: 'test', end: SS.now() + 864e5 };
+  // the stock is refilled by a LATER festival only (another date is not enough: the date could be set back and forth)
+  function sync() { const w = cur(); if (w.key === 'test' ? E.key !== 'test' : CK.ok && CK.dayOf(w.key) > CK.dayOf(E.key)) { E.key = w.key; E.bought = {}; } }
   const ITEMS = [
     { id: 'skin', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi', 'win'); } },
     { id: 'moon', name: 'Gece Hilali', txt: 'Festivale özel efekt kaplaması · her silahta', img: 'fxi_moon', cost: 300, stock: 1, give: () => SS.fxskins && SS.fxskins.give('moon') },
     { id: 'star', name: 'Yıldız Taşı', txt: 'Silah yıldızı için', img: 'ic_luck', cost: 60, stock: 3, give: () => { save.inv.star = (save.inv.star || 0) + 1; } },
     { id: 'scroll', name: '2 Parşömen', txt: 'Rastgele bir ninjaya', img: 'ic_scroll', cost: 40, stock: 5, give: () => SS.giveScroll(2) },
-    { id: 'rapid', name: '30 dk Hızlı Ateş', txt: 'Takım daha hızlı atar', img: 'ic_rapid', cost: 30, stock: 5, give: () => { const b = save.boost = save.boost || {}; b.rateEnd = Math.max(Date.now(), b.rateEnd || 0) + 30 * 60000; } },
+    { id: 'rapid', name: '30 dk Hızlı Ateş', txt: 'Takım daha hızlı atar', img: 'ic_rapid', cost: 30, stock: 5, give: () => { const b = save.boost = save.boost || {}; b.rateEnd = Math.max(SS.now(), b.rateEnd || 0) + 30 * 60000; } },
     { id: 'ticket', name: 'Boss Bileti', txt: '+15 sn ya da +1 Kule hakkı', img: 'ic_ticket', cost: 30, stock: 5, give: () => { save.inv.ticket = (save.inv.ticket || 0) + 1; } },
     { id: 'gems', name: '40 Elmas', txt: '', img: 'gem_big', cost: 80, stock: 3, give: () => { save.gems += 40; } },
   ];
@@ -44,7 +45,7 @@
   SS.HOOKS.bossWin.push(b => { if (b) drop(3, b.x, b.y - 60 * SS.P); });
   SS.HOOKS.tower.push(() => { const L = SS.leader; if (L) drop(5, L.x, L.y - 30 * SS.P); });
 
-  const left = () => { const ms = cur().end - Date.now(), h = Math.floor(ms / 3.6e6); return h >= 24 ? `${Math.floor(h / 24)}g ${h % 24}sa` : `${h}sa ${Math.floor(ms % 3.6e6 / 6e4)}dk`; };
+  const left = () => { const ms = cur().end - SS.now(), h = Math.floor(ms / 3.6e6); return h >= 24 ? `${Math.floor(h / 24)}g ${h % 24}sa` : `${h}sa ${Math.floor(ms % 3.6e6 / 6e4)}dk`; };
   function tabs(body, k) {
     if (!active()) return;
     const t = SS.el(`<div class="dex-tabs"><button class="btn ${k === 'daily' ? 'green' : 'grey'}" data-k="daily">Günlük</button><button class="btn ${k === 'ev' ? 'red' : 'grey'}" data-k="ev">Festival</button></div>`);

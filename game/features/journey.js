@@ -9,8 +9,9 @@
   const SS = window.SS;
   if (!SS) return;
   const save = SS.save, R = SS.R;
-  const weekKey = () => { const d = new Date(), day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  const weekNo = () => Math.floor((Date.now() - Date.UTC(2026, 0, 5)) / (7 * 864e5));
+  const CK = SS.clock, WEEK0 = CK.dayOf('2026-1-5');   // weeks counted from a Monday
+  const weekKey = () => CK.dayStr(CK.monday());
+  const weekNo = () => (CK.monday() - WEEK0) / 7;
 
   // ================================================================ pets
   const PETS = [
@@ -74,7 +75,7 @@
     { name: 'Fırtına Gözü', txt: 'Boss %60 hızlı ve hep öfkeli', hp: 1.6, spd: 1.6, rage: 1 },
   ];
   if (!save.week || typeof save.week !== 'object') save.week = {};
-  const WK = () => { if (save.week.key !== weekKey()) save.week = { key: weekKey(), tries: 0, done: false }; return save.week; };
+  const WK = () => { if (CK.ok && CK.dayOf(save.week.key) < CK.monday()) save.week = { key: weekKey(), tries: 0, done: false }; return save.week; };   // only a later week opens a new chest
   const rule = () => RULES[weekNo() % RULES.length];
   let glass = false;
   SS.MODS.taken.push(() => glass ? 3 : 1); SS.MODS.dmg.push(() => glass ? 2 : 1);
@@ -82,16 +83,18 @@
     const w = WK(), r = rule();
     if (w.done) { SS.toast('Bu haftanın meydan okuması tamam'); return; }
     if (w.tries >= 3) { SS.toast('Bu haftaki 3 hak bitti'); return; }
-    if (R.boss || R.mode) { SS.toast('Önce bu dövüşü bitir'); return; }
-    SS.closePanel(); w.tries++; glass = !!r.glass;
+    if (R.boss || R.mode || (SS.busy && SS.busy())) { SS.toast('Önce bu dövüşü bitir'); return; }
+    SS.closePanel(); glass = !!r.glass;
     const keys = Object.keys(SS.BOSSES), key = keys[weekNo() % keys.length];
     const hp = 10 * Math.pow(1.3, ((save.best || 1) - 1) * 5 + 4) * (SS.earlyHp ? SS.earlyHp(save.best || 1) : 1) * 22 * r.hp;
-    SS.startBoss({ key, hp, time: r.time || 40, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null, sub: `Haftalık · ${r.name}`, done: won => {
+    const ok = SS.startBoss({ key, hp, time: r.time || 40, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null, sub: `Haftalık · ${r.name}`, done: won => {
       glass = false;
       if (won) { w.done = true; SS.chest([{ icon: 'gem', label: '40 elmas', apply: () => { save.gems += 40; } }, { icon: 'ic_amulet', label: 'Tılsım Sv.2', apply: () => SS.charms && SS.charms.give(['atk', 'gold', 'guard'][weekNo() % 3], 2) }, { icon: 'ic_scroll', label: '4 parşömen', apply: () => SS.giveScroll(4) }], 'Haftalık sandık'); }
       else SS.banner('MEYDAN OKUMA', `${3 - w.tries} hak kaldı`);
       SS.persist();
     } });
+    if (ok === false) { glass = false; SS.toast('Önce bu dövüşü bitir'); return; }   // the fight did not start: no try is spent
+    w.tries++; SS.persist();
     SS.banner('HAFTALIK!', r.name + ': ' + r.txt);
   }
   // weekly card inside the Arena tab

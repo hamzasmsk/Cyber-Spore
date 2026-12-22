@@ -8,10 +8,9 @@
   const SS = window.SS;
   if (!SS) { console.warn('tower: SS missing'); return; }
   const save = SS.save, TRIES = 3;
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   if (!save.tower || typeof save.tower !== 'object') save.tower = { best: 0, day: '', used: 0 };
   const T = save.tower;
-  const attempts = () => { if (T.day !== today()) { T.day = today(); T.used = 0; } return Math.max(0, TRIES - T.used); };
+  const attempts = () => { if (SS.newDay(T.day)) { T.day = SS.clock.dayStr(); T.used = 0; } return Math.max(0, TRIES - T.used); };
   const KEYS = Object.keys(SS.BOSSES);
   const RULES = [
     { id: 'normal', name: 'Sınav', txt: 'Kuralsız dövüş', icon: 'ic_trial' },
@@ -37,17 +36,16 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
   function fight() {
     const f = T.best + 1, r = rule(f);
     if (SS.R.boss) { SS.toast('Önce bu boss dövüşünü bitir'); return; }
+    if (SS.R.mode || SS.R.reborn || (SS.busy && SS.busy())) { SS.sfx('no'); SS.toast('Önce bu dövüşü bitir'); return; }
     if (SS.squad && SS.squad.ko > 0) { SS.toast('Takım toparlanıyor…'); return; }
-    if (attempts() <= 0) {
-      const inv = save.inv || {};
-      if (inv.ticket > 0) { inv.ticket--; T.used--; SS.toast(`Boss Bileti kullanıldı · ${inv.ticket} kaldı`); }
-      else { SS.sfx('no'); SS.toast('Bugünkü haklar bitti · yarın yenilenir'); return; }
-    }
+    const inv = save.inv || {}, ticket = attempts() <= 0;
+    if (ticket && !(inv.ticket > 0)) { SS.sfx('no'); SS.toast('Bugünkü haklar bitti · yarın yenilenir'); return; }
     SS.closePanel();
     inTower = true;
     const ok = SS.startBoss({ key: keyOf(f), hp: hpOf(f), time: r.time || 30, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null,
       sub: `Kule ${f}. kat · ${r.name}`, done: (won) => done(f, won) });
     if (!ok) { inTower = false; return; }
+    if (ticket) { inv.ticket--; T.used--; SS.persist(); SS.toast(`Boss Bileti kullanıldı · ${inv.ticket} kaldı`); }   // only once the fight has really started
     SS.banner(`KULE · ${f}. KAT`, `${r.name}: ${r.txt}`);
   }
   function done(f, won) {

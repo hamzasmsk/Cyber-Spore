@@ -8,7 +8,6 @@
   const SS = window.SS;
   if (!SS) { console.warn('daily: SS missing'); return; }
   const save = SS.save;
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   if (!save.login || typeof save.login !== 'object') save.login = { day: 0, week: 0, last: '' };
   const L = save.login;
   // day rewards; gem amounts grow +20% per finished week (capped at x2)
@@ -23,13 +22,13 @@
   ];
   const wk = () => Math.min(2, 1 + 0.2 * L.week);
   const scaled = r => Object.assign({}, r, r.gems ? { gems: Math.round(r.gems * wk()) } : {});
-  const ready = () => L.last !== today();
+  const ready = () => SS.newDay(L.last);
   const parts = r => [
     r.gems && [`${r.gems} elmas`, 'gem'], r.star && [`${r.star} Yıldız Taşı`, 'ic_luck'], r.rapidMin && [`${r.rapidMin} dk hızlı ateş`, 'ic_rapid'],
     r.ticket && [`${r.ticket} Boss Bileti`, 'ic_ticket'], r.boostMin && [`${r.boostMin / 60} sa x2 güç`, 'ic_boost'], r.goldMin && [`${r.goldMin} dk altın`, 'coin'],
   ].filter(Boolean);
   function give(r) {
-    const inv = save.inv = save.inv || {}, b = save.boost = save.boost || {}, now = Date.now();
+    const inv = save.inv = save.inv || {}, b = save.boost = save.boost || {}, now = SS.now();
     if (r.gems) save.gems += r.gems;
     for (const k of ['star', 'ticket']) if (r[k]) inv[k] = (inv[k] || 0) + r[k];
     if (r.rapidMin) b.rateEnd = Math.max(now, b.rateEnd || 0) + r.rapidMin * 60000;
@@ -46,7 +45,7 @@
   function claim(dbl) {
     if (!ready()) return;
     const r = dbl === true ? x2(scaled(DAYS[L.day])) : scaled(DAYS[L.day]);
-    give(r); L.last = today();
+    give(r); L.last = SS.clock.dayStr();
     if (r.chest && SS.chest) setTimeout(() => SS.chest(parts(r).map(p => ({ icon: p[1], label: p[0] })), 'Hafta sandığı'), 300);
     else { SS.sfx('bonus', 0); SS.banner(`${L.day + 1}. GÜN`, parts(r).map(p => p[0]).join(' · '), 'win'); }
     L.day++; if (L.day >= DAYS.length) { L.day = 0; L.week++; }
@@ -84,10 +83,11 @@
   function paint() { btn.classList.toggle('notify', ready()); }
   paint(); setInterval(paint, 30000);
   // show the calendar once per day on start (after the welcome-back panel, never on top of another panel)
-  if (ready()) {
+  SS.clock.ready.then(() => {
+    paint(); if (!ready()) return;
     const tryOpen = (n) => { if (!ready() || (SS.unlocked && !SS.unlocked('dailyBtn'))) return; if (!document.getElementById('panel').classList.contains('hidden') || document.querySelector('.pk-ov,.mz-ov')) { if (n < 40) setTimeout(() => tryOpen(n + 1), 1500); return; } open(); };
     setTimeout(() => { if (SS.flow) SS.flow.request('daily', () => { if (!ready() || (SS.unlocked && !SS.unlocked('dailyBtn'))) return false; open(); }, 3, false); else tryOpen(0); }, 2500);
-  }
+  });
 
   // ---------------- local notifications (Capacitor @capacitor/local-notifications)
   // At most 2 a day, 3 hours apart, never between 22:00 and 09:00. The daily reminder comes at the hour this player
@@ -100,12 +100,13 @@
   const habitHour = () => { const h = save.playH.slice().sort((a, b) => a - b); const m = h.length ? h[Math.floor(h.length / 2)] : 19; return Math.min(21, Math.max(10, m)); };
   // welcome back: 40 hours or more away pays a small gift (the day-2 reminder promises it, so it must be true when
   // it lands, even if it comes a little before 48 hours)
-  const awayMs = Date.now() - Math.max(save.t || 0, save.tMax || 0);
-  if (save.t && awayMs >= 40 * 3.6e6 && (save.giftAt || 0) < Date.now() - 40 * 3.6e6) {
-    const g = 20; save.gems += g; save.giftAt = Date.now(); SS.persist();
+  SS.clock.ready.then(() => {
+    const t = SS.now(), H40 = 40 * 3.6e6;
+    if (!SS.seenAt || t - SS.seenAt < H40 || (save.giftAt || 0) > t - H40) return;
+    const g = 20; save.gems += g; save.giftAt = t; SS.persist();
     const show = () => { SS.sfx('gem', 0); if (!(SS.loot && SS.loot('gem', `Hoş geldin hediyesi +${g}`))) SS.toast(`Hoş geldin hediyesi: +${g} elmas`); };
     if (SS.flow) SS.flow.request('welcomegift', () => { show(); }, 6); else setTimeout(show, 3000);
-  }
+  });
   const pickOne = (arr, k) => arr[k % arr.length];
   const Notif = {
     native: !!LN,

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the game's ink: start-up screen, the window behind the page, capacitor.config.json backgroundColor -->
+    <color name="game_ink">#131B1B</color>
+</resources>

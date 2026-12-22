@@ -306,10 +306,102 @@ const save = (() => {
   }
   if (loadInfo.from === 'main') loadInfo.recovered = false;
   const d = JSON.parse(JSON.stringify(DEF)); if (s) { Object.assign(d, s); d.lv = Object.assign({ power: 0, speed: 0, money: 0 }, s.lv || {}); } return d; })();
+// ================================================================ time
+// Daily rewards, the mine, boosts and offline earnings hang on the clock, and a phone's date can be set by hand: moving
+// it forward and back used to pay the daily reward, the mine and the weekly chest over and over. now() is the game's
+// own clock and the only one rewards may use:
+//  - with the network time known (Android: ClockPlugin.java) it runs from there on a timer no setting can move; the same
+//    timer carries it through a restart without a connection (until the phone itself restarts);
+//  - without it, the phone's clock, but it never runs backwards: it goes on from the latest time the game has seen, and
+//    it is believed for TRUST days after the last moment the time was certain (a phone kept offline on purpose).
+// Rewards compare day NUMBERS (later than the last day paid), never "a different date". Days end at local midnight.
+const clock = (() => {
+  const DAY = 864e5, TRUST = 4, SLACK = 3e5, perf = () => performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+  const cap = window.Capacitor, android = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && cap.getPlatform() === 'android');
+  const PL = android && ((cap.Plugins && cap.Plugins.Clock) || (cap.registerPlugin && cap.registerPlugin('Clock'))) || null;
+  // save.clk { t, up, boot }: a moment whose true time was known, and the phone's own timer at that moment
+  const phone = () => PL && save.clk ? Math.min(Date.now(), save.clk.t + TRUST * DAY) : Date.now();
+  let base = Math.max(phone(), save.tMax || 0), p0 = perf(), src = 'phone', ok = false;
+  function now() {
+    const p = perf(); let t = base + (p - p0);
+    if (src === 'phone') { const w = phone(); if (w > t) { base = t = w; p0 = p; } }
+    return Math.round(t);
+  }
+  // the true time is known: whatever was stamped later than it (the date was ahead while playing) comes back to it
+  function set(t, from) {
+    const ahead = now() - t;
+    base = t; p0 = perf(); src = from;
+    if (ahead > SLACK) heal(ahead, t);
+  }
+  const back = (o, k, by, t) => { if (o && o[k] > t) o[k] = Math.max(t, o[k] - by); };
+  function heal(by, t) {
+    save.tMax = t; if (save.t > t) save.t = t;
+    const m = save.mon || {};
+    for (const k of ['adEnd', 'adCd', 'rateEnd', 'treasureEnd']) back(save.boost, k, by, t);
+    for (const k in m.offers || {}) back(m.offers[k], 'until', by, t);
+    back(m.monthly, 'end', by, t);
+    // what was collected ahead of time is waited for now: the mine up to half a day, the daily gifts a day
+    if (save.mine && save.mine.t > t) save.mine.t = Math.min(save.mine.t, t + DAY / 2);
+    if (save.shop && save.shop.daily > t) save.shop.daily = t;
+    if (save.giftAt > t) save.giftAt = t;
+    // days paid ahead count as paid, for TRUST days at most (a phone that once showed a wrong year is not locked out)
+    const max = dayNo(t) + TRUST, day = (o, k) => { if (o && typeof o[k] === 'string' && dayOf(o[k]) > max) o[k] = dayStr(max); };
+    const P = save.pass || {};
+    [[save.login, 'last'], [save.surv, 'day'], [save.tower, 'day'], [save.missions, 'day'], [save.week, 'key'], [save.caps, 'day'], [save.ev, 'key'], [save.ev, 'seen'],
+      [P, 'login'], [P.tasks, 'day'], [P.week, 'key'], [P.cap, 'day'], [m.ads, 'day'], [m.inter, 'day'], [m.monthly, 'last']].forEach(x => day(x[0], x[1]));
+  }
+  const offs = t => new Date(t).getTimezoneOffset() * 6e4;
+  const dayNo = (t = now()) => Math.floor((t - offs(t)) / DAY);
+  const dayStr = (n = dayNo()) => { const d = new Date(n * DAY); return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`; };
+  const dayOf = s => { const m = /^(\d+)-(\d+)-(\d+)/.exec(s || ''); return m ? Math.floor(Date.UTC(+m[1], m[2] - 1, +m[3]) / DAY) : -1; };
+  const midnight = () => { const t = now(); return (dayNo(t) + 1) * DAY + offs(t) - t; };   // ms to the next local midnight
+  const monday = (n = dayNo()) => n - (n + 3) % 7;   // the day number of this week's Monday (day 0 was a Thursday)
+
+  const carry = r => {
+    const k = save.clk; if (!k || !r || !(r.boot >= 0) || k.boot !== r.boot || r.up < k.up) return false;
+    set(k.t + (r.up - k.up), src === 'net' ? 'net' : 'boot'); return true;
+  };
+  const net = () => PL.net().then(r => { if (!r || !(r.time > 17e11)) return false; save.clk = { t: r.time, up: r.up, boot: r.boot }; set(r.time, 'net'); return true; }).catch(() => false);
+  // a browser: the server is asked only when the phone's clock is behind what the game has already seen (it was ahead
+  // before, or it is behind now: only the server can tell)
+  const web = () => save.tMax > Date.now() + SLACK && /^http/.test(location.protocol) ? fetch('version.js', { method: 'HEAD', cache: 'no-store' })
+    .then(r => { const t = Date.parse(r.headers.get('date') || ''); if (t > 17e11) set(t, 'net'); }).catch(() => {}) : null;
+  // resolved once the time is as certain as it will get at the start (at once in a browser). Until then nothing is due
+  // (newDay is false), so a wrong phone date cannot start a new day or season in the first moments
+  const ready = Promise.race([wait(2500), PL ? PL.read().then(r => carry(r) || Promise.race([net(), wait(2000)])).catch(() => {}) : Promise.resolve(web())]).then(() => { ok = true; });
+  if (PL) {
+    let next = 0; ready.then(() => { if (src !== 'net') net(); });
+    setInterval(() => { if (document.hidden || perf() < next) return; next = perf() + (src === 'net' ? 36e5 : 6e4); net(); }, 15000);
+  }
+  // back from the background: the page's timer stands still while the phone sleeps, the phone's own does not
+  const resume = () => PL ? Promise.race([wait(2500), PL.read().then(r => carry(r) || net()).catch(() => {})]) : Promise.resolve();
+  return { now, dayNo, dayStr, dayOf, midnight, monday, ready, resume, set, get ok() { return ok; }, get src() { return src; } };
+})();
+const now = clock.now;
+// a daily stamp is due again only when a LATER day has begun
+const newDay = last => clock.ok && clock.dayNo() > clock.dayOf(last);
+// the last moment this save was played, as it was when the game opened (the welcome-back counts from it, whatever is
+// saved before that panel comes up)
+let lastSeen = Math.max(save.t || 0, save.tMax || 0);
+const seenAt = lastSeen;
+
+// ---------------- daily gem amounts
+// Whatever can be repeated as often as one likes pays gems only up to a daily amount (the screens say how much is
+// left). Without this the treasure monsters, the gold exchange, the missions and quick rebirths were gem taps that never ran dry.
+const CAPS = { treasure: 40, exchange: 10, mission: 8, rebirth: 3 };
+const caps = {
+  today() { if (!save.caps || typeof save.caps !== 'object' || newDay(save.caps.day)) save.caps = { day: clock.dayStr() }; return save.caps; },
+  max: k => CAPS[k] + (caps.today()['+' + k] || 0),
+  used: k => caps.today()[k] || 0,
+  left: k => Math.max(0, caps.max(k) - caps.used(k)),
+  take(k, n = 1) { const g = Math.min(n, caps.left(k)); if (g > 0) caps.today()[k] = caps.used(k) + g; return g; },   // what still fits today
+  more(k, n) { const c = caps.today(); c['+' + k] = (c['+' + k] || 0) + n; },   // room added for today (a rewarded ad)
+};
+
 const saveState = { at: 0, fails: 0, told: false, bakAt: 0 };
 function persist() {
   if (R.noSave) return;
-  save.t = Date.now(); save.tMax = Math.max(save.tMax || 0, save.t);   // tMax: latest clock ever seen (offline reward vs clock changes)
+  save.t = now(); save.tMax = Math.max(save.tMax || 0, save.t);   // tMax: the latest time the game has seen
   let json;
   try { json = JSON.stringify(save); } catch (e) { return; }
   try {
@@ -516,7 +608,11 @@ const regionNo = (st = save.stage) => Math.floor((Math.max(1, st) - 1) / REGION)
 // instead of stalling (a linear formula flattened out after 3-4 rebirths in the economy simulation)
 const REBIRTH_MIN = 8;
 const rebirthGain = () => save.stage >= REBIRTH_MIN ? Math.floor(2 * Math.pow(1.18, save.stage - REBIRTH_MIN)) : 0;
-const rebirthGems = g => g > 0 ? Math.round((5 + Math.min(60, Math.floor(Math.log2(g + 1) * 4))) * modMul('rgems')) : 0;
+// gems for a rebirth: the first three a day, from a stage that is at least 60% of the best one (a rebirth every few
+// minutes at stage 8 paid 11-22 gems each time, for ever)
+const rebirthGemStage = () => Math.max(REBIRTH_MIN, Math.ceil((save.best || 1) * 0.6));
+const rebirthGemsWhy = () => save.stage < rebirthGemStage() ? 'stage' : caps.left('rebirth') < 1 ? 'day' : '';
+const rebirthGems = g => g > 0 && !rebirthGemsWhy() ? Math.round((5 + Math.min(60, Math.floor(Math.log2(g + 1) * 4))) * modMul('rgems')) : 0;
 const heroId = i => (i === 0 && save.skin) ? save.skin : TEAM[i].id;
 // hero levels (1-20): scrolls (Parşömen) from bosses + gold. Each level: +8% damage for that ninja's throws and a
 // stronger team perk. Levels survive rebirth.
@@ -581,7 +677,7 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 function applyVol() {
   if (!AC) return;
   const v = save.vol, now = AC.currentTime;
-  master.gain.setTargetAtTime(save.sound === false && save.music === false ? 0 : 0.75 * v.master, now, 0.05);
+  master.gain.setTargetAtTime(R.mute || save.sound === false && save.music === false ? 0 : 0.75 * v.master, now, 0.05);
   sfxBus.gain.setTargetAtTime(save.sound === false ? 0 : v.sfx * 1.3, now, 0.05);
   musBus.gain.setTargetAtTime(save.music === false ? 0 : v.music * 0.85, now, 0.05);   // the tracks are mastered loud: leave room for the effects
 }
@@ -837,7 +933,7 @@ const tracks = {};
 let musicKey = null, muffled = null;
 function musicUpdate() {
   // the zone's song plays straight through boss fights: cutting to a boss theme read as the music stopping
-  const want = (save.music !== false && AC && !document.hidden) ? biome().ground : null;
+  const want = (save.music !== false && !R.mute && AC && !document.hidden) ? biome().ground : null;   // R.mute: a video ad is playing (never written to the save: an app closed during an ad used to stay silent)
   if (want !== musicKey) {
     musicKey = want;
     if (want && MUSIC[want]) { const r = MUSIC[want].root; KEY = 523.25 * Math.pow(2, r / 12); }
@@ -981,7 +1077,7 @@ function startWave() {
     : Math.round((Math.min(Math.round(TUNE.waveBase), 9 + save.stage) + Math.floor(Math.random() * 4) + Math.min(Math.round(TUNE.waveMax), Math.floor(save.stage * TUNE.waveGrow))) * cw);
   R.spawnT = 0.1; R.eliteN = 0;
   if (R.horde) { banner2('SÜRÜ!'); sfx('elite', 0); R.shake = 3; }
-  if (save.stage >= 2 && Math.random() < ((save.boost && save.boost.treasureEnd > Date.now() ? 0.2 : 0.05) + modAdd('treasure')) * clamp(R.toSpawn / 12, 1, 2)) setTimeout(spawnTreasure, 1200);   // bigger waves a little more often, not in proportion (the waves grew x3)
+  if (save.stage >= 2 && Math.random() < ((save.boost && save.boost.treasureEnd > now() ? 0.2 : 0.05) + modAdd('treasure')) * clamp(R.toSpawn / 12, 1, 2)) setTimeout(spawnTreasure, 1200);   // bigger waves a little more often, not in proportion (the waves grew x3)
 }
 function newBiomeAhead() {   // the next region starts just above the screen and scrolls in during the advance
   const CHT = CH * 16 * P;
@@ -1322,7 +1418,7 @@ function kill(e) {
   sfx('kill', 0, e.x, penta(R.combo % 10));
   if (e.elite || e.treasure) R.stop = 0.07;
   if (e.elite && Math.random() < 0.04) giveScroll(1, e.x, e.y - 24 * P);
-  if (e.treasure) { const g = 1 + (save.stage >= 25 ? 1 : 0); save.gems += g; addText(e.x, e.y - 30 * P, '+' + g, 'gem'); sfx('gem', 0); fx('fx_circlew', e.x, e.y - 8 * P, 1, 0.3); }
+  if (e.treasure) { const g = caps.take('treasure', 1 + (save.stage >= 25 ? 1 : 0)); if (g) { save.gems += g; addText(e.x, e.y - 30 * P, '+' + g, 'gem'); sfx('gem', 0); } fx('fx_circlew', e.x, e.y - 8 * P, 1, 0.3); }
   if (!R.boss && !save.bossReady && !R.mode) {
     save.kills++;
     if (save.kills >= killsNeed()) {
@@ -3324,6 +3420,19 @@ function openPanel(title, color, build) {
   imgs.forEach((im, i) => { if (rs[i].width) { im.dataset.r = rs[i].width + ',' + rs[i].height; snapImg(im); } });
 }
 function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
+// a question inside the game's own frame (confirm() opens a grey system box with the page's address on it).
+// ask({ title, text, ok, no, color, icon }) -> Promise<boolean>; a tap outside or Android's back button means no
+function ask(o) {
+  return new Promise(res => {
+    const ov = el(`<div class="mz-ov dlg-ov"><div class="panel mz-box dlg" role="dialog" aria-modal="true">${o.icon ? `<div class="dlg-ico"><img src="assets/ui/${o.icon}.png" alt=""></div>` : ''}<h4>${o.title}</h4>${o.text ? `<p>${o.text}</p>` : ''}
+      <div class="btnrow"><button class="btn grey">${o.no || 'Vazgeç'}</button><button class="btn ${o.color || 'green'}">${o.ok || 'Evet'}</button></div></div></div>`);
+    let over = false; const done = v => { if (over) return; over = true; ov.remove(); sfx(v ? 'accept' : 'close', 0); res(v); };
+    const [n, y] = ov.querySelectorAll('.btnrow .btn'); n.onclick = () => done(false); y.onclick = () => done(true);
+    ov.onclick = e => { if (e.target === ov) done(false); };
+    ov.shut = () => done(false);
+    document.body.appendChild(ov); sfx('open', 0);
+  });
+}
 $('pClose').onclick = () => closePanel();
 $('panel').addEventListener('pointerdown', e => { if (e.target.id === 'panel') closePanel(); });
 // new weapon: a short celebration so the upgrade is felt, not just read
@@ -3446,10 +3555,11 @@ const PANELS = {
         save.wstar[i] = st + 1; persist(); uiKey = ''; runHooks('star');
         if (st + 1 >= 5) { closePanel(); evolveMoment(g); } else { sfx('buy', 0, undefined, PENTA[st + 2]); vfx('burst', g.glow || 'gold', W / 2, H / 2, 1, 0.3); PANELS.guns(i); }
       };
-      if (b.classList.contains('awk')) b.onclick = () => {
+      if (b.classList.contains('awk')) b.onclick = async () => {
         const c = awakeCost(i);
         if (save.gems < c) { sfx('no'); toast(`Uyanış için ${fmt(c)} elmas gerekir`); return; }
-        { const q = `Uyanış: ${fmt(c)} elmas. Her atışa +1 bıçak eklenir. Onaylıyor musun?`; if (!confirm(window.SS && SS.t ? SS.t(q) : q)) return; }
+        if (!(await ask({ title: 'Silahı uyandır', text: `Her atışa +1 bıçak eklenir. Bedeli ${fmt(c)} elmas.`, ok: 'Uyandır', color: 'yellow', icon: 'wi_' + g.spr }))) return;
+        if (save.gems < c || awakened(i)) return;
         save.gems -= c; save.wawake[i] = true; persist(); uiKey = ''; runHooks('star'); closePanel(); awakenMoment(g);
       };
       if (b.classList.contains('eq')) b.onclick = () => { save.gun = i; persist(); uiKey = ''; sfx('accept', 0); PANELS.guns(i); };
@@ -3530,13 +3640,15 @@ const PANELS = {
       hero.insertBefore(st, hero.firstChild); } }
     body.appendChild(hero);
     const get = (ic, v, t) => `<div class="rb-get"><span class="rb-i"><img src="assets/ui/${ic}.png" alt=""></span><b>+${v}</b><small>${t}</small></div>`;
-    if (open) body.appendChild(el(`<div class="rb-gets">${get('ic_rebirth', fmt(gain), 'Doğuş puanı')}${get('gem', rebirthGems(gain), 'Elmas')}${souls ? get('ic_soul', souls, 'Ruh') : ''}</div>`));
+    if (open) body.appendChild(el(`<div class="rb-gets">${get('ic_rebirth', fmt(gain), 'Doğuş puanı')}${rebirthGems(gain) ? get('gem', rebirthGems(gain), 'Elmas') : ''}${souls ? get('ic_soul', souls, 'Ruh') : ''}</div>`));
     else body.appendChild(el(`<div class="rb-lock"><div class="fa-bar"><i style="width:${Math.min(100, save.stage / REBIRTH_MIN * 100).toFixed(1)}%"></i><span>Bölüm ${save.stage} / ${REBIRTH_MIN}</span></div></div>`));
     const li = (ic, t) => `<span><img src="assets/ui/${ic}.png" alt="">${t}</span>`;
     body.appendChild(el(`<div class="rb-cols"><div class="rb-col keep"><b>Kalır</b>${li('gem', 'Elmas')}${li('ic_weapon', 'Silahlar')}${li('ic_team', 'Takım ve ninja seviyeleri')}${li('ic_soul', 'Ruh Ağacı')}</div>
       <div class="rb-col lose"><b>Sıfırlanır</b>${li('ic_goal', 'Bölüm')}${li('ic_power', 'Güç, Hız, Altın seviyeleri')}${li('coin', 'Altın')}${li('ic_cards', 'Bu turun kartları')}</div></div>`));
     const pk = window.SS && window.SS.perks ? window.SS.perks.list() : [];
     if (pk.length) body.appendChild(el(`<div class="pk-have"><b>Bu turun kartları (Doğuşta sıfırlanır)</b><div>${pk.map(p => `<span class="${p.r}" title="${p.name}"><img src="assets/ui/${p.icon}.png" alt="">${p.n > 1 ? `<i>${p.n}</i>` : ''}</span>`).join('')}</div></div>`));
+    const why = open ? rebirthGemsWhy() : '';
+    if (why) body.appendChild(el(`<p class="big-note rb-why"><img src="assets/ui/gem.png" alt="">${why === 'day' ? 'Bugünkü 3 Doğuş elmasını aldın. Puan ve ruh yine gelir, elmas yarın.' : `Elmas ödülü ${rebirthGemStage()}. bölümden başlar (rekorunun %60'ı).`}</p>`));
     body.appendChild(el(`<p class="big-note rb-tip">${open ? 'Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.' : `${REBIRTH_MIN}. bölüme ulaşınca açılır. Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.`}</p>`));
     const btn = el(`<button class="btn purple wide ${open ? '' : 'off'}">YENİDEN DOĞ</button>`);
     btn.onclick = () => {
@@ -3553,7 +3665,7 @@ const PANELS = {
 // the rebirth itself: points, gems and souls in, the run back to stage 1 (returns the gems given). hold: the
 // ceremony starts the march itself once the squad has landed
 function rebirthNow(gain, hold) {
-  const rg = rebirthGems(gain); save.gems += rg; runHooks('rebirth', gain);
+  const rg = rebirthGems(gain); if (rg) { save.gems += rg; caps.take('rebirth'); } runHooks('rebirth', gain);
   save.rp += gain; save.rebirths++; save.stage = 1; save.sub = 1; save.kills = 0; save.bossReady = false; save.money = 0; save.lv = { power: 0, speed: 0, money: 0 };
   save.dda.k = Math.max(1, save.dda.k); R.lastLeft = 0;   // a rebirth is a stronger start: the adaptive factor does not stay at a wall's low
   R.en.length = 0; R.eb.length = 0; R.bul.length = 0; R.boss = null; $('bossHud').classList.add('hidden'); setupHeroes(); if (R.sq) R.sq.hp = R.sq.maxHp = sqMaxHp();
@@ -3562,14 +3674,14 @@ function rebirthNow(gain, hold) {
   musicUpdate(); uiKey = '';
   return rg;
 }
-function rebirthBanner(rg, souls) { banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)} · +${rg} elmas${souls ? ` · +${souls} ruh` : ''}`, 'soul'); sfx('win', 0); }
+function rebirthBanner(rg, souls) { banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 + save.rp * 0.3)}${rg ? ` · +${rg} elmas` : ''}${souls ? ` · +${souls} ruh` : ''}`, 'soul'); sfx('win', 0); }
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { audioInit(); sfx('click'); PANELS[b.dataset.open](); }));
 // AFK earnings: while the game is closed or in the background, the squad keeps earning at half its measured gold
 // rate, up to the cap (8 h + Ruh Ağacı "Derin Uyku"). Shown on start and when the app comes back after 2+ min.
 function offlineReward() {
   if (!save.t || R.offOpen) return;
   // measured from the latest time the game has ever seen, so moving the device clock forward and back pays nothing extra
-  const away = (Date.now() - Math.max(save.t, save.tMax || 0)) / 1000;
+  const from = lastSeen || Math.max(save.t, save.tMax || 0), away = (now() - from) / 1000; lastSeen = 0;
   if (away < 60 || !save.rate) return;
   const capH = 8 + modAdd('offH'), capS = capH * 3600, used = Math.min(away, capS);
   const gain = used * save.rate * TUNE.offEff;
@@ -3600,9 +3712,9 @@ function offlineReward() {
 // back from the background (phones pause the game when another app is in front): count that time too
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); return; }
-  if (hiddenAt && Date.now() - hiddenAt > 120000 && $('panel').classList.contains('hidden') && !R.boss && !R.mode && !R.psave) setTimeout(offlineReward, 400);
-  hiddenAt = 0;
+  if (document.hidden) { hiddenAt = now(); return; }
+  const from = hiddenAt; hiddenAt = 0;
+  if (from) clock.resume().then(() => { if (now() - from > 120000 && $('panel').classList.contains('hidden') && !R.boss && !R.mode && !R.psave) setTimeout(offlineReward, 400); });
 });
 
 // ================================================================ loop
@@ -3654,7 +3766,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', persist);
 const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('700 20px "SquadNum"', '0123'), save.lang === 'ru' ? document.fonts.load('700 20px "Pixelify Sans"', 'Жжй') : null]).catch(() => {}) : Promise.resolve();
 Promise.resolve(fontReady).then(() => { if (window.SSBoot) window.SSBoot.fonts(); }, () => {});
-Promise.all([atlasReady, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
+Promise.all([atlasReady, clock.ready, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
   if (window.SSBoot) window.SSBoot.done();   // the doors open onto the running game (features/boot.js)
   else { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }
@@ -3712,7 +3824,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, openPanel, closePanel, persist, addMoney, addSideButton,
+  now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,

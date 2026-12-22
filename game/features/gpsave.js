@@ -26,7 +26,8 @@
   // take the cloud copy: it becomes this device's save (also native.js's own copy, or it would put the old one back)
   function take(cloud) {
     SS.R.noSave = true;
-    cloud.t = Date.now(); cloud.tMax = Math.max(cloud.tMax || 0, cloud.t);   // the newest copy everywhere now
+    cloud.t = SS.now(); cloud.tMax = Math.max(cloud.tMax || 0, cloud.t);   // the newest copy everywhere now
+    cloud.clk = SS.save.clk;   // the other phone's own timer means nothing here (the clock in game.js)
     const json = JSON.stringify(cloud);
     try { localStorage.setItem(KEY, json); } catch (e) { SS.R.noSave = false; return; }
     const Prefs = cap.Plugins && cap.Plugins.Preferences, done = () => setTimeout(() => location.reload(), 900);
@@ -51,7 +52,7 @@
     if (SS.R.noSave || phase === 'ok') return;   // native.js is putting its own copy back: this run ends in a reload
     let st = null; try { st = await PG.status(); } catch (e) { st = null; }
     if (!st || !st.ready) { phase = 'off'; return; }
-    if (!st.signedIn) {   // ranking.js asks Play Games to sign in at start: look again a few times
+    if (!st.signedIn) {   // Play Games signs a player in by itself a moment after the start when it can: look again a few times
       phase = 'out'; if (++tries < 5) setTimeout(start, 6000); paint(); return;
     }
     let r = null; try { r = await PG.loadSave(); } catch (e) { r = null; }
@@ -72,12 +73,12 @@
     SS.persist();
     const t = SS.save.t || 0;
     if (why !== 'hand' && t === upT) return;   // nothing new
-    if (!why && Date.now() - upAt < 120000) return;
+    if (!why && SS.now() - upAt < 120000) return;
     const data = localStorage.getItem(KEY); if (!data) return;
     busy = true;
     try {
       await PG.writeSave({ data, desc: sum(SS.save), played: Math.round(((SS.save.rank && SS.save.rank.play) || 0) * 1000) });
-      upT = t; upAt = Date.now();
+      upT = t; upAt = SS.now();
       if (why === 'hand') SS.toast('Buluta yedeklendi');
     } catch (e) { if (why === 'hand') SS.toast('Yedeklenemedi, sonra tekrar dene'); }
     busy = false; paint();
@@ -87,7 +88,7 @@
   setTimeout(start, 3500);   // after native.js has read its own copy (it reloads at once when it puts one back)
 
   // Ayarlar: the cloud save row, under the auto-save row
-  const ago = () => { if (!upAt) return 'Yedek: henüz yok'; const s = Math.round((Date.now() - upAt) / 1000); return s < 60 ? `Yedek: ${s} sn önce` : `Yedek: ${Math.round(s / 60)} dk önce`; };
+  const ago = () => { if (!upAt) return 'Yedek: henüz yok'; const s = Math.round((SS.now() - upAt) / 1000); return s < 60 ? `Yedek: ${s} sn önce` : `Yedek: ${Math.round(s / 60)} dk önce`; };
   let row = null;
   function paint() {
     if (!row || !row.isConnected) return;

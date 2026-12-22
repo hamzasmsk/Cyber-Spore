@@ -38,14 +38,14 @@
     const b = save.best || 1;
     if (b > lastBest) {
       const t0 = tierOf(lastBest), t1 = tierOf(b);
-      for (let s = Math.floor(lastBest / 5) * 5 + 5; s <= b; s += 5) if (!K.hist.some(h => h.s === s)) K.hist.push({ s, t: Date.now() });
+      for (let s = Math.floor(lastBest / 5) * 5 + 5; s <= b; s += 5) if (!K.hist.some(h => h.s === s)) K.hist.push({ s, t: SS.now() });
       lastBest = b;
       if (t1 > t0) setTimeout(() => SS.banner(T('YENİ RÜTBE!'), `${T(TIERS[t1].name)} · ${T('Bölüm')} ${b}`, 'win'), 1600);
       submit();
     }
   });
   SS.HOOKS.rebirth.push(() => {
-    K.lives.push({ n: (save.rebirths || 0) + 1, best: Math.max(K.life, save.stage || 1), t: Date.now() });
+    K.lives.push({ n: (save.rebirths || 0) + 1, best: Math.max(K.life, save.stage || 1), t: SS.now() });
     if (K.lives.length > 12) K.lives.splice(0, K.lives.length - 12);
     K.life = 1;
   });
@@ -70,7 +70,7 @@
   const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : 'sa'} ${m}${en ? 'm' : 'dk'}` : `${m}${en ? 'm' : 'dk'}`; };
   const ago = t => {
     if (!t) return '—';
-    const d = Math.floor((Date.now() - t) / 86400000);
+    const d = SS.clock.dayNo() - SS.clock.dayNo(t);   // calendar days, so last night is "Dün"
     if (d <= 0) return T('Bugün'); if (d === 1) return T('Dün');
     return new Date(t).toLocaleDateString(SS.locale || (save.lang === 'tr' ? 'tr-TR' : 'en-US'), { day: 'numeric', month: 'short' });
   };

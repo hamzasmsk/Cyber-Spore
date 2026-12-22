@@ -88,10 +88,11 @@
     const capRow = SS.el('<div class="tr-cap"><span class="tr-cap-t">Usta düğümleri</span></div>'); NODES.filter(o => o.cap).forEach(o => capRow.appendChild(node(o))); body.appendChild(capRow);
     const sp = spent();
     const foot = SS.el(`<div class="btnrow"><button class="btn grey ${sp ? '' : 'off'}"><img src="assets/ui/gem.png" alt="">${RESPEC_GEMS} · Sıfırla</button></div>`);
-    foot.querySelector('.btn').onclick = () => {
+    foot.querySelector('.btn').onclick = async () => {
       if (!sp) return;
       if (save.gems < RESPEC_GEMS) { SS.sfx('no'); SS.toast('Yeterli elmas yok'); return; }
-      { const q = `Ruh Ağacı sıfırlansın mı? ${sp} ruh geri döner (${RESPEC_GEMS} elmas).`; if (!confirm(SS.t ? SS.t(q) : q)) return; }
+      if (!(await SS.ask({ title: 'Ruh Ağacı sıfırlansın mı?', text: `${sp} ruh geri döner. Bedeli ${RESPEC_GEMS} elmas.`, ok: 'SIFIRLA', color: 'purple', icon: 'ic_soul' }))) return;
+      if (save.gems < RESPEC_GEMS || spent() !== sp) return;
       save.gems -= RESPEC_GEMS; save.tree.souls = points() + sp; save.tree.lv = {}; SS.persist(); SS.refreshUI(); SS.sfx('close', 0); SS.PANELS.rebirth('t');
     };
     body.appendChild(foot);

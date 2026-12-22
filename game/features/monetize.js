@@ -4,7 +4,8 @@
      SS.IAP.price(id) / SS.IAP.buy(id) -> Promise<boolean> / SS.IAP.restore() / SS.IAP.owns(id)
      SS.mon.bossReward(gems) · SS.mon.canContinue() · SS.mon.offerContinue(cb) · SS.mon.offerOffline(gain, cb)
    Providers: inside the Capacitor app the real SDKs (@capacitor-community/admob, @revenuecat/purchases-capacitor);
-   in a browser a clearly labelled TEST mode (or nothing, see monetize.config.js).
+   on a development page a clearly labelled TEST mode; on a public web page a preview: ad rewards without an ad, and the
+   shop's buttons lead to the Android app on Google Play (see monetize.config.js).
    Design rules: rewarded ads first (opt-in, daily caps); interstitials only at a natural break under hard limits
    (SS.mon.inter, see monetize.config.js), never for payers; no paid randomness; every price is the store's localized
    price; non-consumables can be restored. Ads are loaded ahead, so "watch" plays at once. */
@@ -14,7 +15,7 @@
   if (!SS) { console.warn('monetize: SS missing'); return; }
   const C = window.MONETIZE || { mode: 'off', products: [], ads: { dailyCap: 0, placements: {} } };
   const save = SS.save;
-  const DAY = 864e5, now = () => Date.now(), today = () => new Date().toISOString().slice(0, 10);
+  const DAY = 864e5, now = SS.now, today = () => SS.clock.dayStr();
   if (!save.mon || typeof save.mon !== 'object') save.mon = {};
   const M = save.mon;
   M.owned = M.owned || {};
@@ -26,12 +27,21 @@
   const cap = window.Capacitor;
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   const platform = native ? cap.getPlatform() : 'web';
-  const mode = C.mode === 'auto' ? (native ? 'native' : (C.webMode || 'off')) : C.mode;   // native | test | off | free
-  // free: a build with no ads and no purchases (closed tests): ad rewards are simply given, the shop sells nothing
-  if (mode === 'free') document.documentElement.classList.add('mon-free');   // CSS hides the 'watch an ad' play icons
+  // the simulated purchases of 'test' are for development pages only (localhost, a file, ?dev=1): anyone could take
+  // every pack for nothing on the public web page
+  const devPage = native || /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || /[?&]dev=1\b/.test(location.search);
+  const webMode = C.webMode === 'test' && !devPage ? 'preview' : C.webMode || 'off';
+  const mode = C.mode === 'auto' ? (native ? 'native' : webMode) : C.mode;   // native | test | preview | off | free
+  // free: a build with no ads and no purchases (closed tests): ad rewards are simply given, the shop sells nothing.
+  // preview (public web page): the same, but the shop shows what the Android app sells and links to it
+  const adfree = mode === 'free' || mode === 'preview';
+  if (adfree) document.documentElement.classList.add('mon-free');   // CSS hides the 'watch an ad' play icons
+  const STORE = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game';
   const P = {}; (C.products || []).forEach(p => { P[p.id] = p; });
   const IC = Object.assign({ enabled: false, minGapSec: 300, afterRewardedSec: 300, dailyCap: 6, minStage: 15, minDays: 2, sessionGraceSec: 180 }, C.interstitial || {});
-  if (!M.first) M.first = now();   // the first day this game ran (interstitials wait a couple of days)
+  SS.clock.ready.then(() => { if (!M.first || M.first > now()) M.first = now(); });   // the first day this game ran (interstitials wait a couple of days)
+  // how many purchases of each product this save has been given (RevenueCat's list of paid ones is compared with it)
+  if (!M.given || typeof M.given !== 'object') { M.given = {}; M.log.forEach(e => { M.given[e.id] = (M.given[e.id] || 0) + 1; }); }
   M.inter = M.inter && M.inter.day ? M.inter : { day: '', n: 0, last: 0 };
   const prices = {};
 
@@ -160,31 +170,64 @@
     },
   };
   const RevenueCatN = {
-    ok: false,
+    ok: false, set: false, buying: false, syncAt: 0,
     async init() {
-      const Pu = plug('Purchases'); if (!Pu) return;
+      const Pu = plug('Purchases'); if (!Pu || this.ok) return;
       try {
-        await Pu.configure({ apiKey: (C.revenuecat || {})[platform] });
+        if (!this.set) {
+          await Pu.configure({ apiKey: (C.revenuecat || {})[platform] }); this.set = true;
+          // a payment approved later (cash, a parent's approval) arrives here
+          if (Pu.addCustomerInfoUpdateListener) Pu.addCustomerInfoUpdateListener(ci => { if (!this.buying) settle(ci); });
+        }
+        this.sync();
         const r = await Pu.getProducts({ productIdentifiers: Object.keys(P), type: 'NON_SUBSCRIPTION' });
         (r && r.products || []).forEach(sp => { prices[sp.identifier] = sp.priceString; });
         this.products = (r && r.products) || [];
         this.ok = true;
       } catch (e) { console.warn('RevenueCat init', e); }
     },
-    async buy(id) {
-      const Pu = plug('Purchases'); const sp = (this.products || []).find(x => x.identifier === id);
-      if (!Pu || !sp) { SS.toast('Mağaza şu an kullanılamıyor'); return false; }
-      try { await Pu.purchaseStoreProduct({ product: sp }); return true; }
-      catch (e) { if (!(e && (e.userCancelled || e.code === '1'))) SS.toast('Satın alma tamamlanamadı'); return false; }
+    // everything paid for is compared with what this save was given: a purchase whose reward never came (the app was
+    // closed before the store answered, a payment approved later) is handed over now
+    async sync() {
+      const Pu = plug('Purchases'); if (!Pu || !this.set || this.buying || performance.now() < this.syncAt) return;
+      this.syncAt = performance.now() + 60000;
+      try { const r = await Pu.getCustomerInfo(); if (!this.buying) settle(r && (r.customerInfo || r)); } catch (e) { /* offline: next time */ }
     },
-    async restore() {
-      const Pu = plug('Purchases'); if (!Pu) return [];
-      try {
-        const r = await Pu.restorePurchases(), ci = r && (r.customerInfo || r);
-        return (ci && ci.allPurchasedProductIdentifiers) || ((ci && ci.nonSubscriptionTransactions) || []).map(t => t.productIdentifier);
-      } catch (e) { SS.toast('Geri yükleme başarısız'); return []; }
+    async buy(id) {
+      const Pu = plug('Purchases'); if (!this.ok) await this.init();   // the store could not be reached at the start
+      const sp = (this.products || []).find(x => x.identifier === id);
+      if (!Pu || !sp) { SS.toast('Mağaza şu an kullanılamıyor'); return null; }
+      this.buying = true;
+      try { const r = await Pu.purchaseStoreProduct({ product: sp }); return { ci: r && r.customerInfo }; }
+      catch (e) {
+        const code = String((e && e.code) || '');
+        if (code === '20') SS.toast('Ödeme onay bekliyor · onaylanınca ürün kendiliğinden gelir');
+        else if (!(e && (e.userCancelled || code === '1'))) SS.toast('Satın alma tamamlanamadı');
+        return null;
+      } finally { this.buying = false; }
+    },
+    async restore() {   // -> number of purchases handed over, or -1 when the store could not be reached
+      const Pu = plug('Purchases'); if (!Pu) return -1;
+      try { if (!this.set) await this.init(); const r = await Pu.restorePurchases(); return settle(r && (r.customerInfo || r), true); }
+      catch (e) { return -1; }
     },
   };
+  function settle(ci, quiet) {
+    const paid = {}, got = [];
+    ((ci && ci.nonSubscriptionTransactions) || []).forEach(t => { if (P[t.productIdentifier]) paid[t.productIdentifier] = (paid[t.productIdentifier] || 0) + 1; });
+    for (const id in paid) {
+      const p = P[id], once = p.kind === 'non_consumable';
+      if (once && M.owned[id]) { M.given[id] = Math.max(M.given[id] || 0, paid[id]); continue; }
+      for (let n = once ? 1 : Math.min(20, paid[id] - (M.given[id] || 0)); n > 0; n--) { grant(p, true); got.push(p.title); }
+      M.given[id] = Math.max(M.given[id] || 0, paid[id]);
+    }
+    if (got.length) {
+      SS.persist(); SS.refreshUI();
+      const tell = () => { SS.banner('TESLİM EDİLDİ!', [...new Set(got)].join(' · '), 'win'); SS.sfx('win', 0); };
+      if (!quiet) { if (SS.flow) SS.flow.request('delivered', tell, 0, false); else setTimeout(tell, 3000); }
+    }
+    return got.length;
+  }
 
   // ================================================================ rewards
   function boostMinutes(min) {
@@ -206,17 +249,18 @@
     if (p.monthly) { M.monthly.end = Math.max(now(), M.monthly.end || 0) + p.monthly.days * DAY; M.monthly.daily = p.monthly.daily; M.monthly.last = ''; got.push('Aylık Kart aktif'); }
     if (p.pass && SS.pass) { SS.pass.unlockPremium(p.passLevels || 0); got.push('Ninja Yolu Premium' + (p.passLevels ? ` + ${p.passLevels} seviye` : '')); }
     if (p.piggy && SS.piggy && SS.piggy.breakPaid) SS.piggy.breakPaid();
-    M.log.push({ id: p.id, t: now() });
+    M.log.push({ id: p.id, t: now() }); M.given[p.id] = (M.given[p.id] || 0) + 1;
     SS.persist(); SS.refreshUI();
     if (!silent) { SS.banner('TEŞEKKÜRLER!', got.join(' · ') || p.title, 'win'); SS.sfx('win', 0); SS.sfx('gem', 0); }
     SS.HOOKS.purchase && SS.HOOKS.purchase.forEach(f => { try { f(p); } catch (e) { /* ignore */ } });
   }
 
   // ================================================================ public API
+  const hush = on => { SS.R.mute = on; SS.applyVol && SS.applyVol(); SS.musicUpdate && SS.musicUpdate(); };
   const Ads = {
     enabled: mode !== 'off',
-    noads: () => !!M.owned.noads || mode === 'free',
-    roll() { if (M.ads.day !== today()) { M.ads = { day: today(), n: 0, per: {} }; } },
+    noads: () => !!M.owned.noads || adfree,
+    roll() { if (SS.newDay(M.ads.day)) { M.ads = { day: today(), n: 0, per: {} }; } },
     remaining(pl) {
       this.roll(); const c = (C.ads.placements || {})[pl]; if (!c || !this.enabled) return 0;
       return Math.max(0, Math.min(c.cap - (M.ads.per[pl] || 0), (C.ads.dailyCap || 20) - M.ads.n));
@@ -229,23 +273,25 @@
       let ok;
       this.busy = true;
       SS.audioInit && SS.audioInit();
-      const muted = save.music; if (mode === 'native') { save.music = false; SS.musicUpdate && SS.musicUpdate(); }
+      // while a video plays the game stands still and is silent (R.mute is never saved)
+      const video = mode === 'native' && !this.noads(), R = SS.R, was = R.paused; if (video) { R.paused = true; hush(true); }
       try {
-        if (this.noads()) { ok = true; if (!quiet) SS.toast(mode === 'free' ? 'Ödül alındı' : 'Reklamsız: ödül anında'); }
+        if (this.noads()) { ok = true; if (!quiet) SS.toast(adfree ? 'Ödül alındı' : 'Reklamsız: ödül anında'); }
         else if (mode === 'native') ok = await AdMobN.show();
         else ok = await testAd(label);
-      } finally { this.busy = false; if (mode === 'native') { save.music = muted; SS.musicUpdate && SS.musicUpdate(); } }
+      } finally { this.busy = false; if (video) { R.paused = was; hush(false); } }
       if (ok) { this.roll(); M.ads.n++; M.ads.per[pl] = (M.ads.per[pl] || 0) + 1; M.lastRewarded = now(); SS.persist(); }
       return ok;
     },
     // a pure bonus placement (daily x2, mine x2, free card reroll): offered only in builds with ads (the ad-free test
     // build would otherwise hand the bonus out on every tap); Reklamsız owners get it instantly
-    offer(pl) { return mode !== 'free' && this.available(pl); },
+    offer(pl) { return !adfree && this.available(pl); },
     label: pl => (((C.ads || {}).placements || {})[pl] || {}).label || '',
   };
   // in the app, purchases stay hidden until a real RevenueCat key is configured (a first release can ship ads-only)
   const rcKey = (C.revenuecat || {})[platform] || '';
   const IAP = {
+    busy: false,
     enabled: mode !== 'off' && mode !== 'free' && !(mode === 'native' && (!rcKey || /REPLACE_ME/.test(rcKey))),
     product: id => P[id],
     price: id => prices[id] || (P[id] && (save.lang !== 'tr' && P[id].usd ? P[id].usd : P[id].price)) || '',
@@ -253,17 +299,27 @@
     async buy(id) {
       const p = P[id]; if (!p || !this.enabled) return false;
       if (p.kind === 'non_consumable' && M.owned[id]) { SS.toast('Zaten sahipsin'); return false; }
-      let ok;
-      if (mode === 'native') ok = await RevenueCatN.buy(id);
-      else ok = await testDialog(p.title, `${p.desc || (p.gems ? p.gems + ' elmas' : '')}<br><b>${this.price(id)}</b>`, 'Satın al (test)');
-      if (ok) grant(p);
-      return ok;
+      if (this.busy) return false;   // one checkout at a time (a second tap)
+      this.busy = true;
+      try {
+        if (mode === 'preview') {
+          if (await SS.ask({ title: p.title, text: 'Satın almalar oyunun Android sürümünde. Google Play\'den ücretsiz indirebilirsin.', ok: 'Google Play', no: 'Kapat', icon: (p.img || 'chest_open.png').replace('.png', '') })) window.open(STORE, '_blank', 'noopener');
+          return false;
+        }
+        if (mode === 'native') {
+          const r = await RevenueCatN.buy(id); if (!r) return false;
+          grant(p); if (r.ci) settle(r.ci);
+          return true;
+        }
+        const ok = await testDialog(p.title, `${p.desc || (p.gems ? p.gems + ' elmas' : '')}<br><b>${this.price(id)}</b>`, 'Satın al (test)');
+        if (ok) grant(p);
+        return ok;
+      } finally { this.busy = false; }
     },
     async restore() {
       if (mode !== 'native') { SS.toast('Test modu: geri yüklenecek satın alma yok'); return; }
-      const ids = await RevenueCatN.restore(); let n = 0;
-      ids.forEach(id => { const p = P[id]; if (p && p.kind === 'non_consumable' && !M.owned[id]) { grant(p, true); n++; } });
-      SS.toast(n ? `${n} satın alma geri yüklendi` : 'Geri yüklenecek satın alma yok'); SS.persist();
+      const n = await RevenueCatN.restore();
+      SS.toast(n < 0 ? 'Geri yükleme başarısız' : n ? `${n} satın alma geri yüklendi` : 'Geri yüklenecek satın alma yok'); SS.persist();
     },
   };
   SS.Ads = Ads; SS.IAP = IAP;
@@ -276,13 +332,13 @@
   // only plays at a natural break after a boss win, with no menu, card or panel open, after a short notice.
   const Inter = {
     why() {
-      if (!IC.enabled || mode === 'free' || mode === 'off' || !Ads.enabled) return 'off';
+      if (!IC.enabled || adfree || mode === 'off' || !Ads.enabled) return 'off';
       if (Ads.noads()) return 'noads';
       if (payer()) return 'payer';
       if ((save.best || 0) < IC.minStage) return 'stage';
       if (now() - (M.first || now()) < IC.minDays * DAY) return 'new';
       if (now() - (save.sessStart || 0) < IC.sessionGraceSec * 1000) return 'session';
-      if (M.inter.day !== today()) M.inter = { day: today(), n: 0, last: M.inter.last || 0 };
+      if (SS.newDay(M.inter.day)) M.inter = { day: today(), n: 0, last: M.inter.last || 0 };
       if (M.inter.n >= IC.dailyCap) return 'cap';
       if (now() - (M.inter.last || 0) < IC.minGapSec * 1000) return 'gap';
       if (now() - (M.lastRewarded || 0) < IC.afterRewardedSec * 1000) return 'rewarded';
@@ -296,10 +352,10 @@
       await sleep(900);
       if (this.why() || !this.calm()) return false;
       M.inter.n++; M.inter.last = now(); SS.persist();
-      const muted = save.music; SS.R.paused = true; save.music = false; SS.musicUpdate && SS.musicUpdate();
+      SS.R.paused = true; hush(true);
       let ok = false;
       try { ok = mode === 'native' ? await AdMobN.showInterstitial() : await testInterstitial(); }
-      finally { SS.R.paused = false; save.music = muted; SS.musicUpdate && SS.musicUpdate(); }
+      finally { SS.R.paused = false; hush(false); }
       (SS.HOOKS.interstitial || []).forEach(f => { try { f(ok, where); } catch (e) { /* ignore */ } });
       return ok;
     },
@@ -318,7 +374,7 @@
 
   // ================================================================ monthly card
   const monthlyActive = () => (M.monthly.end || 0) > now();
-  const monthlyClaimable = () => monthlyActive() && M.monthly.last !== today();
+  const monthlyClaimable = () => monthlyActive() && SS.newDay(M.monthly.last);
   function claimMonthly() {
     if (!monthlyClaimable()) return false;
     M.monthly.last = today(); const g = M.monthly.daily || 60; save.gems += g;
@@ -330,7 +386,7 @@
   function bossReward(gems, waited = 0) {
     if (!Ads.available('bossReward') || gems <= 0) return;
     // ad-free build: nothing to watch, so the double comes straight in (no extra tap after every boss)
-    if (mode === 'free') { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); if (SS.loot) SS.loot('gem', `+${gems * 2} · x2`, 'gems'); } }); return; }
+    if (adfree) { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); if (SS.loot) SS.loot('gem', `+${gems * 2} · x2`, 'gems'); } }); return; }
     // after the card picker (it opens a moment after the win), never on top of it
     if (waited < 2 || (document.querySelector('.pk-ov') && waited < 60)) { setTimeout(() => bossReward(gems, waited + 1), 400); return; }
     const card = SS.el(`<div class="mz-card"><img src="assets/ui/gem.png" alt=""><b>+${gems}</b><span>Zafer elması</span>
@@ -399,7 +455,7 @@
   // minutes of a first session; never in the middle of a fight or on top of another popup
   SS.HOOKS.bossWin.push(() => {
     if (save.stage < 3 || M.owned.ss_starter || (M.offers.ss_starter && M.offers.ss_starter.shown)) return;
-    if ((save.sessions || 1) < 2 && Date.now() - (save.sessStart || 0) < 12 * 60000) return;
+    if ((save.sessions || 1) < 2 && now() - (save.sessStart || 0) < 12 * 60000) return;
     const f = () => maybePopup('ss_starter', { title: 'Başlangıç Paketi', img: 'face_KnightGold.png' });
     if (SS.flow) SS.flow.request('starter', f, 7); else setTimeout(f, 2500);
   });
@@ -411,8 +467,17 @@
 
   // ad privacy choices (EEA / UK players): Settings shows a button that reopens Google's consent form
   const privacy = { needed: () => mode === 'native' && !!AdMobN.privacy, async show() { const A = plug('AdMob'); try { if (A && A.showPrivacyOptionsForm) await A.showPrivacyOptionsForm(); } catch (e) { SS.toast('Şu an açılamadı'); } } };
-  SS.mon = { mode, platform, inter: Inter, payer, privacy, grant, bossReward, canContinue, offerContinue, offerOpen, activeOffer, monthlyActive, monthlyClaimable, claimMonthly, fmtT, M };
+  // what stays with a player who starts over (Ayarlar > SIFIRLA): everything bought for good
+  function keep() {
+    const o = { mon: { owned: M.owned, given: M.given, log: M.log, first: M.first, monthly: M.monthly, ads: M.ads, inter: M.inter }, skins: { owned: {} }, wown: {}, fxs: { owned: {}, on: '' } };
+    for (const id in P) { const p = P[id]; if (!M.owned[id]) continue; if (p.skin) o.skins.owned[p.skin] = true; if (p.weapon) o.wown[p.weapon] = true; if (p.fx) [].concat(p.fx).forEach(f => { o.fxs.owned[f] = true; }); }
+    return o;
+  }
+  SS.mon = { mode, adfree, devPage, STORE, keep, settle, platform, inter: Inter, payer, privacy, grant, bossReward, canContinue, offerContinue, offerOpen, activeOffer, monthlyActive, monthlyClaimable, claimMonthly, fmtT, M };
 
   // ================================================================ boot native SDKs
-  if (mode === 'native') { AdMobN.init(); RevenueCatN.init(); }
+  if (mode === 'native') {
+    AdMobN.init(); RevenueCatN.init();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (RevenueCatN.ok) RevenueCatN.sync(); else RevenueCatN.init(); } });
+  }
 })();

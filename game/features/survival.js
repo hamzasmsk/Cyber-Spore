@@ -9,10 +9,9 @@
   const SS = window.SS;
   if (!SS) return;
   const save = SS.save, R = SS.R, RUN = 150;
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   if (!save.surv || typeof save.surv !== 'object') save.surv = { best: 0, bestT: 0, day: '', runs: 0 };
   const S = save.surv;
-  const free = () => S.day !== today();
+  const free = () => SS.newDay(S.day);
   const BOOSTS = [
     { id: 'dmg', name: 'Öfke', txt: '+%40 hasar', icon: 'ic_axe' },
     { id: 'rate', name: 'Çeviklik', txt: '+%30 atış hızı', icon: 'ic_agile' },
@@ -33,9 +32,9 @@
   document.getElementById('ui').appendChild(hud);
 
   function start() {
-    if (R.boss) { SS.toast('Önce boss dövüşünü bitir'); return; }
+    if (run || R.boss || R.mode || R.reborn) { SS.sfx('no'); SS.toast(R.boss ? 'Önce boss dövüşünü bitir' : 'Önce bu dövüşü bitir'); return; }
     if (!free()) { const inv = save.inv || {}; if (inv.ticket > 0) { inv.ticket--; SS.toast(`Boss Bileti kullanıldı · ${inv.ticket} kaldı`); } else { SS.sfx('no'); SS.toast('Bugünkü ücretsiz koşu kullanıldı · Boss Bileti gerekir'); return; } }
-    else S.day = today();
+    else S.day = SS.clock.dayStr();
     SS.closePanel(); S.runs++;
     for (const e of R.en) { e.dead = true; SS.puff(e.x, e.y, 1); }
     R.eb.length = 0; R.mode = 'surv'; R.phase = 'surv'; R.toSpawn = 0;

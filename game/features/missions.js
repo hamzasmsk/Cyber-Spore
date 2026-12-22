@@ -1,4 +1,6 @@
-/* Shuriken Squad feature: Görevler (rotating daily missions). Requires window.SS from game.js. */
+/* Shuriken Squad feature: Görevler (rotating daily missions). Requires window.SS from game.js.
+   Eight a day (SS.caps 'mission'; a rewarded ad adds three, twice): without an end, missions of a few minutes each
+   paid gems for as long as one kept tapping. The board never shows more than can still be claimed today. */
 'use strict';
 (() => {
   const SS = window.SS;
@@ -6,8 +8,7 @@
   const save = SS.save;
   const SLOTS = 3;
 
-  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  const msToMidnight = () => { const d = new Date(); const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return m - d; };
+  const msToMidnight = () => SS.clock.midnight();
   const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); };
   const pickOf = a => a[Math.floor(Math.random() * a.length)];
   const nice = v => { if (v < 100) return Math.ceil(v); const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.ceil(v / p) * p; };
@@ -26,7 +27,7 @@
     },
     buy: {
       icon: 'assets/ui/ic_upq.png',
-      make: () => { const n = pickOf([10, 15, 25, 40]); return { goal: n, gems: n >= 25 ? 4 : 3, cash: 0 }; },
+      make: () => { const n = pickOf([30, 45, 60, 80]); return { goal: n, gems: n >= 60 ? 4 : 3, cash: 0 }; },   // one tap on MAKS buys ten and more
       text: m => `${m.goal} yükseltme satın al`,
     },
     boss: {
@@ -60,13 +61,16 @@
     if (!s || typeof s !== 'object') s = save.missions = {};
     if (!Array.isArray(s.list)) s.list = [];
     s.list = s.list.filter(m => m && TYPES[m.type] && typeof m.goal === 'number');
-    if (typeof s.claimed !== 'number') s.claimed = 0;
-    if (s.day !== dayKey()) {
+    if (SS.newDay(s.day)) {
       // a new day: keep finished (claimable) missions, rotate the rest
-      s.day = dayKey(); s.claimed = 0;
+      s.day = SS.clock.dayStr();
       s.list = s.list.filter(m => isDone(m));
     }
-    while (s.list.length < SLOTS) s.list.push(newMission(s.list.map(m => m.type)));
+    // "reach stage 31" from before a rebirth would hold its place for the whole climb: it is dealt again
+    const st = save.stage || 1; if (s.list.some(m => m.type === 'stage' && !isDone(m) && st < (m.base || 1))) s.list = s.list.filter(m => m.type !== 'stage' || isDone(m) || st >= (m.base || 1));
+    const room = Math.min(SLOTS, SS.caps.left('mission'));
+    if (s.list.length > room) s.list = s.list.filter(isDone).concat(s.list.filter(m => !isDone(m))).slice(0, room);
+    while (s.list.length < room) s.list.push(newMission(s.list.map(m => m.type)));
     return s;
   }
   const isDone = m => m.p >= m.goal;
@@ -135,14 +139,13 @@
   function claim(m) {
     const s = state();
     const i = s.list.indexOf(m);
-    if (i < 0 || !isDone(m)) return;
+    if (i < 0 || !isDone(m) || !SS.caps.take('mission')) return;
     save.gems = (save.gems || 0) + m.gems;
     if (m.cash > 0) { try { SS.addMoney(m.cash, SS.W / 2, SS.H / 2, 14); } catch (e) { save.money += m.cash; } }
-    s.claimed++;
-    s.list.splice(i, 1, newMission(s.list.filter(x => x !== m).map(x => x.type)));
+    s.list.splice(i, 1);   // state() deals the next one while there is room today
     SS.sfx('win');
     SS.toast(`+${m.gems} elmas${m.cash > 0 ? ' · +' + SS.fmt(m.cash) + ' altın' : ''}`);
-    if (save.vibrate !== false && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* ignore */ } }
+    if (SS.vibrate) SS.vibrate(30);
     SS.persist(); SS.refreshUI();
     open(true);
   }
@@ -172,7 +175,14 @@
         rows[m.id] = { fill: row.querySelector('.fa-bar i'), txt: row.querySelector('.fa-bar span'), done };
         wrap.appendChild(row);
       }
-      wrap.appendChild(SS.el(`<p class="big-note">Bugün alınan ödül: <b class="fa-gold">${s.claimed}</b></p>`));
+      const used = SS.caps.used('mission'), max = SS.caps.max('mission');
+      if (!list.length) wrap.appendChild(SS.el(`<div class="row-card cur fa-alldone"><div class="ico tile"><img src="assets/ui/cup.png" alt=""></div><div class="info"><h4>Bugünkü görevler tamam!</h4><p>Yeni görevler gece yarısı gelir.</p></div></div>`));
+      if (max - used < SLOTS && SS.Ads && SS.Ads.offer('missions')) {   // the board is running out: three more for a rewarded ad
+        const more = SS.el(`<button class="btn yellow wide fa-more"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? '3 GÖREV DAHA' : 'İZLE · 3 GÖREV DAHA'}</button>`);
+        more.onclick = async () => { if (!(await SS.Ads.show('missions'))) return; SS.caps.more('mission', 3); SS.sfx('bonus', 0); SS.persist(); if (panelOpen()) open(true); refresh(); };
+        wrap.appendChild(more);
+      }
+      wrap.appendChild(SS.el(`<p class="big-note">Bugün alınan ödül: <b class="fa-gold">${used} / ${max}</b></p>`));
       body.appendChild(wrap);
       panelRefs = { body: wrap, rows, timer: head.querySelector('.fa-timer span') };
       panelRefs.timer.textContent = hms(msToMidnight());

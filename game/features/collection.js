@@ -1,5 +1,5 @@
 /* Shuriken Squad feature: Koleksiyon (bestiary). Every monster and boss gets a card with its pack portrait.
-   Kill milestones give stars (monsters 10 / 100 / 1000 kills, bosses 1 / 5 / 20 wins); every star is a permanent
+   Kill milestones give stars (monsters 20 / 500 / 5000 kills, bosses 1 / 5 / 20 wins); every star is a permanent
    +1% gold. Discovering a new monster gives a gem. Requires window.SS. */
 'use strict';
 (() => {
@@ -71,7 +71,7 @@
         body.appendChild(SS.el(`<div class="dex-grid">${keys.map(k => card(k, tab === 'b')).join('')}</div>`));
       });
       if (tab === 'm') { body.appendChild(SS.el('<h3 class="dex-region">Nadir</h3>')); body.appendChild(SS.el(`<div class="dex-grid">${card('GoldRacoon', false)}</div>`)); }
-      body.appendChild(SS.el(`<p class="big-note">${tab === 'm' ? 'Canavar yıldızları: 10 · 100 · 1000 yenme' : 'Boss yıldızları: 1 · 5 · 20 zafer'} — her yıldız kalıcı +%1 altın.</p>`));
+      body.appendChild(SS.el(`<p class="big-note">${tab === 'm' ? 'Canavar yıldızları: 20 · 500 · 5000 yenme' : 'Boss yıldızları: 1 · 5 · 20 zafer'} — her yıldız kalıcı +%1 altın.</p>`));
       // cards shown in this tab are no longer "new"
       const shown = new Set(tab === 'm' ? allMon() : allBoss());
       D.unseen = D.unseen.filter(k => !shown.has(k)); paintDot(); SS.persist();

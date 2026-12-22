@@ -16,7 +16,7 @@
   if (!SS) return;
   const save = SS.save, R = SS.R;
   save.sessions = (save.sessions || 0) + 1;
-  save.sessStart = Date.now();
+  save.sessStart = SS.now(); SS.clock.ready.then(() => { save.sessStart = SS.now(); });   // again once the time is certain
 
   // ---------------- 1. popup queue
   const GAP = 25000;   // calm time between two interruptions

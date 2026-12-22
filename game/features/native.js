@@ -36,11 +36,13 @@
     SS.HOOKS.purchase && SS.HOOKS.purchase.push(() => { SS.persist(); mirror(); });
   }
   if (App && App.addListener) App.addListener('backButton', () => {
-    if (SS.powersave && SS.powersave.on) SS.powersave.exit();
+    const dlg = document.querySelector('.dlg-ov');
+    if (dlg) dlg.shut();
+    else if (SS.powersave && SS.powersave.on) SS.powersave.exit();
     else if (!document.getElementById('panel').classList.contains('hidden')) SS.closePanel();
     else if (document.querySelector('.pk-ov, .ch-ov')) { /* a card pick or chest is on screen: it needs a tap, back does nothing */ }
     else if (document.querySelector('.ko-card, .mz-card, .un-card')) document.querySelectorAll('.ko-card, .mz-card, .un-card').forEach(c => c.classList.contains('un-card') ? c.click() : c.remove());   // the menu card closes through its own handler (flow bookkeeping)
-    else { const q = 'Oyundan çıkılsın mı?'; if (confirm(SS.t ? SS.t(q) : q)) { SS.persist(); if (App.exitApp) App.exitApp(); else if (App.minimizeApp) App.minimizeApp(); } }
+    else SS.ask({ title: 'Oyundan çıkılsın mı?', text: 'Takımın sen yokken de savaşmaya devam eder.', ok: 'ÇIK', color: 'red', icon: 'ic_team' }).then(y => { if (!y) return; SS.persist(); if (App.exitApp) App.exitApp(); else if (App.minimizeApp) App.minimizeApp(); });
   });
   const Review = Pl('InAppReview');
   if (Review && SS.HOOKS.bossWin) SS.HOOKS.bossWin.push(() => {

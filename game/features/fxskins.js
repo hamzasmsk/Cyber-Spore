@@ -87,7 +87,7 @@
   const IAP = () => SS.IAP;
 
   // the ad-free build sells nothing: the skins that are bought elsewhere cost gems there instead of saying "soon"
-  const freeBuild = () => !!(SS.mon && SS.mon.mode === 'free');
+  const freeBuild = () => !!(SS.mon && SS.mon.mode === 'free');   // (the web preview shows them with their price)
   const gemCost = s => s.how === 'gems' ? s.cost : s.how === 'pack' ? 2000 : 1500;   // in line with the gem skin (Sakura, 1500)
   function rowFor(id) {
     const s = SK[id], owned = !!X.owned[id], eq = X.on === id;
@@ -143,7 +143,7 @@
 
   // ---------------- offers
   const M = () => save.mon;
-  const nowMs = () => Date.now();
+  const nowMs = SS.now;
   function popup(id, opts, hours) {
     const m = M(); if (!m || !SS.IAP || !SS.IAP.enabled || !SS.mon) return false;
     if (!document.getElementById('panel').classList.contains('hidden')) return false;

@@ -24,7 +24,7 @@ function boot() {
   const EXCH = [{ gems: 1, min: 15, img: 'gem.png' }, { gems: 5, min: 70, img: 'gem_big.png' }];
   const dailyGems = () => 5 + Math.min(6, S.streak);
   const dailyMoney = () => income() * 15 * 60;
-  const dailyReady = () => Date.now() - S.daily >= DAY;
+  const dailyReady = () => SS.clock.ok && SS.now() - S.daily >= DAY;
   const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`; };
 
@@ -99,17 +99,17 @@ function boot() {
       const gBtn = gift.querySelector('.btn');
       gBtn.onclick = () => {
         if (!dailyReady()) { SS.sfx('no'); return; }
-        S.streak = (Date.now() - S.daily < 2 * DAY) ? S.streak + 1 : 1;
+        S.streak = (SS.now() - S.daily < 2 * DAY) ? S.streak + 1 : 1;
         const gm = dailyGems(), mo = dailyMoney();
-        S.daily = Date.now(); save.gems += gm; SS.addMoney(mo, SS.W / 2, SS.H / 2, 18);
+        S.daily = SS.now(); save.gems += gm; SS.addMoney(mo, SS.W / 2, SS.H / 2, 18);
         SS.sfx('win'); SS.banner('HEDİYE!', `+${gm} elmas · +${SS.fmt(mo)} altın`, 'win');
         SS.persist(); SS.refreshUI(); paint(); refreshBtn();
       };
       let adRow = null, mRow = null;
       if (Ads && Ads.enabled) {
         const g = 3;
-        adRow = SS.el(`<div class="row-card"><div class="ico tile"><img src="assets/ui/${mon && mon.mode === 'free' ? 'gem_big' : 'play'}.png" alt=""></div>
-          <div class="info"><h4>${mon && mon.mode === 'free' ? 'Ücretsiz elmas' : 'Reklam izle, elmas al'}</h4><p class="mz-ad-p"></p></div><button class="btn yellow"><img src="assets/ui/gem.png" alt="">+${g}</button></div>`);
+        adRow = SS.el(`<div class="row-card"><div class="ico tile"><img src="assets/ui/${mon && mon.adfree ? 'gem_big' : 'play'}.png" alt=""></div>
+          <div class="info"><h4>${mon && mon.adfree ? 'Ücretsiz elmas' : 'Reklam izle, elmas al'}</h4><p class="mz-ad-p"></p></div><button class="btn yellow"><img src="assets/ui/gem.png" alt="">+${g}</button></div>`);
         adRow.querySelector('.btn').onclick = async () => { if (await Ads.show('freeGems')) { save.gems += g; SS.sfx('gem', 0); SS.toast(`+${g} elmas`); SS.persist(); SS.refreshUI(); } paint(); };
         root.appendChild(adRow);
       }
@@ -155,22 +155,26 @@ function boot() {
         root.appendChild(row); return { row, p };
       });
       root.appendChild(sec('Elmas Takası', 'gem.png'));
+      const exNote = SS.el('<p class="big-note fb-exnote"></p>'); root.appendChild(exNote);   // a daily amount, or gold would turn into gems without end
       const exRows = EXCH.map(x => {
         const row = SS.el(`<div class="row-card fb-pack"><div class="ico"><img src="assets/ui/${x.img}" alt=""></div>
           <div class="info"><h4>${x.gems} Elmas</h4><p>${x.min} dk gelir</p></div>
           <button class="btn yellow"><img src="assets/ui/coin.png" alt=""><span></span></button></div>`);
         row.querySelector('.btn').onclick = () => {
           const c = income() * x.min * 60;
+          if (SS.caps.left('exchange') < x.gems) { SS.sfx('no'); SS.toast('Bugünlük takas hakkın bitti'); return; }
           if (save.money < c) { SS.sfx('no'); SS.toast('Yeterli altın yok'); return; }
-          save.money -= c; save.gems += x.gems; SS.sfx('buy'); SS.toast(`+${x.gems} elmas!`); SS.persist(); SS.refreshUI(); paint();
+          save.money -= c; save.gems += SS.caps.take('exchange', x.gems); SS.sfx('buy'); SS.toast(`+${x.gems} elmas!`); SS.persist(); SS.refreshUI(); paint();
         };
         root.appendChild(row); return { row, x };
       });
 
       if (paid) {
-        const rs = SS.el('<button class="btn grey wide mz-restore">Satın almaları geri yükle</button>');
-        rs.onclick = () => IAP.restore().then(() => open());
-        root.appendChild(rs);
+        if (mon.mode !== 'preview') {
+          const rs = SS.el('<button class="btn grey wide mz-restore">Satın almaları geri yükle</button>');
+          rs.onclick = () => IAP.restore().then(() => open());
+          root.appendChild(rs);
+        }
         wireBuys(root);
       }
 
@@ -179,12 +183,13 @@ function boot() {
         gift.classList.toggle('cur', r);
         gift.querySelector('.fb-gift-box img').src = 'assets/ui/' + (r ? 'chest.png' : 'chest_open.png');
         gBtn.className = 'btn ' + (r ? 'green' : 'grey off');
-        gBtn.textContent = r ? 'AL' : fmtT(S.daily + DAY - Date.now());
+        gBtn.textContent = r ? 'AL' : fmtT(S.daily + DAY - SS.now());
         gift.querySelector('.fb-gift-p').innerHTML = `${dailyGems()} elmas + ${SS.fmt(dailyMoney())} altın${S.streak > 0 ? ` · seri ${S.streak}` : ''}`;
-        if (adRow) { const left = Ads.remaining('freeGems'); adRow.querySelector('.mz-ad-p').textContent = Ads.noads() ? `${mon && mon.mode === 'free' ? 'Anında' : 'Reklamsız: anında'} · bugün ${left} hak` : `Bugün ${left} hak kaldı`; adRow.querySelector('.btn').classList.toggle('off', left <= 0); }
-        if (mRow) { const can = mon.monthlyClaimable(), left = Math.ceil((save.mon.monthly.end - Date.now()) / DAY); mRow.querySelector('.mz-m-p').textContent = `${left} gün kaldı · ${can ? 'bugünkü elmasın hazır' : 'yarın tekrar gel'}`; mRow.querySelector('.btn').className = 'btn ' + (can ? 'green' : 'grey off'); }
+        if (adRow) { const left = Ads.remaining('freeGems'); adRow.querySelector('.mz-ad-p').textContent = Ads.noads() ? `${mon && mon.adfree ? 'Anında' : 'Reklamsız: anında'} · bugün ${left} hak` : `Bugün ${left} hak kaldı`; adRow.querySelector('.btn').classList.toggle('off', left <= 0); }
+        if (mRow) { const can = mon.monthlyClaimable(), left = Math.ceil((save.mon.monthly.end - SS.now()) / DAY); mRow.querySelector('.mz-m-p').textContent = `${left} gün kaldı · ${can ? 'bugünkü elmasın hazır' : 'yarın tekrar gel'}`; mRow.querySelector('.btn').className = 'btn ' + (can ? 'green' : 'grey off'); }
         packRows.forEach(({ row, p }) => { row.querySelector('.fb-amt').textContent = '+' + SS.fmt(income() * p.min * 60); row.querySelector('.btn').classList.toggle('cant', save.gems < p.gems); });
-        exRows.forEach(({ row, x }) => { const c = income() * x.min * 60; row.querySelector('.btn span').textContent = SS.fmt(c); row.querySelector('.btn').classList.toggle('cant', save.money < c); });
+        const exl = SS.caps.left('exchange'), ext = `Bugün ${exl} elmas daha takas edebilirsin`; if (exNote.dataset.v !== ext) { exNote.dataset.v = ext; exNote.textContent = ext; }
+        exRows.forEach(({ row, x }) => { const c = income() * x.min * 60; row.querySelector('.btn span').textContent = SS.fmt(c); row.querySelector('.btn').classList.toggle('cant', save.money < c || exl < x.gems); });
       }
       paint();
       live = { body, paint };
