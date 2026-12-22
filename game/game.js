@@ -3529,7 +3529,7 @@ function unlockMoment(g) {
 // live weapon preview in the Silahlar panel: a ninja throws the selected weapon at a training dummy
 let prevRun = 0;
 function startPreview(canvas, gi) {
-  const run = ++prevRun, g = GUNS[gi], CW = Math.max(260, Math.min(480, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)), CH = 116, GY = 104, TX = CW - 50;   // TX: the training dummy
+  const run = ++prevRun, g = GUNS[gi], CW = Math.max(260, Math.min(540, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)), CH = 116, GY = 104, TX = CW - 50;   // TX: the training dummy
   const pw = Math.round(CW / L), ph = Math.round(CH / L);
   canvas.width = pw; canvas.height = ph; canvas.style.width = pw * L + 'px'; canvas.style.height = ph * L + 'px';
   const pc = canvas.getContext('2d'); pc.imageSmoothingEnabled = false;
@@ -3842,7 +3842,7 @@ function snapImg(im) {
   // size too small or too large depending on the frame it was measured in
   const rr = im.dataset.r ? im.dataset.r.split(',').map(Number) : null, r = rr ? { width: rr[0], height: rr[1] } : { width: im.offsetWidth, height: im.offsetHeight }; if (!r.width) return;
   // the HUD and panels may be scaled as a whole on tablets (html.uiz, features/nav.js): device px per layout px
-  const z = document.documentElement.classList.contains('uiz') && im.closest('#ui,#panel') ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1) : 1;
+  const z = document.documentElement.classList.contains('uiz') && im.closest('#ui,#bar,#panel,.ko-card,.mz-box,.fa-adbox,#psave') ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1) : 1;
   // fit inside the box CSS gives (a wide chest in a square slot is limited by its width, not its height), in whole
   // device pixels per art pixel, rounding up only while it still fits
   const want = Math.min(r.width / aw, r.height / ah), dev = (window.devicePixelRatio || 1) * z;
@@ -3859,7 +3859,8 @@ function queueSnap(im) { snapQ.add(im); if (!snapRaf) snapRaf = requestAnimation
 function flushSnap() {
   snapRaf = 0; const list = [...snapQ].filter(im => im.isConnected && im.complete && im.naturalWidth); snapQ.clear();
   const rects = list.map(im => [im.offsetWidth, im.offsetHeight]);
-  list.forEach((im, i) => { if (rects[i][0]) { im.dataset.r = rects[i][0] + ',' + rects[i][1]; snapImg(im); } });
+  // the kit's drawings need no measuring, so they get their size while still hidden (the close and back buttons)
+  list.forEach((im, i) => { if (rects[i][0]) { im.dataset.r = rects[i][0] + ',' + rects[i][1]; snapImg(im); } else if (/\/kit\//.test(im.src)) snapImg(im); });
 }
 // a snapped image whose file or the window changes is measured again from its CSS size: every inline size the
 // snap set is cleared first (leaving max-width: none behind let a new picture grow to its natural size and be
