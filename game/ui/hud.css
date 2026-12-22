@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(-
 b,strong,h2,h3,h4{font-weight:700}
 h2,h3,h4{margin:0;font-size:inherit}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
-img{-webkit-user-drag:none;user-select:none;pointer-events:none;image-rendering:pixelated}
+img{max-width:none;-webkit-user-drag:none;user-select:none;pointer-events:none;image-rendering:pixelated}   /* max-width: the page the web edition is wrapped in squeezes pictures into their box */
 canvas{image-rendering:pixelated}
 canvas#c{position:fixed;left:0;top:0;display:block;touch-action:none;transition:transform .42s var(--ease)}
 .hidden{display:none!important}
@@ -98,7 +98,7 @@ body:has(.pk-ov,.ch-ov) #bar{transform:translateY(130%)}
 /* you: the captain's portrait in a gold frame, opens the settings */
 .me{--f:#33405f;--h:#ffe58c;--r:#e09a2a;--l:#96580f;position:relative;width:calc(23*var(--u));height:calc(23*var(--u))}
 .me i{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
-.me img{width:calc(38*var(--sf));height:calc(38*var(--sf))}
+.me img{width:calc(38*var(--sm));height:calc(38*var(--sm))}
 .me::after{content:"";position:absolute;right:calc(-4*var(--u));bottom:calc(-4*var(--u));width:calc(10*var(--u));height:calc(10*var(--u));background:url(../assets/ui/kit/gear_s.png) center/100% no-repeat}
 .me:active{transform:translateY(var(--u))}
 /* the stage: its name, and how far along its five steps you are */
@@ -294,14 +294,14 @@ html.sheet .side,html.sheet .goal{transform:none;transition:opacity .15s}
 
 /* ---------------- small and large screens */
 @media (max-width:359px){.top{gap:0 5px}.chip b{font-size:var(--t1)}.lbl img{display:none}.lbl span,.lvl{grid-column:1/3;text-align:center}}
-@media (max-height:640px){:root{--nav:56px}.side{gap:14px;top:calc(88px + var(--sd) + var(--safe-t))}}
+html.short{--nav:60px}html.short .nav .sbtn{gap:1px;padding-bottom:3px}html.short .side{gap:14px;top:calc(88px + var(--sd) + var(--safe-t))}
 /* tablets, wide windows: laid out for a phone and enlarged as a whole. zoom, not transform: edges stay on whole pixels */
 html.uiz #ui,html.uiz #panel,html.uiz #bar{right:auto;bottom:auto;width:var(--uiw);height:var(--uih);zoom:var(--uiz)}
 /* windows that stand on the page itself (questions, knocked out, sleep) grow with it */
 html.uiz .ko-card,html.uiz .mz-ov>.mz-box,html.uiz .fa-adbox,html.uiz #psave>*{zoom:var(--uiz)}
 html.col body{background:var(--ink)}
 #sides{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:0 0}
-html.col #ui,html.col #panel,html.col #bar{left:var(--gx);right:auto;width:var(--colw)}
+html.col #ui,html.col #panel,html.col #bar{left:var(--gx);right:auto;width:var(--colw)}html.col #panel .panel{max-width:none}
 html.col.uiz #ui,html.col.uiz #panel,html.col.uiz #bar{left:calc(var(--gx)/var(--uiz));width:var(--uiw)}
 /* layers of their own: a PC's screen would otherwise smooth the letters with coloured edges */
 html.col #ui,html.col #bar,html.col #panel{will-change:transform}

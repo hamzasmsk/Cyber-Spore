@@ -1,12 +1,13 @@
 // Words that do not fit: opens every menu and tab in every language on a small phone (360 wide) with big numbers and lists
 // the texts that end in "…" or run out of their box. A name may give way to a number beside it, but no word of ours should
-// be cut on a common phone.   node tools/tests/cut.js [lang ...]
+// be cut on a common phone. Four languages again in a low PC window, where the letters are a size larger.
+//   node tools/tests/cut.js [lang | pc-lang ...]
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
 const L = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', fr: 'fr-FR', id: 'id-ID', ru: 'ru-RU' };
 const MID = { money: 5e9, gems: 9900, stage: 14, sub: 3, kills: 0, best: 20, lv: { power: 60, speed: 40, money: 45 }, gun: 4, wbest: 6, team: 5, rebirths: 2, rp: 30, tut: { power: true } };
-async function scan(b, lang) {
-  const found = new Map(), ctx = await b.newContext({ viewport: { width: 360, height: 700 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: L[lang] }), page = await ctx.newPage();
+async function scan(b, key) {
+  const pc = key.startsWith('pc-'), lang = key.replace('pc-', ''), found = new Map(), ctx = await b.newContext(pc ? { viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25, locale: L[lang] } : { viewport: { width: 360, height: 700 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: L[lang] }), page = await ctx.newPage();
   page.on('pageerror', e => found.set('ERR ' + e.message, 'page'));
   await page.goto(URL); await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
   await page.evaluate(m => { const s = SS.save; Object.assign(s, JSON.parse(JSON.stringify(m))); s.login.last = SS.clock.dayStr(); SS.unlock.all(); SS.setupHeroes(); SS.forceEvent = true; }, MID);
@@ -49,8 +50,8 @@ async function scan(b, lang) {
   await ctx.close(); return found;
 }
 (async () => {
-  const b = await chromium.launch(), todo = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(L); let total = 0;
+  const b = await chromium.launch(), todo = process.argv.slice(2).length ? process.argv.slice(2) : [...Object.keys(L), 'pc-tr', 'pc-de', 'pc-ru', 'pc-fr']; let total = 0;
   const lane = async () => { for (let l; (l = todo.shift());) { const f = await scan(b, l); total += f.size; for (const [t, tag] of f) console.log(`${l} [${tag}] ${t}`); console.log(`${l}: ${f.size} cut`); } };
-  await Promise.all([lane(), lane(), lane(), lane()]);
+  await Promise.all([lane(), lane(), lane(), lane(), lane(), lane()]);
   console.log(total ? `errors ${total} cut texts` : 'errors none'); await b.close();
 })();

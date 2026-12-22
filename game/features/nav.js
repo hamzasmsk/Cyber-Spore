@@ -18,12 +18,19 @@
   // ---------------- sizes
   function scale() {
     const cb = SS.colBox ? SS.colBox() : { w: innerWidth, h: innerHeight }, z0 = Math.min(cb.w / 390, cb.h / 760);
-    const z = z0 > 1.15 ? Math.min(1.6, z0) : cb.w < 310 || cb.h < 520 ? Math.max(0.45, Math.min(1, cb.w / 340, cb.h / 600)) : 1;
+    const dpr = window.devicePixelRatio || 1, q = 2 * dpr; let z = 1;   // q: device pixels per art pixel without enlargement
+    if (cb.w < 310 || cb.h < 520) z = Math.max(0.45, Math.min(1, cb.w / 340, cb.h / 600));
+    // a large window, or a screen whose own scale (Windows at 125 %) would draw an art pixel uneven: enlarged to a whole
+    // number of device pixels per art pixel, as long as a small phone's room is left
+    else if (z0 > 1.15 || Math.abs(Math.round(q) - q) / q > 0.15) {
+      let n = Math.ceil(q * Math.max(1, Math.min(1.6, z0)) - 0.35); while (n > 1 && (cb.h * q / n < 600 || cb.w * q / n < 340)) n--; z = n / q;
+    }
+    root.classList.toggle('short', cb.h / z < 660);
     root.classList.toggle('uiz', z !== 1);   // tablets, wide windows, a phone on its side: drawn for a phone and scaled as a whole
     st.setProperty('--uiz', z.toFixed(3)); st.setProperty('--uiw', (cb.w / z).toFixed(1) + 'px'); st.setProperty('--uih', (cb.h / z).toFixed(1) + 'px');
-    const d = (window.devicePixelRatio || 1) * z;
+    const d = dpr * z, tol = root.classList.contains('col') ? 0.25 : 0.15;   // a PC's column has room for letters a size larger
     // k CSS px per drawn pixel, moved to a whole number of device pixels when that is close enough
-    const whole = k => { const q = Math.max(1, Math.round(k * d)) / d; return Math.abs(q - k) / k <= 0.15 ? q : k; };
+    const whole = k => { const q = Math.max(1, Math.round(k * d)) / d; return Math.abs(q - k) / k <= tol ? q : k; };
     const dev = v => (Math.max(1, Math.round(v)) / d).toFixed(4) + 'px';
     st.setProperty('--u', whole(2).toFixed(4) + 'px');
     // finer and coarser pixels of the pictures: --s small icons (the small letters' pixel), --e in between, --b big pictures
@@ -31,7 +38,7 @@
     [1.1, 1.4, 1.9, 2.6, 3.8].forEach((k, i) => st.setProperty('--t' + (i + 1), (whole(k) * 10).toFixed(3) + 'px'));
     // the pictures' own pixels, whole device pixels too: a portrait (38) and a weapon (32) in a 24-pixel frame, and the face
     // that has to fill the medal's window
-    const U = whole(2) * d; st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(Math.ceil(23 * U / 38 - 0.02)));
+    const U = whole(2) * d; st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(Math.ceil(23 * U / 38 - 0.08)));
   }
   scale(); if (SS.resnapAll) SS.resnapAll(); addEventListener('resize', scale);
   const dockSize = () => { const h = document.querySelector('.dock').offsetHeight; if (h) st.setProperty('--dock', h + 'px'); };
