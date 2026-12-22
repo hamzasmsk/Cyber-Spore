@@ -67,7 +67,7 @@
       body.appendChild(tabs);
       SS.BIOMES.forEach(bio => {
         const keys = tab === 'm' ? bio.pool : bio.bosses;
-        body.appendChild(SS.el(`<h3 class="dex-region">${bio.name}</h3>`));
+        body.appendChild(SS.el(`<h3 class="dex-region"><span>${bio.name}</span></h3>`));
         body.appendChild(SS.el(`<div class="dex-grid">${keys.map(k => card(k, tab === 'b')).join('')}</div>`));
       });
       if (tab === 'm') { body.appendChild(SS.el('<h3 class="dex-region">Nadir</h3>')); body.appendChild(SS.el(`<div class="dex-grid">${card('GoldRacoon', false)}</div>`)); }

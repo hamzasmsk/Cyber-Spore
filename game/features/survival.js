@@ -125,6 +125,7 @@
   function open() {
     SS.openPanel('Arena', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'surv');
+      const ring = SS.el('<div class="ar-scene"></div>'); body.appendChild(ring); SS.scene.arena(ring);
       body.appendChild(SS.el(`<div class="tw-head"><div><small>Rekor</small><b>${S.best}</b></div><div><small>Bugün</small><b>${free() ? 'Ücretsiz' : 'Bilet'}</b></div><div><small>Bilet</small><b>${(save.inv && save.inv.ticket) || 0}</b></div></div>`));
       body.appendChild(SS.el('<div class="row-card"><div class="ico tile"><img src="assets/ui/ic_death.png" alt=""></div><div class="info"><h4>Hayatta Kal</h4><p>150 saniye boyunca her yönden gelen sürülere dayan. Düşman yendikçe seviye atla ve koşu güçleri seç. Parmağınla kaçabilirsin.</p></div></div>'));
       body.appendChild(SS.el('<p class="big-note">Ödül: her 8 düşmana 1 elmas, parşömen ve (Doğuştan sonra) ruh. Sonuna kadar dayanırsan tılsım sandığı.</p>'));

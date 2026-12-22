@@ -50,6 +50,7 @@
     sync();
     const sc = document.getElementById('pTitle').dataset.k === 'Fener Festivali' ? document.getElementById('pBody').scrollTop : 0;
     SS.openPanel('Fener Festivali', 'red', body => {
+      const sky = SS.el('<div class="fs-scene"></div>'); body.appendChild(sky); SS.scene.fest(sky);
       body.appendChild(SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>Bitişe ${left()} · düşmanlar, elitler, hazine ve bosslar fener düşürür</span></div></div>`));
       for (const it of ITEMS) {
         const got = E.bought[it.id] || 0, out = got >= it.stock || (it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) || (it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon')), can = !out && E.fen >= it.cost;

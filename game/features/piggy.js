@@ -53,7 +53,7 @@ function boot() {
     if (root) {
       const stg = root.querySelector('.fb-pigstage');
       if (stg) {
-        stg.classList.add('smash'); stg.querySelector('.fb-bigpig').src = 'assets/ui/chest_open.png';
+        stg.classList.add('smash');
         const r = stg.getBoundingClientRect();
         for (let i = 0; i < 12; i++) {
           const g = SS.el('<img class="fb-fly" src="assets/ui/gem.png" alt="">');
@@ -74,11 +74,15 @@ function boot() {
   function open() {
     SS.openPanel('Kumbara', 'purple', body => {
       const root = SS.el(`<div class="fb-piggy">
-        <div class="fb-pigstage"><img class="fb-bigpig" src="assets/ui/chest.png" alt=""></div>
+        <div class="fb-pigstage"><div class="fb-bigpig"></div></div>
         <div class="fb-store"><img src="assets/ui/gem.png" alt=""><b>${P.gems}</b><small>/ ${CAP}</small></div>
         <div class="fb-bar pink"><i style="width:${P.gems / CAP * 100}%"></i><span>${P.gems >= CAP ? 'KUMBARA DOLU!' : `Sonraki elmas: ${KILLS_PER_GEM - P.kills} düşman`}</span></div>
       </div>`);
       body.appendChild(root); openRoot = root;
+      // the lucky cat that keeps the savings: it beckons, and gold coins pile up around it as it fills
+      const cat = root.querySelector('.fb-bigpig'); cat.appendChild(SS.scene.cut('cat0', 'c0')); cat.appendChild(SS.scene.cut('cat1', 'c1'));
+      const heap = Math.min(18, Math.ceil(P.gems / CAP * 18)); for (let i = 0; i < heap; i++) { const k = SS.scene.cut('koban', 'kb'), side = i % 2 ? 1 : -1, q = Math.floor(i / 2); k.style.left = `calc(50% + ${side * (34 + (q % 3) * 17 + (q > 5 ? 8 : 0))}px - 11px)`; k.style.bottom = 6 + Math.floor(q / 3) * 9 + 'px'; cat.appendChild(k); }
+      SS.scene.region(root.querySelector('.fb-pigstage'), { rare: false, top: 0.6, low: 0.25 });
       if (paid) {
         body.appendChild(SS.el(`<p class="big-note">Her ${KILLS_PER_GEM} düşmanda kumbaraya 1 elmas düşer (en fazla ${CAP}). En az ${MIN_PAID} elmas olunca tek seferlik ödemeyle kırılır — fiyat sabit, kumbara ne kadar doluysa o kadar kârlı.</p>`));
         const ok = canOpen();

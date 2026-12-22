@@ -72,13 +72,13 @@
   let from = '';   // 'Köy' while what is open was reached through the village
   function village() {
     SS.openPanel('Köy', 'blue', body => {
-      const g = SS.el('<div class="v-grid"></div>');
+      const g = SS.el('<div class="v-town"></div>'), tiles = [];
       for (const p of PLACES) {
-        const on = has(p), t = SS.el(`<button class="v-tile ${on ? '' : 'lock'} ${on && p[5]() ? 'notify' : ''}" data-k="${p[0]}"><img src="assets/ui/${p[2]}.png" alt=""><b>${p[1]}</b><small>${on ? p[4]() : `Bölüm ${stageOf(p[6])}`}</small></button>`);
+        const on = has(p), t = SS.el(`<button class="v-tile ${on ? '' : 'lock'} ${on && p[5]() ? 'notify' : ''}" data-k="${p[0]}"><span class="v-tag"><b>${p[1]}</b><small>${on ? p[4]() : `Bölüm ${stageOf(p[6])}`}</small></span></button>`);
         t.onclick = () => { if (!on) { SS.sfx('no'); SS.toast(`${p[1]} ${stageOf(p[6])}. bölümde açılır`); return; } SS.sfx('click'); from = 'Köy'; p[3](); };
-        g.appendChild(t);
+        tiles.push([p[0], t]);
       }
-      body.appendChild(g);
+      body.appendChild(g); SS.scene.town(g, tiles);   // the square and its buildings (features/scenes.js)
     });
   }
   const vb = $('villageBtn');

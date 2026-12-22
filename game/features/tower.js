@@ -68,7 +68,9 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
     const f = T.best + 1, r = rule(f), a = attempts(), tk = (save.inv && save.inv.ticket) || 0;
     SS.openPanel('Kule', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'tower');
-      body.appendChild(SS.el(`<div class="tw-head"><div><small>En yüksek kat</small><b>${T.best}</b></div><div><small>Bugünkü hak</small><span class="tw-dots">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span></div>${tk ? `<div><small>Boss Bileti</small><b>${tk}</b></div>` : ''}</div>`));
+      const top = SS.el('<div class="tw-scene"></div>'); body.appendChild(top);
+      top.appendChild(SS.el(`<div class="tw-head"><div><small>En yüksek kat</small><b>${T.best}</b></div><div><small>Bugünkü hak</small><span class="tw-dots">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span></div>${tk ? `<div><small>Boss Bileti</small><b>${tk}</b></div>` : ''}</div>`));
+      SS.scene.tower(top, f);
       const card = SS.el(`<div class="tw-next ${f % 10 === 0 ? 'guard' : ''}"><div class="tw-floor"><small>KAT</small><b>${f}</b></div>
         <div class="tw-boss"><img src="assets/ui/boss_${keyOf(f)}.png" alt=""></div>
         <div class="tw-info"><h4>${SS.BOSSES[keyOf(f)].name}</h4><p class="tw-rule"><img src="assets/ui/${r.icon}.png" alt=""><b>${r.name}</b> ${r.txt}</p>

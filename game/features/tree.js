@@ -78,14 +78,15 @@
     };
     body.appendChild(d);
     // the tree: three branches side by side, the capstone below
+    const wood = SS.el('<div class="tr-tree"></div>'); body.appendChild(wood);   // the tree of souls grows behind its nodes
     const grid = SS.el('<div class="tr-grid"></div>');
     BR.forEach((b, bi) => {
       const col = SS.el(`<div class="tr-col ${b.col}"><div class="tr-br">${b.name}</div></div>`);
       NODES.filter(o => o.b === bi && !o.cap).forEach(o => col.appendChild(node(o)));
       grid.appendChild(col);
     });
-    body.appendChild(grid);
-    const capRow = SS.el('<div class="tr-cap"><span class="tr-cap-t">Usta düğümleri</span></div>'); NODES.filter(o => o.cap).forEach(o => capRow.appendChild(node(o))); body.appendChild(capRow);
+    wood.appendChild(grid);
+    const capRow = SS.el('<div class="tr-cap"><span class="tr-cap-t">Usta düğümleri</span></div>'); NODES.filter(o => o.cap).forEach(o => capRow.appendChild(node(o))); wood.appendChild(capRow);
     const sp = spent();
     const foot = SS.el(`<div class="btnrow"><button class="btn grey ${sp ? '' : 'off'}"><img src="assets/ui/gem.png" alt="">${RESPEC_GEMS} · Sıfırla</button></div>`);
     foot.querySelector('.btn').onclick = async () => {

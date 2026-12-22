@@ -81,13 +81,23 @@ function boot() {
     }
     const pack = (id, ico, tag, extra = '', cls = 'mz-hero') => { const p = IAP.product(id); if (p) root.appendChild(SS.el(`<div class="row-card ${cls}"><div class="ico ${/^face/.test(ico) ? 'face' : 'tile'}"><img src="assets/ui/${ico}" alt=""></div>
       <div class="info"><h4>${p.title}${tag ? `<em class="fb-tag">${tag}</em>` : ''}</h4><p>${p.desc}</p>${extra}</div>${buyBtn(id)}</div>`)); };
+    // the first thing worth buying gets a shop window: its costume or sign in the player's own region, what is inside as
+    // pictures, the price as a wide button. The rest stay plain rows
+    let shown = false;
+    const windowed = (id, ico, tag, extra, cls) => {
+      const p = IAP.product(id); if (!p) return; if (shown) { pack(id, ico, tag, extra, cls); return; } shown = true;
+      const in_ = [p.gems && ['gem.png', SS.fmt(p.gems)], p.skin && [`face_${p.skin}.png`, 'Kostüm'], p.boostMin && ['ic_boost.png', `${p.boostMin / 60} sa`], p.monthly && ['ic_daily.png', `${p.monthly.days} x ${p.monthly.daily}`], ...(p.fx || []).map(f => [`fxi_${f}.png`, ''])].filter(Boolean);
+      const c = SS.el(`<div class="mz-show ${cls || ''}"><div class="mz-art"></div><div class="mz-side"><h4>${p.title}</h4>${tag ? `<em class="fb-tag">${tag}</em>` : ''}<div class="mz-in">${in_.map(([i, t]) => `<span><img src="assets/ui/${i}" alt="">${t ? `<b>${t}</b>` : ''}</span>`).join('')}</div>${extra || ''}</div>${buyBtn(id)}</div>`);
+      const art = c.querySelector('.mz-art'); art.appendChild(p.skin && SS.sprites ? SS.sprites.alive(p.skin, 'stage', 5, 'cheer') : SS.el(`<img src="assets/ui/${ico}" alt="">`));
+      root.appendChild(c); if (SS.scene) SS.scene.region(c, { road: -Math.round(root.clientWidth / 6) || -64, rare: false, top: 0.5, low: 0.34 });
+    };
     const timer = t => `<p class="mz-timer"><b data-until="${t}"></b></p>`, once = '<p class="mz-once">Tek seferlik</p>';
     const off = mon.activeOffer(), rb = SS.fxskins && SS.fxskins.rebirthOffer();
-    if (off) pack(off, 'ic_boost.png', 'SÜRELİ', timer(save.mon.offers[off].until), 'mz-hero mz-offer-row');
-    if (rb) pack('ss_rebirth_pack', 'ic_rebirth.png', 'SÜRELİ', timer(rb), 'mz-hero mz-offer-row');
-    if (!IAP.owns('ss_starter')) pack('ss_starter', 'face_KnightGold.png', 'x4 DEĞER', once);
-    if (!mon.monthlyActive()) pack('ss_monthly', 'ic_moon.png', 'x5 DEĞER', '', 'mz-hero');
-    if (!IAP.owns('ss_neo_pack')) pack('ss_neo_pack', 'ic_neo.png', '-%45', once);
+    if (off) windowed(off, 'ic_boost.png', 'SÜRELİ', timer(save.mon.offers[off].until), 'mz-hero mz-offer-row');
+    if (rb) windowed('ss_rebirth_pack', 'ic_rebirth.png', 'SÜRELİ', timer(rb), 'mz-hero mz-offer-row');
+    if (!IAP.owns('ss_starter')) windowed('ss_starter', 'face_KnightGold.png', 'x4 DEĞER', once);
+    if (!mon.monthlyActive()) windowed('ss_monthly', 'ic_moon.png', 'x5 DEĞER', '', 'mz-hero');
+    if (!IAP.owns('ss_neo_pack')) windowed('ss_neo_pack', 'ic_neo.png', '-%45', once);
     if (!IAP.owns('ss_noads')) pack('ss_noads', 'ic_noads.png', '', '<p class="mz-once">Kalıcı</p>', 'p-card p-seen');
     else root.appendChild(SS.el('<div class="row-card cur"><div class="ico tile"><img src="assets/ui/ic_noads.png" alt=""></div><div class="info"><h4>Reklamsız</h4><p>Aktif · ödüller anında · +%10 altın</p></div></div>'));
     if (mon.mode !== 'preview') {

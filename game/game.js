@@ -2845,7 +2845,7 @@ function drawEntities(list, t) {
       else if (o.elite) outline(name, o.x, o.y - lift, '#e0394c', es, 0.9);
       else if (o.vr) outline(name, o.x, o.y - lift, VAR[o.vr].rim, es, 0.9);
       spr(name, o.x, o.y - lift, es);
-      if (o.flash > 0) { ctx.globalAlpha = 0.9; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = 1; }
+      if (o.flash > 0) { ctx.globalAlpha = 0.62; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = 1; }   // a blink through which the face still shows: a crowd under fire is not a wall of white blocks
       else if ((o.wind > 0 || o.lw > 0) && Math.floor(t * 16) % 2) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#fce2ca');
       if (o.slow > 0) { ctx.globalAlpha = 0.5; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#b8dce5'); }
       if (sq) ctx.restore();
@@ -3876,7 +3876,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 window.SS = {
   now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

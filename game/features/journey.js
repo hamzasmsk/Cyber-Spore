@@ -112,16 +112,17 @@
     SS.openPanel('Yolculuk', 'green', body => {
       const st = save.stage, best = save.best || 1, from = Math.max(1, st - 2), to = st + 9;
       body.appendChild(SS.el(`<div class="tw-head"><div><small>Şu an</small><b>${st}</b></div><div><small>Rekor</small><b>${best}</b></div><div><small>Doğuş</small><b>${save.rebirths || 0}</b></div></div>`));
-      const path = SS.el('<div class="jm-path"></div>');
+      const path = SS.el('<div class="jm-map"></div>'), nodes = [];
       for (let s = to; s >= from; s--) {
         const b = SS.biomeAt(s), key = SS.bossKeyAt(s);
         const cls = s < st ? 'done' : s === st ? 'cur' : s <= best ? 'seen' : 'new';
-        path.appendChild(SS.el(`<div class="jm-node ${cls} g-${b.ground}"><b>${s}</b><img src="assets/ui/boss_${key}.png" alt=""><span>${b.name}<small>${SS.BOSSES[key].name}${s === best && s !== st ? ' · rekor' : ''}</small></span>${s === st ? '<i class="jm-you">SEN</i>' : ''}</div>`));
+        const nd = SS.el(`<div class="jm-node ${cls}"><i class="jm-disc"><img src="assets/ui/boss_${key}.png" alt=""></i><span class="jm-tag"><b>${s}</b><small>${SS.BOSSES[key].name}${s === best && s !== st ? ' · rekor' : ''}</small></span></div>`);
+        if (s === st && SS.sprites) { const me = SS.sprites.alive(SS.heroId(0), 'path', 2, 'hop'); me.classList.add('jm-me'); nd.appendChild(me); }
+        nodes.push([s, nd]);
       }
-      body.appendChild(path);
+      body.appendChild(path); SS.scene.road(path, from, to, nodes);   // the painted road (features/scenes.js)
       const sh = SS.el('<button class="btn yellow wide">PAYLAŞ</button>'); sh.onclick = share; body.appendChild(sh);
     });
-    const c = document.querySelector('#pBody .jm-node.cur'); if (c) c.scrollIntoView({ block: 'center' });
   }
   const lbl = document.getElementById('stageLbl');
   if (lbl) { let down = 0; lbl.style.pointerEvents = 'auto'; lbl.addEventListener('pointerdown', () => { down = performance.now(); }); lbl.addEventListener('pointerup', () => { if (performance.now() - down < 500) { SS.sfx('open', 0); openMap(); } }); }
