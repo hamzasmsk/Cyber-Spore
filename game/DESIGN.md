@@ -215,6 +215,15 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 - Aynı `@keyframes` adını iki dosyada kullanma: sonuncusu ötekini ezer.
 - Yükselen Güneş ışınları, askerî arma ya da hanedan damgası süs olarak kullanılmaz.
 
+## Simge ve mağaza
+
+- **Simge:** kırmızı lake, sağ üstte altın ay, önünde omuzlarıyla kaptan, turuncu atkısı boynunda (kuyruğu yok). Yuvarlak
+  ikonlarda yıldız çizilmez: kesilirdi. Android'in ilk açılış resmi de aynı resimdir (`drawable-nodpi/start_icon.png`), piksel piksel büyük yazılır.
+- **Kapak:** aynı lake ve ay, ayın önünde Gök Ejderi, onun önünde kaptan; söz, altın çizgili gece şeridinde.
+- **Ekran görüntüleri:** hepsi oyunun kendisinden. Köşe figürleri kenar boşluğunda durur, oyunun çubuğundaki hiçbir yazıyı kapatmaz
+  ("Silah"ın S'si kapanınca başka bir kelime okunuyordu). Zayıf nokta görselinde işaret mutlaka görünür.
+- Bir kahramanın önüne gelen etki (kalkan, balon, halka) onu kapatmaz: kenarı parlar, içi boş kalır.
+
 ## Nereden değişir
 
 `tools/build_world.py`, `tools/build_village.py` (dünya) · `tools/build_ui.py` (madalya, halka, küçük çizimler) ·

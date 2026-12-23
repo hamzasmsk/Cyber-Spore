@@ -13,6 +13,13 @@ const HAVE = KEEP && LANGS.every(l => fs.existsSync(path.join(TMP, l, '8.png')))
 const PY = process.platform === 'win32' ? ['py', ['-3.12']] : ['python3', []];
 execFileSync(PY[0], [...PY[1], path.join(__dirname, 'store_sprites.py'), SPR], { cwd: __dirname, stdio: 'inherit' });
 const URL = 'file://' + path.resolve(__dirname, '../index.html');
+// the ten lands on one sheet, each with its name on the colour of its ground (the signs of Yolculuk, ui/pages.css)
+async function lands(b, dir, names) {
+  const T = { forest: '#4f9a3c', blossom: '#e88aae', grass: '#2f7f72', coast: '#3aa0b4', sand: '#c8623a', town: '#6a4fb0', snow: '#5f8fc4', swamp: '#6f8a2c', ash: '#8c2f3c', sky: '#4f86d0' }, at = f => 'file:///' + f.replace(/\\/g, '/'), F = n => at(path.resolve(__dirname, '../assets/fonts', n));
+  const p = await (await b.newContext({ viewport: { width: 1080, height: 1920 } })).newPage(), page = path.join(dir, 'lands.html');
+  fs.writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;font-weight:700;src:url(${F('shinobi-bold.woff2')})}body{margin:0;background:#10111c;display:grid;grid-template-columns:540px 540px;grid-auto-rows:384px;font:700 50px/1 S;color:#fff}div{position:relative;overflow:hidden;box-shadow:inset 0 0 0 3px #10111c}img{width:540px;height:384px;image-rendering:pixelated;display:block}b{position:absolute;left:3px;top:3px;padding:7px 16px 9px 26px;box-shadow:0 5px 0 #10111c,5px 0 0 #10111c;text-shadow:5px 0 #10111c,-5px 0 #10111c,0 5px #10111c,0 -5px #10111c,5px 5px #10111c}</style>${names.map(([n, g], i) => `<div><img src="land${i}.png"><b style="background:${T[g]}">${n}</b></div>`).join('')}`);
+  await p.goto(at(page)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200); await p.screenshot({ path: path.join(dir, '3.png') }); await p.context().close(); fs.rmSync(page);
+}
 // green Bambu Vadisi (region 1: stages 1-5) with readable numbers; the best record keeps every menu open
 const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power: 34, speed: 30, money: 40 }, gun: 14, wbest: 17, team: 5, rebirths: 4, rp: 40, tut: { power: true } };
 (async () => {
@@ -37,33 +44,40 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
     // each shot shows another of the painted regions; the numbers stay those of an early stage, so they can be read
     const land = i => p.evaluate(async i => { await SS.worldOf(i).done; SS.tour(i); }, i);
     // 1 horde: a real horde spread over the field, the squad in the middle of it
-    await clean(); await p.waitForTimeout(1500);
-    await p.evaluate(() => { const R = SS.R; R.horde = true; for (let i = 0; i < 46; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 150 + Math.random() * 260; e.x = 40 + Math.random() * (SS.W - 80); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } /* tough enough to still be there for the still: the Legend weapon would clear a stage-3 horde in a blink */ });
-    await p.waitForTimeout(650); await clean(); await tidy(); await p.waitForTimeout(250); await shot(0); await p.evaluate(() => { SS.R.noText = false; });
+    await clean(); await land(1); await p.waitForTimeout(1500);
+    // n monsters in a field, none on top of another, tough enough to still be there for the still; whole() = unhurt, the blasts gone
+    const horde = (n, y, h, gap = 34) => p.evaluate(([n, y, h, gap]) => { SS.save.gun = 0; const at = []; for (let k = 0; at.length < n && k < 4000; k++) { const x = 30 + Math.random() * (SS.W - 60), q = y + Math.random() * h; if (at.every(a => Math.hypot(a[0] - x, (a[1] - q) * 1.15) > gap)) at.push([x, q]); } for (const [x, q] of at) { SS.spawnEnemy('none'); const e = SS.R.en[SS.R.en.length - 1]; e.x = x; e.y = q; e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } }, [n, y, h, gap]);
+    const whole = () => p.evaluate(() => { const R = SS.R; for (const e of R.en) e.hp = e.maxHp; for (const k of ['parts', 'specs', 'txt', 'decals', 'swish']) R[k].length = 0; });
+    await p.evaluate(() => { SS.R.horde = true; }); await horde(34, 165, 250);
+    await p.waitForTimeout(500); await clean(); await tidy(); await p.waitForTimeout(150); await whole(); await p.waitForTimeout(40); await shot(0); await p.evaluate(() => { SS.R.noText = false; });
     // 2 boss + weak spot. The squad holds its fire for a moment and the last blasts are cleared: they covered the boss
-    await land(4); await p.evaluate(() => SS.startBoss({ key: 'TenguRed', hp: SS.dmgPerShot() * 900, time: 99, sub: '' })); await p.waitForFunction(() => SS.R.boss && SS.R.boss.arrive >= 1 && SS.weakspot.spot, null, { timeout: 15000 });
+    await land(9); await p.evaluate(() => SS.startBoss({ key: 'Ryu', hp: SS.dmgPerShot() * 900, time: 99, sub: '' })); await p.waitForFunction(() => SS.R.boss && SS.R.boss.arrive >= 1 && SS.weakspot.spot, null, { timeout: 15000 });
     await p.evaluate(() => { SS.R.hold = setInterval(() => { for (const h of SS.R.heroes) h.fireT = Math.max(h.fireT, 0.4); SS.R.specT = 5; }, 30); }); await p.waitForTimeout(350);
-    await p.waitForFunction(() => SS.weakspot.spot && SS.weakspot.spot.life > 0.7, null, { timeout: 9000 }); await p.evaluate(() => { const R = SS.R; for (const k of ['parts', 'specs', 'bolts', 'eb', 'txt', 'decals', 'swish']) R[k].length = 0; }); await p.waitForTimeout(90); await shot(1); await p.evaluate(() => { clearInterval(SS.R.hold); });
+    // a fresh mark of the weak spot, high enough to lie on the head; then the game stands still
+    await p.waitForFunction(() => { const s = SS.weakspot.spot, b = SS.R.boss; if (s && b && !(s.life > 1.1 && Math.abs(s.ox) < 26)) s.life = Math.min(s.life, 0.01); return s && s.life > 1.1; }, null, { timeout: 40000, polling: 40 }); await p.evaluate(() => { const R = SS.R; for (const k of ['parts', 'specs', 'bolts', 'eb', 'txt', 'decals', 'swish']) R[k].length = 0; document.querySelectorAll('.bs-say').forEach(e => e.classList.remove('on')); }); await p.waitForTimeout(90); await p.evaluate(() => { SS.R.timeScale = 0.0001; }); await p.waitForTimeout(90); await shot(1); await p.evaluate(() => { SS.R.timeScale = 1; clearInterval(SS.R.hold); });
     await p.evaluate(() => { if (SS.R.boss) SS.bossWin(); }); await p.waitForTimeout(1500); await clean();
-    // 3 perks: the choice of cards after a boss
-    await land(1); await p.evaluate(() => { SS.perks.offer(); }); await p.waitForSelector('.pk-ov .pk-card', { timeout: 12000 }); await p.waitForTimeout(700); await shot(2);
-    await p.evaluate(() => { const c = document.querySelector('.pk-ov .pk-card'); if (c) c.click(); }); await p.waitForTimeout(1500); await clean();
-    // 4 weapons (Legend section)
-    await land(2); await p.evaluate(() => SS.PANELS.guns()); await p.waitForTimeout(400); await p.evaluate(() => { const h = document.querySelector('#pBody .leg-sec'); if (h) h.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(200); await shot(3); await clean();
+    // 3 the ten lands: the middle of the field in each of them, two beside each other, at half size (whole pixels)
+    const names = [];
+    for (let i = 0; i < 10; i++) {
+      await land(i); await clean(); await p.waitForTimeout(500); await horde(8, 215, 110, 40); await p.waitForTimeout(350); await tidy(); await whole();
+      await p.evaluate(() => { document.getElementById('ui').style.visibility = document.getElementById('bar').style.visibility = 'hidden'; }); await p.waitForTimeout(80);
+      await p.screenshot({ path: path.join(raw, `land${i}.png`), clip: { x: 0, y: 190, width: 360, height: 256 } }); names.push(await p.evaluate(i => [SS.t(SS.BIOMES[i].name), SS.BIOMES[i].ground], i));
+      await p.evaluate(() => { document.getElementById('ui').style.visibility = document.getElementById('bar').style.visibility = ''; SS.R.noText = false; });
+    }
+    await lands(b, raw, names);
+    // 4 perks: the choice of cards after a boss, three of the finest
+    await land(5); await p.evaluate(() => { const P = SS.perks.PERKS, all = P.slice(); P.splice(0, P.length, ...['storm', 'maneki', 'bubble'].map(k => all.find(p => p.id === k))); SS.perks.offer(); P.splice(0, P.length, ...all); }); await p.waitForSelector('.pk-ov .pk-card', { timeout: 12000 }); await p.waitForTimeout(700); await shot(3);
+    await p.evaluate(() => { const c = document.querySelector('.pk-ov .pk-card'); if (c) c.click(); }); await p.waitForTimeout(1500); await clean(); await p.evaluate(() => { SS.save.perks = {}; });   // the later pictures show the plain squad
     // 5 the flurry (features/motion.js), held still in the middle of its cuts
-    await land(3);
-    await p.waitForTimeout(1200);
-    await p.evaluate(() => { const R = SS.R; for (let i = 0; i < 40; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 170 + Math.random() * 210; e.x = 50 + Math.random() * (SS.W - 100); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } });
-    await p.waitForTimeout(400); await tidy();
+    await land(3); await p.waitForTimeout(1200); await horde(30, 180, 210); await p.waitForTimeout(300); await tidy(); await whole();
     await p.evaluate(() => new Promise(r => { SS.motion.flurry(); const t0 = SS.R.t; const w = () => { if (SS.R.t - t0 > 0.33) { SS.R.timeScale = 0.0001; r(); } else requestAnimationFrame(w); }; w(); }));
     await shot(4); await p.evaluate(() => { SS.R.timeScale = 1; SS.R.noText = false; });
-    // 6 soul tree
-    await land(1); await p.evaluate(() => SS.PANELS.rebirth('t')); await p.waitForTimeout(400); await shot(5); await clean();
-    // 7 tower
-    await land(2); await p.evaluate(() => SS.tower && SS.tower.open()); await p.waitForTimeout(400); await p.evaluate(() => { document.getElementById('pBody').scrollTop = 0; }); await p.waitForTimeout(100); await shot(6); await clean();
-    // 8 offline reward
-    // (tMax is the newest time the game has seen: both go back 4 hours, or no time counts as away)
-    await land(0); await p.evaluate(() => { SS.save.t = SS.save.tMax = Date.now() - 4 * 3600e3; SS.R.offOpen = false; SS.save.rate = SS.save.rate || 1e12; SS.offlineReward(); }); await p.waitForTimeout(700); await shot(7);
+    // 6 the weapons: a legend on its shelf, thrown on the range
+    await land(8); await p.evaluate(() => SS.PANELS.guns(14)); await p.waitForTimeout(1250); await shot(5); await clean();
+    // 7 the costumes
+    await p.evaluate(() => { SS.skins.SKINS.forEach((s, i) => { if (i < 17 || i % 2) SS.save.skins.owned[s.id] = true; }); }); await land(6); await p.evaluate(() => document.querySelector('#skinBtn').click()); await p.waitForTimeout(600); await p.evaluate(() => { const c = document.querySelector('#pBody .cab-n[data-id="KnightGold"]') || document.querySelectorAll('#pBody .cab-n')[7]; if (c) c.click(); }); await p.waitForTimeout(500); await p.evaluate(() => { const B = document.getElementById('pBody'), s = B.querySelector('.cab-stage'); B.scrollTop = s ? s.offsetTop - 6 : 0; }); await p.waitForTimeout(200); await shot(6); await clean();
+    // 8 the village
+    await land(0); await p.evaluate(() => document.querySelector('#villageBtn').click()); await p.waitForTimeout(900); await shot(7);
     await ctx.close();
   }
   for (const lang of LANGS) {

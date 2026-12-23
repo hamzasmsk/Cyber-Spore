@@ -10,13 +10,13 @@ const pngW = f => fs.readFileSync(f).readUInt32BE(16);   // width from the PNG h
 const TXT = {
   tr: [
     ['NİNJA TAKIMINI KUR,', 'DEV SÜRÜLERİ BİÇ!', 'Takım kendi savaşır, sen güçlendir'],
-    ['ZAYIF NOKTAYA DOKUN,', 'BOSSU DEVİR!', 'Her bossun kendi saldırıları var'],
-    ['HER BOSSTAN SONRA', 'YENİ BİR YETENEK', 'Delen, seken, donduran, yakan atışlar'],
-    ['21 SİLAH VE', 'EFSANE SERİSİ', 'Her silah evrimleşir ve uyanır'],
+    ['ZAYIF NOKTAYA DOKUN,', 'BOSSU DEVİR!', '20 boss, her birinin kendi saldırıları'],
+    ['ON DİYARI GEZ,', 'ŞAFAK FENERİNİ YAK!', 'Her diyarın canavarları ve müziği ayrı'],
+    ['HER BOSSTAN SONRA', 'YENİ BİR YETENEK', '24 kart: yak, dondur, sektir, yıldırım çağır'],
     ['50 KOMBOYA ULAŞ,', 'GÖLGE KESİĞİ!', 'Kaptan kalabalığı beş darbeyle biçer'],
-    ['DOĞUŞ YAP,', 'RUH AĞACINI BÜYÜT', 'Her doğuşta daha güçlü dön'],
-    ['KULEYE TIRMAN:', 'HER KATTA YENİ KURAL', 'Arena ve haftalık boss da seni bekliyor'],
-    ['SEN YOKKEN DE', 'TAKIMIN KAZANIR', 'Çevrimdışı altın, madende elmas'],
+    ['21 SİLAH VE', 'EFSANE SERİSİ', 'Her silah evrimleşir ve uyanır'],
+    ['25 KOSTÜM,', '10 YOLDAŞ!', 'Yol kenarındaki 20 hayvanla da dost ol'],
+    ['KÖYÜNDE KULE,', 'ARENA VE MADEN', 'Sen yokken de takımın kazanır'],
   ],
   en: [
     ['BUILD YOUR SQUAD,', 'MOW DOWN HORDES!', 'Your ninjas fight on their own'],
@@ -93,15 +93,16 @@ const TXT = {
 // r: the region whose painted ground lies behind the phone, t: the red, blue ... of the band with the headline (light, face, foot)
 // s: a sprite from tools/store_sprites.py; ui: an icon from assets/ui drawn k times bigger
 const RED = ['#c23a44', '#8c1c2c', '#5c1220'], BLUE = ['#62b4ea', '#23689c', '#16466c'], VIOLET = ['#a98af0', '#6340b0', '#422a7a'], GREEN = ['#8ed06a', '#3f8230', '#27561d'], AMBER = ['#ffd062', '#b36d12', '#75460a'];
+// the figures stand in the margin beside the phone: at most 150 px wide, so that no word of the game's own bar is covered
 const THEME = [
-  { r: 'grass', t: RED, pops: [{ s: 'captain', x: 4, y: 1716 }, { s: 'red', x: 912, y: 1732 }] },
-  { r: 'ash', t: RED, pops: [{ s: 'tengu_red', x: 790, y: 1548 }] },
-  { r: 'forest', t: VIOLET, pops: [{ ui: 'ic_magic', k: 2, x: -6, y: 1668 }, { ui: 'ic_fire', k: 2, x: 894, y: 1668 }] },
-  { r: 'sand', t: AMBER, pops: [{ ui: 'wi_Raijin', k: 2, x: -6, y: 1668 }, { ui: 'wi_Chakram', k: 2, x: 894, y: 1668 }] },
-  { r: 'snow', t: BLUE, pops: [{ s: 'captain', x: 896, y: 1716 }] },
-  { r: 'forest', t: VIOLET, pops: [{ s: 'master', x: 4, y: 1732 }, { s: 'spirit', x: 836, y: 1620 }] },
-  { r: 'sand', t: RED, pops: [{ s: 'tengu_blue', x: 776, y: 1532 }] },
-  { r: 'grass', t: GREEN, pops: [{ ui: 'ic_mine', k: 2, x: 894, y: 1668 }, { s: 'coin', x: 10, y: 1780 }, { s: 'coin', x: 70, y: 1716 }, { s: 'coin', x: 2, y: 1660 }] },
+  { r: 'blossom', t: RED, pops: [{ s: 'captain', x: 6, y: 1744 }, { s: 'red', x: 930, y: 1744 }] },
+  { r: 'sky', t: BLUE, pops: [{ s: 'raiden', x: 750, y: 1010 }] },
+  { r: 'forest', t: GREEN, pops: [{ s: 'captain', x: 6, y: 1744 }, { ui: 'kit/fener_on', k: 3, x: 892, y: 1650 }] },
+  { r: 'town', t: VIOLET, pops: [{ ui: 'ic_maneki', k: 1.5, x: 6, y: 1744 }, { ui: 'ic_storm', k: 1.5, x: 930, y: 1744 }] },
+  { r: 'coast', t: AMBER, pops: [{ s: 'captain', x: 930, y: 1744 }] },
+  { r: 'ash', t: RED, pops: [{ ui: 'wi_Raijin', k: 1.5, x: 6, y: 1744 }, { ui: 'wi_Chakram', k: 1.5, x: 930, y: 1744 }] },
+  { r: 'snow', t: BLUE, pops: [{ s: 'fox', x: 6, y: 1744 }, { s: 'panda', x: 930, y: 1744 }] },
+  { r: 'grass', t: GREEN, pops: [{ ui: 'ic_mine', k: 1.5, x: 930, y: 1744 }, { s: 'coin', x: 10, y: 1780 }, { s: 'coin', x: 70, y: 1716 }, { s: 'coin', x: 2, y: 1660 }] },
 ];
 
 function html(lang, i, raw, sprDir) {

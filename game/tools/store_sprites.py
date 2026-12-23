@@ -33,10 +33,13 @@ def outline(im, col=INK):   # an ink line around the sprite's own pixels, inside
 
 # name: (atlas frame, scale)
 SPRITES = {
-    'captain': ('h_NinjaBlue_d0', 11),
-    'red': ('h_NinjaRed_d0', 10),
+    'captain': ('h_NinjaBlue_d0', 9),
+    'red': ('h_NinjaRed_d0', 9),
     'master': ('h_Master_d0', 10),
     'gold': ('h_KnightGold_d0', 11),
+    'fox': ('h_FoxMask_d0', 9),
+    'panda': ('h_Panda_d0', 9),
+    'raiden': ('b_Raiden_0', 3),
     'tengu_red': ('b_TenguRed_0', 4),
     'tengu_blue': ('b_TenguBlue_0', 5),
     'racoon': ('b_GiantRacoonGold_0', 5),

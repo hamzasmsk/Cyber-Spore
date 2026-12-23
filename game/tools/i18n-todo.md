@@ -17,6 +17,11 @@ Yeni ya da eksik Türkçe metinler. `features/i18n.js` (EN) ve `features/lang/*.
 - Monsters: `Çiçek Perisi` `Minik Daruma` `Tilki Yavrusu` `Şemsiye Hortlağı` `Uçan Koi` · `Kızıl Yengeç` `Deniz Yıldızı` `Balon Balığı` `Denizanası` `Kaplumbağa` · `Kara Kedi` `Hırsız Fare` `Kâğıt Ruhu` `Canlı Çaydanlık` `Gece Kargası` · `Zehir Kurbağası` `Dev Sinek` `Isırgan Çiçek` `Çamur Canavarı` `Salyangoz` · `Fırtına Bulutu` `Rüzgâr Gelinciği` `Rüzgâr Çanı` `Ak Turna` `Taş Aslan Yavrusu`
 - Bosses: `Dev Daruma` `Dokuz Kuyruk` `Yengeç Şogun` `Ahtapot Kral` `Gece Kedisi` `Fener Hortlağı` `Üç Başlı Yılan` `Zehir Lotusu` `Gök Ejderi` `Fırtına Efendisi`
 
+## Store pictures
+The headlines of the eight pictures changed (`TXT.tr` in tools/store_frame.js, picture 2 to 8: new lands, 24 cards, 25 costumes, the village). The other
+seven languages still hold the words for the old set, in the old order: translate them there, then `node tools/store_shots.js` and
+`py tools/build_feature.py` (the words of the cover did not change).
+
 ## Everything added with 1.1.0
 The Turkish texts below live in lists that a script can walk, so the translation step does not have to look for them:
 
