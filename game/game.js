@@ -2933,11 +2933,8 @@ function drawEntities(list, t) {
       const g0 = GUNS[save.gun], rim = ko ? null : R.rise > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#fff1fb' : '#d3a2c0') : R.ultT > 0 ? (Math.floor(t * 10 + o.i) % 2 ? '#ffe18d' : '#ff9554') : evolved() ? TRAIL_COL[g0.glow] : (o.i === 0 && R.manual) ? '#fce2ca' : null;
       const behind = false;   // weapons are always drawn in front so they stay visible (the squad mostly faces up)
       if (behind) drawHeld(o, hx, hy);
-      const MO = ko ? null : window.SS && window.SS.motion;   // the scarf (features/motion.js): behind the body when the ninja faces you
-      if (MO && dir === 'd') MO.scarf(ctx, o, hx, hy, dir);
       if (rim) outline(name, hx, hy, rim, HS, R.ultT > 0 ? 1 : 0.8);
       spr(name, hx, hy, HS);
-      if (MO && dir !== 'd') MO.scarf(ctx, o, hx, hy, dir);
       if (sq.hit > 0 && !ko) spr(name, hx, hy, HS, 0.5, 1, false, 0, '#ffffff');
       if (!behind) { const d0 = o.dir; o.dir = dir; drawHeld(o, hx, hy); o.dir = d0; }   // the weapon follows the facing shown
       ctx.globalAlpha = 1;

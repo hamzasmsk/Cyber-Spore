@@ -1,14 +1,12 @@
-/* Shuriken Squad — motion in the fight, all of it cloth and thread like the menus (ui/hud.css).
-   1. Scarves: every ninja on the field wears one, a short chain of points (verlet) pinned at the neck. It streams back
-      while the squad marches, swings when they step aside, lifts in the light of a rebirth. Costume trails colour the
-      captain's (Kostüm > Atış İzleri).
-   2. The cut: a beaten enemy comes apart along one clean line (game.js drawCorpses). A boss gets the great cut: the
+/* Shuriken Squad — motion in the fight.
+   1. The cut: a beaten enemy comes apart along one clean line (game.js drawCorpses). A boss gets the great cut: the
       picture stops, a white line crosses the whole screen, then its two halves slide off each other.
-   3. The needle: a bought upgrade sends a stitched thread from its patch to the captain.
-   4. The punch: the camera leans in for a blow that matters (a boss landing, the great cut, a knockout).
-   5. The flurry: a streak of fifty lets the captain step into the shadows and cross the crowd in five cuts, each for
+   2. The thread: a bought upgrade sends a line of light from its card to the captain.
+   3. The punch: the camera leans in for a blow that matters (a boss landing, the great cut, a knockout).
+   4. The flurry: a streak of fifty lets the captain step into the shadows and cross the crowd in five cuts, each for
       what one throw does. At most every 18 seconds, never against a boss.
-   Drawn on the game canvas in art pixels. Low graphics: no scarves, no thread; reduced motion: no camera punch. */
+   (The ninjas wore swinging scarves for a few days in December 2026: the owner found them ugly, they are gone for good.)
+   Drawn on the game canvas in art pixels. Low graphics: no thread; reduced motion: no camera punch. */
 'use strict';
 (() => {
   const SS = window.SS; if (!SS) return;
@@ -16,60 +14,7 @@
   const low = () => save.eco || R.fx >= 2 || R.psave;
   const calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, still = () => !!(calm && calm.matches);
 
-  // ---------------- 1. scarves
-  // colour: cloth, its shaded underside
-  const CLOTH = { NinjaBlue: ['#f2702c', '#b04f1c'], NinjaRed: ['#fdf3dc', '#c9b897'], RedNinja3: ['#fdf3dc', '#c9b897'], NinjaMasked: ['#4aa3b5', '#25707f'], NinjaYellow: ['#4aa3b5', '#25707f'], NinjaBomb: ['#8f63e6', '#5d4693'], NinjaDark: ['#dc3a42', '#97262f'], KnightGold: ['#dc3a42', '#97262f'], SamuraiBlue: ['#ffc53d', '#b9821b'], Princess: ['#fdf3dc', '#c9b897'] };
-  const SEAT = [['#f2702c', '#b04f1c'], ['#4aa3b5', '#25707f'], ['#fdf3dc', '#c9b897'], ['#8f63e6', '#5d4693'], ['#dc3a42', '#97262f']];
-  const TRAIL = { gold: ['#ffd35c', '#c98a2e'], magic: ['#d3a2c0', '#8f5a86'], fire: ['#ff8a4a', '#c2452a'], ice: ['#8feff1', '#35a6e0'], leaf: ['#b4c84a', '#6f8a2a'], ink: ['#5a6478', '#2f3646'] };
-  const N = 7, chains = new Map();
-  let wind = 0;
-  function chain(o) {
-    let c = chains.get(o.i); if (c && c.id === o.id) return c;
-    c = { id: o.id, x: new Float32Array(N), y: new Float32Array(N), px: new Float32Array(N), py: new Float32Array(N), on: false }; chains.set(o.i, c); return c;
-  }
-  const neck = o => 6.6 * SS.P * HS;   // above the feet
-  function step(dt) {
-    const P = SS.P, seg = 1.95 * P * HS, march = R.phase === 'advance' ? (R.advSpd || 0) : 0, rise = R.rise > 0;
-    wind += dt;
-    for (const o of R.heroes) {
-      const c = chain(o), ax = o.x, ay = o.y - neck(o) - (rise ? R.rise : 0);
-      if (!c.on || Math.hypot(c.x[0] - ax, c.y[0] - ay) > 80 * P) { for (let i = 0; i < N; i++) { c.x[i] = c.px[i] = ax; c.y[i] = c.py[i] = ay + i * seg; } c.on = true; }
-      // the ground runs toward the player while the squad marches: what is not held falls behind; standing, the cloth
-      // hangs to one side and flutters
-      const run = o.moving || march ? 1 : 0, gx = Math.sin(wind * 2.1 + o.i * 2) * 46 + Math.sin(wind * 5.3 + o.i) * 22, gy = rise ? -260 : 190 + march * 2.2 + run * 120;
-      for (let i = 1; i < N; i++) {
-        const k = i / N, vx = (c.x[i] - c.px[i]) * 0.9, vy = (c.y[i] - c.py[i]) * 0.9;
-        c.px[i] = c.x[i]; c.py[i] = c.y[i];
-        const f = Math.sin(wind * (run ? 15 : 6) - i * 0.95 + o.i * 1.7) * (run ? 760 : 330) * k;   // the flutter runs down the cloth
-        c.x[i] += vx + (gx + f) * dt * dt * 8; c.y[i] += vy + gy * dt * dt * 8;
-      }
-      c.x[0] = ax; c.y[0] = ay;
-      for (let it = 0; it < 3; it++) for (let i = 1; i < N; i++) {
-        const dx = c.x[i] - c.x[i - 1], dy = c.y[i] - c.y[i - 1], d = Math.hypot(dx, dy) || 1, q = (d - seg) / d;
-        if (i === 1) { c.x[i] -= dx * q; c.y[i] -= dy * q; } else { c.x[i] -= dx * q * 0.5; c.y[i] -= dy * q * 0.5; c.x[i - 1] += dx * q * 0.5; c.y[i - 1] += dy * q * 0.5; }
-      }
-    }
-  }
-  SS.HOOKS.update.push(dt => { if (!low()) step(Math.min(0.033, dt)); });
-  // game.js calls this around a ninja's sprite: seen from behind the scarf lies over the back, from the front behind it
-  function scarf(ctx, o, hx, hy, dir) {
-    if (low()) return; const c = chains.get(o.i); if (!c || !c.on) return;
-    const P = SS.P, u = P, trail = o.i === 0 && save.cos && TRAIL[save.cos.trail], [col, dark] = trail || CLOTH[o.id] || SEAT[o.i % SEAT.length];
-    const ox = hx - c.x[0], oy = hy - neck(o) - c.y[0];
-    // along the chain in half steps: ink underneath, then cloth that narrows to its end
-    const pts = []; for (let i = 0; i < N - 1; i++) for (let k = 0; k < 2; k++) { const t = k / 2; pts.push(c.x[i] + (c.x[i + 1] - c.x[i]) * t + ox * (1 - (i + t) / N), c.y[i] + (c.y[i + 1] - c.y[i]) * t + oy * (1 - (i + t) / N)); }
-    const n = pts.length / 2, s = SS.snap, w = i => i < 3 ? 2 : i < n - 3 ? 3 : 2;
-    ctx.fillStyle = '#10111c'; ctx.beginPath();
-    for (let i = 0; i < n; i++) { const q = w(i); ctx.rect(s(pts[i * 2] - q * u / 2) - u, s(pts[i * 2 + 1] - u) - u, q * u + 2 * u, 4 * u); }
-    ctx.fill(); ctx.fillStyle = dark; ctx.beginPath();
-    for (let i = 0; i < n; i++) { const q = w(i); ctx.rect(s(pts[i * 2] - q * u / 2), s(pts[i * 2 + 1] - u), q * u, 2 * u); }
-    ctx.fill(); ctx.fillStyle = col; ctx.beginPath();
-    for (let i = 0; i < n; i++) { const q = w(i), fold = (i + Math.floor(wind * 9)) % 7 === 0; if (!fold) ctx.rect(s(pts[i * 2] - q * u / 2), s(pts[i * 2 + 1] - u), (q - 1) * u, 2 * u); }
-    if (dir !== 'd') { const x = s(hx), y = s(hy - neck(o)); ctx.rect(x - 4 * u, y - u, 8 * u, 2 * u); }   // round the neck
-    ctx.fill();
-  }
-
-  // ---------------- 2. the great cut
+  // ---------------- 1. the great cut
   let cut = null;
   SS.HOOKS.bossWin.push(b => {
     if (!b) return; const f = SS.AF['b_' + b.key + '_0'], h = (f ? f[3] : 60) * SS.P;
@@ -88,7 +33,7 @@
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  // ---------------- 3. the thread of an upgrade
+  // ---------------- 2. the thread of an upgrade
   const COL = { power: '#ffa566', speed: '#92dcea', money: '#ffd36b' }, threads = [];
   let lastBuy = 0;
   SS.HOOKS.buy.push(k => {
@@ -120,7 +65,7 @@
     if (threads.length) drawThreads(ctx); if (cut) drawCut(ctx);
   });
 
-  // ---------------- 4. the punch: a scale of the canvas element, so it costs one compositor step
+  // ---------------- 3. the punch: a scale of the canvas element, so it costs one compositor step
   function punch(k, ms, x, y, hold = 0) {
     const cv = document.getElementById('c'); if (!cv || !cv.animate || still() || R.psave || document.hidden) return;
     cv.style.transformOrigin = `${(x / SS.W * 100).toFixed(1)}% ${(y / SS.H * 100).toFixed(1)}%`;
@@ -131,7 +76,7 @@
   SS.HOOKS.update.push(() => { const b = R.boss; if (b && b.arrive >= 1 && landed !== b) { landed = b; punch(1.05, 420, b.x, b.y); } });
   SS.HOOKS.ko.push(() => { const L = SS.leader; if (L) punch(1.07, 700, L.x, L.y, 0.3); });
 
-  // ---------------- 5. the flurry
+  // ---------------- 4. the flurry
   let fl = null, flAt = -99;
   const ANG = [-0.5, 0.42, -0.12, 1.1, -0.95], STEP = 0.095;
   function flurry() {
@@ -164,5 +109,5 @@
   }
   SS.HOOKS.light.push(ctx => { if (fl) drawFlurry(ctx); });
 
-  SS.motion = { flurry, scarf, punch, threads: () => threads.length, chain: i => chains.get(i) };
+  SS.motion = { flurry, punch, threads: () => threads.length };
 })();
