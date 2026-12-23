@@ -40,7 +40,7 @@
   }, 3000);
   SS.HOOKS.update.push(dt => {
     const p = pet(), L = SS.leader; if (!p || !L) return;
-    const tx = L.x + 26 * SS.U, ty = L.y + 18 * SS.U, d = Math.hypot(tx - P0.x, ty - P0.y);
+    const tx = L.x + 35 * SS.U, ty = L.y + 17 * SS.U, d = Math.hypot(tx - P0.x, ty - P0.y);
     if (d > 300) { P0.x = tx; P0.y = ty; }
     const k = Math.min(1, dt * 4); P0.x += (tx - P0.x) * k; P0.y += (ty - P0.y) * k; P0.anim += dt * (d > 6 ? 8 : 3);
     P0.dir = Math.abs(tx - P0.x) > Math.abs(ty - P0.y) ? (tx > P0.x ? 'r' : 'l') : 'u';
