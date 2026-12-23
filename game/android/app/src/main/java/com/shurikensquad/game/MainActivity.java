@@ -3,6 +3,7 @@ package com.shurikensquad.game;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.webkit.WebSettings;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.splashscreen.SplashScreen;
@@ -36,7 +37,11 @@ public class MainActivity extends BridgeActivity {
         // the music changes by itself (a new zone, a boss arriving): the WebView must not wait for a tap to start a
         // new track, or the music stops at every boss
         if (getBridge() != null && getBridge().getWebView() != null) {
-            getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+            WebSettings settings = getBridge().getWebView().getSettings();
+            settings.setMediaPlaybackRequiresUserGesture(false);
+            // the letters are pixel art in boxes of their own size. A WebView starts with the text size set on the phone
+            // ("large" is 115 to 130 %) and blows them up by as much: blurred, and out of their boxes
+            settings.setTextZoom(100);
         }
     }
 

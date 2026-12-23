@@ -34,6 +34,7 @@ for (let i = 1; ; i++) {
   if (i >= 5) { console.log('::error title=Android smoke::the app could not be installed: ' + r.trim().split('\n').pop().slice(0, 200)); process.exit(1); }
   await sleep(8000);
 }
+tryAdb('shell', 'settings', 'put', 'system', 'font_scale', '1.3'); await sleep(2500);   // a phone set to large text, as many are: checked below
 tryAdb('logcat', '-c');
 const t0 = Date.now();
 adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
@@ -89,11 +90,17 @@ if (pg) {
     const size = (tryAdb('shell', 'wm', 'size').match(/(\d+)x(\d+)/) || []).slice(1).map(Number), seen = await js('JSON.stringify([innerWidth * devicePixelRatio, innerHeight * devicePixelRatio, getComputedStyle(document.documentElement).getPropertyValue("--cut-t")])').then(JSON.parse);
     notes.push(`page ${seen[0].toFixed(0)}x${seen[1].toFixed(0)} on a ${size.join('x')} screen, camera hole ${seen[2] || 'unknown'}`);
     ok(Math.abs(seen[1] - size[1]) < 8, `the game does not fill the screen: ${seen[1].toFixed(0)} of ${size[1]} pixels`);
+    // the letters keep their size on a phone set to large text (40 px high the game's name is 364 px long, on every screen)
+    const long = await js(`(() => { const e = document.createElement('span'); e.style.cssText = 'position:absolute;white-space:nowrap;font:700 40px var(--font)'; e.textContent = 'Shuriken Squad'; document.body.append(e); const w = e.getBoundingClientRect().width; e.remove(); return w; })()`);
+    notes.push(`letters at ${Math.round(long / 3.64)} % while the phone's text size is ${tryAdb('shell', 'settings', 'get', 'system', 'font_scale').trim()}`);
+    ok(Math.abs(long - 364) < 8, `the phone's text size blows the letters up: ${Math.round(long / 3.64)} %`);
     // steps a build can bring along: tools/android-smoke.steps.js returns [[name, script], ...], each run and photographed
     const stepsFile = path.join(path.dirname(process.argv[1]), 'android-smoke.steps.js');
     if (fs.existsSync(stepsFile)) for (const [name, src, ms, shell] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
       if (shell) { ws = null; tryAdb('root'); await sleep(1500); tryAdb('wait-for-device'); for (const c of shell) { const r = tryAdb('shell', c).trim(); if (r) console.log(name + ': ' + r); } await reach(); }
       try { const r = await js(`(async () => { ${src} })()`); if (typeof r === 'string') notes.push(r); } catch (e) { fails.push(`step ${name}: ${e.message.split('\n')[0]}`); }
+      // its slow graphics are seconds behind: the picture is taken once a few frames have been drawn with the new page on them
+      await js('new Promise(r => { let n = 10; const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); })').catch(() => {});
       await sleep(ms || 900); shot('step-' + name);
     }
     await sleep(4000); shot('9-end');

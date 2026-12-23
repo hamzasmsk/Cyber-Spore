@@ -225,6 +225,8 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 - **`background-blend-mode`, `mix-blend-mode`, kaydırılan alanda `mask`, saydam `radial-gradient`, büyük yüzeyde üst üste
   desen.** Eski ekran kartlarını yorar. Işığı resim olarak koy (`lamp*`).
 - Türkçe metni genişliği sabit bir yere koyma: Almanca ve Rusça %40 uzar (`node tools/tests/cut.js`).
+- Yan düğmelerin arasına sabit pikselli kenar payıyla yazı koyma. Düğmeler sanat pikseliyle büyür (2,75 ve 1,75 ölçekte
+  %9-14), haber satırının ilk harfi çerçevenin üstüne binmişti: payı `--u` ile ver ya da düğmeyi ölç (`#toast`, `SS.uiRect`).
 - Numarayı uzun bir adın arkasına takma; ad kısalır, numara kalır (`#stgName`, `#stgNo`).
 - Yeni bir şeye mevcut bir simgeyi verme (`tools/tests/icons.js` yakalar). Para birimi kendi resmini taşır: elmas, altın,
   fener (`kit/lantern_s.png`, `ic_lantern`), Yıldız Taşı (`ic_starstone`), Boss Bileti.

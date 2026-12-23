@@ -3628,12 +3628,17 @@ let toastNow = '';
 function toastShow(text) {
   toastNow = text;
   const t = $('toast'); t.textContent = dots(canvasT(text)); t.classList.remove('show');
-  t.style.paddingLeft = t.style.paddingRight = !panelOpen() && document.querySelector('.side .sbtn.is-new') ? '74px' : '';   // the "new" tag sticks out of its button
+  t.classList.toggle('nt', !panelOpen() && !!document.querySelector('.side .sbtn.is-new'));   // the "new" tag sticks out of its button
+  t.classList.remove('sm'); t.style.paddingLeft = t.style.paddingRight = '';
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
   t.style.top = ''; let low = 0;
   for (const sel of ['.top', '#goal', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
   if (low > t.offsetTop) t.style.top = low + 'px';
   if (panelOpen()) { const b = document.querySelector('#panel .panel').offsetTop - t.offsetHeight - 4; if (t.offsetTop > b) t.style.top = Math.max(b, 60) + 'px'; }   // a page is open on a low screen: above its edge, not behind it
+  // a long note may reach down to the labels of the side buttons, which are wider than the buttons: smaller letters first,
+  // and narrower lines if it still does
+  const labels = () => { let p = 0; const a = t.offsetTop, b = a + t.offsetHeight - 2, w = $('ui').offsetWidth; for (const e of document.querySelectorAll('.side .sbtn>span')) { if (!e.offsetWidth) continue; const r = uiRect(e); if (r.top < b && r.bottom > a) p = Math.max(p, r.left < w / 2 ? r.left + r.width : w - r.left); } return p; };
+  if (!panelOpen() && labels()) { t.classList.add('sm'); const p = labels(); if (p) t.style.paddingLeft = t.style.paddingRight = p + 4 + 'px'; }
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
 const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now()), holdNotes = ms => { cardUntil = Math.max(cardUntil, performance.now() + ms); };   // a boss that speaks holds them too (features/story.js)

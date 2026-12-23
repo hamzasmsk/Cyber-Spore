@@ -53,6 +53,23 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
     }
     ok(!bad.size, `${w}x${h}@${d}: ${bad.size} pictures or letters not on whole pixels: ${[...bad].slice(0, 8).join(', ')}`); await ctx.close();
   }));
+  // the notes ("Yeni yoldaş: …") stand between the side buttons as well, on every screen scale: the buttons are measured in art
+  // pixels and grow with them, a fixed margin did not (their first and last letter lay on the frames at 2.75 and 1.75)
+  await Promise.all([[393, 851, 2.75, 'tr-TR'], [411, 731, 1.75, 'tr-TR'], [320, 658, 2.25, 'ru-RU'], [360, 640, 2, 'de-DE'], [1536, 730, 1.25, 'de-DE']].map(async ([w, h, d, locale]) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, locale }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(`${w}x${h}: ${e.message}`));
+    await p.goto(URL); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
+    const bad = await p.evaluate(async () => {
+      SS.save.login.last = SS.clock.dayStr(); Object.assign(SS.save, { stage: 17, best: 17, team: 3 }); SS.setupHeroes(); SS.unlock.all(); SS.closePanel(); SS.R.paused = true;
+      const wait = ms => new Promise(r => setTimeout(r, ms)), t = document.getElementById('toast'), out = [], u = 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) * (SS.uz || 1); await wait(900);
+      const near = [...document.querySelectorAll('.side .sbtn,.side .sbtn>span')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(), k = e.matches('.sbtn') ? u : 0; return { n: e.textContent.trim(), l: r.left - k, r: r.right + k, t: r.top - k, b: r.bottom + k }; });
+      for (const text of ['Yeni yoldaş: Kelebek! (Kostüm panelinde)', 'Şifacı: yanındakileri iyileştirir, önce onu vur!', 'Kalkanlı düşman: delen ve patlayan silahlar kalkanı aşar', 'Can biterse bir aşama geri düşersin: güçlen ya da parmağınla kaç!', 'Boss üzerindeki hedefe dokun: büyük hasar!']) {
+        t.textContent = ''; SS.toast(text); for (let i = 0; i < 80 && !t.textContent; i++) await wait(50);
+        const q = document.createRange(); q.selectNodeContents(t); const ink = [...q.getClientRects()].filter(r => r.width > 1); if (!ink.length) out.push('not shown: ' + text);
+        for (const r of ink) for (const s of near) if (r.left < s.r && r.right > s.l && r.top < s.b && r.bottom > s.t) out.push(`«${t.textContent.slice(0, 24)}» on ${s.n}`);
+      }
+      return near.length > 2 ? out : ['no side buttons']; });
+    ok(!bad.length, `${w}x${h}@${d} ${locale}: a note between the side buttons: ${bad.length} (${bad.slice(0, 4).join(', ')})`); await ctx.close();
+  }));
   // what a boss says stands between the side buttons and inside the column, its point at the boss (on a PC it was placed without
   // the enlargement, and in the other languages measured before its sentence was translated: it lay over the Boost button)
   await Promise.all([[2552, 1263, 1, 'tr-TR'], [390, 664, 3, 'de-DE'], [360, 640, 2, 'ru-RU']].map(async ([w, h, d, locale]) => {
