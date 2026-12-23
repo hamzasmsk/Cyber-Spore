@@ -4,18 +4,12 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ## Durum
 
-- [x] 12 Aralık: üretim erişimi onaylandı. 19 Aralık: oyun Google Play'de herkese açıldı. Canlıdaki sürüm **1.0.63**.
+- [x] 12 Aralık: üretim erişimi onaylandı. 19 Aralık: oyun Google Play'de herkese açıldı.
 - [x] 20 Aralık: AdMob'a mağaza bağlantısı eklendi, uygulama durumu "Hazır"; bulut kaydı (Play Oyun Hizmetleri) yayında.
-- [x] 24 Aralık: **1.1.0 (sürüm kodu 1077) incelemeye gönderildi**: üretim, bütün ülkeler, %100, 12 dilde sürüm notu.
-      Onaylanınca kendiliğinden yayına girer.
+- [x] 24 Aralık: **1.1.0 (sürüm kodu 1077) yayında**: bütün ülkeler, %100, 12 dilde sürüm notu.
+- [x] 24 Aralık: yeni simge, kapak, 8 görsel ve 1.1.0 açıklamaları 12 mağaza dilinde incelemeye gönderildi (görseller
+      yapay zekâ etiketiyle). Onaylanınca kendiliğinden yayına girer.
 - [x] Herkese açık web sürümü 1.1.0'da.
-
-## Senin kararını bekleyenler
-
-1. **Yeni simge, kapak ve 8 görsel** (11 dil, Play Console'da taslak olarak kayıtlı): mağaza girişinin son adımı
-   görsellerin yapay zekâyla üretilip üretilmediğini soruyor. Bu senin beyanın; cevabından sonra gönderilir.
-2. **Mağaza açıklaması:** 1.1.0'a göre güncellenen metin (on diyar, 20 boss, 8 ninja, reklam cümlesi) 8 dilde hazır:
-   Türkçe ve İngilizce `PLAY_STORE.md`, diğerleri `LISTINGS.md`. Onayınla mağazaya girilir.
 
 ## İsteğe bağlı
 

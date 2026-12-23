@@ -168,7 +168,7 @@ Play Console'da yeni sürüme yükle. İstersen `PLAY_SERVICE_ACCOUNT_JSON` sır
 
 **Kısa açıklama (en fazla 80):** Ninja takımını kur, dev sürüleri biç, bossları devir! Idle aksiyon RPG.
 
-**Tam açıklama (Türkçe)** — 1.1.0 ile güncel, mağazaya henüz girilmedi (bkz. `YAPILACAKLAR.md`); arama için anahtar
+**Tam açıklama (Türkçe)** — 24 Aralık 2026'da mağazaya girilen metin (1.1.0); arama için anahtar
 kelimeler (idle, ninja, aksiyon RPG, boss, piksel) doğal cümlelerin içinde:
 
 ```

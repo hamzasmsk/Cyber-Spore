@@ -1,9 +1,9 @@
 # Mağaza metinleri — diğer diller (1.1.0)
 
-> Tam açıklamalar 1.1.0 için güncellendi; mağazaya henüz girilmedi (bkz. `YAPILACAKLAR.md`).
+> Tam açıklamalar 24 Aralık 2026'da mağazaya girildi (1.1.0).
 
 Play Console → Mağaza girişi → Varsayılan mağaza girişi → dil seçici → **Çeviri ekle**. Türkçe ve İngilizce metinler
-`PLAY_STORE.md` içinde. Aynı metin bölgesel varyantlara da girilir (es-419, pt-PT, fr-CA); girilmeyen dilde Play
+`PLAY_STORE.md` içinde. Aynı metin ve görseller bölgesel varyantlara da girilir (es-419, es-US, pt-PT, fr-CA); girilmeyen dilde Play
 varsayılanı (en-US) gösterir. Ekran görüntüleri dil başına yüklenmezse varsayılanınki kullanılır.
 
 ## es-ES / es-419 — Español
