@@ -299,6 +299,7 @@
         const hl = Math.max(1, Math.ceil(CK.midnight() / 36e5));
         section('Günlük', s.tasks.list, `${hl} sa içinde yenilenir`);
         section('Haftalık', s.week.list, 'Pazartesi yenilenir');
+        if (SS.missions) requestAnimationFrame(() => body.querySelectorAll('.ms-board').forEach(SS.missions.fit));
         body.appendChild(SS.el('<p class="big-note">Oynarken de XP kazanırsın: elit +2 · hazine +10 · boss +15 · günün ilk girişi +60</p>'));
       }
       paintDot();

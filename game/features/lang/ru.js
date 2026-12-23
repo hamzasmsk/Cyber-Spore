@@ -961,6 +961,8 @@
     "Beat bosses": "Побеждай боссов",
     "Defeat elites": "Побеждай элиту",
     "Catch a treasure monster": "Поймай монстра-сокровище",
+    "Catch a Golden Raccoon": "Поймай Золотого енота",
+    "LV": "УР",
     "Buy upgrades": "Покупай улучшения",
     "Upgrade weapon stars": "Улучшай звёзды оружия",
     "Ninja Path level {0}!": "Путь ниндзя: уровень {0}!",

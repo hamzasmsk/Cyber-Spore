@@ -16,7 +16,7 @@ const put = (chars, bases, mark) => [...chars].forEach((c, i) => { COMP[c] = [[.
 put('ÁÉÍÓÚÝáéíóúýĆŃŚŹćńśź', 'AEIOUYaeıouyCNSZcnsz', 'acute'); put('ÀÈÌÒÙàèìòù', 'AEIOUaeıou', 'grave'); put('ÂÊÎÔÛâêîôû', 'AEIOUaeıou', 'circ');
 put('ÄËÏÖÜŸäëïöüÿЁё', 'AEIOUYaeıouyEe', 'dia'); put('ÃÑÕãñõ', 'ANOano', 'tilde'); put('Åå', 'Aa', 'ring'); put('ĞğЙй', 'GgИи', 'breve'); put('İ', 'I', 'dot');
 put('ČŠŽĚŘčšžěř', 'CSZERcszer', 'caron'); put('ÇŞçş', 'CScs', 'ced');
-const SAME = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X', а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', І: 'I', і: 'i', '‚': ',', '‹': '<', '›': '>', '⁄': '/', '∙': '·', '‐': '-', '‑': '-', '―': '—', '✔': '✓', '✖': '✕', 'Ş': null };
+const SAME = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X', а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', І: 'I', і: 'i', '‚': ',', '‹': '<', '›': '>', '⁄': '/', '₵': '₡', '∙': '·', '‐': '-', '‑': '-', '―': '—', '✔': '✓', '✖': '✕', 'Ş': null };
 delete SAME['Ş'];
 
 function read(file, marks) {

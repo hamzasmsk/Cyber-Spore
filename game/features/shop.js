@@ -54,7 +54,14 @@ function boot() {
       if (paid) wireBuys(root);
       const paint = () => paints.forEach(f => f());
       paint(); live = { body, paint };
+      requestAnimationFrame(() => roomy(root));
     });
+  }
+  // Google Play writes prices in the player's own money (COP 219.900,00, Rp 1.499.000,00): when such a price or a long word
+  // leaves the words beside it no room, the buttons go under them, on all goods of the page alike
+  function roomy(root) {
+    const rows = [...root.querySelectorAll('.sh-good')].filter(r => r.querySelector('.mz-buy')), info = r => r.querySelector('.sh-info'); rows.forEach(r => r.classList.remove('low'));
+    if (rows.some(r => info(r).clientWidth < 100 || [...info(r).children].some(e => e.scrollWidth > e.clientWidth + 1))) rows.forEach(r => r.classList.add('low'));
   }
 
   function deals(root, paints) {

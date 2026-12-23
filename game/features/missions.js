@@ -168,6 +168,13 @@
     open(true);
   }
 
+  // a long word (améliorations, Fähigkeitskarten) keeps clear of the reward beside it: the buttons' letters give way first,
+  // then the headings, on all notes of the board alike
+  function fit(board) {
+    const long = () => [...board.querySelectorAll('.ms-txt h4')].some(h => h.scrollWidth > h.clientWidth + 1);
+    board.classList.remove('s1', 's2'); if (!long()) return; board.classList.add('s1'); if (long()) board.classList.add('s2');
+  }
+
   function open(keep) {
     const s = state();
     const prevScroll = keep ? document.getElementById('pBody').scrollTop : 0;
@@ -198,10 +205,11 @@
       body.appendChild(page);
       panelRefs = { body: wrap, rows, timer: head.querySelector('.fa-timer span') };
       panelRefs.timer.textContent = hms(msToMidnight());
+      requestAnimationFrame(() => fit(wrap));   // once the words are in the player's language
     });
     if (keep) document.getElementById('pBody').scrollTop = prevScroll;
   }
 
   state(); refresh();
-  SS.missions = { open, state, bump };
+  SS.missions = { open, state, bump, fit };
 })();

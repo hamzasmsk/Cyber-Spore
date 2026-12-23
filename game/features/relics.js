@@ -79,7 +79,7 @@
     const k = b && b.key; if (!RELICS[k] || !ready()) return;
     if (Math.random() >= chance(k)) { if (lv(k) < MAX) D.miss[k] = (D.miss[k] || 0) + 1; return; }
     const { l, shelf } = gain(k);
-    if (l > 1 && !shelf) { setTimeout(() => { if (!(SS.loot && SS.loot('rl_' + k, `${nameOf(k)} Sv.${l}`))) SS.toast(`${nameOf(k)} Sv.${l}`); }, 1150); return; }
+    if (l > 1 && !shelf) { const say = `${SS.t(nameOf(k))} ${SS.t('Sv.' + l)}`; setTimeout(() => { if (!(SS.loot && SS.loot('rl_' + k, say))) SS.toast(say); }, 1150); return; }
     const show = () => found(k, shelf); if (SS.flow) SS.flow.request('relic_' + k, show, 0, false); else setTimeout(show, 3600);
   });
   // a new one: it rises out of the light on the band the game's announcements stand on; a tap goes to the cabinet

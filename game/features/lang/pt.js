@@ -959,6 +959,8 @@
     "Beat bosses": "Derrote chefes",
     "Defeat elites": "Derrote elites",
     "Catch a treasure monster": "Pegue um monstro tesouro",
+    "Catch a Golden Raccoon": "Pegue um Guaxinim Dourado",
+    "LV": "NV",
     "Buy upgrades": "Compre melhorias",
     "Upgrade weapon stars": "Melhore estrelas de arma",
     "Ninja Path level {0}!": "Nível {0} do Caminho Ninja!",

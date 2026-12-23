@@ -959,6 +959,8 @@
     "Beat bosses": "Vence a jefes",
     "Defeat elites": "Derrota élites",
     "Catch a treasure monster": "Atrapa un monstruo tesoro",
+    "Catch a Golden Raccoon": "Atrapa un Mapache Dorado",
+    "LV": "NV",
     "Buy upgrades": "Compra mejoras",
     "Upgrade weapon stars": "Mejora estrellas de arma",
     "Ninja Path level {0}!": "¡Nivel {0} del Camino Ninja!",

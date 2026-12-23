@@ -227,6 +227,11 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 - Türkçe metni genişliği sabit bir yere koyma: Almanca ve Rusça %40 uzar (`node tools/tests/cut.js`).
 - Yan düğmelerin arasına sabit pikselli kenar payıyla yazı koyma. Düğmeler sanat pikseliyle büyür (2,75 ve 1,75 ölçekte
   %9-14), haber satırının ilk harfi çerçevenin üstüne binmişti: payı `--u` ile ver ya da düğmeyi ölç (`#toast`, `SS.uiRect`).
+- Fiyatı kısa sanma. Google Play oyuncunun kendi parasını yazar: `COP 219.900,00`, `Rp 1.499.000,00`. Yazı ile fiyat
+  düğmesi yan yanaysa ve yer kalmıyorsa düğme yazının altına iner (`roomy`, `features/shop.js`). Rafın üstündeki etiket
+  tek satıra sığmazsa ikiye bölünür, komşusunun üstüne binmez. Hepsini `node tools/tests/words.js` ölçer.
+- Rastgele seçilen bir metni (görev, kart, söz) ekranda görerek deneme; `node tools/tests/texts.js` koddaki her Türkçe
+  metnin çevrildiğine bakar.
 - Numarayı uzun bir adın arkasına takma; ad kısalır, numara kalır (`#stgName`, `#stgNo`).
 - Yeni bir şeye mevcut bir simgeyi verme (`tools/tests/icons.js` yakalar). Para birimi kendi resmini taşır: elmas, altın,
   fener (`kit/lantern_s.png`, `ic_lantern`), Yıldız Taşı (`ic_starstone`), Boss Bileti.

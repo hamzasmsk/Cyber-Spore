@@ -955,6 +955,8 @@
     "Beat bosses": "Kalahkan bos",
     "Defeat elites": "Kalahkan elit",
     "Catch a treasure monster": "Tangkap monster harta",
+    "Catch a Golden Raccoon": "Tangkap Rakun Emas",
+    "LV": "LV",
     "Buy upgrades": "Beli peningkatan",
     "Upgrade weapon stars": "Tingkatkan bintang senjata",
     "Ninja Path level {0}!": "Jalan Ninja level {0}!",
