@@ -29,7 +29,7 @@ html.uiz #panel .panel{--low:calc(var(--uih) - var(--nav) - max(128px,var(--uih)
 .pclose,.pback{position:absolute;top:calc(4*var(--u));z-index:5}
 .pclose{right:max(2px,var(--safe-r))}.pback{left:max(2px,var(--safe-l))}
 .pclose.rbtn,.pback.rbtn{width:calc(15*var(--u));height:calc(14*var(--u))}
-#pBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;padding:9px 0 14px;touch-action:pan-y;scrollbar-width:none;overflow-anchor:none}
+#pBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;padding:9px 0 23px;touch-action:pan-y;scrollbar-width:none;overflow-anchor:none}
 #pBody::-webkit-scrollbar{display:none}
 /* more above or below: the page sinks into the dark at that edge */
 #panel .panel.pop::after,.rod::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s}
@@ -61,7 +61,7 @@ button.row-card:active{transform:translateY(var(--u))}
 .ico img[src*="/wi_"]{width:calc(32*var(--sw));height:calc(32*var(--sw))}
 .ico img[src*="/coin."],.ico img[src*="/gem"],.ico img[src*="/chest"],.ico img[src*="/crystal"],.ico img[src*="/cup."],.ico img[src*="/lock."],.ico img[src*="/heart."],.ico img[src*="/key."]{width:38px;height:38px;object-fit:contain}
 .ico canvas{width:44px;height:32px}
-.big-note{margin:2px 8px;font-size:var(--t1);line-height:1.45;text-align:center;text-wrap:balance;color:var(--fg2)}
+.big-note{margin:2px 18px;font-size:var(--t1);line-height:1.45;text-align:center;text-wrap:balance;color:var(--fg2)}
 .big-note b{color:var(--hi)}
 .big-note.p-long{text-align:left;text-wrap:pretty}
 .big-num{padding:2px 0;text-align:center;font-weight:700;font-size:var(--t5);line-height:1.1;color:var(--ukon-t)}
