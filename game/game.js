@@ -1390,7 +1390,7 @@ function drawEmo(k, x, y) {
 function bossWin() {
   if (R.boss && R.boss.ex) return endSpecial(R.boss, true);
   const left = R.boss ? clamp(R.boss.t / bossTime(), 0, 1) : 0; ddaAfterBoss(true, left); R.lastLeft = left;
-  const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0;   // tips queued during the fight are stale now
+  const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0; $('toast').classList.remove('show');   // tips of the fight are stale now, the one on screen too
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   hushCall(); lootOpen();
   runHooks('bossWin', b);
@@ -1428,7 +1428,7 @@ function lootAdd(icon, text, id) {
 }
 function regionCard() {
   const b = biome(), n = regionNo(), a = save.stage, z = a + REGION - 1;
-  banner(b.name.toLocaleUpperCase('tr'), `${n}. Bölge · Bölüm ${a}-${z}`, 'region'); sfx('stage', 0);
+  banner(b.name.toLocaleUpperCase('tr'), `${n}. Bölge · Bölüm ${a}-${z}`, 'region'); sfx('stage', 0); runHooks('region');
 }
 function bossFail() {
   const b = R.boss; if (!b) return;
@@ -2712,7 +2712,7 @@ function updateEnemyShots(dt) {
 }
 
 // ================================================================ update
-const HOOKS = { update: [], render: [], kill: [], block: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelOpen: [], panelClose: [] };
+const HOOKS = { update: [], render: [], kill: [], block: [], region: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelOpen: [], panelClose: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
@@ -3603,7 +3603,7 @@ function toastShow(text) {
   if (low > t.offsetTop) t.style.top = low + 'px';
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
-const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now());
+const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now()), holdNotes = ms => { cardUntil = Math.max(cardUntil, performance.now() + ms); };   // a boss that speaks holds them too (features/story.js)
 function toastNext() { toastTm = 0; if (!toastQ.length) return; const w = toastWait(); if (w > 0) { toastTm = setTimeout(toastNext, w); return; } toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
 function toast(text) {
   if (!toastWait() && !toastQ.length) { toastShow(text); return; }
@@ -4065,7 +4065,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  refitCards, resnapAll, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
+  refitCards, resnapAll, holdNotes, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   MOVES, eachLamp, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,

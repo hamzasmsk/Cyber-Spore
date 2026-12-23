@@ -116,6 +116,13 @@
 .of-shelf .cab-n{pointer-events:none}.of-say{margin:0 14px;font-size:var(--t1);line-height:1.4;text-align:center;color:var(--fg2);text-wrap:balance}
 .of-buy{min-height:50px!important;font-size:var(--t4)!important}.of-later{align-self:center;min-height:36px;padding:0 18px;font-size:var(--t2);color:var(--fg2)}.of-later:active{color:var(--cot)}
 
+/* ---------------- the Şafak Feneri on the Yolculuk page (features/story.js head): its ten bands fill from below */
+.fn-head{display:flex;align-items:center;gap:12px;padding:9px 10px;background:linear-gradient(90deg,#33264f,#1d1630 62%);clip-path:var(--cut)}
+.fn-lamp{position:relative;flex:none;width:calc(60*var(--e));height:calc(82*var(--e))}.fn-lamp img{--px:var(--e);display:block}.fn-lamp i{position:absolute;inset:0;clip-path:inset(calc(14.6% + 70.8%*(1 - var(--lit))) 0 0 0)}
+.fn-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.fn-info>b{font-size:var(--t3);line-height:1.05;color:var(--ukon-t)}.fn-info p{margin:0;font-size:var(--t1);line-height:1.35;color:#c9bfe6}
+.fn-play{display:grid;grid-template-columns:repeat(6,calc(17*var(--u)));gap:4px}.fn-play button{position:relative;width:calc(17*var(--u));height:calc(17*var(--u));display:grid;grid-template:100%/100%;place-items:center;overflow:hidden;background:#54457a;box-shadow:inset 0 var(--u) 0 #7c6aa8;clip-path:var(--cut)}.fn-play button.no{background:#241c3a;box-shadow:none}.fn-play button.no::before{content:"";width:calc(6*var(--u));height:calc(2*var(--u));background:#4a3f6e}
+.fn-play img{width:calc(38*var(--sm));height:calc(38*var(--sm));justify-self:center}
+
 /* ---------------- Yadigârlar (features/relics.js) */
 .rl-page{display:flex;flex-direction:column;gap:9px}
 .rl-sum{display:flex;justify-content:space-between;gap:8px;margin:0 8px -4px;font-size:var(--t1);color:var(--fg2)}.rl-sum b{font-size:var(--t2);color:var(--ukon-t)}

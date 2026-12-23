@@ -350,7 +350,7 @@
     // may one be shown in this session at all? Only then is it worth loading: for new players, buyers and Reklamsız owners
     // it was fetched and thrown away (December 2026: 15 loaded, none ever shown)
     soon() { return !['off', 'noads', 'payer', 'stage', 'new', 'cap'].includes(this.why()); },
-    calm: () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.mz-ov,.mz-card,.ko-card,.un-card,.fl-card,.ch-ov') && !SS.R.boss && !SS.R.slowmo && !SS.R.paused && !Ads.busy,
+    calm: () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.mz-ov,.mz-card,.ko-card,.un-card,.fl-card,.ch-ov,.ks-ov') && !SS.R.boss && !SS.R.slowmo && !SS.R.paused && !Ads.busy,
     async maybe(where) {
       if (this.why() || !this.calm()) return false;
       if (mode === 'native' && !AdMobN.iv) { AdMobN.loadIv(); return false; }

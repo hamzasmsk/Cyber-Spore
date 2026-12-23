@@ -25,7 +25,7 @@
     const sq = SS.squad; if (!sq || R.paused || sq.ko > 0) return;
     if (wind > 0) wind -= dt;
     if (SS.onField(6) && R.phase === 'fight') { gust -= dt; if (gust <= 0 && (R.boss || R.en.some(e => !e.dead && Math.hypot(e.x - sq.x, e.y - sq.y) < 170 * SS.U))) { gust = 8 - 0.2 * (SS.hlv(6) - 1); blow(who(6)); } }
-    if (SS.onField(7) && sq.hp < sq.maxHp && R.phase === 'fight') {
+    if (SS.onField(7) && sq.hp < sq.maxHp) {
       sq.hp = Math.min(sq.maxHp, sq.hp + sq.maxHp * (0.006 + 0.0005 * (SS.hlv(7) - 1)) * dt); beat -= dt;
       if (beat <= 0) { beat = 2; const h = who(7); if (h && !SS.save.eco) { SS.vfx('ring', 'sakura', h.x, h.y - 6 * SS.P, 0.8, 0.45); for (const m of R.heroes) SS.part({ k: 'anim', a: 'fxp_petal', x: m.x, y: m.y - 14 * SS.P, vx: 0, vy: -26 * SS.U, s: 1, life: 0.7, max: 0.7, ay: 0.5 }); } }
     }

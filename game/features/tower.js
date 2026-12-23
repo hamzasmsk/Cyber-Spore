@@ -58,7 +58,7 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
       SS.banner(`${f}. KAT GEÇİLDİ!`, `+${r.gems} elmas${r.star ? ' · Yıldız Taşı' : ''}`, 'win');
       SS.HOOKS.tower && SS.HOOKS.tower.forEach(h => { try { h(f); } catch (e) { /* ignore */ } });
       // back to the ladder for the next floor, once the floor's chest (every 5th) has been seen
-      const again = n => { if (SS.R.boss || SS.R.mode || !document.getElementById('panel').classList.contains('hidden')) return; if (document.querySelector('.pk-ov,.ch-ov')) { if (n < 40) setTimeout(() => again(n + 1), 400); return; } open(); };
+      const again = n => { if (SS.R.boss || SS.R.mode || !document.getElementById('panel').classList.contains('hidden')) return; if (document.querySelector('.pk-ov,.ch-ov,.ks-ov')) { if (n < 40) setTimeout(() => again(n + 1), 400); return; } open(); };
       setTimeout(() => again(0), 2600);
     } else {
       T.used++;

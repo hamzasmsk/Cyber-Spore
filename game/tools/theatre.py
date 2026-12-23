@@ -1,0 +1,129 @@
+"""Shuriken Squad — the picture theatre in which the story is told (features/story.js) and the Şafak Feneri itself.
+A kamishibai box: a small tiled roof, a wooden frame with brass corners, two lacquered doors that together show the
+lantern, a strip of paper for the words. One picture pixel per art pixel, shown --u wide (assets/ui/kit).
+  py -3 tools/theatre.py [--preview out.png]"""
+import math, os, sys
+from PIL import Image
+KIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui', 'kit')
+INK = '10111c'
+def px(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
+def new(w, h, c=None): return Image.new('RGBA', (w, h), px(c) if c else (0, 0, 0, 0))
+def box(im, x, y, w, h, c):
+    p = im.load(); c = px(c)
+    for j in range(max(0, y), min(im.height, y + h)):
+        for i in range(max(0, x), min(im.width, x + w)): p[i, j] = c
+
+FW, FH, FR = 160, 102, 7                       # the frame and how thick its wood is
+PW, PH = FW - 2 * FR, FH - 2 * FR              # the picture inside: 146 x 88
+
+
+def frame():   # the wooden frame, open in the middle
+    im = new(FW, FH); W = ['f0bf7c', 'd99a56', 'c4844a', 'b5753f', '9c6034', '6f4024']
+    box(im, 0, 0, FW, FH, INK)
+    for k, c in enumerate((W[0], W[2], W[2], W[3], W[4])): box(im, 1 + k, 1 + k, FW - 2 - 2 * k, FH - 2 - 2 * k, c)
+    for k, c in enumerate((W[5], W[5], W[4])):   # the lower and the right side lie in shade
+        box(im, 1 + k, FH - 2 - k, FW - 2 - 2 * k, 1, c); box(im, FW - 2 - k, 1 + k, 1, FH - 2 - 2 * k, c)
+    for x, y, n in ((18, 3, 22), (70, 4, 30), (120, 3, 18), (30, FH - 4, 26), (96, FH - 5, 30)): box(im, x, y, n, 1, W[4] if y < 9 else W[3])   # grain
+    for y, n in ((22, 18), (58, 24)): box(im, 3, y, 1, n, W[4]); box(im, FW - 4, y + 5, 1, n, W[4])
+    box(im, FR - 1, FR - 1, PW + 2, PH + 2, INK); p = im.load()
+    for j in range(FR, FR + PH):
+        for i in range(FR, FR + PW): p[i, j] = (0, 0, 0, 0)
+    for cx, cy, sx, sy in ((1, 1, 1, 1), (FW - 2, 1, -1, 1), (1, FH - 2, 1, -1), (FW - 2, FH - 2, -1, -1)):   # brass corners
+        for a in range(11):
+            for b in range(5):
+                for u, v in ((a, b), (b, a)):
+                    if u + v > 12: continue
+                    c = 'fff0b0' if b == 0 and sy > 0 else 'ffd769' if b < 2 else 'e8a12c' if b < 4 else '96580f'; p[cx + sx * u, cy + sy * v] = px(c)
+        p[cx + sx * 3, cy + sy * 3] = px('96580f')
+    return im
+
+
+def lantern(w=44, h=60, lit=True):   # the Şafak Feneri: ten bands of paper between two caps
+    im = new(w, h); p = im.load(); cx = w / 2; T, B = 9, h - 12; n = 10; bh = (B - T) / n
+    P = ['b85a1c', 'e8862c', 'ffb648', 'ffdc84', 'fff6cc'] if lit else ['1c2036', '272d48', '333b5c', '414b70', '525d86']
+    for y in range(T, B):
+        t = (y + .5 - T) / (B - T); r = (w / 2 - 3) * (.62 + .38 * math.sin(math.pi * t) ** .75); f = ((y - T) % bh) / bh
+        for x in range(w):
+            d = (x + .5 - cx) / r
+            if abs(d) > 1: continue
+            k = 4 - abs(d + .18) * 3.4 - abs(t - .5) * 2.0 - (1.0 if f < .22 else 0) + (.35 if f > .7 else 0)
+            p[x, y] = px(P[max(0, min(4, int(round(k))))])
+    a = im.getchannel('A').load(); rim = [(x, y) for y in range(h) for x in range(w) if not a[x, y] and any(0 <= x + i < w and 0 <= y + j < h and a[x + i, y + j] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in rim: p[x, y] = px(INK)
+    G = ['fff0b0', 'ffd769', 'e8a12c', 'b8741f', '7a4a16'] if lit else ['a8b0c8', '7a84a4', '59627f', '3d445c', '2a2f44']
+    for y0, ww in ((T - 5, 18), (B, 20)):
+        box(im, int(cx - ww / 2) - 1, y0 - 1, ww + 2, 7, INK)
+        for j in range(5): box(im, int(cx - ww / 2), y0 + j, ww, 1, G[j])
+    box(im, int(cx) - 3, 0, 6, 1, INK); box(im, int(cx) - 4, 1, 1, 3, INK); box(im, int(cx) + 3, 1, 1, 3, INK); box(im, int(cx) - 3, 1, 6, 1, G[1]); box(im, int(cx) - 3, 2, 1, 2, G[2]); box(im, int(cx) + 2, 2, 1, 2, G[2])
+    for x, l in ((-2, 4), (-1, 5), (0, 5), (1, 4)): box(im, int(cx) + x, B + 6, 1, l, 'c8323c' if lit else '3d445c')   # the tassel
+    return im
+
+
+def doors():   # both doors shut: dark red lacquer with a wave pattern, a gold line, the lantern in the middle
+    im = new(PW, PH, '6a1624'); p = im.load()
+    for y in range(PH):
+        for x in range(PW):   # overlapping half circles, two quiet reds
+            best = 0
+            for row in range(-1, 3):
+                yy = (y // 8 + row) * 8 + 8; xx = x + (8 if (yy // 8) % 2 else 0); dx = (xx % 16) - 7.5; dy = y - yy
+                if dy > 0: continue
+                r = math.hypot(dx, dy)
+                if r <= 8.2: best = 1 if r > 6.9 or 3.6 < r < 4.7 else 2; break
+            p[x, y] = px({0: '6a1624', 1: '8c2434', 2: '6a1624'}[best])
+    def ring(m, c):
+        box(im, m, m, PW - 2 * m, 1, c); box(im, m, PH - 1 - m, PW - 2 * m, 1, c); box(im, m, m, 1, PH - 2 * m, c); box(im, PW - 1 - m, m, 1, PH - 2 * m, c)
+    ring(0, '3a0c16'); ring(1, 'a8344a'); ring(4, 'e8a12c'); ring(5, '8a4a14')
+    for r, c in ((31, '7c1c2a'), (27, '96283a'), (23, 'b8443c')):   # a round glow, in steps
+        for y in range(PH):
+            for x in range(PW):
+                if math.hypot(x + .5 - PW / 2, y + .5 - PH / 2) <= r: p[x, y] = px(c)
+    L = lantern(); im.alpha_composite(L, ((PW - L.width) // 2, (PH - L.height) // 2)); m = PW // 2
+    for y in range(PH): p[m - 1, y] = px('3a0c16'); p[m, y] = px('3a0c16')
+    return im
+
+
+def roof():   # a little tiled roof, a bit wider than the frame, its ends turned up
+    w, h = 176, 24; im = new(w, h); p = im.load(); T = ['8ea2c8', '6478a4', '475a86', '334268', '232d4c']
+    for x in range(w):
+        e = max(0, 13 - min(x, w - 1 - x)); up = int(round((e / 13) ** 2 * 6)); top = 5 + max(0, 6 - min(x, w - 1 - x) // 1) if min(x, w - 1 - x) < 6 else 5
+        k = x % 8; c = T[[1, 0, 1, 2, 3, 4, 4, 3][k]]
+        for y in range(top, 17 - up): p[x, y] = px(c if (y - top) % 5 else T[min(4, T.index(c) + 1)])
+        y1 = 17 - up; p[x, y1] = px(INK); p[x, top - 1] = px(INK)
+        if 2 < x < w - 3: p[x, y1 + 1] = px('6f4024'); p[x, y1 + 2] = px('9c6034' if k < 6 else '6f4024'); p[x, y1 + 3] = px(INK)
+    for x0 in range(0, w - 7, 8):   # round end tiles along the eaves
+        e = max(0, 13 - min(x0 + 3, w - 4 - x0)); up = int(round((e / 13) ** 2 * 6)); y = 14 - up
+        for j, r in enumerate(('.kkkk.', 'kabbck', 'kbffck', 'kbcccк'.replace('к', 'k'), '.kkkk.')):
+            for i, ch in enumerate(r):
+                if ch != '.' and 0 <= x0 + i < w: p[x0 + i, y + j] = px({'k': INK, 'a': T[0], 'b': T[1], 'c': T[2], 'f': 'ffd769'}[ch])
+    box(im, 10, 0, w - 20, 5, INK); box(im, 11, 1, w - 22, 1, T[0]); box(im, 11, 2, w - 22, 1, T[1]); box(im, 11, 3, w - 22, 1, T[3])
+    for s in (8, w - 14): box(im, s, 0, 6, 6, INK); box(im, s + 1, 1, 4, 4, 'ffd769'); box(im, s + 1, 4, 4, 1, 'b8741f')
+    return im
+
+
+def paper():   # 24 x 24 for border-image, corners of 8: thick paper with a torn edge
+    im = new(24, 24); p = im.load(); C = ['fffaea', 'f7edd3', 'ecdcb8', 'd9c194', 'a88658', '4a3420']
+    edge = [1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1]
+    for y in range(24):
+        for x in range(24):
+            l, r, t, b = x - edge[y], 23 - x - edge[(y * 7 + 3) % 24], y - edge[(x * 5 + 1) % 24], 23 - y - edge[(x * 3 + 2) % 24]; d = min(l, r, t, b)
+            if d < 0: continue
+            p[x, y] = px(C[5] if d == 0 else (C[4] if min(r, b) == d and d == 1 else C[2] if d == 1 else C[3] if d == 2 and min(r, b) == d else C[1]))
+    for x, y in ((9, 10), (14, 13), (11, 15)): p[x, y] = px(C[0])
+    return im
+
+
+def sign():   # 24 x 13 for border-image: the board on which the region's name hangs
+    im = new(24, 13); box(im, 1, 0, 22, 13, INK); box(im, 0, 1, 24, 11, INK); box(im, 1, 1, 22, 11, 'c4844a'); box(im, 1, 1, 22, 1, 'f0bf7c'); box(im, 1, 10, 22, 2, '7a4a2a'); box(im, 6, 5, 12, 1, 'b5753f')
+    for x in (3, 20): box(im, x, 5, 1, 2, 'ffd769')
+    return im
+
+
+PARTS = {'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
+if __name__ == '__main__':
+    im = {n: f() for n, f in PARTS.items()}
+    if '--preview' in sys.argv:
+        W = new(420, 140, '1a1e2e'); F = im['ks_frame']; W.alpha_composite(F, (16, 26)); W.alpha_composite(im['ks_doors'], (16 + FR, 26 + FR)); W.alpha_composite(im['ks_roof'], (8, 6)); W.alpha_composite(im['fener_off'], (200, 20)); W.alpha_composite(im['fener_on'], (270, 20)); W.alpha_composite(im['ks_paper'].resize((48, 48), 0), (345, 20)); W.alpha_composite(im['ks_sign'].resize((48, 26), 0), (345, 80))
+        W.resize((W.width * 3, W.height * 3), 0).convert('RGB').save(sys.argv[sys.argv.index('--preview') + 1])
+    else:
+        for n, i in im.items(): i.save(os.path.join(KIT, n + '.png'), optimize=True)
+    print(len(im), 'parts')

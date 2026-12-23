@@ -35,12 +35,30 @@ Ninjaların sallanan atkıları da kalktı (sahibi: "kötü duruyor baya"): kara
 
 ## Dünya
 
-Savaş alanı ve menülerdeki sahneler bu oyun için çizildi: `tools/build_world.py` (beş bölge) ve `tools/build_village.py`
+Savaş alanı ve menülerdeki sahneler bu oyun için çizildi: `tools/build_world.py` (on bölge) ve `tools/build_village.py`
 (köy, mağara, kule katı, şans kedisi, ruh ağacı) → `assets/world/`. `features/scenes.js` bunları menülere taşır.
 
 - Dünyadaki hiçbir şeyin mürekkep konturu yoktur; kontur yalnızca ninjalarda, canavarlarda ve arayüz parçalarındadır.
 - Yolun ortası en sakin ve en aydınlık yer; renk kenara doğru derinleşir. Işık hep sol üstten gelir.
 - Bir menünün başı bir sahnedir: takım bulunduğu bölgede durur, köyde binalara dokunulur, yolculuk gerçek bir yoldur.
+
+## Raf
+
+Sahip olunan ve kazanılan her şey ışıklı bir rafta durur (`features/cabinet.js`, `ui/pages.css`): silahlar, takım, kostümler,
+yoldaşlar, izler, yadigârlar, tılsımlar, başarımlar, paketlerin içi, sandıktan çıkanlar.
+
+- `SS.cabinet.rows(host, items, pick, per)` bir tahtaya dört şey dizer: resim nişte, fiyatı ya da seviyesi tahtanın üstünde.
+- Işığın rengi değeri söyler: gri sıradan, mavi nadir, mor destansı, altın efsane, kızıl özel, sönük = henüz yok.
+- Seçilen şey üstteki sahnede büyük durur (`.cab-stage`), düğmeleri yanındadır; satır satır düğme olmaz.
+- Takılı olan tahtada yeşil mühür taşır (`.cab-on`): resimdir, her dilde aynı boydadır. Yazı koyma: Almancası taşıyordu.
+- Bulunmamış yadigâr karanlıkta siluet durur (`.far`): ne aradığını görürsün.
+
+## Tiyatro
+
+Hikâye ahşap bir resimli tiyatroda anlatılır (`features/story.js`, parçaları `tools/theatre.py`): kiremit çatı, lake kapılar,
+çubukta kâğıt kuklalar, kâğıtta söz, altta takımın gölgesi. Bir sahne dört sözdür, her söz iki satır; dokununca ilerler,
+"Geç" kapatır, dokunmayan için kendi yürür. Savaş o sırada durur. Bosslar kısa bir söz söyler (`SAYS`: gelirken, kaçarken,
+düşerken); o sırada bilgi notları bekler (`SS.holdNotes`).
 
 ## Çerçeve
 
@@ -157,6 +175,8 @@ fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük al
 ## Nereden değişir
 
 `tools/build_world.py`, `tools/build_village.py` (dünya) · `tools/build_ui.py` (madalya, halka, küçük çizimler) ·
+`tools/tailor.py`, `tools/build_creatures.py` (ninjalar, canavarlar, bosslar) · `tools/relics.py` (yadigârlar, keseler, dojo) ·
+`tools/theatre.py` (tiyatro, Şafak Feneri) · `tools/music.py` (yeni bölgelerin şarkıları) ·
 `tools/kit_icons.txt` (çubuk ve kart simgeleri) · `tools/font/` (harfler) · `ui/hud.css`, `ui/sheet.css`, `ui/moments.css`,
 `features/boot.css` (çerçeve, renk, yerleşim) · `features/nav.js` (yerler, ölçüler) · `features/journey.js` (paylaşım kartı) ·
 `tools/build_icon.py`, `tools/build_feature.py`, `tools/store_frame.js` (simge ve mağaza)

@@ -10,7 +10,7 @@
 (() => {
   const body = document.getElementById('pBody'), panel = body && body.parentNode, title = document.getElementById('pTitle');
   if (!body || !panel || !title) return;
-  const ROOTS = '#panel,.ko-card,.pk-ov,.ch-ov,.mz-ov,.un-card';
+  const ROOTS = '#panel,.ko-card,.pk-ov,.ch-ov,.ks-ov,.mz-ov,.un-card';
   const BTNS = '#panel .btn,.ko-card .btn,.pk-ov .btn,.ch-ov .btn,.mz-ov .btn,.un-card .btn';
   const GROUPS = '.dex-tabs,.p-seg,.btnrow,.ps-buy-btns,.ko-acts,.pk-foot';   // buttons side by side share one size
   let sizes = [20, 15, 11];

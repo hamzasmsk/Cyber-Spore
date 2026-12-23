@@ -35,7 +35,7 @@
 
   let snap = null, tick = 0, battery = null;
   if (navigator.getBattery) navigator.getBattery().then(b => { battery = b; }).catch(() => {});
-  const busy = () => !document.getElementById('panel').classList.contains('hidden') || document.querySelector('.pk-ov,.ch-ov,.mz-ov,.un-card,.fl-card')
+  const busy = () => !document.getElementById('panel').classList.contains('hidden') || document.querySelector('.pk-ov,.ch-ov,.ks-ov,.mz-ov,.un-card,.fl-card')
     || R.mode || R.boss || R.paused || (SS.busy && SS.busy()) || (R.sq && R.sq.ko > 0);
 
   function enter(auto) {

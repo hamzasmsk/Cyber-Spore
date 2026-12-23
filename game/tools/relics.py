@@ -3,6 +3,7 @@
 # that came with the ten regions, on the pack's icon plates.
 #   py tools/relics.py [--preview out.png]
 import math, os, sys
+import numpy as np
 from PIL import Image
 from figure import Fig, INK, hx, ramp
 S, C, PI = math.sin, math.cos, math.pi; UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'ui')
@@ -108,7 +109,8 @@ def echo(F):
 def maneki(F): W = ramp('a8a4bc d6d0dc f6f0ee ffffff'); F.ball(11.4, 17, 6.4, 5.6, W); F.tube([(17, 15), (19, 11), (18.6, 6)], 2.2, 2.4, W); [F.plate([(11 + s * 6, 3), (11 + s * 5.6, 9), (11 + s * 1.6, 6)], W, 2) for s in (-1, 1)]; F.ball(11, 10, 6.4, 5.4, W); F.rows(7, 9, ['kk....kk', '.......', '...pp...', '..k..k..'], {'k': IK, 'p': hx('e07a9c')}); F.tube([(6.4, 14.4), (11, 15.6), (15.6, 14.4)], 1, 1, CORD); F.ball(11, 18.4, 2.6, 2.6, GOLD)
 def shelf(F): F.plate([(2, 18), (22, 18), (22, 21.4), (2, 21.4)], WOOD, 2); F.ball(7.4, 13, 3.8, 4.6, ramp('b83a18 ee6a22 ffa63c ffdf78')); F.plate([(5.4, 7.4), (9.4, 7.4), (9.4, 9), (5.4, 9)], ramp('1c1426 6e5670'), 1); F.ball(16.4, 13.4, 4.2, 4.2, ramp('a8508a e88cc0 ffc8e4 ffffff')); F.dot(14, 11, WH, 2, 1)
 def soul(F): S1 = ramp('2a6ab0 4fb4e4 a4ecf8 ffffff'); F.tube([(14, 11.6), (18, 8.8), (15, 5.4), (18.4, 2.4)], 3.4, .5, S1); F.ball(11, 15, 6, 5.6, S1); F.rows(8, 13, ['k...k', 'k...k', '.....', '..k..'], {'k': hx('1c3a6a')})
-PLATES = {'ic_soul': ('3a2466 5a3c94 7a5cb8 9c84d4', soul), 'ic_petals': ('8a2a5a c04a80 e07aa4 f0a0c0', petals), 'ic_bubble': ('1c4a7a 2a72a8 4a9ccc 74c0e4', bubble), 'ic_venom': ('5a2a6a 8244a0 a468c4 c08cdc', venom), 'ic_storm': ('2c2c5c 44448a 6464b0 8484cc', storm), 'ic_echo': ('1c5a5a 2a8480 4aaca0 74ccb8', echo), 'ic_maneki': ('8a2030 bc3440 dc5a58 ee8478', maneki), 'ic_relic': ('4a3a7a 6a54a4 8c74c8 ac98e0', shelf)}
+def fener(F): F.plate([(9, 2), (15, 2), (15, 5), (9, 5)], GOLD, 2); F.ball(12, 12, 7.4, 7.6, ramp('b85a1c e8862c ffb648 ffdc84 fff6cc'), pat=lambda u, v: -.55 * (np.floor((v + 1) * 4) % 2)); F.plate([(9, 19), (15, 19), (15, 21), (9, 21)], GOLD, 1); F.line([(12, 21), (12, 23)], hx('c8323c'), 6)
+PLATES = {'ic_fener': ('2c2c5c 44448a 6464b0 8484cc', fener), 'ic_soul': ('3a2466 5a3c94 7a5cb8 9c84d4', soul), 'ic_petals': ('8a2a5a c04a80 e07aa4 f0a0c0', petals), 'ic_bubble': ('1c4a7a 2a72a8 4a9ccc 74c0e4', bubble), 'ic_venom': ('5a2a6a 8244a0 a468c4 c08cdc', venom), 'ic_storm': ('2c2c5c 44448a 6464b0 8484cc', storm), 'ic_echo': ('1c5a5a 2a8480 4aaca0 74ccb8', echo), 'ic_maneki': ('8a2030 bc3440 dc5a58 ee8478', maneki), 'ic_relic': ('4a3a7a 6a54a4 8c74c8 ac98e0', shelf)}
 
 
 # ---------------- the cabinet they stand in (assets/ui/kit, one picture pixel per art pixel)

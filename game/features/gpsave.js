@@ -36,7 +36,7 @@
   }
   // both phones have come some way: the player picks; this device's save then goes up (it is the one kept)
   function ask(cloud) {
-    if (!$('panel').classList.contains('hidden') || document.querySelector('.pk-ov,.ch-ov')) { setTimeout(() => ask(cloud), 1000); return; }   // after the welcome-back or a daily reward panel
+    if (!$('panel').classList.contains('hidden') || document.querySelector('.pk-ov,.ch-ov,.ks-ov')) { setTimeout(() => ask(cloud), 1000); return; }   // after the welcome-back or a daily reward panel
     SS.openPanel('Bulut kaydı', 'blue', body => {
       body.appendChild(SS.el('<p class="big-note">Bulutta daha ileri bir kayıt var.</p>'));
       body.appendChild(SS.el(`<div class="row-card"><div class="ico tile"><img src="assets/ui/ic_cloud.png" alt=""></div><div class="info"><h4>Bulutta</h4><p>${sum(cloud)}</p></div></div>`));

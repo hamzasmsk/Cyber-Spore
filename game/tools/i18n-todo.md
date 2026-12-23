@@ -16,3 +16,21 @@ Yeni ya da eksik Türkçe metinler. `features/i18n.js` (EN) ve `features/lang/*.
 - Regions: `Kiraz Bahçesi` · `Mercan Kıyısı` · `Fener Şehri` · `Zehirli Bataklık` · `Bulut Tapınağı`
 - Monsters: `Çiçek Perisi` `Minik Daruma` `Tilki Yavrusu` `Şemsiye Hortlağı` `Uçan Koi` · `Kızıl Yengeç` `Deniz Yıldızı` `Balon Balığı` `Denizanası` `Kaplumbağa` · `Kara Kedi` `Hırsız Fare` `Kâğıt Ruhu` `Canlı Çaydanlık` `Gece Kargası` · `Zehir Kurbağası` `Dev Sinek` `Isırgan Çiçek` `Çamur Canavarı` `Salyangoz` · `Fırtına Bulutu` `Rüzgâr Gelinciği` `Rüzgâr Çanı` `Ak Turna` `Taş Aslan Yavrusu`
 - Bosses: `Dev Daruma` `Dokuz Kuyruk` `Yengeç Şogun` `Ahtapot Kral` `Gece Kedisi` `Fener Hortlağı` `Üç Başlı Yılan` `Zehir Lotusu` `Gök Ejderi` `Fırtına Efendisi`
+
+## Everything added with 1.1.0
+The Turkish texts below live in lists that a script can walk, so the translation step does not have to look for them:
+
+| What | Where |
+|---|---|
+| Story scenes (44 sentences), speakers | `SS.story.SCENES`, `SS.story.WHO` |
+| Boss lines (3 for each of the 20 bosses) | `SS.story.SAYS` |
+| Relics (20 names, 20 short tales) and the shelf names | `SS.relics.RELICS`, `SS.relics.SHELF` |
+| Six skill cards (name, text): Zehirli Uç, Şans Kedisi, Yaprak Dansı, Köpük Kalkanı, Yıldırım Çağrısı, Yankı | `SS.perks.PERKS` |
+| Three ninjas (name, skill): Ayaz, Poyraz, Şifa | `SS.TEAM`, `PERK_TXT` in game.js |
+| Costumes, companions, trails | `SS.skins.SKINS`, `SS.journey.PETS` |
+| Four award names: Yadigâr Avcısı, Gardırop, Yoldaşlar, Büyük Usta | `features/achievements.js` |
+| Monsters, bosses, regions | the section above |
+
+Everything else that is new stands on a page: `node tools/tests/i18nscan.js` prints every sentence it meets without a translation
+(stages of the shelf pages, offers, boosts, charms, the lantern on Yolculuk). Notes it does not meet: `Fener parçası {0}/{1}`,
+`Bu sahne diyarına varınca oynar`, `Geç` (skip a scene; not "late").

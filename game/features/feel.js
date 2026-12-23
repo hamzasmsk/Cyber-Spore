@@ -52,7 +52,7 @@
   // ---------------- 3. rewards fly to the wallet
   let tap = { t: -1e9, x: 0, y: 0, ui: false };
   addEventListener('pointerup', e => {
-    const t = e.target, ui = !!(t && t.closest && t.closest('#panel,.ch-ov,.mz-ov,.pk-ov,.ko-card,.un-card'));
+    const t = e.target, ui = !!(t && t.closest && t.closest('#panel,.ch-ov,.ks-ov,.mz-ov,.pk-ov,.ko-card,.un-card'));
     tap = { t: performance.now(), x: e.clientX, y: e.clientY, ui };
   }, true);
   const fresh = () => tap.ui && performance.now() - tap.t < 900;

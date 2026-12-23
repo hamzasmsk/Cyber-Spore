@@ -135,4 +135,28 @@
 body.ps-on #ui,body.ps-on #bar,body.ps-on #c{visibility:hidden}
 .fa-ad{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(16,17,28,.86);pointer-events:auto}.fa-adbox{width:min(310px,84vw);display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 12px}.fa-adbox>img{width:48px;height:48px}.fa-adbox .fa-bar{align-self:stretch}
 
+/* ---------------- the picture theatre (features/story.js, pictures: tools/theatre.py): a tiled roof, a wooden frame, two
+   lacquered doors that fold out as wings, the words on a strip of paper, the audience below */
+.ks-ov{position:absolute;inset:0;z-index:27;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;pointer-events:auto;cursor:pointer;background:rgba(10,9,20,.88);animation:veilin .18s linear}.ks-ov.out{animation:fadeaway .22s linear forwards}
+.ks{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:calc(26*var(--u));animation:ksup .36s steps(6) both}@keyframes ksup{0%{transform:translateY(calc(18*var(--u)))}}
+.ks-roof{position:relative;z-index:5;width:calc(176*var(--u));height:calc(24*var(--u));margin-bottom:calc(-3*var(--u));background:url(../assets/ui/kit/ks_roof.png) center/100% no-repeat}
+.ks-sign{position:absolute;z-index:6;left:50%;top:calc(15*var(--u));transform:translateX(-50%);padding:0 calc(4*var(--u)) calc(1*var(--u));border:calc(5*var(--u)) solid transparent;border-top-width:calc(2*var(--u));border-bottom-width:calc(2*var(--u));border-image:url(../assets/ui/kit/ks_sign.png) 2 5 2 5 fill/calc(2*var(--u)) calc(5*var(--u)) stretch;font-size:var(--t2);line-height:1.15;color:#2c1608;white-space:nowrap}
+.ks-frame{position:relative;width:calc(160*var(--u));height:calc(102*var(--u))}.ks-frame::after{content:"";position:absolute;inset:0;z-index:4;background:url(../assets/ui/kit/ks_frame.png) center/100% no-repeat;pointer-events:none}
+.ks-pic{position:absolute;left:calc(7*var(--u));top:calc(7*var(--u));width:calc(146*var(--u));height:calc(88*var(--u));background:#141723}.ks-pic .scn{position:absolute;left:0;top:0;max-width:100%;max-height:100%;object-fit:cover;object-position:0 0}
+.ks-act{position:absolute;inset:0;z-index:2;width:100%;height:100%;image-rendering:pixelated}
+.ks-door{position:absolute;z-index:3;top:0;bottom:0;width:50%;background:url(../assets/ui/kit/ks_doors.png) 0 0/200% 100% no-repeat;transition:transform .5s steps(10)}.ks-door.l{left:0;transform-origin:0 50%}.ks-door.r{right:0;background-position:100% 0;transform-origin:100% 50%}
+.ks-ov.open .ks-door{transform:scaleX(-.24)}
+.ks-say{position:relative;z-index:6;box-sizing:border-box;width:calc(170*var(--u));max-width:96vw;min-height:116px;margin-top:calc(-3*var(--u));padding:5px 4px;display:flex;align-items:center;gap:10px;border:calc(8*var(--u)) solid transparent;border-width:calc(4*var(--u)) calc(6*var(--u));border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;color:#2c1608;opacity:0;transform:translateY(calc(-6*var(--u)));transition:transform .2s steps(4),opacity .2s steps(4)}
+.ks-say.on{opacity:1;transform:none}.ks-say.r{flex-direction:row-reverse}
+.ks-face{flex:none;width:calc(24*var(--u));height:calc(24*var(--u));display:grid;place-items:center;overflow:hidden;background:#2a3046;box-shadow:inset 0 0 0 var(--u) #7a4a2a;clip-path:var(--cut)}.ks-face img{width:calc(38*var(--s));height:calc(38*var(--s))}
+.ks-txt{flex:1;min-width:0}.ks-txt b{display:block;margin-bottom:2px;font-size:var(--t2);line-height:1.1;color:#a3283a}.ks-txt p{margin:0;font-size:var(--t2);line-height:1.28;text-wrap:pretty}.ks-txt i{font-style:normal;visibility:hidden}
+.ks-more{position:absolute;right:2px;bottom:0;width:calc(5*var(--u));height:calc(4*var(--u));background:#a3283a;clip-path:polygon(0 0,100% 0,50% 100%);opacity:0}.ks-say.done .ks-more{opacity:1;animation:nod .8s steps(2) infinite alternate}
+.ks-crowd{position:absolute;left:0;bottom:0;z-index:7;image-rendering:pixelated;pointer-events:none}
+.ks-skip{position:absolute;z-index:8;right:8px;top:calc(8px + env(safe-area-inset-top,0px));min-height:38px;padding:0 14px;font-weight:700;font-size:var(--t2);color:var(--fg2);background:rgba(42,48,70,.7);clip-path:var(--cut)}.ks-skip:active{color:var(--cot)}
+
+/* ---------------- a boss says a word: paper with a tail towards its head */
+.bs-say{position:absolute;left:0;top:0;z-index:12;max-width:min(230px,64vw);pointer-events:none;opacity:0;transition:opacity .16s steps(3)}.bs-say.on{opacity:1}
+.bs-say p{margin:0;padding:1px 3px 2px;border:calc(4*var(--u)) solid transparent;border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;font-weight:700;font-size:var(--t2);line-height:1.2;color:#2c1608;text-align:center;text-wrap:balance}
+.bs-say::after{content:"";position:absolute;left:var(--tail,50%);top:calc(100% - 3*var(--u));width:calc(8*var(--u));height:calc(7*var(--u));margin-left:calc(-4*var(--u));background:linear-gradient(#4a3420,#4a3420);clip-path:polygon(0 0,100% 0,50% 100%)}.bs-say::before{content:"";position:absolute;z-index:1;left:var(--tail,50%);top:calc(100% - 4*var(--u));width:calc(6*var(--u));height:calc(6*var(--u));margin-left:calc(-3*var(--u));background:#f7edd3;clip-path:polygon(0 0,100% 0,50% 100%)}
+
 @media (prefers-reduced-motion:reduce){#banner.show::before,#banner.win::after,#banner.soul::after,#evoTag.show,#loot .lt,.pk-card,.ch-chest.shake,.ch-chest.burst img,.ch-item,.un-card,.mz-card,.ko-card,.ps-hero,.ps-zz{animation-duration:.01s!important}#evoTag.show{animation-duration:1.5s!important}#bossCard.show *{animation:none!important}.p-fly{display:none!important}}

@@ -121,6 +121,7 @@
     SS.openPanel('Yolculuk', 'green', body => {
       const st = save.stage, best = save.best || 1, from = Math.max(1, st - 2), to = st + 9;
       body.appendChild(SS.el(`<div class="tw-head"><div><small>Şu an</small><b>${st}</b></div><div><small>Rekor</small><b>${best}</b></div><div><small>Doğuş</small><b>${save.rebirths || 0}</b></div></div>`));
+      if (SS.story) body.appendChild(SS.story.head());
       const path = SS.el('<div class="jm-map"></div>'), nodes = [];
       for (let s = to; s >= from; s--) {
         const b = SS.biomeAt(s), key = SS.bossKeyAt(s);
