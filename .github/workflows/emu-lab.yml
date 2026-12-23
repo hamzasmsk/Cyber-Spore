@@ -12,26 +12,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { variant: now, ref: '' }
-          - { variant: old, ref: '26c4334' }
-          - { variant: world, ref: '7fbaf39' }
-          - { variant: before-ui, ref: '03f474c' }
-          - { variant: new-ui, ref: '3854c5c' }
-          - { variant: nopix, ref: '' }
-          - { variant: noclip, ref: '' }
-          - { variant: nobox, ref: '' }
-          - { variant: notextsh, ref: '' }
-          - { variant: nograd, ref: '' }
-          - { variant: nofilter, ref: '' }
-          - { variant: noanim, ref: '' }
-          - { variant: nowill, ref: '' }
-          - { variant: nofont, ref: '' }
-          - { variant: nobg, ref: '' }
-          - { variant: noimg, ref: '' }
-          - { variant: nohud, ref: '' }
-          - { variant: noload, ref: '' }
-          - { variant: noadmob, ref: '' }
-          - { variant: nocanvas, ref: '' }
+          - { variant: fix-1, ref: '' }
+          - { variant: fix-2, ref: '' }
+          - { variant: fix-3, ref: '' }
+          - { variant: fix-4, ref: '' }
+          - { variant: fixall-1, ref: '' }
+          - { variant: fixall-2, ref: '' }
+          - { variant: putbar, ref: '' }
+          - { variant: putband, ref: '' }
+          - { variant: putboth, ref: '' }
+          - { variant: m-solid, ref: '' }
+          - { variant: m-2h, ref: '' }
+          - { variant: m-3h, ref: '' }
+          - { variant: m-5h, ref: '' }
+          - { variant: m-9h, ref: '' }
+          - { variant: m-3s, ref: '' }
+          - { variant: m-9s, ref: '' }
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
