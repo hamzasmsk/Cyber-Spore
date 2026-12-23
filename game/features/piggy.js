@@ -41,7 +41,7 @@ function boot() {
       if (P.gems === CAP) SS.toast(paid ? 'Kumbara doldu! Daha fazla elmas sığmıyor' : 'Kumbara doldu! Kırmak için dokun');
       if (paid && P.gems === MIN_PAID) SS.toast('Kumbara kırılmaya hazır');
     }
-    refreshBtn();
+    refreshBtn(); follow();
   });
   if (!paid) SS.HOOKS.bossWin.push(() => { if (P.gems > 0 && !P.unlocked) { P.unlocked = true; refreshBtn(); setTimeout(() => SS.toast('Kumbara açılabilir!'), 2200); } });
 
@@ -68,7 +68,17 @@ function boot() {
     SS.persist(); SS.refreshUI(); refreshBtn();
     setTimeout(() => { if (root && root.isConnected) SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`, 'win'); if (done) done(); }, root ? 1100 : 0);
   }
-  let openRoot = null;
+  let openRoot = null, wasOpen = false;
+  // the fight goes on under the menu: the count and the bar follow it, and the button opens the moment it may
+  const nextTxt = () => P.gems >= CAP ? 'KUMBARA DOLU!' : `Sonraki elmas: ${KILLS_PER_GEM - P.kills} düşman`;
+  function follow() {
+    if (!openRoot || openRoot.querySelector('.smash')) return;
+    if (!openRoot.isConnected || document.getElementById('panel').classList.contains('hidden')) { openRoot = null; return; }
+    if (canOpen() !== wasOpen) { open(); return; }
+    const b = openRoot.querySelector('.fb-store b'), s = openRoot.querySelector('.fb-bar span');
+    if (b.textContent !== String(P.gems)) { b.textContent = P.gems; openRoot.querySelector('.fb-bar i').style.width = P.gems / CAP * 100 + '%'; }
+    const t = performance.now(); if (P.kills && t - (s._at || 0) < 400) return; s._at = t; s.textContent = nextTxt();   // a few times a second at most: every change is translated
+  }
   function breakPaid() { smash(openRoot && openRoot.isConnected ? openRoot : null); }   // delivered later: the menu may be gone
 
   function open() {
@@ -76,9 +86,9 @@ function boot() {
       const root = SS.el(`<div class="fb-piggy">
         <div class="fb-pigstage"><div class="fb-bigpig"></div></div>
         <div class="fb-store"><img src="assets/ui/gem.png" alt=""><b>${P.gems}</b><small>/ ${CAP}</small></div>
-        <div class="fb-bar pink"><i style="width:${P.gems / CAP * 100}%"></i><span>${P.gems >= CAP ? 'KUMBARA DOLU!' : `Sonraki elmas: ${KILLS_PER_GEM - P.kills} düşman`}</span></div>
+        <div class="fb-bar pink"><i style="width:${P.gems / CAP * 100}%"></i><span>${nextTxt()}</span></div>
       </div>`);
-      body.appendChild(root); openRoot = root;
+      body.appendChild(root); openRoot = root; wasOpen = canOpen();
       // the lucky cat that keeps the savings: it beckons, and gold coins pile up around it as it fills
       const cat = root.querySelector('.fb-bigpig'); cat.appendChild(SS.scene.cut('cat0', 'c0')); cat.appendChild(SS.scene.cut('cat1', 'c1'));
       const heap = Math.min(18, Math.ceil(P.gems / CAP * 18)); for (let i = 0; i < heap; i++) { const k = SS.scene.cut('koban', 'kb'), side = i % 2 ? 1 : -1, q = Math.floor(i / 2); k.style.left = `calc(50% + ${side * (34 + (q % 3) * 17 + (q > 5 ? 8 : 0))}px - 11px)`; k.style.bottom = 6 + Math.floor(q / 3) * 9 + 'px'; cat.appendChild(k); }

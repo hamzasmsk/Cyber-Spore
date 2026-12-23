@@ -316,7 +316,7 @@ button.row-card:active{transform:translateY(var(--u))}
 .s-tile.s-best{--f:#4b3b22;--h:#ffe58c;--r:#e8a12c;--l:#96580f;--fg2:#e2cfa4}
 .s-pic{display:grid;place-items:center;width:100%;height:54px;background:url(../assets/ui/kit/spot_ice.png) 50%/calc(48*var(--u)) auto no-repeat}.s-pic img{max-width:56px;max-height:50px;width:auto;height:auto}
 .s-tile b{font-size:var(--t3);line-height:1.1}.s-tile small{min-height:1.3em;max-width:100%;font-size:var(--t1);line-height:1.25;color:var(--fg2)}.s-tile small s{text-decoration-color:var(--akane)}.s-tile i{font-style:normal}
-.s-tile .btn{align-self:stretch;min-width:0!important;min-height:32px;margin-top:4px;padding-inline:0}
+.s-tile .btn{align-self:stretch;min-width:0!important;min-height:32px;margin-top:4px;padding-inline:5px}
 .s-tile .fb-tag{position:absolute;left:50%;top:-13px;box-shadow:inset 0 var(--u) 0 rgba(255,255,255,.35);transform:translateX(-50%);margin:0;z-index:1}.s-free .fb-tag{color:#fff;background:#3b8a27}
 .mz-offer{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px;text-align:center}.mz-offer-ico{width:92px;height:92px;display:grid;place-items:center;background:url(../assets/ui/kit/spot_gold.png) 50%/calc(48*var(--u)) auto no-repeat}.mz-offer-ico img{width:72px;height:auto}.mz-offer h3{font-size:var(--t3)}.mz-offer p{margin:0;font-size:var(--t2);line-height:1.35;color:var(--fg2)}
 
@@ -400,5 +400,5 @@ html[lang=en] .dex-card.new::after{content:"NEW"}html[lang=es] .dex-card.new::af
 /* a new page of the same menu slides in from the side of its tab (features/feel.js) */
 #pBody.p-tabin .dex-tabs~*{animation:page .26s var(--ease) both}#pBody.p-tl{--tx:-16px}#pBody.p-tr{--tx:16px}
 @keyframes page{0%{opacity:0;transform:translateX(var(--tx,0))}100%{opacity:1;transform:none}}
-.btn.p-wrap{white-space:normal!important;line-height:1.05;text-align:center;text-wrap:balance}.btn.p-tight{padding-inline:3px!important;gap:3px}.btn.p-tight img{--px:var(--e)}.lg-grid .btn{padding-inline:2px}.p-meas::before,.p-meas::after{display:none!important}
+h4.p-wrap{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}.btn.p-wrap{white-space:normal!important;line-height:1.05;text-align:center;text-wrap:balance}.btn.p-tight{padding-inline:3px!important;gap:3px}.btn.p-tight img{--px:var(--e)}.lg-grid .btn{padding-inline:2px}.p-meas::before,.p-meas::after{display:none!important}
 @media (prefers-reduced-motion:reduce){#pBody.p-fresh *,#panel .panel.pop,#panel .panel.pop>.ribbon,#panel.hidden.p-closing,#pBody.p-tabin .dex-tabs~*,.fb-pick,.fb-mgem,.fb-bigpig,.rb-mote,.ico.wtile::after{animation:none!important}#panel.hidden.p-closing{display:none!important}}

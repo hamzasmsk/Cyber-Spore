@@ -1,6 +1,7 @@
 /* Shuriken Squad — menu polish. After every change inside a panel or an overlay:
    - a button label that does not fit on one line takes the next smaller type size (--t1 … keep the letters' pixels
      whole); past the smallest it gives up room at its sides, then takes two lines; a single word shrinks freely,
+   - a name too long for its row takes the smaller size too,
    - the settings choices (Grafik, Güç tasarrufu, Vuruş sesi, the languages) sit in one segmented track,
    - a note of four lines or more becomes a left-aligned callout,
    - the panel shows a stepped fade at an edge that has more to scroll.
@@ -92,6 +93,14 @@
     items.forEach(e => { if (e.offsetWidth && parseFloat(getComputedStyle(e).fontSize) > min) e.style.fontSize = min + 'px'; });
   }
 
+  // the name in a row: a word too long for its column (Reichtumstalisman) takes the smaller size, it ran under the button
+  // beside it. All are looked at first, so only the few that do not fit cost a new layout
+  function names() {
+    const hs = [...body.querySelectorAll('.row-card h4')].filter(h => full || h._pk !== h.textContent);
+    if (full) hs.forEach(h => { h.style.fontSize = ''; h.classList.remove('p-wrap', 'p-tight'); });
+    hs.filter(h => { h._pk = h.textContent; return over(h); }).forEach(h => shrink(h, 8.5));
+  }
+
   let raf = 0, full = false;
   function pass() {
     raf = 0;
@@ -107,7 +116,7 @@
       const g = groupOf(e); if (g) dirty.add(g); else shrink(e, min);
     }
     for (const g of dirty) { const items = list.filter(([e]) => groupOf(e) === g); items.forEach(([e, min]) => shrink(e, min)); even(items.map(([e]) => e)); }
-    if (open) edges();
+    if (open) { names(); edges(); }
     full = false;
   }
   const later = all => { if (all) full = true; if (!raf) raf = requestAnimationFrame(pass); };
@@ -124,7 +133,13 @@
   document.addEventListener('scroll', e => { if (e.target === body) again(); }, { capture: true, passive: true });
   // while a page opens its parts are still on their way up and count as more to scroll: measured again once they stand
   body.addEventListener('animationend', again, true); body.addEventListener('animationcancel', again, true);
-  body.addEventListener('load', () => later(false), true);   // a picture that loads late changes the height to scroll
+  // a picture that loads late changes the height to scroll, and takes room from the words beside it: they had been
+  // measured without it (REGARDER stood out of its button the first time the shop was opened)
+  document.addEventListener('load', e => {
+    const m = e.target; if (!m.closest || !m.closest(ROOTS)) return;
+    const b = m.closest('.btn'), r = m.closest('.row-card'); if (b) for (const x of [b, ...b.querySelectorAll('span')]) x._pk = null; if (r) r.querySelectorAll('h4').forEach(h => { h._pk = null; });
+    later(false);
+  }, true);
   addEventListener('resize', () => { readSizes(); later(true); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => later(true));
   readSizes(); later(true);

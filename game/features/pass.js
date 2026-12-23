@@ -189,7 +189,7 @@
     const s = st(); s.premium = true;
     s.xp += plusLevels * XP_PER;   // levels past 30 become bonus chests (bought at level 25 they used to be lost)
     SS.persist(); paintDot();
-    setTimeout(() => { claimAll(); if (!document.getElementById('panel').classList.contains('hidden')) open('r'); }, 300);
+    setTimeout(() => { claimAll(); if (!document.getElementById('panel').classList.contains('hidden') && document.getElementById('pTitle').dataset.k === 'Ninja Yolu') open('r'); }, 300);   // delivered late: another menu stays open
   }
 
   // the living costumes (season stage, your ninja on the path) come from features/sprites.js
@@ -210,25 +210,40 @@
     return `<div class="np-cell ${side} ${d.rarity} ${r.chest ? 'chest' : ''} ${got ? 'got' : ''} ${locked ? 'locked' : ''} ${ready ? 'ready' : ''}">
       <span class="np-ico"><img src="assets/ui/${d.icon}" alt=""></span><span class="np-txt">${d.label}</span>${ready ? '<em class="np-get"></em>' : ''}${got ? '<i class="np-ok"></i>' : ''}${locked ? '<img class="np-lock" src="assets/ui/lock.png" alt="">' : ''}</div>`;
   }
+  // the bar of the level (past the last one: of the next bonus chest), and today's share of XP from play
+  const xpBar = () => { const x = st().xp, L = level(), o = (x - LEVELS * XP_PER) % BONUS_XP, i = x - L * XP_PER; return L >= LEVELS ? [Math.round(o / BONUS_XP * 100), `Bonus sandık: ${o} / ${BONUS_XP} XP`] : [Math.round(i / XP_PER * 100), `${i} / ${XP_PER} XP`]; };
+  const capLine = () => { const c = dayCap(); return `Bugün oyundan XP: düşman ${c.kill}/${KILL_CAP} · boss ${c.boss * BOSS_XP}/${BOSS_CAP * BOSS_XP} · görevler sınırsız`; };
+  // the fight goes on under the menu: the bars follow it; a new level or a finished task draws the page anew (never
+  // under a finger, the tap would be lost)
+  let live = null, lt = 0, held = false;
+  addEventListener('pointerdown', () => { held = true; }, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { held = false; }, true);
+  const say = (e, t) => { if (e && e._t !== t) { e._t = t; e.textContent = t; } };
+  SS.HOOKS.update.push(dt => {
+    if (!live || (lt += dt) < 0.5) return; lt = 0;
+    if (!live.bar.isConnected || document.getElementById('panel').classList.contains('hidden')) { live = null; return; }
+    if (live.key !== level() + '|' + claimable()) { if (!held) open(); return; }
+    const [w, t] = xpBar(); live.bar.firstElementChild.style.width = w + '%'; say(live.bar.lastElementChild, t); say(live.cap, capLine());
+    live.tasks.forEach(([t, d, bar]) => { bar.firstElementChild.style.width = Math.round(t.n / d.goal * 100) + '%'; say(bar.lastElementChild, `${SS.fmt(t.n)} / ${SS.fmt(d.goal)}`); });
+  });
   const taken = () => { cheerAt = performance.now(); SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); open(); };
   function open(t) {
     const host = document.getElementById('panel'), fresh = host.classList.contains('hidden') || document.getElementById('pTitle').dataset.k !== 'Ninja Yolu' || (t && t !== tab);
     if (t) tab = t;
     const s = st(), L = level(), IAP = SS.IAP, th = theme(), cheer = performance.now() - cheerAt < 700;
     SS.openPanel('Ninja Yolu', 'purple', body => {
-      const into = s.xp - L * XP_PER, pct = L >= LEVELS ? Math.round(((s.xp - LEVELS * XP_PER) % BONUS_XP) / BONUS_XP * 100) : Math.round(into / XP_PER * 100);
+      const [pct, xpTxt] = xpBar();
       // the season card: the level-30 premium costume on its stage; without premium, the offer lives in the card
       // too (one block instead of two, so the path starts higher)
       const big = th.skins[1], offer = !s.premium && IAP && IAP.enabled;
       const hero = SS.el(`<div class="np-hero ${th.col}"><div class="np-top"><div class="stage-lit"></div>
         <div class="np-meta"><b class="np-title">${th.name}</b><span class="np-sub">Sezon ${shownNo(s.season)} · Bitiş: <em>${timeLeft()}</em></span>
-          <div class="np-xp"><div class="np-lv"><small>SV</small><b>${L}</b></div><div class="pbar"><i style="width:${pct}%"></i><span>${L >= LEVELS ? `Bonus sandık: ${(s.xp - LEVELS * XP_PER) % BONUS_XP} / ${BONUS_XP} XP` : `${into} / ${XP_PER} XP`}</span></div></div>
+          <div class="np-xp"><div class="np-lv"><small>SV</small><b>${L}</b></div><div class="pbar"><i style="width:${pct}%"></i><span>${xpTxt}</span></div></div>
           <span class="np-prize">${SKINS[big].name} · Premium 30. seviye</span></div></div>
         ${offer ? `<div class="ps-buy"><div class="ps-buy-btns"><button class="btn yellow" data-sku="ss_pass">${IAP.price('ss_pass')}</button><button class="btn purple" data-sku="ss_pass_plus">+10 sv · ${IAP.price('ss_pass_plus')}</button></div>
           <p class="np-sum"><b>Premium yolu aç</b> · ${premSummary()}</p></div>` : ''}${s.premium ? '<i class="np-prem">PREMIUM</i>' : ''}</div>`);
       hero.querySelector('.stage-lit').appendChild(alive(big, 'stage', 4));
       hero.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => IAP.buy(b.dataset.sku));
-      body.appendChild(hero);
+      body.appendChild(hero); live = { bar: hero.querySelector('.np-xp .pbar'), key: L + '|' + claimable(), cap: null, tasks: [] };
       const tabs = SS.el(`<div class="dex-tabs"><button class="btn ${tab === 'r' ? 'purple' : 'grey'}" data-t="r">Ödüller</button><button class="btn ${tab === 't' ? 'purple' : 'grey'}" data-t="t">Görevler${tasksReady() ? ` (${tasksReady()})` : ''}</button></div>`);
       tabs.querySelectorAll('button').forEach(b => b.onclick = () => { SS.sfx('tick', 0); open(b.dataset.t); });
       body.appendChild(tabs);
@@ -236,8 +251,8 @@
         const row = SS.el('<div class="btnrow"></div>');
         const cl = SS.el(`<button class="btn green ${claimable() - tasksReady() ? '' : 'off'}">Hepsini al (${claimable() - tasksReady()})</button>`);
         cl.onclick = () => { if (claimAll()) cheerAt = performance.now(); open(); };
-        const sk = SS.el(`<button class="btn blue ${L < LEVELS && save.gems >= SKIP_GEMS ? '' : 'off'}">+1 sv · <img src="assets/ui/kit/gem_s.png" alt="">${SKIP_GEMS}</button>`);
-        sk.onclick = () => { if (L >= LEVELS || save.gems < SKIP_GEMS) return; save.gems -= SKIP_GEMS; s.xp += XP_PER; cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open(); };
+        const sk = SS.el(`<button class="btn blue ${L >= LEVELS ? 'off' : save.gems < SKIP_GEMS ? 'cant' : ''}" ${L < LEVELS ? `data-gem="${SKIP_GEMS}"` : ''}>+1 sv · <img src="assets/ui/kit/gem_s.png" alt="">${SKIP_GEMS}</button>`);
+        sk.onclick = () => { if (L >= LEVELS) return; if (save.gems < SKIP_GEMS) { SS.shop.need(SKIP_GEMS - save.gems); return; } save.gems -= SKIP_GEMS; s.xp += XP_PER; cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open(); };
         row.appendChild(cl); row.appendChild(sk); body.appendChild(row);
         body.appendChild(SS.el(`<div class="np-cols"><b>Ücretsiz</b><span></span><b class="pp">Premium${s.premium ? '' : ' <img src="assets/ui/lock.png" alt="">'}</b></div>`));
         const path = SS.el('<div class="np-path"></div>');
@@ -268,7 +283,7 @@
             if (y > body.clientHeight * 0.8) body.scrollTop = Math.max(0, y - body.clientHeight * 0.62); }
         });
       } else {
-        { const c = dayCap(); body.appendChild(SS.el(`<p class="ps-cap">Bugün oyundan XP: düşman ${c.kill}/${KILL_CAP} · boss ${c.boss * BOSS_XP}/${BOSS_CAP * BOSS_XP} · görevler sınırsız</p>`)); }
+        live.cap = SS.el(`<p class="ps-cap">${capLine()}</p>`); body.appendChild(live.cap);
         const section = (title, items, reset) => {
           body.appendChild(SS.el(`<h3 class="dex-region">${title} <small>${reset}</small></h3>`));
           items.forEach(t => {
@@ -276,7 +291,7 @@
             const r = SS.el(`<div class="row-card ${t.done ? 'lock' : ok ? 'cur' : ''}"><div class="info"><h4>${d.text}</h4><div class="pbar"><i style="width:${Math.round(t.n / d.goal * 100)}%"></i><span>${SS.fmt(t.n)} / ${SS.fmt(d.goal)}</span></div></div>
               <button class="btn ${t.done ? 'grey off' : ok ? 'green' : 'grey off'}">${t.done ? 'ALINDI' : `+${d.xp} XP`}</button></div>`);
             if (ok && !t.done) r.querySelector('.btn').onclick = () => { t.done = true; addXp(d.xp); cheerAt = performance.now(); SS.sfx('bonus', 0); SS.persist(); open('t'); };
-            body.appendChild(r);
+            body.appendChild(r); if (!t.done) live.tasks.push([t, d, r.querySelector('.pbar')]);
           });
         };
         const hl = Math.max(1, Math.ceil(CK.midnight() / 36e5));

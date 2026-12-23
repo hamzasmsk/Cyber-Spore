@@ -66,7 +66,7 @@ function boot() {
         const owned = !!K.owned[it.id], eq = eqId === it.id;
         const row = SS.el(`<div class="row-card fb-skin ${eq ? 'cur' : ''} ${look === it.id ? 'sel' : ''}"><div class="ico face"><img src="assets/ui/face_${it.id}.png" alt=""></div>
           <div class="info"><h4>${it.name}</h4><p>${it.desc}</p></div>
-          ${eq ? '<button class="btn grey off">TAKILI</button>' : owned ? '<button class="btn green">TAK</button>' : it.event ? '<button class="btn grey off">Festival</button>' : it.pass ? '<button class="btn purple pass">Ninja Yolu</button>' : `<button class="btn yellow ${save.gems < it.cost ? 'cant' : ''}"><img src="assets/ui/kit/gem_s.png" alt="">${it.cost}</button>`}</div>`);
+          ${eq ? '<button class="btn grey off">TAKILI</button>' : owned ? '<button class="btn green">TAK</button>' : it.event ? '<button class="btn grey off">Festival</button>' : it.pass ? '<button class="btn purple pass">Ninja Yolu</button>' : `<button class="btn yellow ${save.gems < it.cost ? 'cant' : ''}" data-gem="${it.cost}"><img src="assets/ui/kit/gem_s.png" alt="">${it.cost}</button>`}</div>`);
         const b = row.querySelector('.btn');
         row.querySelector('.ico').onclick = row.querySelector('.info').onclick = () => preview(it, row);
         if (!eq && !owned && it.event) { row.querySelector('p').textContent = it.desc + ' · ' + it.event; }

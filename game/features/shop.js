@@ -182,10 +182,11 @@ function boot() {
     SS.ask({ title: `${SS.fmt(miss)} elmas eksik`, text: 'Mağazadan alabilir ya da bosslardan, madenden ve görevlerden toplayabilirsin.', ok: 'ELMAS AL', no: 'Kapat', color: 'blue', icon: 'gem_big' }).then(y => { if (y) open('gems'); });
   }
 
-  let acc = 0;
+  let acc = 0, had = -1;
   SS.HOOKS.update.push(dt => {
     acc += dt; if (acc < 0.5) return; acc = 0;
     refreshBtn();
+    if (save.gems !== had) { had = save.gems; document.querySelectorAll('#pBody .btn[data-gem]').forEach(b => b.classList.toggle('cant', had < +b.dataset.gem)); }   // a price in gems follows the purse while its menu is open
     if (live) { if (!document.getElementById('panel').classList.contains('hidden') && live.body.querySelector('.fb-shop')) live.paint(); else live = null; }
   });
   refreshBtn();

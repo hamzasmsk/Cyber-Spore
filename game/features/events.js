@@ -21,7 +21,7 @@
   const active = () => !!window_() || !!SS.forceEvent;
   const cur = () => window_() || { key: 'test', end: SS.now() + 864e5 };
   // the stock is refilled by a LATER festival only (another date is not enough: the date could be set back and forth)
-  function sync() { const w = cur(); if (w.key === 'test' ? E.key !== 'test' : CK.ok && CK.dayOf(w.key) > CK.dayOf(E.key)) { E.key = w.key; E.bought = {}; } }
+  function sync() { if (!active()) return; const w = cur(); if (w.key === 'test' ? E.key !== 'test' : CK.ok && CK.dayOf(w.key) > CK.dayOf(E.key)) { E.key = w.key; E.bought = {}; } }
   const ITEMS = [
     { id: 'skin', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi', 'win'); } },
     { id: 'moon', name: 'Gece Hilali', txt: 'Festivale özel efekt kaplaması · her silahta', img: 'fxi_moon', cost: 300, stock: 1, give: () => SS.fxskins && SS.fxskins.give('moon') },
@@ -35,7 +35,7 @@
 
   function drop(n, x, y) {
     if (!active()) return;
-    E.fen += n; SS.addText(x, y, '+' + n, 'fen');
+    E.fen += n; SS.addText(x, y, '+' + n, 'fen'); fresh();
   }
   SS.HOOKS.kill.push(e => {
     if (!active() || !e) return;
@@ -46,21 +46,35 @@
   SS.HOOKS.tower.push(() => { const L = SS.leader; if (L) drop(5, L.x, L.y - 30 * SS.P); });
 
   const left = () => { const ms = cur().end - SS.now(), h = Math.floor(ms / 3.6e6); return h >= 24 ? `${Math.floor(h / 24)}g ${h % 24}sa` : `${h}sa ${Math.floor(ms % 3.6e6 / 6e4)}dk`; };
+  const sold = it => (E.bought[it.id] || 0) >= it.stock || (it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) || (it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon'));
+  const about = () => `Bitişe ${left()} · düşmanlar, elitler, hazine ve bosslar fener düşürür`;
+  function buy(it) {
+    if (!active()) { SS.sfx('no'); SS.closePanel(); SS.toast('Fener Festivali her hafta sonu gelir'); paint(); return; }   // it ended while its menu was open
+    if (sold(it) || E.fen < it.cost) { SS.sfx('no'); return; }
+    E.fen -= it.cost; E.bought[it.id] = (E.bought[it.id] || 0) + 1; save.inv = save.inv || {}; it.give();
+    SS.sfx('buy', 0); SS.sfx('bonus', 0); SS.persist(); SS.refreshUI(); open(); paint();
+  }
+  // the fight goes on under the menu: the lanterns that fall meanwhile count at once
+  let live = null;
+  function fresh() {
+    if (!live) return; if (!live.n.isConnected || document.getElementById('panel').classList.contains('hidden')) { live = null; return; }
+    const t = about(); if (active() && live.t !== t) live.info.textContent = live.t = t;
+    if (live.fen === E.fen) return; live.fen = E.fen; live.n.textContent = `${E.fen} fener`;
+    live.rows.forEach(([it, b]) => { const can = !sold(it) && E.fen >= it.cost; b.classList.toggle('red', can); b.classList.toggle('grey', !can); b.classList.toggle('off', !can); });
+  }
   function open() {
     sync();
     const sc = document.getElementById('pTitle').dataset.k === 'Fener Festivali' ? document.getElementById('pBody').scrollTop : 0;
     SS.openPanel('Fener Festivali', 'red', body => {
       const sky = SS.el('<div class="fs-scene"></div>'); body.appendChild(sky); SS.scene.fest(sky);
-      body.appendChild(SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>Bitişe ${left()} · düşmanlar, elitler, hazine ve bosslar fener düşürür</span></div></div>`));
+      const head = SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>${about()}</span></div></div>`); body.appendChild(head);
+      live = { n: head.querySelector('b'), info: head.querySelector('span'), t: about(), fen: E.fen, rows: [] };
       for (const it of ITEMS) {
-        const got = E.bought[it.id] || 0, out = got >= it.stock || (it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) || (it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon')), can = !out && E.fen >= it.cost;
+        const got = E.bought[it.id] || 0, out = sold(it), can = !out && E.fen >= it.cost;
         const r = SS.el(`<div class="row-card ev-row ${it.id === 'skin' ? 'mz-hero' : ''}"><div class="ico ${it.id === 'skin' ? 'face' : 'tile'}"><img src="assets/ui/${it.img}.png" alt=""></div>
           <div class="info"><h4>${it.name}</h4><p>${it.txt}${it.txt ? ' · ' : ''}${out ? 'Tükendi' : `Kalan ${it.stock - got}`}</p></div>
           <button class="btn ${out ? 'grey off' : can ? 'red' : 'grey off'}"><img src="${ICON}" alt="">${it.cost}</button></div>`);
-        if (can) r.querySelector('.btn').onclick = () => {
-          E.fen -= it.cost; E.bought[it.id] = got + 1; save.inv = save.inv || {}; it.give();
-          SS.sfx('buy', 0); SS.sfx('bonus', 0); SS.persist(); SS.refreshUI(); open();
-        };
+        const b = r.querySelector('.btn'); b.onclick = () => buy(it); live.rows.push([it, b]);
         body.appendChild(r);
       }
       body.appendChild(SS.el('<p class="big-note">Her hafta sonu (Cuma–Pazar) gelir. Fenerler kaybolmaz; mağaza stokları her festivalde yenilenir.</p>'));
@@ -69,8 +83,8 @@
   }
   // while a festival runs, its button stands at the right (a red mark: a lantern item is in reach); one banner when it starts
   const btn = SS.addSideButton({ side: 'right', label: 'Festival', icon: ICON, id: 'festBtn', onClick: () => open() }); btn.classList.add('hidden');
-  const inReach = () => ITEMS.some(it => E.fen >= it.cost && (E.bought[it.id] || 0) < it.stock && !(it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) && !(it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon')));
-  function paint() { btn.classList.toggle('hidden', !(active() && (!SS.unlocked || SS.unlocked('dailyBtn')))); btn.classList.toggle('notify', inReach()); }
+  const inReach = () => ITEMS.some(it => E.fen >= it.cost && !sold(it));
+  function paint() { btn.classList.toggle('hidden', !(active() && (!SS.unlocked || SS.unlocked('dailyBtn')))); btn.classList.toggle('notify', inReach()); fresh(); }
   setInterval(paint, 5000); setTimeout(paint, 0);
   setTimeout(() => { if (active() && (!SS.unlocked || SS.unlocked('dailyBtn'))) { sync(); if (E.seen !== E.key) { E.seen = E.key; SS.persist(); (SS.flow ? f => SS.flow.request('fest', f, 6) : f => f())(() => SS.banner('FESTİVAL!', 'Fener Festivali: hafta sonu fener topla')); } } }, 4000);
   SS.events = { open, active, ITEMS };
