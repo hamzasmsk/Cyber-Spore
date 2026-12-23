@@ -66,7 +66,7 @@ function boot() {
       }
     }
     SS.persist(); SS.refreshUI(); refreshBtn();
-    setTimeout(() => { if (root) SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`, 'win'); if (done) done(); }, root ? 1100 : 0);
+    setTimeout(() => { if (root && root.isConnected) SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`, 'win'); if (done) done(); }, root ? 1100 : 0);
   }
   let openRoot = null;
   function breakPaid() { smash(openRoot && openRoot.isConnected ? openRoot : null); }   // delivered later: the menu may be gone
