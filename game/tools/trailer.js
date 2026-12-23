@@ -26,10 +26,10 @@ const CAP = LANG === 'en'
       text-shadow:3px 0 #1b1020,-3px 0 #1b1020,0 3px #1b1020,0 -3px #1b1020,3px 3px #1b1020,-3px 3px #1b1020,3px -3px #1b1020,-3px -3px #1b1020,0 6px #1b1020;
       transform:scale(.6);opacity:0;transition:transform .18s steps(3),opacity .12s;pointer-events:none}
     #cap.on{transform:scale(1);opacity:1} body.capon #banner,body.capon .pk-title{visibility:hidden} #cap em{font-style:normal;color:#ffd84a}
-    #endc{position:fixed;inset:0;z-index:10000;background:radial-gradient(#2c4b2f,#10170f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    #endc{position:fixed;inset:0;z-index:10000;background:radial-gradient(#b03040,#8c1c2c 60%,#5c1220);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
       font:700 20px/1.2 Shinobi,monospace;color:#fff;text-align:center;opacity:0;transition:opacity .3s}
     #endc.on{opacity:1} #endc img{width:132px;height:132px;image-rendering:pixelated;border-radius:24px;box-shadow:0 6px 0 #0006}
-    #endc b{font-size:38px;color:#ffd84a;text-shadow:0 4px #1b1020} #endc small{font-size:16px;opacity:.85} #endc i{font-style:normal;background:#4caf3e;padding:8px 16px;border-radius:6px;box-shadow:0 4px 0 #23621b}` });
+    #endc b{font-size:38px;color:#ffd84a;text-shadow:0 4px #1b1020} #endc small{font-size:16px;opacity:.85} #endc i{font-style:normal;background:#1b1f2f;border:2px solid #ffd769;padding:8px 16px}` });
   const cap = async (html, top) => page.evaluate(([h, top]) => { let c = document.getElementById('cap'); if (!c) { c = document.createElement('div'); c.id = 'cap'; document.body.appendChild(c); } c.style.top = top || ''; document.body.classList.toggle('capon', !!h); if (!h) { c.classList.remove('on'); return; } c.innerHTML = h; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }, [html, top]);
   const setup = o => page.evaluate(o => {
     const s = SS.save, d = new Date(); s.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
