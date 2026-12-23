@@ -1,6 +1,7 @@
 // What is there to find: relics fall from bosses and fill shelves that open costumes; the story opens at the first won boss
 // and at every new land, once, and never holds the game; the lantern counts the guardians; every boss, relic and speaker has
-// its picture and its words; the six newer skill cards and the three later ninjas do what their texts say.
+// its picture and its words; the six newer skill cards and the three later ninjas do what their texts say; the animals beside
+// the road come, make friends once a visit, pay for their hearts and are gone when a boss arrives.
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html'), KEY = 'swarmsquad_idle_v1';
 (async () => {
@@ -46,6 +47,15 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html'), KEY = 'swar
       S.perks = {}; for (const [i, n] of [[5, 'ice'], [6, 'wind'], [7, 'heal']]) { S.field = [i, 1]; SS.setupHeroes(); field(); R.sq.hp = R.sq.maxHp * 0.3; const d0 = R.en.map(e => Math.hypot(e.x - R.sq.x, e.y - R.sq.y)); if (n === 'ice') o[n] = await until(() => R.en.some(e => e.slow > 0)); if (n === 'wind') o[n] = await until(() => R.en.some((e, k) => Math.hypot(e.x - R.sq.x, e.y - R.sq.y) > d0[k] + 60 * U)); if (n === 'heal') { R.en.length = 0; for (let k = 0; k < 20; k++) { R.sq.calm = 0; R.sq.inv = 9; await wait(100); } o[n] = R.sq.hp > R.sq.maxHp * 0.308; } }
       void P; return o; }); for (const [k, v] of Object.entries(r)) ok(v, 'does not work: ' + k); await p.context().close(); };
 
-  await Promise.all([data(), story(), old(), relics(), cards()]);
+  const wild = async () => { const p = await page({ stage: 12, best: 12, team: 3, lv: { power: 90, speed: 60, money: 20 }, fauna: { tip: 1 }, story: { from: 1, seen: { forest: 1, blossom: 1, grass: 1 }, n: 2 } }); const r = await p.evaluate(async () => {
+      const o = {}, W = SS.wild, R = SS.R, S = SS.save; SS.unlock.all(); clean(); o.all = W.LIST.length === 20 && SS.BIOMES.every((b, i) => W.land(i).length === 2) && W.LIST.every(k => W.name(k) && W.say(k).length > 9 && W.say(k).length < 64);
+      const call = async (id, gold) => { for (let i = 0; i < 80; i++) { R.en.length = 0; R.boss = null; W.field.length = 0; if (W.come(id, gold)) { const a = W.field[0]; for (let k = 0; k < 30 && (a.st === 'peek' || a.st === 'land'); k++) { R.en.length = 0; await wait(50); } if (!a.away) return a; } await wait(40); } };
+      const tap = a => document.getElementById('c').dispatchEvent(new PointerEvent('pointerdown', { clientX: SS.colBox().x + SS.W / 2 + a.x * SS.P, clientY: a.y * SS.P + R.cam - (8 + a.z) * SS.P, bubbles: true, cancelable: true, pointerId: 7 }));
+      let a = await call('sincap'); o.came = !!a; const m0 = SS.modMul('money'), g0 = S.gems; tap(a); tap(a); o.once = W.many('sincap') === 1 && a.st === 'glad'; o.heart = W.hearts('sincap') === 1 && Math.abs(SS.modMul('money') / m0 - 1.01) < 1e-6; o.gems = S.gems - g0 === 2; o.fresh = W.unseen.includes('sincap'); await wait(2200); o.left = a.away || !W.field.includes(a);
+      a = await call('geyik', true); const c0 = S.money; if (a) tap(a); o.gold = !!a && W.many('geyik') === 3 && S.money > c0; a = await call('sincap'); await win.call(null).catch(() => {}); await wait(100); o.boss = !W.field.some(q => !q.away);
+      S.eco = true; await wait(150); o.eco = W.field.length === 0; S.eco = false; clean(); SS.collection.open('h'); await wait(700); o.album = document.querySelectorAll('.dx.wild .cab-n').length === 20 && !W.unseen.length && /Sincap|Benekli Geyik/.test(document.querySelector('.dx-note').textContent); o.kept = JSON.parse(localStorage.getItem('swarmsquad_idle_v1')).fauna.n.sincap === 1; return o; });
+    for (const [k, v] of Object.entries(r)) ok(v, 'animals: ' + k + ' ' + JSON.stringify(r)); await p.context().close(); };
+
+  await Promise.all([data(), story(), old(), relics(), cards(), wild()]);
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed'); console.log(errs.length || fail.length ? 'errors ' + [...fail, ...errs].join(' ; ') : 'errors none'); await b.close();
 })();

@@ -32,6 +32,7 @@
     s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
   const sfxOut = () => sndOn() ? au().sfxBus : null;
+  SS.tone = (type, f0, f1, dur, vol, at, lp) => tone(sfxOut(), type, f0, f1, dur, vol, at, lp);   // a small voice for whoever needs one (features/wildlife.js)
   const landBoom = () => { const d = sfxOut(); tone(d, 'sine', 95, 32, 0.55, 0.32); noise(d, 'lowpass', 420, 0.45, 0.22); };
   const clockTick = hi => { const d = sfxOut(); tone(d, 'square', hi ? 1480 : 1180, hi ? 1480 : 1180, 0.05, 0.028, 0, 4000); };
   const heartbeat = () => { const d = sfxOut(); tone(d, 'sine', 72, 42, 0.14, 0.2); tone(d, 'sine', 66, 40, 0.16, 0.15, 0.19); };

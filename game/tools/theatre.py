@@ -155,7 +155,32 @@ def awning():   # 32 x 17, repeats: the striped cloth over the shop, a rail of w
     return im
 
 
-PARTS = {'awning': awning, 'ks_tail': lambda: tail(1), 'ks_tail_d': lambda: tail(3, True), 'board': board, 'pin_r': lambda: pin('ffb0a0 e63e46 9c1c34'), 'pin_b': lambda: pin('b8e4ff 35a6e0 1c5c98'), 'pin_g': lambda: pin('d4f6a4 58b53a 2c6a20'), 'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
+def bamboo(c, top=False):   # a stalk for the ranking's rebirths: 14 x 12, repeats upward; its top 26 x 15 with leaves
+    d, m, l, h, n = c.split(); cols = [d, m, l, h, h, l, l, m, m, m, d, d]
+    if not top:
+        im = new(14, 12); p = im.load()
+        for x, k in enumerate(cols): box(im, x + 1, 0, 1, 12, k)
+        box(im, 0, 10, 14, 1, d); box(im, 0, 11, 14, 1, n); box(im, 1, 9, 12, 1, m); p[4, 10] = p[5, 10] = px(l); return im
+    im = new(26, 15); p = im.load()
+    for x, k in enumerate(cols): box(im, x + 7, 6, 1, 9, k)
+    box(im, 7, 5, 12, 1, h); box(im, 9, 5, 8, 1, d); box(im, 6, 13, 14, 1, d); box(im, 6, 14, 14, 1, n)
+    for L in (((18, 12), (21, 10), (24, 7)), ((18, 12), (22, 12), (25, 13)), ((7, 10), (4, 7), (1, 6)), ((7, 10), (3, 11), (0, 13))):
+        (x0, y0), (x1, y1), (x2, y2) = L
+        for i in range(25):
+            t = i / 24; x = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * x1 + t * t * x2; y = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * y1 + t * t * y2; w = 1 if .2 < t < .8 else 0
+            for k in range(-w + (1 if w else 0), w + 1):
+                X, Y = int(x), int(y) + k
+                if 0 <= X < 26 and 0 <= Y < 15: p[X, Y] = px(l if k == 0 else m)
+    return im
+def plate():   # 24 x 13 for border-image: a name on the dojo's wall, light wood on a peg
+    im = new(24, 13, 'd9a562'); box(im, 0, 0, 24, 1, 'f6d293'); box(im, 0, 1, 24, 1, 'e6b776'); box(im, 0, 11, 24, 1, 'b67c42'); box(im, 0, 12, 24, 1, '7c4c28'); box(im, 0, 1, 1, 11, 'e9bd7d'); box(im, 23, 1, 1, 11, 'b67c42')
+    for x, y in ((0, 0), (23, 0), (0, 12), (23, 12)): im.load()[x, y] = (0, 0, 0, 0)
+    for x0, y, w in ((8, 4, 7), (10, 7, 6), (9, 9, 4)): box(im, x0, y, w, 1, 'cd9753')
+    return im
+GREEN, AMBER = '2c5a30 4f8f3a 7cbc4a b4e276 21401f', '8a5418 d08a24 f4b93c ffe48a 5c3410'
+
+
+PARTS = {'bamboo': lambda: bamboo(GREEN), 'bamboo_t': lambda: bamboo(GREEN, True), 'bamboo_g': lambda: bamboo(AMBER), 'bamboo_gt': lambda: bamboo(AMBER, True), 'plate': plate, 'awning': awning, 'ks_tail': lambda: tail(1), 'ks_tail_d': lambda: tail(3, True), 'board': board, 'pin_r': lambda: pin('ffb0a0 e63e46 9c1c34'), 'pin_b': lambda: pin('b8e4ff 35a6e0 1c5c98'), 'pin_g': lambda: pin('d4f6a4 58b53a 2c6a20'), 'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
 if __name__ == '__main__':
     im = {n: f() for n, f in PARTS.items()}
     if '--preview' in sys.argv:

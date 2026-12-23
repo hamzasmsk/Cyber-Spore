@@ -28,9 +28,15 @@ The Turkish texts below live in lists that a script can walk, so the translation
 | Six skill cards (name, text): Zehirli Uç, Şans Kedisi, Yaprak Dansı, Köpük Kalkanı, Yıldırım Çağrısı, Yankı | `SS.perks.PERKS` |
 | Three ninjas (name, skill): Ayaz, Poyraz, Şifa | `SS.TEAM`, `PERK_TXT` in game.js |
 | Costumes, companions, trails | `SS.skins.SKINS`, `SS.journey.PETS` |
-| Four award names: Yadigâr Avcısı, Gardırop, Yoldaşlar, Büyük Usta | `features/achievements.js` |
+| Five award names: Yadigâr Avcısı, Gardırop, Yoldaşlar, Büyük Usta, Hayvan Dostu | `features/achievements.js` |
+| 20 animals (name, what is told about it) | `SS.wild.KIND` |
+| 51 lines about the monsters | `LORE` in features/collection.js |
+| 13 kinds of task and who asks for them (26 sentences) | `TYPES`, `ASK` in features/missions.js |
+| Names and texts of the packs | `monetize.config.js`, `PACKS` in features/shop.js |
 | Monsters, bosses, regions | the section above |
 
 Everything else that is new stands on a page: `node tools/tests/i18nscan.js` prints every sentence it meets without a translation
 (stages of the shelf pages, offers, boosts, charms, the lantern on Yolculuk). Notes it does not meet: `Fener parçası {0}/{1}`,
-`Bu sahne diyarına varınca oynar`, `Geç` (skip a scene; not "late").
+`Bu sahne diyarına varınca oynar`, `Geç` (skip a scene; not "late"), `Yeni dost: {s} · kalıcı +%1 altın`, `{s} ile dostluk {0} kalp · kalıcı +%1 altın`,
+`Yol kenarındaki hayvanlara dokun: dost olursunuz`, `{0} selam`, `{0} zafer`, `{0} yenildi`, `{0} gün sonra`, `{0}. gün`, `Bu ödülü aldın`,
+`Her zaman en iyi silahının x{0} hasarı`, `Bugün {0} hak`, `{0} sa gelir`, `{0} dk gelir`.

@@ -60,6 +60,26 @@ Hikâye ahşap bir resimli tiyatroda anlatılır (`features/story.js`, parçalar
 "Geç" kapatır, dokunmayan için kendi yürür. Savaş o sırada durur. Bosslar kısa bir söz söyler (`SAYS`: gelirken, kaçarken,
 düşerken); o sırada bilgi notları bekler (`SS.holdNotes`).
 
+## Pano, diyorama, tezgâh
+
+Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredir (`ui/pages.css`).
+
+- **İlan panosu** (Görevler, Ninja Yolu görevleri): çatının altında tahta (`.ms-board`), her görev raptiyeli bir kâğıt
+  (`.ms-note`), yanında onu isteyen (`ASK`: portre ve tek cümle), bitende kızıl mühür.
+- **Diyorama** (Koleksiyon): her diyar kendi zemininden bir sahne (`SS.scene.region`), orada yaşayanlar tahtanın üstünde canlı
+  durur; görülmeyen karanlık gölgedir. Dokununca altında kâğıt açılır (`.dx-note`): adı, bir cümle, ilerleme.
+- **Tezgâh** (Mağaza): çizgili tente, malların durduğu raf, her malın fiyatı tahtanın altındaki düğmede (`.sh-shelf`); tek
+  başına satılan şey geniş nişte (`.sh-good`). Her paketin resmi adının söylediği şeydir (`tools/goods.py`).
+- **Kâğıtta yazı koyudur** (`#2c1608`), ad kızıl (`#a3283a`); tahtadaki sayı mürekkep, büyükse kâğıt beyazı ve çizgilidir.
+- Kâğıdın, konuşma balonunun kuyruğu çizilmiş resimdir (`kit/ks_tail*.png`); `clip-path` ile kesilen kuyruk ince çizgi bırakır.
+
+## Hayvanlar
+
+Yol kenarında her diyarın iki küçük hayvanı yaşar (`features/wildlife.js`, resimleri `tools/wildlife.py`). Mürekkep çizgisi
+taşımazlar: canavardan böyle ayrılırlar. Dünyanın derinliğindedirler, önlerindeki ağaç onları örter (`coverThings`). Tanışılmamış
+olanın üstünde boş bir kalp durur; dokununca sevinir, kendi sesiyle cevap verir ve Koleksiyon'a girer. Canavar yaklaşınca ya da
+boss gelince kaçarlar. Düşük grafikte ve güç tasarrufunda yoktur.
+
 ## Çerçeve
 
 Bütün çerçeveler tek yöntemle çizilir (`ui/hud.css`, "frames"): düz bir dikdörtgen yüzdür, çevresindeki halka ve mürekkep
@@ -176,7 +196,7 @@ fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük al
 
 `tools/build_world.py`, `tools/build_village.py` (dünya) · `tools/build_ui.py` (madalya, halka, küçük çizimler) ·
 `tools/tailor.py`, `tools/build_creatures.py` (ninjalar, canavarlar, bosslar) · `tools/relics.py` (yadigârlar, keseler, dojo) ·
-`tools/theatre.py` (tiyatro, Şafak Feneri) · `tools/music.py` (yeni bölgelerin şarkıları) ·
+`tools/theatre.py` (tiyatro, Şafak Feneri, pano, tente) · `tools/goods.py` (mağaza paketleri) · `tools/wildlife.py` (hayvanlar) · `tools/music.py` (yeni bölgelerin şarkıları) ·
 `tools/kit_icons.txt` (çubuk ve kart simgeleri) · `tools/font/` (harfler) · `ui/hud.css`, `ui/sheet.css`, `ui/moments.css`,
-`features/boot.css` (çerçeve, renk, yerleşim) · `features/nav.js` (yerler, ölçüler) · `features/journey.js` (paylaşım kartı) ·
+`ui/pages.css`, `features/boot.css` (çerçeve, renk, yerleşim) · `features/nav.js` (yerler, ölçüler) · `features/journey.js` (paylaşım kartı) ·
 `tools/build_icon.py`, `tools/build_feature.py`, `tools/store_frame.js` (simge ve mağaza)

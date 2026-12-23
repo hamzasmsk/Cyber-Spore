@@ -1094,7 +1094,27 @@ function makeChunk(c) {
   const own = things(c); for (const [list, dy] of [[own, 0], [things(c + 1), hgt]]) for (const d of list) if (!d.live) { const f = d.f; x2.save(); x2.translate(Math.round(d.x / P) * 2, Math.round((d.y + dy) / P) * 2 - f[5] * 2); if (d.flip) x2.scale(-1, 1); x2.drawImage(d.w.sheet, f[0], f[1], f[2], f[3], -f[4] * 2, 0, f[2] * 2, f[3] * 2); x2.restore(); }
   const deco = own.filter(d => d.live), lamps = [];   // lamps: [x, y, radius] of what gives light here (features/visuals.js)
   if (w.d.lights) for (const d of own) for (const [lx, lh, lr] of w.d.lights[d.n] || []) lamps.push([d.x + (d.flip ? -lx : lx) * P, d.y - lh * P, lr * P]);
-  return { cv: g, deco, bi, glow, lamps };
+  return { cv: g, deco, all: own, bi, glow, lamps };
+}
+// for what walks beside the road (features/wildlife.js). How much of something w x h art pixels large, its feet at (x, y) on
+// the screen, is hidden behind the things in front of it: 0 = in the open, 1 = nowhere to stand (the brook, a trunk, a wall)
+const thingsOf = k => { const ch = chunks.get(k); return ch && ch.all ? ch.all : things(k); };
+function hiddenBy(x, y, w, h) {
+  const CHT = CH * 16 * P, wy = y - R.cam, c = Math.floor(wy / CHT), D = world(chunkBio(c)).d, r = ((wy / P) % WM.h + WM.h) % WM.h; if (D && D.wet) for (const [a, z] of D.wet) if (r > a - 2 && r < z + 4) return 1;
+  let s = 0; for (let k = c - 1; k <= c + 1; k++) for (const d of thingsOf(k)) {
+    const f = d.f, foot = k * CHT + d.y, hw = f[2] * P / 2, cx = d.x + (d.flip ? f[4] - f[2] / 2 : f[2] / 2 - f[4]) * P; if (f[3] > 9 && Math.abs(foot - wy) < 5 * P && Math.abs(x - d.x) < hw * 0.5 + w * P * 0.4) return 1;
+    if (foot <= wy) continue; const ox = Math.min(x + w * P / 2, cx + hw * 0.84) - Math.max(x - w * P / 2, cx - hw * 0.84), oy = Math.min(wy, foot + (f[3] - f[5]) * P) - Math.max(wy - h * P, foot - f[5] * P * 0.92); if (ox > 0 && oy > 0) s += ox * oy / (w * h * P * P);
+  }
+  return Math.min(1, s);
+}
+// ...and what stands in front of it is drawn once more over it, in exactly the same place
+function coverThings(x, y, w, h) {
+  const CHT = CH * 16 * P, c = Math.floor((y - R.cam) / CHT);
+  for (let k = c; k <= c + 1; k++) for (const d of thingsOf(k)) {
+    const f = d.f, y0 = k * CHT + R.cam, foot = y0 + d.y, l = d.x - (d.flip ? f[2] - f[4] : f[4]) * P; if (foot <= y || foot - f[5] * P > y || foot + (f[3] - f[5]) * P < y - h * P || l > x + w * P / 2 || l + f[2] * P < x - w * P / 2) continue;
+    if (d.live) { drawThing(d, foot); continue; }
+    ctx.save(); ctx.translate(Math.round(d.x / P) * 2 * L, snap(y0) + (Math.round(d.y / P) - f[5]) * 2 * L); if (d.flip) ctx.scale(-1, 1); ctx.drawImage(d.w.sheet, f[0], f[1], f[2], f[3], -f[4] * 2 * L, 0, f[2] * 2 * L, f[3] * 2 * L); ctx.restore();
+  }
 }
 // every lamp on the screen: fn(x, y, radius)
 function eachLamp(fn) { const CHT = CH * 16 * P; for (const [c, ch] of chunks) { if (!ch.lamps || !ch.lamps.length) continue; const y0 = c * CHT + R.cam; for (const l of ch.lamps) { const y = y0 + l[1]; if (y > -l[2] && y < H + l[2]) fn(l[0], y, l[2]); } } }
@@ -2712,7 +2732,7 @@ function updateEnemyShots(dt) {
 }
 
 // ================================================================ update
-const HOOKS = { update: [], render: [], kill: [], block: [], region: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelOpen: [], panelClose: [] };
+const HOOKS = { update: [], render: [], kill: [], block: [], region: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], ground: [], air: [], light: [], panelOpen: [], panelClose: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
@@ -3124,6 +3144,7 @@ function render() {
   ctx.translate(sx, sy);
   const t = R.t;
   drawGroundTiles();
+  runHooks('ground', ctx);   // what walks beside the road (features/wildlife.js)
   drawGround(t);
   for (const d of R.decals) { ctx.globalAlpha = Math.min(1, d.life * 2); spr(d.f, d.x, d.y, d.sc, 0.5, 0.5, false, d.rot); }
   ctx.globalAlpha = 1;
@@ -3183,6 +3204,7 @@ function render() {
   }
   // thrown weapons: ribbon trail + glow + sprite (never freely rotated: spin = frame flip, else 16 directions)
   drawBullets(); drawParts();
+  runHooks('air', ctx);   // what flies over the field
   runHooks('light', ctx);   // lighting / weather layer (features/visuals.js), drawn under the HUD-like overlays
   drawSquadHp();
   for (let i = 0; i < R.coins.length; i++) { const m = R.coins[i]; spr(nm('coin_', Math.floor(m.t * 10 + m.ph) % 4), m.x, m.y, 1, 0.5, 0.5); }
@@ -4068,7 +4090,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 window.SS = {
   refitCards, resnapAll, holdNotes, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  MOVES, eachLamp, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

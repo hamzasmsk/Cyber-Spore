@@ -1,4 +1,4 @@
-/* Shuriken Squad feature: Koleksiyon (bestiary). Every monster and boss gets a card with its pack portrait.
+/* Shuriken Squad feature: Koleksiyon (bestiary). Every monster, boss and animal (features/wildlife.js) stands in its land's diorama.
    Kill milestones give stars (monsters 20 / 500 / 5000 kills, bosses 1 / 5 / 20 wins); every star is a permanent
    +1% gold. Discovering a new monster gives a gem. Requires window.SS. */
 'use strict';
@@ -47,8 +47,9 @@
   SS.HOOKS.kill.push(e => { if (e && e.type) bump(D.m, e.type, M_STEPS, NAMES[e.type] || e.type, e); });
   SS.HOOKS.bossWin.push(b => { if (b && b.key) bump(D.b, b.key, B_STEPS, (SS.BOSSES[b.key] || {}).name || b.key); });
 
+  const W = () => SS.wild;
   const btn = SS.addSideButton({ side: 'left', label: 'Koleksiyon', icon: 'assets/ui/ic_book.png', color: 'blue', id: 'dexBtn', onClick: () => open() });
-  function paintDot() { btn.classList.toggle('notify', D.unseen.length > 0 || !!(SS.relics && SS.relics.unseen)); }
+  function paintDot() { btn.classList.toggle('notify', D.unseen.length > 0 || !!(SS.relics && SS.relics.unseen) || !!(W() && W().unseen.length)); }
 
   // ---------------- the page: every land is a small stage of its own ground, and who lives there stands on its plank.
   // Whoever was not met is a dark shape. A tap opens a note about that one: what it is like, how many, the next star.
@@ -67,22 +68,24 @@
   };
   let tab = 'm', look = null;
   const px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 2;
-  const many = (k, boss) => (boss ? D.b : D.m)[k] || 0, starRow = (n, c) => `<span class="${c}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
-  function note(k, boss, met) {
-    const n = many(k, boss), steps = boss ? B_STEPS : M_STEPS, st = starsOf(n, steps), to = steps[st];
-    if (!n) return SS.el(`<div class="dx-note no"><b>???</b><p>${met ? 'Bu diyarda bir yerde saklanıyor.' : 'Bu diyara varınca karşına çıkar.'}</p></div>`);
+  // what stands on the three shelves: m monsters, b bosses, h animals
+  const STEPS = t => t === 'h' ? W().STEPS : t === 'b' ? B_STEPS : M_STEPS, many = (k, t) => t === 'h' ? W().many(k) : (t === 'b' ? D.b : D.m)[k] || 0, starsAt = (k, t) => starsOf(many(k, t), STEPS(t));
+  const nameOf = (k, t) => t === 'h' ? W().name(k) : t === 'b' ? (SS.BOSSES[k] || {}).name || k : NAMES[k] || k, starRow = (n, c) => `<span class="${c}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  function note(k, t, met) {
+    const n = many(k, t), boss = t === 'b', st = starsAt(k, t), to = STEPS(t)[st];
+    if (!n) return SS.el(`<div class="dx-note no"><b>???</b><p>${!met ? 'Bu diyara varınca karşına çıkar.' : t === 'h' ? 'Yol kenarında gezer. Görünce dokun, dost ol.' : 'Bu diyarda bir yerde saklanıyor.'}</p></div>`);
     const say = boss && SS.story && SS.story.SAYS[k], L = boss && SS.relics && SS.relics.RELICS[k] ? SS.relics : null, has = L && L.lv(k) > 0;
-    const e = SS.el(`<div class="dx-note"><div class="dx-who"><b>${(boss ? (SS.BOSSES[k] || {}).name : NAMES[k]) || k}</b>${starRow(st, 'stars')}</div>${boss ? (say ? `<p><q>${say[0]}</q></p>` : '') : `<p>${LORE[k] || ''}</p>`}
-      <div class="dx-bar"><i style="width:${to ? Math.round(n / to * 100) : 100}%"></i><span>${SS.fmt(n)}${to ? ` / ${SS.fmt(to)}` : ''} ${boss ? 'zafer' : 'yenildi'}</span></div>
+    const e = SS.el(`<div class="dx-note"><div class="dx-who"><b>${nameOf(k, t)}</b>${starRow(st, t === 'h' ? 'stars dx-ht' : 'stars')}</div>${boss ? (say ? `<p><q>${say[0]}</q></p>` : '') : `<p>${t === 'h' ? W().say(k) : LORE[k] || ''}</p>`}
+      <div class="dx-bar ${t === 'h' ? 'ht' : ''}"><i style="width:${to ? Math.round(n / to * 100) : 100}%"></i><span>${SS.fmt(n)}${to ? ` / ${SS.fmt(to)}` : ''} ${t === 'h' ? 'selam' : boss ? 'zafer' : 'yenildi'}</span></div>
       ${L ? `<button class="dx-rl ${has ? '' : 'no'}"><img src="assets/ui/rl_${k}.png" alt=""><span>${has ? L.nameOf(k) : 'Yadigârı henüz bulunmadı'}</span></button>` : ''}</div>`);
     const r = e.querySelector('.dx-rl'); if (r) r.onclick = () => { SS.sfx('click'); L.show(k); };
     return e;
   }
-  function land(body, keys, boss, bio, i, pick) {
-    const met = !bio || i < SS.regionNo(save.best || 1), got = keys.reduce((a, k) => a + starsOf(many(k, boss), boss ? B_STEPS : M_STEPS), 0), sec = SS.el(`<section class="dx ${boss ? 'boss' : ''} ${met ? '' : 'far'}"></section>`); body.appendChild(sec);
-    const fig = k => SS.sprites.alive((boss ? 'b:' : 'm:') + k, many(k, boss) ? 'wall' : 'shade', px(boss ? '--e' : '--b'));
-    SS.cabinet.rows(sec, keys.map(k => ({ id: k, name: many(k, boss) ? (boss ? SS.BOSSES[k].name : NAMES[k]) : '???', light: 'dim', cls: D.unseen.includes(k) ? 'new' : '', put: b => b.appendChild(fig(k)), tag: starRow(starsOf(many(k, boss), boss ? B_STEPS : M_STEPS), 'dx-st') })), (k, e) => pick(k, e, sec, met), keys.length);
-    const row = sec.querySelector('.cab-row'); row.appendChild(SS.el(`<b class="jm-sign dx-sign g-${bio ? bio.ground : 'rare'}">${bio ? bio.name : 'Nadir'}</b>`)); row.appendChild(SS.el(`<span class="dx-cnt"><i></i>${got} / ${keys.length * 3}</span>`));
+  function land(body, keys, t, bio, i, pick) {
+    const boss = t === 'b', met = !bio || i < SS.regionNo(save.best || 1), got = keys.reduce((a, k) => a + starsAt(k, t), 0), isNew = k => (t === 'h' ? W().unseen : D.unseen).includes(k), sec = SS.el(`<section class="dx ${boss ? 'boss' : t === 'h' ? 'wild' : ''} ${met ? '' : 'far'}"></section>`); body.appendChild(sec);
+    const fig = (k, b) => t === 'h' ? W().alive(k, !many(k, t), px('--b'), (b.closest('.cab-n').clientWidth - 6) / px('--b')) : SS.sprites.alive((boss ? 'b:' : 'm:') + k, many(k, t) ? 'wall' : 'shade', px(boss ? '--e' : '--b'));
+    SS.cabinet.rows(sec, keys.map(k => ({ id: k, name: many(k, t) ? nameOf(k, t) : '???', light: 'dim', cls: isNew(k) ? 'new' : '', put: b => b.appendChild(fig(k, b)), tag: starRow(starsAt(k, t), t === 'h' ? 'dx-st dx-ht' : 'dx-st') })), (k, e) => pick(k, e, sec, met), keys.length);
+    const row = sec.querySelector('.cab-row'); row.appendChild(SS.el(`<b class="jm-sign dx-sign g-${bio ? bio.ground : 'rare'}">${bio ? bio.name : 'Nadir'}</b>`)); row.appendChild(SS.el(`<span class="dx-cnt ${t === 'h' ? 'ht' : ''}"><i></i>${got} / ${keys.length * 3}</span>`));
     if (boss) row.querySelectorAll('.cab-n').forEach(e => { const f = SS.AF[`b_${e.dataset.id}_0`]; if (f) e.style.flexGrow = f[2]; });   // each as wide as it is
     const paint = () => SS.scene.region(row, { bi: bio ? i : SS.BIOMES.indexOf(SS.biome()), rare: met && !boss, rareX: 0, top: met ? 0.2 : 0.8, low: met ? 0.02 : 0.72, tint: bio ? '' : 'rgba(96,62,6,.42)' }); if (SS.scene) SS.cabinet.near(row, paint);
     return sec;
@@ -90,24 +93,24 @@
   function open(at) {
     if (at) tab = at;
     SS.openPanel('Koleksiyon', 'blue', body => {
-      const rn = SS.relics ? SS.relics.unseen : 0;
-      const tabs = SS.el(`<div class="dex-tabs"><button class="btn ${tab === 'm' ? 'blue' : 'grey'}" data-t="m">Canavarlar</button><button class="btn ${tab === 'b' ? 'red' : 'grey'}" data-t="b">Bosslar</button>${SS.relics ? `<button class="btn ${tab === 'r' ? 'yellow' : 'grey'}" data-t="r">Yadigârlar${rn && tab !== 'r' ? `<i>${rn}</i>` : ''}</button>` : ''}</div>`);
+      const rn = SS.relics ? SS.relics.unseen : 0, wn = W() ? W().unseen.length : 0;
+      const tabs = SS.el(`<div class="dex-tabs"><button class="btn ${tab === 'm' ? 'blue' : 'grey'}" data-t="m">Canavarlar</button><button class="btn ${tab === 'b' ? 'red' : 'grey'}" data-t="b">Bosslar</button>${W() ? `<button class="btn ${tab === 'h' ? 'green' : 'grey'}" data-t="h">Hayvanlar${wn && tab !== 'h' ? `<i>${wn}</i>` : ''}</button>` : ''}${SS.relics ? `<button class="btn ${tab === 'r' ? 'yellow' : 'grey'}" data-t="r">Yadigârlar${rn && tab !== 'r' ? `<i>${rn}</i>` : ''}</button>` : ''}</div>`);
       tabs.querySelectorAll('button').forEach(b => b.onclick = () => { if (tab === b.dataset.t) return; SS.sfx('tick', 0); tab = b.dataset.t; open(); });
       body.appendChild(tabs);
       if (tab === 'r' && SS.relics) { SS.relics.build(body); paintDot(); return; }
-      const ts = totalStars(), ms = maxStars(), boss = tab === 'b', root = SS.el('<div class="dx-page"></div>'), all = boss ? allBoss() : allMon();
-      body.appendChild(SS.el(`<div class="dx-sum"><i></i><b>${ts}</b><span>/ ${ms} yıldız</span><em>+%${ts} altın</em><div class="pbar"><i style="width:${Math.round(ts / ms * 100)}%"></i></div></div>`)); body.appendChild(root);
+      const t = tab, wild = t === 'h', ts = wild ? W().total() : totalStars(), ms = wild ? W().LIST.length * 3 : maxStars(), root = SS.el('<div class="dx-page"></div>'), all = wild ? W().LIST : t === 'b' ? allBoss() : allMon();
+      body.appendChild(SS.el(`<div class="dx-sum ${wild ? 'ht' : ''}"><i></i><b>${ts}</b><span>/ ${ms} ${wild ? 'kalp' : 'yıldız'}</span><em>+%${ts} altın</em><div class="pbar"><i style="width:${Math.round(ts / ms * 100)}%"></i></div></div>`)); body.appendChild(root);
       let open1 = null; const pick = (k, e, sec, met, quiet) => {
-        look = k; if (!quiet) SS.sfx('tick', 0); SS.cabinet.mark(root, k); e.classList.remove('new'); const n = note(k, boss, met); if (open1) open1.remove(); sec.appendChild(open1 = n); if (!quiet) n.classList.add('in');
+        look = k; if (!quiet) SS.sfx('tick', 0); SS.cabinet.mark(root, k); e.classList.remove('new'); const n = note(k, t, met); if (wild && !quiet && many(k, t)) W().pet(e.querySelector('canvas')); if (open1) open1.remove(); sec.appendChild(open1 = n); if (!quiet) n.classList.add('in');
         const a = e.getBoundingClientRect(), b = sec.getBoundingClientRect(), z = b.width / (sec.offsetWidth || 1) || 1; n.style.setProperty('--tail', Math.round((a.left + a.width / 2 - b.left) / z) + 'px');
         if (!quiet) { const pb = document.getElementById('pBody'), r = n.getBoundingClientRect(), c = pb.getBoundingClientRect(); if (r.bottom > c.bottom - 60) pb.scrollBy({ top: (r.bottom - c.bottom) / z + 90, behavior: 'smooth' }); }
       };
-      const secs = SS.BIOMES.map((bio, i) => land(root, boss ? bio.bosses : bio.pool, boss, bio, i, pick)); if (!boss) secs.push(land(root, ['GoldRacoon'], false, null, 0, pick));
-      root.appendChild(SS.el(`<p class="big-note">${boss ? 'Boss yıldızları: 1 · 5 · 20 zafer' : 'Canavar yıldızları: 20 · 500 · 5000 yenme'}. Her yıldız kalıcı +%1 altın.</p>`));
+      const secs = SS.BIOMES.map((bio, i) => land(root, wild ? W().land(i) : t === 'b' ? bio.bosses : bio.pool, t, bio, i, pick)); if (t === 'm') secs.push(land(root, ['GoldRacoon'], t, null, 0, pick));
+      root.appendChild(SS.el(`<p class="big-note">${wild ? 'Yol kenarında gezen hayvanlara dokun. Kalpler: 1 · 10 · 40 selam. Her kalp kalıcı +%1 altın. Altın olanlar üç selam sayılır.' : `${t === 'b' ? 'Boss yıldızları: 1 · 5 · 20 zafer' : 'Canavar yıldızları: 20 · 500 · 5000 yenme'}. Her yıldız kalıcı +%1 altın.`}</p>`));
       // the note opens on the newest one, else on the one looked at last, else on the first that was met
-      const fresh = D.unseen.filter(k => all.includes(k)), sel = fresh[fresh.length - 1] || (all.includes(look) && look) || all.find(k => many(k, boss)) || all[0], at0 = [...root.querySelectorAll('.cab-n')].find(e => e.dataset.id === sel);
+      const fresh = (wild ? W().unseen : D.unseen).filter(k => all.includes(k)), sel = fresh[fresh.length - 1] || (all.includes(look) && look) || all.find(k => many(k, t)) || all[0], at0 = [...root.querySelectorAll('.cab-n')].find(e => e.dataset.id === sel);
       const settle = () => { if (!at0 || !at0.isConnected) return; const sec = at0.closest('.dx'); pick(sel, at0, sec, !sec.classList.contains('far'), true); if (fresh.length && sec !== secs[0]) { const pb = document.getElementById('pBody'); pb.scrollTop = Math.max(0, sec.offsetTop - 8); } }; requestAnimationFrame(settle);
-      D.unseen = D.unseen.filter(k => !all.includes(k)); paintDot(); SS.persist();   // what this tab shows is no longer new
+      if (wild) W().seen(); else D.unseen = D.unseen.filter(k => !all.includes(k)); paintDot(); SS.persist();   // what this tab shows is no longer new
     });
   }
   paintDot();

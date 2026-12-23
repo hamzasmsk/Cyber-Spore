@@ -28,6 +28,7 @@
     { id: 'relics', name: 'Yadigâr Avcısı', icon: 'ic_relic', val: () => SS.relics ? SS.relics.count() : 0, tiers: [1, 4, 8, 12, 16, 20], txt: n => `${n} yadigâr topla` },
     { id: 'skins', name: 'Gardırop', icon: 'ic_skins', val: () => 1 + Object.keys((save.skins && save.skins.owned) || {}).length, tiers: [2, 4, 6, 9, 12, 16], txt: n => `${n} kostüm topla` },
     { id: 'pets', name: 'Yoldaşlar', icon: 'ic_paw', val: () => SS.journey ? SS.journey.PETS.filter(p => p.ok()).length : 0, tiers: [1, 3, 5, 7, 9, 10], txt: n => `${n} yoldaş bul` },
+    { id: 'wild', name: 'Hayvan Dostu', icon: 'ic_dost', val: () => SS.wild ? SS.wild.LIST.reduce((n, k) => n + SS.wild.many(k), 0) : 0, tiers: [3, 20, 75, 200, 500, 1000], txt: n => `${n} hayvan selamla` },
     { id: 'levels', name: 'Büyük Usta', icon: 'ic_book', val: () => (save.hlv || []).reduce((n, v) => n + Math.max(0, (v || 1) - 1), 0), tiers: [3, 10, 25, 50, 90, 140], txt: n => `Ninjalara toplam ${n} seviye kazandır` },
   ];
   const claimed = a => save.ach[a.id] || 0;

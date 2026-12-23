@@ -1,7 +1,8 @@
 /* Shuriken Squad feature: Sıralama (stage ranking). The "Sıralama" tab of the Görev hub.
    - Rütbe: the best stage reached gives a ninja rank (Çırak → Efsane) with a bar to the next one.
    - Rekorlar: best stage, best of this rebirth, Kule floor, Arena record, rebirths, bosses, enemies, play time.
-   - Dönemler: the peak stage of the last rebirth cycles as a small bar chart (is every run going further?).
+   - Dönemler: the peak stage of the last rebirth cycles, each a bamboo stalk, the tallest golden (is every run going further?).
+   Your own ninja stands under the rank's board; records on a paper sheet, players as name plates on the dojo's wall.
    - Yolculuk: the date each 5-stage milestone was first reached.
    - Dünya sıralaması: in the Android app, the Google Play Games leaderboard "En iyi bölüm" (PlayGamesPlugin.java;
      switched off until res/values/games-ids.xml holds the ids). In the claude.ai test page, the players of that
@@ -81,21 +82,20 @@
       if (SS.hub) SS.hub.tabs(body, 'rank');
       const b = save.best || 1, ti = tierOf(b), tier = TIERS[ti], next = TIERS[ti + 1];
       const pct = next ? (b - tier.at) / (next.at - tier.at) : 1;
-      body.appendChild(SS.el(`<div class="rk-hero" style="--rc:${tier.col}">
-        <div class="rk-badge"><img src="assets/ui/ic_rank.png" alt=""><i>${ti + 1}</i></div>
-        <div class="rk-info"><small>Rütbe</small><b>${tier.name}</b>
-          <div class="fa-bar rk-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i><span>${next ? `${T('Bölüm')} ${b} / ${next.at} · ${T(next.name)}` : T('En yüksek rütbe!')}</span></div></div>
-        <div class="rk-best"><small>En iyi</small><b>${b}</b></div></div>`));
+      const hero = SS.el(`<div class="rk-stage" style="--rc:${tier.col}"><div class="rk-land"></div><b class="ks-sign rk-sign">${tier.name}</b>
+        <div class="rk-me"><i></i></div><div class="rk-info"><small>En iyi bölüm</small><b>${b}</b><div class="fa-bar rk-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i><span>${next ? `${b} / ${next.at} · ${T(next.name)}` : T('En yüksek rütbe!')}</span></div></div><i class="cab-b"></i></div>`);
+      body.appendChild(hero); if (SS.scene) SS.scene.region(hero.querySelector('.rk-land'), { bi: SS.BIOMES.indexOf(SS.biome()), top: 0.1, low: 0, road: 0.25 });
+      if (SS.sprites) hero.querySelector('.rk-me').prepend(SS.sprites.alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'dress', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 3, 'cheer'));
 
       const st = save.stats || {}, surv = save.surv || {}, tw = save.tower || {};
       const recs = [
-        ['ic_explore', 'En iyi bölüm', b], ['ic_reborn', 'Bu Doğuşta en iyi', Math.max(K.life, save.stage || 1)],
+        ['ic_reborn', 'Bu Doğuşta en iyi', Math.max(K.life, save.stage || 1)],
         ['ic_towerach', 'Kule katı', tw.best || 0], ['ic_wave', 'Arena rekoru', surv.best || 0],
         ['ic_rebirth', 'Doğuş', save.rebirths || 0], ['ic_bosshunt', 'Boss', SS.fmt(st.bosses || 0)],
-        ['ic_reap', 'Düşman', SS.fmt(st.kills || 0)], ['ic_clock', 'Oyun süresi', dur(K.play)],
+        ['ic_reap', 'Düşman', SS.fmt(st.kills || 0)], ...(SS.wild ? [['ic_dost', 'Hayvan dostu', `${SS.wild.found()} / ${SS.wild.LIST.length}`]] : []), ['ic_clock', 'Oyun süresi', dur(K.play)],
       ];
       body.appendChild(SS.el(`<h3 class="rk-h">Rekorlar</h3>`));
-      body.appendChild(SS.el(`<div class="rk-grid">${recs.map(([ic, l, v]) => `<div><img src="assets/ui/${ic}.png" alt=""><small>${l}</small><b>${v}</b></div>`).join('')}</div>`));
+      body.appendChild(SS.el(`<div class="rk-paper">${recs.map(([ic, l, v]) => `<div><img src="assets/ui/${ic}.png" alt=""><span>${l}</span><i></i><b>${v}</b></div>`).join('')}</div>`));
 
       // world leaderboard
       const wl = SS.el(`<div class="rk-world"><div class="rk-wh"><img src="assets/ui/ic_rank.png" alt=""><div><b>Dünya sıralaması</b><span class="rk-ws"></span></div><button class="btn grey off rk-wb">…</button></div><ol class="rk-list"></ol></div>`);
@@ -105,7 +105,7 @@
       if (K.lives.length) {
         const mx = Math.max(...K.lives.map(l => l.best), 1);
         body.appendChild(SS.el(`<h3 class="rk-h">Dönemler <small>Her Doğuşta ulaşılan en iyi bölüm</small></h3>`));
-        body.appendChild(SS.el(`<div class="rk-lives">${K.lives.slice(-8).map(l => `<div><i style="height:${Math.round(6 + l.best / mx * 58)}px"><b>${l.best}</b></i><small>${l.n}</small></div>`).join('')}</div>`));
+        body.appendChild(SS.el(`<div class="rk-lives">${K.lives.slice(-8).map(l => `<div class="${l.best === mx ? 'peak' : ''}"><b>${l.best}</b><i style="--h:${(0.12 + l.best / mx * 0.88).toFixed(3)}"></i><small>${l.n}</small></div>`).join('')}</div>`));
       }
       const hist = K.hist.slice().sort((x, y) => y.s - x.s).slice(0, 12);
       if (hist.length) {
@@ -134,7 +134,7 @@
       list.innerHTML = `<li class="rk-wait">${esc(T('Yükleniyor…'))}</li>`;
       SS.board.top(10).then(rows => {
         if (!rows || !rows.length) { list.innerHTML = `<li class="rk-wait">${esc(T('Henüz kimse yok, ilk sen ol!'))}</li>`; return; }
-        list.innerHTML = rows.map((r, i) => `<li class="${r.me ? 'me' : ''} ${i < 3 ? 'p' + (i + 1) : ''}"><em>${i + 1}</em><span>${esc(r.name || T('Ninja'))}${r.me ? ` (${esc(T('sen'))})` : ''}</span><b>${r.best}</b></li>`).join('');
+        list.innerHTML = rows.map((r, i) => `<li class="${r.me ? 'mine' : ''} ${i < 3 ? 'p' + (i + 1) : ''}"><em>${i + 1}</em><span>${esc(r.name || T('Ninja'))}${r.me ? ` (${esc(T('sen'))})` : ''}</span><b>${r.best}</b></li>`).join('');
       }).catch(() => { list.innerHTML = `<li class="rk-wait">${esc(T('Sıralama yüklenemedi'))}</li>`; });
       return;
     }

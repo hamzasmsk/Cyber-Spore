@@ -43,6 +43,7 @@
     weak: { make: () => { const n = pickOf([2, 3, 5]); return { goal: n, gems: n > 3 ? 5 : 4, cash: 0 }; }, text: m => `Bossun zayıf noktasını ${m.goal} kez vur` },
     perk: { ok: () => !!SS.perks, make: () => { const n = pickOf([1, 2]); return { goal: n, gems: 2 + n * 2, cash: 0 }; }, text: m => m.goal > 1 ? `${m.goal} yetenek kartı seç` : 'Bir yetenek kartı seç' },
     tower: { ok: () => SS.tower && SS.unlocked && SS.unlocked('tower') && SS.tower.attempts() > 0, make: () => { const n = pickOf([1, 2]); return { goal: n, gems: 3 + n * 2, cash: 0 }; }, text: m => `Kulede ${m.goal} kat çık` },
+    friend: { ok: () => !!SS.wild && !save.eco && SS.R.fx < 2, make: () => { const n = pickOf([2, 3, 4]); return { goal: n, gems: n > 3 ? 5 : 4, cash: 0 }; }, text: m => `Yol kenarında ${m.goal} hayvan selamla` },
     arena: { ok: () => SS.survival && SS.unlocked && SS.unlocked('surv') && SS.survival.free(), make: () => ({ goal: 1, gems: 5, cash: 0 }), text: () => 'Arenada bir koşu yap' },
   };
   // who pinned the note up, and why: [portrait, words]
@@ -54,6 +55,7 @@
     earn: [['face_StormMonk', 'Köprünün üç tahtası eksik, para topluyoruz.'], ['mon_Kedi', 'Balık yine pahalandı.']],
     combo: [['face_Sakura', 'Ritmi bozmadan, bir nefeste.'], ['face_Master', 'Duran el üşür. Art arda vur.']],
     elite: [['mon_Mole', 'Kırmızı halkalı olanlar kapımda nöbet tutuyor.'], ['face_NinjaEskimo', 'Büyükleri gidince küçükleri dağılır.']],
+    friend: [['face_Sakura', 'Ekmek kırıntısı getirdim, sen de selam ver.'], ['mon_Mole', 'Üst katın kiracıları iyidir, tanış onlarla.']],
     treasure: [['mon_Kedi', 'O rakunun bana borcu var.'], ['mon_Racoon', 'Kuzenim o. Paylaşmayı hiç öğrenemedi.']],
     weak: [['face_Master', 'Güçlü yerine herkes vurur. Zayıf yerini bul.'], ['face_SnakeSha', 'Her pulun altında yumuşak bir yer vardır.']],
     perk: [['face_SnakeSha', 'Yeni bir numara öğren, eskisini biliyorlar.'], ['face_Shade', 'Bir kart seç. Hangisi olduğunu biliyorum.']],
