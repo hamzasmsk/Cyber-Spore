@@ -96,7 +96,7 @@
     else if (owned) btn = '<button class="btn green fx-eq">TAK</button>';
     else if (s.how === 'gems' || ((s.how === 'iap' || s.how === 'pack') && freeBuild())) btn = `<button class="btn yellow fx-gem ${save.gems < gemCost(s) ? 'cant' : ''}" data-gem="${gemCost(s)}"><img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}</button>`;
     else if (s.how === 'iap' && IAP() && IAP().enabled) btn = `<button class="btn yellow fx-iap">${IAP().price(s.sku)}</button>`;
-    else if (s.how === 'event') btn = `<button class="btn red fx-ev"><img src="assets/ui/mon_LanternRed.png" alt="">Festival</button>`;
+    else if (s.how === 'event') btn = `<button class="btn red fx-ev"><img src="assets/ui/kit/lantern_s.png" alt="">Festival</button>`;
     else if (s.how === 'pack' && IAP() && IAP().enabled) btn = '<button class="btn purple fx-pack">Neo Paketi</button>';
     else btn = '<button class="btn grey off">Yakında</button>';   // paid skins in a build without purchases
     const r = SS.el(`<div class="row-card fx-row ${eq ? 'cur' : ''}"><div class="ico tile"><img src="assets/ui/fxi_${id}.png" alt=""></div>

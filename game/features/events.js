@@ -9,7 +9,7 @@
   const save = SS.save;
   if (!save.ev || typeof save.ev !== 'object') save.ev = { fen: 0, key: '', bought: {}, seen: '' };
   const E = save.ev;
-  const ICON = 'assets/ui/mon_LanternRed.png';
+  const ICON = 'assets/ui/ic_lantern.png', COIN = 'assets/ui/kit/lantern_s.png';   // its button and head, and the price of things
   const CK = SS.clock;
   for (const k of ['key', 'seen']) if (E[k] && !/^(\d|test)/.test(E[k])) { const t = Date.parse(E[k]); E[k] = t ? CK.dayStr(CK.dayNo(t)) : ''; }   // older saves kept "Fri Dec 18 2026"
   // festival window: this weekend (Fri-Sun) on the game's clock; key = the Friday's date
@@ -73,7 +73,7 @@
         const got = E.bought[it.id] || 0, out = sold(it), can = !out && E.fen >= it.cost;
         const r = SS.el(`<div class="row-card ev-row ${it.id === 'skin' ? 'mz-hero' : ''}"><div class="ico ${it.id === 'skin' ? 'face' : 'tile'}"><img src="assets/ui/${it.img}.png" alt=""></div>
           <div class="info"><h4>${it.name}</h4><p>${it.txt}${it.txt ? ' · ' : ''}${out ? 'Tükendi' : `Kalan ${it.stock - got}`}</p></div>
-          <button class="btn ${out ? 'grey off' : can ? 'red' : 'grey off'}"><img src="${ICON}" alt="">${it.cost}</button></div>`);
+          <button class="btn ${out ? 'grey off' : can ? 'red' : 'grey off'}"><img src="${COIN}" alt="">${it.cost}</button></div>`);
         const b = r.querySelector('.btn'); b.onclick = () => buy(it); live.rows.push([it, b]);
         body.appendChild(r);
       }

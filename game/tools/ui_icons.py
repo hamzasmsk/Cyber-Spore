@@ -319,6 +319,11 @@ def build():
     I['ic_scythe'] = icon(GREEN, [layer(PJ.scythe(), ang=DIAG, k=0.82)], glow='#c8ffe0')
     I['ic_help'] = icon(BLUE, [layer(stroke([(-4.6, -4.2)] + [(5.0 * math.cos(a), -4.6 + 5.0 * math.sin(a)) for a in np.linspace(math.pi * 1.1, math.pi * 2.25, 7)] + [(0.2, 0.6), (0, 3.4)], 3.2, 'fwhite', 'round', c=(-2, -4), r=8)
                                       + [C(0, 8, 1.9, 'fwhite')])])
+    # the festival's button: a paper lantern in the night, like the ones that hang over its gate
+    I['ic_lantern'] = icon(NAVY, [layer([Rc(-0.55, -11.5, 0.55, -8, 'wood', 'flat', v=0.5), E(0, 0, 8.8, 7.4, 'potion')]
+                                        + [Rc(-w, y - 0.35, w, y + 0.35, 'potion', 'flat', v=0.28) for y, w in ((-3.4, 7.4), (0.1, 8.6), (3.6, 7.4))]
+                                        + [E(0, 0.1, 4.3, 5.0, 'gold', 'flat', v=0.72), E(0, 0.1, 2.6, 3.4, 'gold', 'flat', v=0.98),
+                                           Rc(-4.4, -8.9, 4.4, -6.5, 'gold'), Rc(-4.4, 6.5, 4.4, 8.9, 'gold'), Rc(-0.6, 8.9, 0.6, 11.4, 'potion', 'flat', v=0.6)])], glow='#b9835c', sparkle=False)
     I['ic_bell'] = icon(TEAL, [layer([ring(0, -8.6, 1.9, 0.8, 'gold'),
                                       P([(-1.6, -7.6), (1.6, -7.6), (4.6, -5), (5.6, 1), (8.2, 4.6), (8.2, 6.4), (-8.2, 6.4), (-8.2, 4.6), (-5.6, 1), (-4.6, -5)], 'gold', c=(0, -2), r=8.5),
                                       Rc(-8.8, 5.2, 8.8, 7.2, 'gold', bias=-0.12), C(0, 8.6, 1.9, 'bronze'),

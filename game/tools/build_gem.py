@@ -1,5 +1,6 @@
 # Gem (elmas) art: a cut, faceted diamond in the game's ink outline. Writes assets/ui/gem.png (11x10 art at 4x, the
 # HUD / prices), assets/ui/gem_big.png (16x16 at 4x, rewards) and the canvas copy "gem_icon" inside assets/atlas.png.
+# Also puts the festival's lantern (assets/ui/kit/lantern_s.png, drawn by build_ui.py) into the atlas as "lantern_icon".
 # Run after tools/build_assets.py (which would bring back the pack's original gem):  python3 tools/build_gem.py
 import os, re
 from PIL import Image
@@ -49,5 +50,15 @@ fx, fy, fw, fh = map(int, re.search(r'"gem_icon":\s*\[(\d+),\s*(\d+),\s*(\d+),\s
 assert (fw, fh) == s.size, (fw, fh)
 A = Image.open(os.path.join(G, 'assets/atlas.png')).convert('RGBA')
 A.paste(Image.new('RGBA', (fw, fh)), (fx, fy)); A.paste(s, (fx, fy), s)
+# the lantern: in its own place, or the first time in a free gap of the sheet beside the gem
+L = Image.open(os.path.join(G, 'assets/ui/kit/lantern_s.png')).convert('RGBA'); at = re.search(r'"lantern_icon":\s*\[(\d+),\s*(\d+),', atl)
+if at: lx, ly = map(int, at.groups())
+else:
+    taken = [tuple(map(int, m)) for m in re.findall(r'"\w+":\[(\d+),(\d+),(\d+),(\d+)\]', atl)]; solid = A.getchannel('A')
+    free = lambda x, y: solid.crop((x, y, x + L.width + 2, y + L.height + 2)).getbbox() is None and all(x + L.width + 2 <= a or a + c <= x or y + L.height + 2 <= b or b + d <= y for a, b, c, d in taken)
+    lx, ly = next((x + 1, y + 1) for y in range(fy, 0, -1) for x in range(0, A.width - L.width - 2, 2) if free(x, y))
+    m = re.search(r'"gem_icon":\s*\[[^\]]*\],', atl); atl = atl[:m.end()] + '"lantern_icon":[%d,%d,%d,%d],' % (lx, ly, *L.size) + atl[m.end():]
+    open(os.path.join(G, 'assets/atlas.js'), 'w', newline='').write(atl)
+A.paste(L, (lx, ly))
 A.save(os.path.join(G, 'assets/atlas.png'), optimize=True)
-print('gem art written')
+print('gem and lantern written')

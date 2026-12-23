@@ -1487,7 +1487,7 @@ const num = s => save.lang !== 'tr' && s.endsWith('Mr') ? canvasT(s) : s;   // m
 // and heights), free for as long as both are seen: each rises quickly at first and slowly later, so one born right under
 // another would run into it (`rise`: how far a number still goes in the next s seconds). Without a free place a plain hit
 // is not written at all; a crit, gold, gems and the squad's own wounds take the first place and the plain hits there go.
-const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], TSC = { crit: 0.75, gem: 1 }, TICO = { gem: ['gem_icon', 1], fen: ['m_LanternRed_d0', 0.5] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
+const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], TSC = { crit: 0.75, gem: 1, fen: 0.75 }, TICO = { gem: ['gem_icon', 1], fen: ['lantern_icon', 1] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
 function rise(t, s) { const k = t.life / t.max, e = Math.max(0, k - s / t.max); return t.sp * (0.4 * s + 0.6 * t.max * (k * k * k - e * e * e)); }
 function near(t, n, x, y) {   // does t come in the way of n standing at x, y?
   if (t === n || !(t.life > 0) || Math.abs(x - t.x) >= (n.w + t.w) / 2) return false;

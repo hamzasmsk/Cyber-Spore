@@ -111,6 +111,17 @@ cccccbbbB
 ..ccbbB..
 ...cbB...
 ....B....''')
+# the festival's money: a small paper lantern, lit
+crest('lantern_s', '''
+..yyyyy..
+.RrrrrrD.
+RrlllllrD
+RrlLLLlrD
+RrlLLLlrD
+RrlllllrD
+.RrrrrrD.
+..yyyyy..
+....r....''', dict(PAL, R=RED[1], D=RED[3], l=UKON, L=GOLD[0]))
 crest('gear_s', '''
 ...GG...
 .GGGGGG.
