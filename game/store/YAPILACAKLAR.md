@@ -42,6 +42,132 @@ Son güncelleme: 5 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
+## Sürüm notları — 1.1.0 (kopyala-yapıştır; mağazanın bütün dilleri)
+
+```
+<tr-TR>
+YENİ GÖRÜNÜM, YENİ DÜNYA
+• Bütün ekranlar baştan çizildi
+• 5 yeni diyar, 10 yeni boss, 25 yeni canavar; her diyarın müziği ayrı
+• Hikâye: kırılan Şafak Feneri'nin on parçasını topla
+• 3 yeni ninja: Ayaz, Poyraz, Şifa
+• 6 yeni yetenek kartı
+• 10 yeni kostüm, 5 yeni yoldaş
+• Bosslardan 20 yadigâr, yol kenarında 20 hayvan dostu
+• Pek çok düzeltme ve iyileştirme
+</tr-TR>
+<en-US>
+NEW LOOK, BIGGER WORLD
+• Every screen redrawn from scratch
+• 5 new lands, 10 new bosses, 25 new monsters; each land has its own music
+• A story: gather the ten pieces of the broken Dawn Lantern
+• 3 new ninjas
+• 6 new skill cards
+• 10 new outfits, 5 new companions
+• 20 relics from the bosses, 20 animals to befriend by the road
+• Many fixes and improvements
+</en-US>
+<es-ES>
+NUEVO ASPECTO, MUNDO MÁS GRANDE
+• Todas las pantallas, redibujadas desde cero
+• 5 tierras nuevas, 10 jefes nuevos, 25 monstruos nuevos; cada tierra con su música
+• Una historia: reúne los diez trozos del Farol del Alba
+• 3 ninjas nuevos
+• 6 cartas de habilidad nuevas
+• 10 atuendos y 5 compañeros nuevos
+• 20 reliquias de los jefes y 20 animales amigos en el camino
+• Muchas correcciones y mejoras
+</es-ES>
+<es-419>
+NUEVO ASPECTO, MUNDO MÁS GRANDE
+• Todas las pantallas, redibujadas desde cero
+• 5 tierras nuevas, 10 jefes nuevos, 25 monstruos nuevos; cada tierra con su música
+• Una historia: reúne los diez trozos del Farol del Alba
+• 3 ninjas nuevos
+• 6 cartas de habilidad nuevas
+• 10 atuendos y 5 compañeros nuevos
+• 20 reliquias de los jefes y 20 animales amigos en el camino
+• Muchas correcciones y mejoras
+</es-419>
+<pt-BR>
+NOVO VISUAL, MUNDO MAIOR
+• Todas as telas redesenhadas do zero
+• 5 terras novas, 10 chefes novos, 25 monstros novos; cada terra com sua música
+• Uma história: junte os dez pedaços da Lanterna da Aurora
+• 3 ninjas novos
+• 6 cartas de habilidade novas
+• 10 visuais e 5 companheiros novos
+• 20 relíquias dos chefes e 20 animais amigos no caminho
+• Muitas correções e melhorias
+</pt-BR>
+<pt-PT>
+NOVO VISUAL, MUNDO MAIOR
+• Todas as telas redesenhadas do zero
+• 5 terras novas, 10 chefes novos, 25 monstros novos; cada terra com sua música
+• Uma história: junte os dez pedaços da Lanterna da Aurora
+• 3 ninjas novos
+• 6 cartas de habilidade novas
+• 10 visuais e 5 companheiros novos
+• 20 relíquias dos chefes e 20 animais amigos no caminho
+• Muitas correções e melhorias
+</pt-PT>
+<de-DE>
+NEUER LOOK, GRÖSSERE WELT
+• Alle Bildschirme komplett neu gezeichnet
+• 5 neue Länder, 10 neue Bosse, 25 neue Monster; jedes Land mit eigener Musik
+• Eine Geschichte: Sammle die zehn Stücke der Morgenlaterne
+• 3 neue Ninjas
+• 6 neue Fähigkeitskarten
+• 10 neue Outfits, 5 neue Begleiter
+• 20 Relikte der Bosse, 20 Tierfreunde am Wegrand
+• Viele Korrekturen und Verbesserungen
+</de-DE>
+<fr-FR>
+NOUVEAU LOOK, MONDE PLUS GRAND
+• Tous les écrans redessinés de zéro
+• 5 nouvelles contrées, 10 nouveaux boss, 25 nouveaux monstres ; une musique par contrée
+• Une histoire : réunis les dix morceaux de la Lanterne de l'Aube
+• 3 nouveaux ninjas
+• 6 nouvelles cartes de compétence
+• 10 nouvelles tenues, 5 nouveaux compagnons
+• 20 reliques de boss, 20 animaux amis au bord du chemin
+• De nombreuses corrections et améliorations
+</fr-FR>
+<fr-CA>
+NOUVEAU LOOK, MONDE PLUS GRAND
+• Tous les écrans redessinés de zéro
+• 5 nouvelles contrées, 10 nouveaux boss, 25 nouveaux monstres ; une musique par contrée
+• Une histoire : réunis les dix morceaux de la Lanterne de l'Aube
+• 3 nouveaux ninjas
+• 6 nouvelles cartes de compétence
+• 10 nouvelles tenues, 5 nouveaux compagnons
+• 20 reliques de boss, 20 animaux amis au bord du chemin
+• De nombreuses corrections et améliorations
+</fr-CA>
+<id>
+TAMPILAN BARU, DUNIA LEBIH LUAS
+• Semua layar digambar ulang dari awal
+• 5 negeri baru, 10 bos baru, 25 monster baru; tiap negeri punya musik sendiri
+• Cerita: kumpulkan sepuluh pecahan Lentera Fajar
+• 3 ninja baru
+• 6 kartu skill baru
+• 10 kostum baru, 5 teman baru
+• 20 relik dari bos, 20 hewan sahabat di tepi jalan
+• Banyak perbaikan dan penyempurnaan
+</id>
+<ru-RU>
+НОВЫЙ ВИД, МИР СТАЛ БОЛЬШЕ
+• Все экраны нарисованы заново
+• 5 новых краёв, 10 новых боссов, 25 новых монстров; у каждого края своя музыка
+• История: собери десять частиц Фонаря рассвета
+• 3 новых ниндзя
+• 6 новых карт умений
+• 10 новых обликов, 5 новых спутников
+• 20 реликвий боссов и 20 зверей-друзей у дороги
+• Много исправлений и улучшений
+</ru-RU>
+```
+
 ## Sürüm notları — 1.0.52 (kopyala-yapıştır; 8 dil)
 
 ```

@@ -3500,6 +3500,15 @@ function ctrlBadge() {   // the Otomatik badge was removed: the squad just follo
 // HUD writes only when a value changes: rewriting the same text, width or image several times a second dirtied the
 // page's styles and layout for nothing (and an <img> given its src again may decode and fire load once more)
 const putT = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
+// the land and the stage stand apart: a long name (Jardim das Cerejeiras on a narrow phone) first steps one size down, and only then gives way to the number
+let stgK = '';
+const fitStage = () => { const n = $('stgName'), l = $('stageLbl'); l.classList.remove('sm'); l.classList.toggle('sm', n.scrollWidth > n.clientWidth); };
+const putStage = () => {
+  const n = $('stgName'), no = `· ${save.stage}-${save.sub}`; putT(n, canvasT(biome().name)); putT($('stgNo'), no);
+  const k = n.textContent + no.length; if (k !== stgK) { stgK = k; fitStage(); }
+};
+if (window.ResizeObserver) new ResizeObserver(fitStage).observe($('stageLbl').parentNode);   // the wallet beside it grows with the riches
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
 // a card's value: measured only when its shape changes (1.23K -> 12.3K), so a wide one takes the smaller size
 const putV = (e, v) => {
   if (!e) return; const k = v.replace(/\d/g, '0') + innerWidth; putT(e, v); if (e._k === k || !e.offsetWidth) return;
@@ -3518,7 +3527,7 @@ function updateUI(dt) {
   const gShown = Math.max(0, save.gems - Math.round(R.gemsHold || 0));
   if (gShown > (R.gemsShown ?? gShown) && !(R.gemsHold > 0)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops (flying gems pop it as they land)
   R.gemsShown = gShown; putT($('gems'), fmt(gShown));
-  putT($('stgName'), biome().name); putT($('stgNo'), `· ${save.stage}-${save.sub}`);   // apart, so a long region name gives way to the number
+  putStage();
   // the road through the stage: one stretch per step with a mark at its end, the boss at the end of the last
   const part = save.bossReady ? 1 : Math.min(1, save.kills / killsNeed()), road = $('nodes');
   if (!road.children.length) for (let i = 1; i <= SUBS; i++) road.append(el('<div class="seg"><i></i></div>'), el(i === SUBS ? '<div class="knot boss"><img src="assets/ui/kit/i_skull.png" alt=""></div>' : '<div class="knot"></div>'));
