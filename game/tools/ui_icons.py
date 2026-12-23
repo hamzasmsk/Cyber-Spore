@@ -113,6 +113,16 @@ def star(cx, cy, R, r, n=5, rot=-math.pi / 2):
     return [(cx + (R if k % 2 == 0 else r) * math.cos(rot + k * math.pi / n), cy + (R if k % 2 == 0 else r) * math.sin(rot + k * math.pi / n)) for k in range(2 * n)]
 
 
+def cut_star(mat, R=10.8, r=5.3, cy=0.9):
+    """a star cut like a gem: ten facets, lit from the upper left, and a flat top"""
+    v = star(0, cy, R, r); s = [P(v, mat, 'flat', v=0.5)]
+    for k in range(10):
+        a, b = v[k], v[(k + 1) % 10]; mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - cy
+        lit = (-0.6 * mx - 0.8 * my) / max(1, math.hypot(mx, my))
+        s.append(P([(0, cy), a, b], mat, 'flat', v=max(0.12, min(0.98, 0.52 + 0.34 * lit + (0.13 if k % 2 else -0.13)))))
+    return s + [P(star(-0.2, cy - 0.3, 3.4, 1.7), 'fwhite', 'flat', v=0.95)]
+
+
 def heart(cx, cy, s):
     pts = []
     for i in range(24):
@@ -332,6 +342,8 @@ def build():
     I['ic_goal'] = icon(GREEN, [layer([P([(-11, 10.4), (-9, 7.4), (-4.4, 7.4), (-2.4, 10.4)], 'leaf'),
                                        Rc(-7.6, -9.6, -6.0, 9, 'wood'), C(-6.8, -10, 1.5, 'gold'),
                                        P([(-6, -9), (2, -10), (9.4, -7.6), (4.8, -4.6), (9.4, -1.2), (1, 0.6), (-6, -0.4)], 'fred', c=(1, -6), r=9)])])
+    # Yıldız Taşı: a star cut from blue stone (it used to be the pack's clover, which stands for luck)
+    I['ic_starstone'] = icon(NAVY, [layer(cut_star('spirit'))], glow='#8fb4ff')
     I['ic_star'] = icon(NAVY, [layer([P(star(0, 0.8, 10.4, 4.6), 'gold', c=(0, 0), r=10), P(star(-0.6, 0, 4.6, 2.1), 'gold', 'flat', v=0.95)])])
     I['ic_angry'] = icon(LILAC, [layer(sum((stroke([(sx * 2.0, sy * 8.6), (sx * 2.6, sy * 4.4), (sx * 4.4, sy * 2.6), (sx * 8.6, sy * 2.0)], 2.8, 'potion', 'round', c=(sx * 4, sy * 4), r=6)
                                             for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1))), []))], glow='#ffd0d6')

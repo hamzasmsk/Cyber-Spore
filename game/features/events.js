@@ -25,7 +25,7 @@
   const ITEMS = [
     { id: 'skin', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi', 'win'); } },
     { id: 'moon', name: 'Gece Hilali', txt: 'Festivale özel efekt kaplaması · her silahta', img: 'fxi_moon', cost: 300, stock: 1, give: () => SS.fxskins && SS.fxskins.give('moon') },
-    { id: 'star', name: 'Yıldız Taşı', txt: 'Silah yıldızı için', img: 'ic_luck', cost: 60, stock: 3, give: () => { save.inv.star = (save.inv.star || 0) + 1; } },
+    { id: 'star', name: 'Yıldız Taşı', txt: 'Silah yıldızı için', img: 'ic_starstone', cost: 60, stock: 3, give: () => { save.inv.star = (save.inv.star || 0) + 1; } },
     { id: 'scroll', name: '2 Parşömen', txt: 'Rastgele bir ninjaya', img: 'ic_scroll', cost: 40, stock: 5, give: () => SS.giveScroll(2) },
     { id: 'rapid', name: '30 dk Hızlı Ateş', txt: 'Takım daha hızlı atar', img: 'ic_rapid', cost: 30, stock: 5, give: () => { const b = save.boost = save.boost || {}; b.rateEnd = Math.max(SS.now(), b.rateEnd || 0) + 30 * 60000; } },
     { id: 'ticket', name: 'Boss Bileti', txt: '+15 sn ya da +1 Kule hakkı', img: 'ic_ticket', cost: 30, stock: 5, give: () => { save.inv.ticket = (save.inv.ticket || 0) + 1; } },

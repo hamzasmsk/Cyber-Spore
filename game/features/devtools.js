@@ -52,7 +52,7 @@
       ['5 ninja', () => { save.team = 5; SS.setupHeroes(); ok('Takım tam'); }],
       ['Ninjalar maks seviye', () => { save.hlv = SS.TEAM.map(() => SS.HERO_MAX); ok('Tüm ninjalar maks'); }],
       ['Tılsım ver (3×Sv1 her yuva)', () => { for (const s of SS.charms.SLOTS) SS.charms.give(s.k, 1, 3); ok('Tılsımlar eklendi · Takım → Tılsımlar'); }],
-      ['Sandık açılışı', closeAnd(() => SS.chest([{ icon: 'gem', label: '50 elmas', apply: () => { save.gems += 50; } }, { icon: 'ic_power', label: 'Saldırı Tılsımı 2', apply: () => SS.charms.give('atk', 2) }, { icon: 'ic_luck', label: '1 Yıldız Taşı' }], 'Test sandığı'))],
+      ['Sandık açılışı', closeAnd(() => SS.chest([{ icon: 'gem', label: '50 elmas', apply: () => { save.gems += 50; } }, { icon: 'ic_power', label: 'Saldırı Tılsımı 2', apply: () => SS.charms.give('atk', 2) }, { icon: 'ic_starstone', label: '1 Yıldız Taşı' }], 'Test sandığı'))],
       ['+20 parşömen', () => { SS.giveScroll(20); SS.persist(); }],
     ]],
     ['Oyun anları', [

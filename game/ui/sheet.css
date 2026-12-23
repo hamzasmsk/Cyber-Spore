@@ -115,7 +115,7 @@ button.row-card:active{transform:translateY(var(--u))}
 /* ---------------- Silahlar */
 .wprev{position:relative;flex:none;align-self:center;margin:calc(2*var(--u));background:var(--ink)}
 .wprev canvas{display:block;max-width:100%}
-.wcap{position:absolute;left:10px;top:8px;display:flex;flex-direction:column;gap:1px;pointer-events:none}
+.wcap{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:1px;padding:7px 34px 6px 10px;pointer-events:none;background:linear-gradient(90deg,rgba(16,17,28,.62) 66%,rgba(16,17,28,.36) 66% 83%,rgba(16,17,28,.16) 83%)}
 .wcap b{font-size:var(--t2);color:var(--cot);text-shadow:var(--o)}.wcap span{font-size:var(--t1);color:var(--ukon-t);text-shadow:var(--o)}
 .wshot,.tr-head,.ac-head,.ev-head,.rk-world,.rk-lives,.pk-have,.off-mine,.dex-head{margin:0 4px;padding:9px 10px 8px;background:var(--n1);box-shadow:inset 0 var(--u) 0 #11141e;clip-path:var(--cut)}
 .wshot{display:flex;flex-direction:column;gap:7px}

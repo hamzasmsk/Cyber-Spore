@@ -3697,7 +3697,7 @@ const PANELS = {
       const awk = awakened(i);
       const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.desc}</b>` : evo ? `<b class="evo">${g.evo.desc}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
       let btn;
-      if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_luck.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
+      if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_starstone.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
       else if (cur && !awk) btn = `<button class="btn yellow awk"><img src="assets/ui/kit/gem_s.png" alt="">${fmt(awakeCost(i))}</button>`;
       else if (cur) btn = '<button class="btn purple off">UYANMIŞ</button>';
       else if (owned) btn = '<button class="btn green eq">TAK</button>';

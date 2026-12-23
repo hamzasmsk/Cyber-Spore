@@ -72,7 +72,7 @@
   const PARTS = [
     ['skin', r => SKINS[r.skin] ? SKINS[r.skin].name : 'Kostüm', r => `face_${r.skin}.png`, 'epic'],
     ['trail', r => TRAILS[r.trail].name, r => `trail_${r.trail}.png`, 'rare'],
-    ['star', r => `${r.star} Yıldız Taşı`, () => 'ic_luck.png', 'rare'],
+    ['star', r => `${r.star} Yıldız Taşı`, () => 'ic_starstone.png', 'rare'],
     ['ticket', r => `${r.ticket} Boss Bileti`, () => 'ic_ticket.png', ''],
     ['gems', r => `${r.gems} elmas`, () => 'gem.png', ''],
     ['boostMin', r => `${r.boostMin >= 60 ? r.boostMin / 60 + ' sa' : r.boostMin + ' dk'} x2 güç`, () => 'ic_boost.png', ''],
@@ -272,7 +272,7 @@
         path.appendChild(me);
         body.appendChild(path);
         body.appendChild(SS.el(`<p class="big-note">30. seviyeden sonra her ${BONUS_XP} XP bir bonus sandık.</p>`));
-        body.appendChild(SS.el(`<div class="np-inv"><span><img src="assets/ui/ic_luck.png" alt="">Yıldız Taşı <b>${save.inv.star}</b></span><span><img src="assets/ui/ic_ticket.png" alt="">Bilet <b>${save.inv.ticket}</b></span></div>`));
+        body.appendChild(SS.el(`<div class="np-inv"><span><img src="assets/ui/ic_starstone.png" alt="">Yıldız Taşı <b>${save.inv.star}</b></span><span><img src="assets/ui/ic_ticket.png" alt="">Bilet <b>${save.inv.ticket}</b></span></div>`));
         requestAnimationFrame(() => {
           const at = path.querySelector(L ? `.np-row[data-l="${Math.min(L, LEVELS)}"]` : '.np-start'), node = at && at.querySelector('.np-node'); if (!node) return;
           const cy = at.offsetTop + node.offsetTop + node.offsetHeight / 2;

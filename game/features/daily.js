@@ -24,7 +24,7 @@
   const scaled = r => Object.assign({}, r, r.gems ? { gems: Math.round(r.gems * wk()) } : {});
   const ready = () => SS.newDay(L.last);
   const parts = r => [
-    r.gems && [`${r.gems} elmas`, 'gem'], r.star && [`${r.star} Yıldız Taşı`, 'ic_luck'], r.rapidMin && [`${r.rapidMin} dk hızlı ateş`, 'ic_rapid'],
+    r.gems && [`${r.gems} elmas`, 'gem'], r.star && [`${r.star} Yıldız Taşı`, 'ic_starstone'], r.rapidMin && [`${r.rapidMin} dk hızlı ateş`, 'ic_rapid'],
     r.ticket && [`${r.ticket} Boss Bileti`, 'ic_ticket'], r.boostMin && [`${r.boostMin / 60} sa x2 güç`, 'ic_boost'], r.goldMin && [`${r.goldMin} dk altın`, 'coin'],
   ].filter(Boolean);
   function give(r) {

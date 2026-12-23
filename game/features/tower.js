@@ -25,7 +25,7 @@
   const keyOf = f => KEYS[(f * 7 + Math.floor(f / 10) * 3) % KEYS.length];
   const hpOf = f => 10 * Math.pow(1.3, 3 * (f - 1)) * 22 * (rule(f).hp || 1);
   const rewardOf = f => ({ gems: 2 + Math.floor(f / 5) + (f % 10 === 0 ? 10 : 0), star: f % 10 === 0 ? 2 : f % 5 === 0 ? 1 : 0, ticket: f % 20 === 0 ? 1 : 0 });
-  const rewTxt = r => [r.gems && `<span><img src="assets/ui/kit/gem_s.png" alt="">${r.gems}</span>`, r.star && `<span><img src="assets/ui/ic_luck.png" alt="">${r.star}</span>`,
+  const rewTxt = r => [r.gems && `<span><img src="assets/ui/kit/gem_s.png" alt="">${r.gems}</span>`, r.star && `<span><img src="assets/ui/ic_starstone.png" alt="">${r.star}</span>`,
 r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`].filter(Boolean).join('');
   // rough difficulty from the squad's damage per second against the floor's HP and time limit
   const diff = f => { const dps = SS.dmgPerShot() * SS.fireRate() * (SS.teamPower ? SS.teamPower() : Math.max(1, save.team)) * SS.modMul('boss'), k = hpOf(f) / dps / (rule(f).time || 30);
