@@ -120,10 +120,10 @@
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   let sraf = 0;
-  document.addEventListener('scroll', e => {
-    const t = e.target;
-    if (t === body && !sraf) sraf = requestAnimationFrame(() => { sraf = 0; edges(); });
-  }, { capture: true, passive: true });
+  const again = () => { if (!sraf) sraf = requestAnimationFrame(() => { sraf = 0; edges(); }); };
+  document.addEventListener('scroll', e => { if (e.target === body) again(); }, { capture: true, passive: true });
+  // while a page opens its parts are still on their way up and count as more to scroll: measured again once they stand
+  body.addEventListener('animationend', again, true); body.addEventListener('animationcancel', again, true);
   body.addEventListener('load', () => later(false), true);   // a picture that loads late changes the height to scroll
   addEventListener('resize', () => { readSizes(); later(true); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => later(true));

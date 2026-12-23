@@ -176,7 +176,7 @@ def buildings():
     return S
 
 
-PLOT = [(k % 3, k // 3) for k in range(9)]; COLW, ROWH, TOP, VW, VH = 64, 65, 94, 256, 246   # the plots of the square: three by three, this far apart (art pixels)
+PLOT = [(k % 3, k // 3) for k in range(9)]; COLW, ROWH, TOP, VW, VH = 64, 65, 94, 256, 255   # the plots of the square: three by three, this far apart (art pixels); the grass goes on under the last names, down to the bar
 def square():   # the village green: paths from the middle to every door, a pond, blossoms on the ground
     B.W, B.HGT, B.CX = VW, VH, VW // 2; g = Ground(91); n = g.n; r = g.r; y, x = np.mgrid[0:VH, 0:VW].astype(float); wob = (n.fbm(VW, VH, 14, 2) - .5) * 9; best = np.full((VH, VW), -99.0)
     def seg(x0, y0, x1, y1, w): t = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / max(1, (x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); return w - np.hypot(x - x0 - t * (x1 - x0), (y - y0 - t * (y1 - y0)) * 1.15)

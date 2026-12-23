@@ -1444,7 +1444,7 @@ function damage(target, dmg, crit, isBoss) {
   const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
   // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
   const tx = !crit && target.dmgT && target.dmgT.life > target.dmgT.max - 0.35 && R.txt.includes(target.dmgT) ? target.dmgT : null;
-  if (tx) { tx.v += dmg; tx.s = tx.d = num(fmt(tx.v)); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
+  if (tx) { tx.v += dmg; tx.s = tx.d = num(fmt(tx.v)); tx.w = textW(tx.d, 0.5); tx.pop = 0.09; tx.life = tx.max; const x = target.x + tx.dx, y = target.y - top - 2 * U; if (!crowded(tx, x, y)) { tx.x = x; tx.y = y; } }
   else if (crit || isBoss || (R.hd || 0) < 14) { const t = addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg'); if (t && !crit) { t.v = dmg; t.dx = t.x - target.x; target.dmgT = t; } }   // a dense fight shows only crits and boss hits
   if (target.hp <= 0) { if (isBoss) bossWin(); else kill(target); }
 }
@@ -1475,7 +1475,7 @@ function kill(e) {
 }
 function addMoney(v, x, y, n) {
   save.money += v; R.earned += v;
-  addText(x, y - 12 * U, fmt(v), 'money');
+  goldText(x, y - 12 * U, v);
   for (let i = 0; i < n && R.coins.length < 60; i++) {
     const a = rand(-Math.PI * 0.85, -Math.PI * 0.15);
     R.coins.push({ x, y, vx: Math.cos(a) * rand(60, 170) * U, vy: Math.sin(a) * rand(140, 260) * U, t: 0, ph: rand(0, 4) });
@@ -1483,18 +1483,58 @@ function addMoney(v, x, y, n) {
   sfx('coin');
 }
 const num = s => save.lang !== 'tr' && s.endsWith('Mr') ? canvasT(s) : s;   // milyar: each language's own letter
+// Numbers do not stand on each other. A new one takes the first free place around its enemy (`SPOTS`, in its own widths
+// and heights), free for as long as both are seen: each rises quickly at first and slowly later, so one born right under
+// another would run into it (`rise`: how far a number still goes in the next s seconds). Without a free place a plain hit
+// is not written at all; a crit, gold, gems and the squad's own wounds take the first place and the plain hits there go.
+const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], TSC = { crit: 0.75, gem: 1 }, TICO = { gem: ['gem_icon', 1], fen: ['m_LanternRed_d0', 0.5] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
+function rise(t, s) { const k = t.life / t.max, e = Math.max(0, k - s / t.max); return t.sp * (0.4 * s + 0.6 * t.max * (k * k * k - e * e * e)); }
+function near(t, n, x, y) {   // does t come in the way of n standing at x, y?
+  if (t === n || !(t.life > 0) || Math.abs(x - t.x) >= (n.w + t.w) / 2) return false;
+  const hh = (n.h + t.h) / 2, s = Math.min(t.life, n.life), d0 = y - t.y, d1 = d0 - rise(n, s) + rise(t, s);
+  return Math.min(d0, d1) < hh && Math.max(d0, d1) > -hh;
+}
+// what is drawn over the numbers and stands still: the streak counter, the squad's health, the buttons at the two sides
+const STILL = [0, 0, 0, 0].map(() => ({ x: 0, y: 0, w: 0, h: 0, sp: 0, life: 0, max: 9 })), stand = (i, on, x, y, w, h) => { const b = STILL[i]; b.life = on ? 9 : 0; b.x = x; b.y = y; b.w = w; b.h = h; };
+function standing() {
+  const L0 = R.heroes[0], m = 35.5 * P;
+  stand(0, R.combo >= 3 && R.comboT > 0, W - 52, comboY(), textW('x' + (R.combo + 1), 1.5), 14 * P);
+  stand(1, L0 && (R.sq.showT > 0 || R.sq.hp < R.sq.maxHp), L0 ? clamp(L0.x, m / 2 + 3 * P, W - m / 2 - 3 * P) : 0, L0 ? L0.y - 29.5 * P : 0, m, 7 * P);
+  for (let i = 0; i < 2; i++) { const r = sideRects[i]; if (r) stand(2 + i, 1, (r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width, r.height); else STILL[2 + i].life = 0; }
+}
+function crowded(n, x, y) {
+  if (x - n.w / 2 < 0 || x + n.w / 2 > W) return true;
+  for (let i = 0; i < STILL.length; i++) if (near(STILL[i], n, x, y)) return true;
+  for (let i = 0; i < R.txt.length; i++) if (near(R.txt[i], n, x, y)) return true;
+  return false;
+}
+// gold won side by side at about the same time is one number that grows, not a pile of small ones
+function goldText(x, y, v) {
+  for (let i = R.txt.length - 1; i >= 0; i--) { const t = R.txt[i];
+    if (t.kind !== 'money' || t.life < t.max - 0.45 || R.t - t.born > 1.1 || Math.abs(t.x - x) > 44 * U || Math.abs(t.y - y) > 30 * U) continue;
+    t.v += v; t.s = fmt(t.v); t.d = '+' + num(t.s); t.w = textW(t.d, 0.5); t.pop = 0.09; t.life = Math.max(t.life, t.max * 0.8); return;
+  }
+  const t = addText(x, y, fmt(v), 'money'); if (t) t.v = v;
+}
 function addText(x, y, s, kind) {
   if (R.noText) return null;   // store screenshots: stills without number pop-ups (tools/store_shots.js)
   if (kind === 'dmg' && R.txt.length > 10) return null;
   if (kind === 'money' && R.txt.length > 14) { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'money') c++; if (c > 8) return null; }   // a horde's kills: a few gold numbers, not a wall of them
   if (kind === 'crit') { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'crit') c++; if (c > 2) return null; }
-  if (kind === 'word') {   // a word, not a number: translated, at most two at once, never cut by the screen's edge
+  if (kind === 'word') {   // a word, not a number: translated, at most two at once
     let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'word') c++; if (c > 1) return null;
-    s = canvasT(s) + '!'; const half = wordPic(s).width * P / 2 + 2 * P; x = clamp(x, half, Math.max(half, W - half));
+    s = canvasT(s) + '!';
   }
   if (R.txt.length > 50) R.txt.shift();
   const life = kind === 'money' ? 1.0 : kind === 'word' ? 0.95 : 0.7;
-  const t = { x, y, s, d: kind === 'crit' ? num(s) + '!' : kind === 'money' ? '+' + num(s) : num(s), kind, life, max: life, pop: kind === 'crit' || kind === 'word' ? 0.14 : 0.09, v: 0, dx: 0 };   // d: the text as drawn
+  const d = kind === 'crit' ? num(s) + '!' : kind === 'money' ? '+' + num(s) : num(s), sc = TSC[kind] || 0.5, ic = TICO[kind], f = ic && AF[ic[0]], iw = f ? (f[2] * ic[1] + 1) * P : 0,   // d: the text as drawn; iw: the room its picture takes
+    w = kind === 'word' ? wordPic(s).width * P : textW(d, sc) + iw, h = kind === 'word' ? wordPic(s).height * P : Math.max(9 * sc, f ? f[3] * ic[1] : 0) * P;
+  const t = { x, y, s, d, kind, w, h, iw, life, max: life, sp: (kind === 'money' ? 40 : 30) * U, born: R.t, pop: kind === 'crit' || kind === 'word' ? 0.14 : 0.09, v: 0, dx: 0 };
+  x = t.x = clamp(x, w / 2 + 2 * P, Math.max(w / 2 + 2 * P, W - w / 2 - 2 * P)); standing();   // never cut by the screen's edge
+  const n = kind === 'dmg' ? 8 : SPOTS.length;   // the wider places are for what must be seen
+  let at = 0; while (at < n && crowded(t, x + SPOTS[at][0] * w, y + SPOTS[at][1] * h)) at++;
+  if (at < n) { t.x += SPOTS[at][0] * w; t.y += SPOTS[at][1] * h; }
+  else { if (kind === 'dmg') return null; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'dmg' && near(R.txt[i], t, x, y)) R.txt[i].life = 0; }
   R.txt.push(t); return t;
 }
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
@@ -1612,7 +1652,7 @@ const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, CUT_T = 0.36, K_CORPSE =
 const K_BUL = q => { if (!q.dead) return true; freeTrail(q.trail); q.trail = null; return false; };
 // ---------------- flight trails
 // Every weapon family leaves its own trail, drawn in hard pixels on the art grid: a tapered ribbon (dark edge under a
-// bright head, cooling to a dashed tail) plus the family's touch - short wind streaks beside a steel blade, a flickering
+// bright head, cooling to a tail that fades) plus the family's touch - short wind streaks beside a steel blade, a flickering
 // flame with embers, twinkling frost, a double helix of magic, a neon beam, forking lightning, a dark void core with
 // violet edges, gold glitter, a soul wisp. All the trails of a frame are queued as rectangles in buckets (one per
 // colour, blend and opacity) and filled together, so a screen full of throws costs a few dozen fills instead of a
@@ -1663,18 +1703,18 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
   // they read on grass, sand and snow alike - only the hot core and the small sparks add light
   const add = !!S.add, nr = rp.length, edge = rp[nr - 1], w0 = Math.max(tier === 2 ? 2 : 1, Math.min(4, (S.w || 2) + 1 + ((q.sc || 1) >= 1.5 ? 1 : 0) - (tier === 2 ? 0 : 1)));
   const col = t => rp[Math.min(nr - 1, 1 + Math.floor(t * (nr - 1)))];
-  if (tier === 0) {   // a crowd's newest throws: a thin dashed core
-    for (let i = 0; i < ns; i += 2) { const o = i * 5, t = TS[o]; if (t < 0.7) tbRect(TS[o + 1], TS[o + 2], 1, col(t), 1, false); }
+  if (tier === 0) {   // a crowd's newest throws: a short plain core
+    for (let i = 0; i < ns; i++) { const o = i * 5, t = TS[o]; if (t > 0.5) break; tbRect(TS[o + 1], TS[o + 2], 2, col(t), t < 0.3 ? 1 : 2, false); }
     return;
   }
-  const dark = st === 'void', ai0 = tier === 2 ? 0 : 1, flame = st === 'flame';
+  const dark = st === 'void', ai0 = tier === 2 ? 0 : 1, flame = st === 'flame', thin = tier === 2 ? 1 : 2;   // thin: the coarser ribbon takes every second pixel, so its narrow part is two wide
   for (let i = 0; i < ns; i++) {
     const o = i * 5, t = TS[o], x = TS[o + 1], y = TS[o + 2], gi = g0 - i;
-    let w = t < 0.32 ? w0 : t < 0.6 ? Math.max(1, w0 - 1) : 1;                                          // tapered in steps
+    let w = t < 0.32 ? Math.max(thin, w0) : t < 0.6 ? Math.max(thin, w0 - 1) : thin;                    // tapered in steps
     if (flame && t < 0.7) w = Math.max(1, w + Math.round(Math.sin(gi * 0.7 + q.age * 42) * 0.8));      // flicker
     if (t < 0.45) tbRect(x, y, w + 2, edge, 2, false);                                                   // dark edge (reads on snow and sand)
     if (t < 0.75) tbRect(x, y, w, dark ? edge : col(t), ai0, false);                                     // body (void: a dark core)
-    else if ((i & 3) < 2) tbRect(x, y, 1, col(t), ai0 + (t > 0.88 ? 2 : 1), false);                      // dashed, fading tail
+    else tbRect(x, y, thin, col(t), t < 0.84 ? ai0 + 1 : t < 0.92 ? 2 : 3, false);                       // the tail fades out (cut into dashes it looked like a seam)
     if (w0 >= 2 && t < 0.3 && !dark) tbRect(x, y, 1, rp[0], 0, add);                                   // white-hot core
   }
   if (tier < 2) return;
@@ -1698,7 +1738,7 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
       if (t < 0.5) tbRect(x, y, w0 + 2, rp[2], 3, false);
       if (gi % 7 === 0 && t > 0.2) { const s = (hash(gi) - 0.5) * 7 * P; tbRect(x + nx * s, y + ny * s, 1, (gi & 8) ? rp[2] : rp[nr - 1], 0, false); }
     } else if (st === 'beam') {   // a long straight light beam: a full-length core and a soft sleeve at the head
-      if (t >= 0.3 && t < 0.95 && (i & 1)) tbRect(x, y, 1, rp[1], t < 0.6 ? 0 : 1, false);
+      if (t >= 0.3 && t < 0.9) tbRect(x, y, 1, rp[1], t < 0.6 ? 1 : t < 0.75 ? 2 : 3, false);
       if (t < 0.4) tbRect(x, y, w0 + 3, rp[2], 3, false);
     } else if (st === 'storm') {   // short branches forking off the bolt
       if (gi % 9 === 0 && t > 0.08 && t < 0.8) { const sg = hash(gi) > 0.5 ? 1 : -1; for (let k = 1; k <= 3; k++) tbRect(x + nx * sg * k * P, y + ny * sg * k * P, 1, k < 2 ? rp[1] : rp[2], k < 3 ? 0 : 1, k < 2); }
@@ -1715,7 +1755,7 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
 // all trails of the frame, under every projectile: the leader's first (full), then the squad's within the budget
 // ---------------- what a throw leaves behind
 // Besides its ribbon, every weapon leaves its own marks in the air that stay a moment after it has passed: steel
-// glints, a kunai's cut line, drifting feathers, violet motes, pink stars, falling snow, rising embers and smoke,
+// and kunai glints, drifting feathers, violet motes, pink stars, falling snow, rising embers and smoke,
 // crackling sparks, digital bits, a lingering laser line, crescent echoes, exhaust puffs, gold links, dragon scales,
 // lightning shards, moonlight crescents, void motes falling inward, gold glitter, sakura petals, soul wisps. They
 // live in one fixed pool of typed arrays (no objects, no garbage), are emitted by distance flown (the leader's
@@ -1773,11 +1813,13 @@ function drawResidue() {
     }
   }
 }
-// per weapon: how far it flies between two marks (art px) and what it leaves (q, head x, y, direction ux, uy)
+// per weapon: how far it flies between two marks (art px) and what it leaves (q, head x, y, direction ux, uy, the way since its last mark)
 const rnd = (a, b) => a + Math.random() * (b - a);
+// a line that stays in the air: from the last mark to this one, so it has no gaps however fast the throw is
+const rLine = (x, y, ux, uy, d, life, col) => rEmit(x - ux * d, y - uy * d, 0, 0, life, col, 4, 0, 0, ux, uy, Math.min(20, Math.ceil(d / P) + 1), col);
 const RES = {
   Shuriken: [9, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(x - uy * s, y + ux * s, -ux * 15 * U, -uy * 15 * U, 0.6, '#ffffff', 2, 0, 1, 0, 0, 1, '#9fb3d6'); if (Math.random() < 0.5) rEmit(x, y, rnd(-20, 20) * U, rnd(-20, 20) * U, 0.4, '#cfdcf5', 1, 0, 0, 0, 0, 1); }],
-  Kunai: [6, (q, x, y, ux, uy) => { rEmit(x - ux * 4 * P, y - uy * 4 * P, 0, 0, 0.32, '#cfe8ff', 4, 0, 0, ux, uy, 6, '#ffffff'); if (Math.random() < 0.3) rEmit(x, y, 0, 0, 0.45, '#ffffff', 2, 0, 1, 0, 0, 1, '#6fa8dc'); }],
+  Kunai: [7, (q, x, y, ux, uy) => { const s = rnd(-4, 4) * P; rEmit(x - uy * s, y + ux * s, -ux * 22 * U, -uy * 22 * U, rnd(0.28, 0.5), '#cfe8ff', Math.random() < 0.4 ? 2 : 0, 0, 1, 0, 0, 1, '#6fa8dc'); }],
   Arrow: [13, (q, x, y, ux, uy) => rEmit(x, y, rnd(-30, 30) * U, rnd(-20, 10) * U, 0.8, '#f7fbd2', 3, 90 * U, 0, 0, 0, 1, '#adbc3a')],
   BigKunai: [9, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(x - uy * s, y + ux * s, -ux * 20 * U, -uy * 20 * U, 0.5, '#c98ae0', Math.random() < 0.3 ? 2 : 0, 0, 1, 0, 0, 1, '#f2d6f0'); }],
   ShurikenMagic: [9, (q, x, y, ux, uy) => { const s = rnd(-1, 1), v = 28 * U; rEmit(x, y, -uy * s * v, ux * s * v, 0.55, Math.random() < 0.4 ? '#ffffff' : '#ffb6e6', 2, 0, 1, 0, 0, 1, '#d36fb8'); }],
@@ -1785,9 +1827,9 @@ const RES = {
   Fireball: [6, (q, x, y, ux, uy) => { rEmit(x + rnd(-3, 3) * P, y + rnd(-3, 3) * P, rnd(-15, 15) * U, rnd(-70, -30) * U, rnd(0.3, 0.5), Math.random() < 0.5 ? '#ffe18d' : '#ff9554', 1, 0, 1, 0, 0, 1); if (Math.random() < 0.35) rEmit(x, y, rnd(-10, 10) * U, -25 * U, 0.7, '#4a3e3c', 5, 0, 0, 0, 0, 2); }],
   BigEnergyBall: [10, (q, x, y, ux, uy) => { const a = Math.random() * TAU; rEmit(x + rnd(-5, 5) * P, y + rnd(-5, 5) * P, 0, 0, 0.16, '#a6e4ff', 4, 0, 1, Math.cos(a), Math.sin(a), 3, '#ffffff'); }],
   Plasma: [11, (q, x, y, ux, uy) => { const s = rnd(-5, 5) * P; rEmit(snap(x - uy * s), snap(y + ux * s), 0, 0, 0.5, '#3fd0e8', 7, 0, 1, 0, 0, 1, '#ff4fb0'); }],
-  Laser: [5, (q, x, y, ux, uy) => rEmit(x - ux * 5 * P, y - uy * 5 * P, 0, 0, 0.28, '#ff4fb0', 4, 0, 1, ux, uy, 4, '#ffd6ef')],
+  Laser: [5, (q, x, y, ux, uy, d) => rLine(x, y, ux, uy, d, 0.24, '#ff4fb0')],
   Katana: [16, (q, x, y, ux, uy) => rEmit(x - ux * 3 * P, y - uy * 3 * P, 0, 0, 0.26, '#3fd0e8', 6, 0, 1, -uy, ux, 9, '#ffffff')],
-  Rail: [5, (q, x, y, ux, uy) => { rEmit(x - ux * 4 * P, y - uy * 4 * P, 0, 0, 0.32, '#3fd0e8', 4, 0, 1, ux, uy, 4, '#d9fbff'); if (Math.random() < 0.15) for (let k = 0; k < 4; k++) { const a = k * TAU / 4; rEmit(x, y, Math.cos(a) * 60 * U, Math.sin(a) * 60 * U, 0.25, '#ff4fb0', 0, 0, 1); } }],
+  Rail: [5, (q, x, y, ux, uy, d) => { rLine(x, y, ux, uy, d, 0.24, '#3fd0e8'); if (Math.random() < 0.15) for (let k = 0; k < 4; k++) { const a = k * TAU / 4; rEmit(x, y, Math.cos(a) * 60 * U, Math.sin(a) * 60 * U, 0.25, '#ff4fb0', 0, 0, 1); } }],
   Drone: [8, (q, x, y, ux, uy) => { rEmit(x - ux * 6 * P, y - uy * 6 * P, -ux * 30 * U, -uy * 30 * U, 0.35, '#ffd6ef', 5, 0, 0, 0, 0, 1); if (Math.random() < 0.4) rEmit(x + rnd(-4, 4) * P, y + rnd(-4, 4) * P, 0, 0, 0.4, '#ff4fb0', 7, 0, 1, 0, 0, 1, '#ffffff'); }],
   Kusari: [8, (q, x, y, ux, uy) => { rEmit(x, y, 0, 0, 0.35, '#ffd36b', 1, 0, 0, 0, 0, 1); if (Math.random() < 0.25) rEmit(x, y, rnd(-40, 40) * U, rnd(-40, 0) * U, 0.3, '#ff7a6e', 0, 120 * U, 1); }],
   Dragon: [5, (q, x, y, ux, uy) => { rEmit(x + rnd(-4, 4) * P, y + rnd(-4, 4) * P, rnd(-20, 20) * U, rnd(-80, -35) * U, rnd(0.35, 0.6), Math.random() < 0.5 ? '#ffe18d' : '#ff7a2e', 1, 0, 1, 0, 0, 1); if (Math.random() < 0.3) rEmit(x, y, rnd(-12, 12) * U, -30 * U, 0.8, '#3e2a2a', 5, 0, 0, 0, 0, 2); if (Math.random() < 0.2) rEmit(x, y, rnd(-30, 30) * U, rnd(-30, 0) * U, 0.6, '#ffd36b', 2, 60 * U, 1, 0, 0, 1, '#c0302a'); }],
@@ -1807,9 +1849,9 @@ function residueFor(q, dist) {
   const step = r[0] * P * (lead ? 0.6 : n > 16 ? 3 : 2);
   q.rd = (q.rd || 0) + dist;
   if (q.rd < step) return;
-  q.rd %= step;
+  const d = q.rd; q.rd %= step;
   if (RS.n >= RS_CAP[R.fx] * (lead ? 1 : 0.7)) return;
-  r[1](q, q.x, q.y, Math.cos(q.a), Math.sin(q.a));
+  r[1](q, q.x, q.y, Math.cos(q.a), Math.sin(q.a), d);
 }
 const TQ = [];
 function drawTrails() {
@@ -2761,7 +2803,7 @@ function updateFx(dt) {
       else { p.x = e.x + p.ox; p.y = e.y + p.oy; }
     }
   }
-  for (let _i6 = 0; _i6 < R.txt.length; _i6++) { const t = R.txt[_i6]; t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= (t.kind === 'money' ? 40 : 30) * U * dt * (0.4 + 1.8 * k * k); }
+  for (let _i6 = 0; _i6 < R.txt.length; _i6++) { const t = R.txt[_i6]; t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= t.sp * dt * (0.4 + 1.8 * k * k); }
   for (let _i7 = 0; _i7 < R.coins.length; _i7++) { const m = R.coins[_i7];
     m.t += dt;
     if (m.t < 0.4) { m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 600 * U * dt; }
@@ -2993,13 +3035,12 @@ function drawTexts() {
     ctx.globalAlpha = Math.min(1, tx.life * 4);
     const big = tx.kind === 'crit';
     if (big && tx.pop > 0.05 && R.fx < 2) { const q = 5 * P; prect(tx.x - q * 2.4, tx.y - P / 2, q * 4.8, P, '#ffffff'); prect(tx.x - P / 2, tx.y - q * 1.5, P, q * 3, '#ffffff'); }   // a glint where the blade bit
-    if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
-    else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
+    const ic = TICO[tx.kind]; if (ic) spr(ic[0], tx.x - tx.w / 2 + (tx.iw - P) / 2, tx.y, ic[1], 0.5, 0.5);
     // pop: born (or hit again) a size larger, snapping back in a few frames
     const pk = Math.max(0, tx.pop || 0) / (big || tx.kind === 'word' ? 0.14 : 0.09);
     if (tx.kind === 'word') { const c = wordPic(tx.d), k = P * (1 + 0.35 * pk); ctx.drawImage(c, snap(tx.x - c.width * k / 2), snap(tx.y - c.height * k / 2), c.width * k, c.height * k); continue; }
-    const base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
-    btext(tx.d, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
+    const base = TSC[tx.kind] || 0.5;
+    btext(tx.d, tx.x + tx.iw / 2, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
   }
 }
 const RL = [];   // render(): the draw-order list, reused

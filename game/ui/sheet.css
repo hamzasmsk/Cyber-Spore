@@ -7,6 +7,8 @@
 @keyframes veil{0%{background-color:rgba(16,17,28,0)}100%{background-color:rgba(16,17,28,.18)}}
 #panel .panel{--tone:#4a5680;--tone-h:#8795c4;--tone-l:#2f3857;position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;min-height:0;max-height:min(66vh,calc(100vh - var(--nav) - var(--safe-b) - 190px - var(--safe-t)));padding:0 max(5px,var(--safe-r)) 0 max(5px,var(--safe-l));color:var(--fg);background:var(--n0)}
 html.uiz #panel .panel{max-height:calc(var(--uih)*.64)}
+/* the village stands on the sheet with all its nine places: a little more room, so nobody has to scroll for the last three */
+#panel .panel:has(.v-town){max-height:min(72vh,calc(100vh - var(--nav) - var(--safe-b) - 150px - var(--safe-t)))}html.uiz #panel .panel:has(.v-town){max-height:calc(var(--uih)*.7)}
 #panel:not(.hidden) .panel.pop{animation:hoist .34s var(--ease) both}
 @keyframes hoist{0%{transform:translateY(46%);opacity:.4}100%{transform:none;opacity:1}}
 /* closing: the sheet drops behind the bar (features/feel.js holds it for the moment) */
@@ -96,7 +98,7 @@ button.row-card:active{transform:translateY(var(--u))}
 
 /* ---------------- Köy: a square seen from above, its buildings are the buttons */
 /* pages that are one painted picture reach to the edges of the sheet */
-#pBody:has(>.v-town),#pBody:has(>.jm-map){margin:0 -5px;padding:0 0 18px}#pBody:has(>.jm-map)>*:not(.jm-map){margin-inline:8px}#pBody:has(>.v-town) .v-town,#pBody:has(>.jm-map) .jm-map{margin:0}
+#pBody:has(>.v-town),#pBody:has(>.jm-map){margin:0 -5px;padding:0 0 18px}#pBody:has(>.v-town){padding:0}#pBody:has(>.jm-map)>*:not(.jm-map){margin-inline:8px}#pBody:has(>.v-town) .v-town,#pBody:has(>.jm-map) .jm-map{margin:0}
 .v-town{position:relative;flex:none;margin:0 -5px;overflow:hidden;background:#37704c 50% 0/auto no-repeat}
 .v-tile{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;animation:plant .34s var(--ease) backwards;animation-delay:calc(var(--i)*26ms)}
 @keyframes plant{from{opacity:0;transform:translateY(12px)}}
