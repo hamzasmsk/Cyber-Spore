@@ -48,7 +48,7 @@
   const open = k => () => { const b = document.getElementById(k) || document.querySelector(`[data-open="${k}"]`); if (b) b.click(); };
   const GOALS = [
     { id: 'power', txt: 'Güç kartına dokun: Güç Sv.3', ok: () => save.lv.power >= 3, gems: 2, go: () => document.querySelector('.ucard[data-up="power"]') },
-    { id: 'boss1', txt: 'İlk boss\'u yen', ok: () => (save.best || 1) >= 2, gems: 3 },
+    { id: 'boss1', txt: 'İlk bossu yen', ok: () => (save.best || 1) >= 2, gems: 3 },
     { id: 'kunai', txt: 'Silahlar: Kunai\'yi aç', ok: () => (save.wbest || 0) >= 1, gems: 3, when: () => opened('guns'), act: open('guns') },
     { id: 'speed', txt: 'Hız kartı: Sv.10', ok: () => save.lv.speed >= 10, gems: 2 },
     { id: 'team2', txt: 'Takım: Kızıl\'ı kat', ok: () => save.team >= 2, gems: 4, when: () => opened('team') && (!SS.teamOpen || SS.teamOpen(1)), act: open('team') },

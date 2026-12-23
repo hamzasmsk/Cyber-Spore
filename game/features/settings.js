@@ -54,7 +54,7 @@
   // [what stands in the window, headline, text]: 'n:' the captain, 'b:' a boss, 't:' the squad, 'w:' animals, 'c:' the mine's cart, else a picture
   const HELP = [
     ['n:', 'Takımın kendiliğinden savaşır', 'Düşmanlar gelir, ninjaların otomatik atar. İstersen parmağınla sürükleyip takımı yönet ve saldırılardan kaç.'],
-    ['gd_c2', 'Altınla güçlen', 'Alttaki kartlar: Güç hasarı, Hız atış hızını, Altın kazancı artırır. Kartların üstündeki x1 / x10 / MAKS ile toplu al.'],
+    ['gd_c2', 'Altınla güçlen', 'Alttaki kartlar: Güç hasarı, Hız atış hızını, Altın kazancı artırır. Kartların altındaki x1 / x10 / MAKS ile toplu al.'],
     ['b:GiantFrog', 'Bölüm sonunda boss', 'Her bölüm 5 aşama ve bir bosstur. Bossu süre bitmeden yen. BOSS düğmesindeki etiket hazır olup olmadığını söyler. Bossun üstündeki hedefe dokun: büyük hasar!'],
     ['wb_Kunai', 'Elmasla yeni silahlar', 'Bosslar elmas verir. Silah menüsünden yeni silah al, yıldızlarını yükselt; 5 yıldızda silah evrimleşir.'],
     ['t:', 'Takımını büyüt', 'Yeni ninjalar ilerledikçe açılır; her biri bir atıcı ve bir yetenek ekler. Parşömenlerle seviye atlarlar.'],

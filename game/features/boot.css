@@ -1,18 +1,30 @@
-/* Shuriken Squad — the loading screen: two lacquer doors with gold edges stand closed over the game. On the band across
-   them the spinning shuriken, the name, and a groove filling with light as the game loads, the captain running at its
-   head; then the doors are drawn apart onto the field (features/boot.js). Plain colours only: an old software renderer
-   (the CI emulator's) broke down on stacked see-through patterns here. */
-#loading{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cot)}
-#loading>.ld-door{position:absolute;top:0;bottom:0;width:50.4%;will-change:transform;background:#1b1f2f}
+/* Shuriken Squad — the loading screen: two lacquer doors stand closed over the game, painted in gold (one picture for
+   both, its middle on their seam: tools/doors.py). On the band across them the spinning shuriken, the name, and a groove
+   filling with light as the game loads, the captain running at its head; then the doors are drawn apart onto the field
+   (features/boot.js) and the red gate with them. The picture is opaque: an old software renderer (the CI emulator's) broke
+   down on stacked see-through patterns here. */
+#loading{--u:2px;--b:3px;--t1:15px;--t5:40px;position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cot)}
+/* its own sizes, whole device pixels from the first frame on; the game works out the others when it runs (features/nav.js) */
+@media (max-resolution:1.1dppx){#loading{--t1:20px}}
+@media (min-resolution:1.2dppx) and (max-resolution:1.3dppx){#loading{--u:2.4px;--t1:16px}}
+@media (min-resolution:1.45dppx) and (max-resolution:1.55dppx),(min-resolution:2.9dppx) and (max-resolution:3.1dppx){#loading{--t1:13.3333px}}
+@media (min-resolution:1.7dppx) and (max-resolution:1.8dppx){#loading{--u:2.28571px;--t1:17.1429px}}
+@media (min-resolution:2.55dppx) and (max-resolution:2.7dppx){#loading{--u:1.90476px;--t1:15.2381px;--t5:38.0952px}}
+@media (min-resolution:2.7dppx) and (max-resolution:2.8dppx){#loading{--u:2.18182px;--t1:14.5455px}}
+/* a large window: all of it a size larger */
+@media (min-width:700px) and (min-height:860px){#loading{zoom:1.5;--u:2px;--t1:13.3333px;--t5:40px}}
+@media (min-width:700px) and (min-height:860px) and (min-resolution:1.2dppx) and (max-resolution:1.3dppx){#loading{zoom:1.6;--t1:15px}}
+@media (min-width:700px) and (min-height:860px) and (min-resolution:1.45dppx) and (max-resolution:1.55dppx){#loading{zoom:1.33333;--t1:15px}}
+#loading>.ld-door{position:absolute;top:0;bottom:0;width:calc(50% + 2*var(--u));will-change:transform;image-rendering:pixelated;background:#1b1f2f url(../assets/ui/kit/ld.png) left calc(-448*var(--u)) top 50%/calc(900*var(--u)) calc(480*var(--u)) no-repeat}
+#loading>.ld-door.l{background-position:right calc(-448*var(--u)) top 50%}
 #loading>.ld-door.l{left:0;box-shadow:inset calc(-1*var(--u)) 0 0 var(--ink),inset calc(-2*var(--u)) 0 0 #ffd769,inset calc(-3*var(--u)) 0 0 #b8741f,inset calc(-4*var(--u)) 0 0 var(--ink)}
 #loading>.ld-door.r{right:0;box-shadow:inset var(--u) 0 0 var(--ink),inset calc(2*var(--u)) 0 0 #ffd769,inset calc(3*var(--u)) 0 0 #b8741f,inset calc(4*var(--u)) 0 0 var(--ink)}
-/* the panel let into each door */
-#loading>.ld-door::before{content:"";position:absolute;inset:calc(var(--safe-t) + 12*var(--u)) calc(12*var(--u)) calc(var(--safe-b) + 12*var(--u));box-shadow:inset 0 0 0 var(--u) #10121b,inset 0 0 0 calc(2*var(--u)) #2a3046}
-/* the band across both */
+/* the band across both, over their seam: the same picture again, plain where that ends */
 #loading>.ld-door::after{content:"";position:absolute;left:0;right:0;top:50%;height:calc(148*var(--u));margin-top:calc(-74*var(--u));
-  background:linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#8c1c2c 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)}
+  background:url(../assets/ui/kit/ld.png) left calc(-448*var(--u)) top calc(-166*var(--u))/calc(900*var(--u)) calc(480*var(--u)) no-repeat,linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#8c1c2c 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)}
+#loading>.ld-door.l::after{background-position:right calc(-448*var(--u)) top calc(-166*var(--u)),0 0}
 #loading .ld-mid{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;transition:opacity .18s linear,transform .3s var(--ease)}
-#loading .ld-mid>img{width:calc(32*var(--b));height:calc(32*var(--b));margin:-4px 0 0;animation:whirl .9s linear infinite}
+#loading .ld-mid>img{width:calc(28*var(--b));height:calc(28*var(--b));animation:whirl .9s linear infinite}
 @keyframes whirl{to{transform:rotate(360deg)}}
 #loading .loading-title{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t5);line-height:1;color:#ffd769;text-shadow:var(--o);white-space:nowrap}
 #loading .loading-title b+b{color:#fff}

@@ -7,7 +7,7 @@ Yeni ya da eksik Türkçe metinler. `features/i18n.js` (EN) ve `features/lang/*.
 3. `{s} açıldı · Kostüm panelinden tak` → "{s} unlocked · equip it in Outfits" (atış izi)
 4. `Doğuş ruh verir ({0}. bölümden)` → "Rebirth gives souls (from stage {0})"
 5. `Ninja Yolu Premium + {0} seviye` → "Ninja Path Premium + {0} levels" (teşekkür şeridi)
-6. Yardım: `… Kartların altındaki x1 / x10 / MAKS ile toplu al.` (düğme artık kartların altında; Türkçe metin de değişecek)
+6. Yardım, 2. adım: Türkçesi düzeldi (`… Kartların altındaki x1 / x10 / MAKS ile toplu al.`, düğme artık kartların altında); cümle yeni anahtarla bütün dillere girecek, eski anahtar (`… üstündeki …`) silinecek
 7. "Usta" (kostüm ve rütbe) ile "Genel" (ses) İngilizcede aynı kelimeye ("Master") bağlı; öteki dillerde kostümün adı "Gesamt / General / Общая…" oluyor.
    "Genel" için ayrı bir İngilizce anahtar ("Overall") gerekir, "Usta": Meister, Maestro, Maître, Mestre, Ahli, Мастер.
 8. Yardım: Türkçesi düzeldi ("Her bölüm 5 aşama ve bir bosstur. …", eskiden yanlışlıkla 4 yazıyordu); cümle yeni anahtarla `features/i18n.js` ve bütün dillere girecek, eski anahtar silinecek

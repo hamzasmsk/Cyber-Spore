@@ -171,6 +171,7 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 
 | Parça | Dosya | Kural |
 |---|---|---|
+| Yükleme kapıları | `features/boot.css`, `tools/doors.py` | Lake üstüne altın tek resim, ortası ekranın ortası; telefon içteki 200 sütunu, PC hepsini görür. Ölçüleri kendinindir (`#loading`), oyun yüklenirken değişmez |
 | Olay karesi | `.side .sbtn` | Resim çerçeveyi doldurur, adı alt kenarda koyu plakada. Kenarda en fazla iki-üç tane |
 | Yükseltme kartı | `.ucard`, `.rcard` | Simge, ad, seviye, değer; fiyat kartın düğmesidir |
 | Alt çubuk | `.nav` | Dört yer ve ortada madalya. Seçili yer çubuğun **içinde** aydınlanır, dışına taşmaz. Yeni özellik **Köy**'e eklenir |
