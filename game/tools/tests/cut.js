@@ -17,7 +17,7 @@ async function scan(b, key) {
   const still = () => page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime < 1500 && a.effect.target && a.effect.target.closest('#panel,.pk-ov,.ko-card,.mz-ov,.ch-ov')), null, { timeout: 4000 }).catch(() => {});
   const look = async tag => {
     await still();
-    const r = await page.evaluate(() => {
+    const measure = () => page.evaluate(() => {
       const out = [], U = document.getElementById('ui').getBoundingClientRect();
       for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.sh-cell,.sh-info,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs,.sub-tabs button,.cab-info,.cab-info>b,.cab-t,.of-win,.of-say,.bo-card,.rl-prize')) {
         if (e.closest('.hidden,.dv-grid') || getComputedStyle(e).visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (r.width < 2) continue;
@@ -35,6 +35,9 @@ async function scan(b, key) {
       }
       return out;
     });
+    // what it finds is measured once more when all is at rest: the fight goes on meanwhile, and a card that popped up by
+    // itself between the wait and the look was a few pixels wider for that moment
+    let r = await measure(); if (r.length) { await page.waitForTimeout(450); await still(); const again = new Set(await measure()); r = r.filter(t => again.has(t)); }
     r.forEach(t => { if (!found.has(t)) found.set(t, tag); });
   };
   const go = async (tag, js) => { await page.evaluate(js); await page.waitForTimeout(260); await look(tag); };
