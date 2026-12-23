@@ -40,6 +40,8 @@ Savaş alanı ve menülerdeki sahneler bu oyun için çizildi: `tools/build_worl
 
 - Dünyadaki hiçbir şeyin mürekkep konturu yoktur; kontur yalnızca ninjalarda, canavarlarda ve arayüz parçalarındadır.
 - Yolun ortası en sakin ve en aydınlık yer; renk kenara doğru derinleşir. Işık hep sol üstten gelir.
+- Koyu zeminde (Kara Orman, Fener Şehri, Zehirli Bataklık, Kül Diyarı) mürekkep kontur canavarı ayırmaz, **gövdesinin rengi ayırır**:
+  yolun renginden Lab'de en az 30 uzak olur (kedi 15'ti, sokakta görünmüyordu). Kenar ışığı eklenmez; kenar rengi çeşit canavarların dilidir.
 - Bir menünün başı bir sahnedir: takım bulunduğu bölgede durur, köyde binalara dokunulur, yolculuk gerçek bir yoldur.
 
 ## Raf

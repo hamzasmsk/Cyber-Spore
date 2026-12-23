@@ -9,6 +9,16 @@ G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); UI = os.path
 FACE = {'Daruma': (30, 24), 'Kyubi': (42, 36), 'Heike': (45, 37), 'Kraken': (48, 38), 'Nekomata': (42, 31), 'Hortlak': (39, 36), 'Orochi': (52, 24), 'Lotus': (47, 41), 'Ryu': (66, 40), 'Raiden': (53, 37)}   # where to look at a boss
 
 
+# two older monsters that melted into their dark ground: old colour -> lighter one (a second run finds none of the old ones left)
+LIFT = {'Beast2': {'5f7160': 'a29cb0', '4e484a': '6a627c'}, 'SpiderRed': {'5f7160': '93b08c', '4e484a': '667a68'}}
+
+
+def lift(im, m):
+    a = np.array(im.convert('RGBA')); q = a.copy()
+    for o, n in m.items(): q[(a[..., :3] == [int(o[i:i + 2], 16) for i in (0, 2, 4)]).all(-1), :3] = [int(n[i:i + 2], 16) for i in (0, 2, 4)]
+    return Image.fromarray(q, 'RGBA')
+
+
 def twice(im):   # twice as large with the corners rounded (the EPX rule), for the portraits of small monsters
     a = np.asarray(im.convert('RGBA')).astype(np.int64); v = a[..., 0] << 24 | a[..., 1] << 16 | a[..., 2] << 8 | a[..., 3]; p = np.pad(v, 1, mode='edge'); c, t, b, l, r = p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
     h, w = c.shape; o = np.zeros((h * 2, w * 2), np.int64)
@@ -43,6 +53,10 @@ def main():
     new = Image.new('RGBA', (W, y + sh)); new.paste(sheet.crop((0, 0, W, min(sheet.height, y0))), (0, 0)); [new.paste(pic[k], tuple(at[k][:2])) for k in todo]
     for k, im in pic.items(): fr[k] = at[seen[(im.size, im.tobytes())]]
     A['frames'] = fr; A['anim'] = {**{k: v for k, v in A['anim'].items() if not mine(k + '_')}, **anim}
+    for n, m in LIFT.items():
+        for k, (x, y, w, h) in fr.items():
+            if k.startswith(f'm_{n}_'): new.paste(lift(new.crop((x, y, x + w, y + h)), m), (x, y))
+        p = os.path.join(UI, f'mon_{n}.png'); lift(Image.open(p), m).save(p, optimize=True)
     new.save(os.path.join(G, 'assets', 'atlas.png'), optimize=True); open(js, 'w', encoding='utf8', newline='\n').write(head + json.dumps(A, separators=(',', ':'), ensure_ascii=False) + ';\n'); print(len(pic), 'pictures,', len(todo), 'different; atlas', new.size, os.path.getsize(os.path.join(G, 'assets', 'atlas.png')))
 
 

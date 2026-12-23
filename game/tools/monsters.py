@@ -46,19 +46,19 @@ MON = {
 .......k ......kd ......kd .....kdd .....kdc .kkkkdcc kddddccc .kdccccc ..kckkcc ...kwkcc ...kpccc ..kdcckk ..kccccc .kdcckkb .kcck... ..kk....''', '''
 .......kk....... ......kddk...... ......kdck...... .....kddcbk..... .....kdccbk..... .kkkkdcccckkkk.. kdddccccccccbbk. .kkcccccccccbk.. ..kkkccccccbk... ..kwkcccccbbk... ..kpccccccbbk... ..kkkccccccbbk.. ..kccccccccbbk.. .kdcckk.kkcbbk.. .kcck.....kbbk.. ..kk.......kk...''', 'spin', (), 'wckcpc'),
  # ------------------------------------------------ Fener Şehri
- 'Kedi': M('a=17142c b=2b264a c=48417a d=7a70b4 y=ffe14a w=ffffff p=e88aa8', '''
+ 'Kedi': M('a=31286a b=5647a0 c=8c7ade d=cdc2ff y=ffe14a w=ffffff p=ff9ab8', '''
 ........ .k...... kdk..... kcdkkkkk kcpcdddd kcccdccc kdcccccc kcyykccc kcyykccc .kccccpp .kkccwkk ...kkbcc ...kdccc ..kdcccc ..kcckcc ..kkk.kk''', '''
 ................ ..k...........kk .kdk........kdck .kcdkkkk....kck. kdccddck....kck. kdccccck....kck. kyykcccck..kcbk. kyykccccbk.kcbk. kpcccccbbkkccbk. .kwkkccccccccbk. ..kkkcccccccbbk. ....kdccccccbk.. ....kdccccccbk.. ....kckkkkkcbk.. ....kck...kcbk.. ....kkk...kkkk..''', 'walk', ((14, 5, ['.kk', 'kck', 'kck', '.kck', '.kck', 'kcbk', 'kbk.', 'kk..']),), 'ycpbwbkc'),
  'Kagit': M('a=9a9cc0 b=c9cbe2 c=ececf6 d=ffffff r=e0394c R=a02440', '''
 ........ ......kk .....kdd .....kdc .....kck ..kkkkcc .kddkkcr kddcckdr kddccccr .kkkkdcr ....kdcr ....kdcc ...kddcc ...kdcck ...kcck. ....kk..''', '''
 ................ .......kkk...... ......kddck..... ......kdccbk.... ......kkccbk.... ......kccbk..... ..kkkkkdrckk.... .kddddccrccck... ..kkkkdcrcbkk... .....kddrcbk.... .....kdcccbk.... ....kddcccbk.... ....kdcckccbk... ....kcck.kcbk... .....kk...kk.... ................''', 'sway', (), 'kcrc'),
- 'Cayd': M('a=1f2436 b=36405c c=586792 d=9aabd4 g=e8b04a G=9a6420 o=ff9a3c w=ffffff t=8a5a3a T=c08a56', '''
+ 'Cayd': M('a=5a2a1c b=9a4a2a c=d57a40 d=ffbe86 g=ffe08a G=b87a28 o=ffe14a w=ffffff t=6a4432 T=a8744a', '''
 .......k ......kg .....kkk ...kkgGG ..kddccc .kddcccc kkdccccc dkccwkcc ckcckkcc bkcccccc kkbccooo ..kbcoww ..kkbboo ..ktkkkk .kttk... ..kk....''', '''
 ........k....... .......kgk...... .....kkkkkkk.... ....kgGGGGGGk... .kkkddcccccbbk.. kdckdccccccbbbk. kccdccccccccbbkk .kkwkcccccccbkck ..kkkcccccccbkck ..kccccccccbbkbk ..kooccccccbbkk. ..kwoccccccbk.kk ...kobccccbbkkTk ....kkkkkkkkkTtk ...ktk..kttkkkk. ....k....kk.....''', 'walk', (), 'wckcoc'),
- 'Fare': M('a=3f3c56 b=66627f c=9692ac d=ccc8d8 w=ffffff p=f2a0ae r=e0394c R=a02440 s=c08a56 S=7a5236', '''
+ 'Fare': M('a=4a4666 b=78749a c=aca8c8 d=e6e2f4 w=ffffff p=f2a0ae r=e0394c R=a02440 s=d09a60 S=8a5e3e', '''
 ........ .kkk.... kddck... kdppk.kk kcppkkdd .kckrrrr .kkrwkrr ..krwkRr ..kdcccc ..kkcccp ...kkccc ...kdccc ..kdcccc ..kcckcc ..kppkcc ...kk.kk''', '''
 ................ ...kkk....kkk... ..kddck..ksSSk.. ..kdpck.ksssSSk. ..kcpckkksssSSk. .kkrrrrrkssssSk. .krwkrRRkkssSk.. kkrkkrRk.kkkk... kpccccck.kk..... .kkkccccccck..kk ...kkcccccbbk..k ....kdcccccbk..k ....kdcccccbbkk. ....kckkkkcbkk.. ....kpk..kppk... .....k....kk....''', 'walk', (), 'wrkcpcRr'),
- 'Karga': M('a=1a1838 b=302c5c c=504a90 d=8278c8 y=ffb83a Y=b8701c w=ffffff e=ff5a4a', '''
+ 'Karga': M('a=1d2f5e b=2f5596 c=5590d8 d=b0d8ff y=ffb83a Y=c87a20 w=ffffff e=ff5a4a', '''
 ........ kk....kk kdk..kdd kdckkdcc kcdcccec kccdcccc .kccccck .kbccccy ..kbcccy ...kccck ...kcccc ....kccc .....kbb ......ky .....ky. ........''', '''
 ................ ....kkk......... ...kddck........ ..kdecckk....... kkkdccccck.kkkk. yyyccccccckdddck kkkkcccccccdcck. ...kccccccccck.. ...kcccccccbkk.. ....kbccccbbbbk. .....kkbbbkkbbbk .......kykk..kk. ......kyk....... ................ ................ ................''', 'flap', (), 'ececyc', '''
 ........ ......kk .....kdd ....kdcc ....kcec .kkkkccc kddcccck kdcccccy kcccbccy kccbkcck kcbk.kcc .kk..kcc .....kbb ......ky .....ky. ........''', '''
@@ -78,7 +78,7 @@ MON = {
  'Salya': M('a=6a2a4a b=b04a72 c=ea82a0 d=ffc4d0 g=7a8a4a G=b4c46a L=e0ec9a w=ffffff', '''
 ........ .....kkk ...kkddd ..kddccc .kdcckkk .kckkddk kdckdcck kcckckkc kcckcckk .kbckkkc ..kbbccc .k.kkkkk kGk.kLLL .kkkGLLL ..kGGGGG ...kkkkk''', '''
 ................ .......kkkkk.... .....kkddcckk... ....kddckkkccbk. ....kdckddckcbk. .k.kdckdckkckbbk kwkkcckckccckbbk .kkkcckkcckkcbbk kGLkbcckkkkccbk. kGLLkbbccccbbak. kGkLGkkbbbbaak.. kGGGGGGkkkkkkkk. .kGGGGGGGGGGGgk. ..kggGGGGGGGgggk ...kkkkkkkkkkkk. ................''', 'crawl', ((3, 10, ['w']), (12, 10, ['w'])), 'wckc'),
- 'Camur': M('a=2f2a1e b=4f4630 c=7a6c46 d=b0a070 y=d8ff5a w=e9ffa8 m=1a1610 v=6ba552', '''
+ 'Camur': M('a=4a3020 b=8a5c3a c=d09c66 d=fbdca8 y=d8ff5a w=ffffff m=2a1610 v=7ab85e', '''
 ........ .....kkk .k..kkdd kdkkddcc kdckdccc .kckcyyc .kcccywc kkccccck .kcccccm .kccmmmm ..kccmmm ..kbcccc .kbbvccb kabbbbbb .kaabbaa ..kkkkkk''', '''
 ................ .....kkkk....... ....kddcckk..... .kk.kdccccbk.... kdckdcccccbbk... kccckyyccccbk... .kkccywccccbbk.. ..kccccccccbbk.. .kmmmcccccbbbk.. .kmmmmccccbbak.. ..kmmccccvbbak.. ..kccccccbbbak.. .kbbvcccbbbaak.. kabbbbbbbbbaaak. .kaaabbaaaaaak.. ..kkkkkkkkkkk...''', 'crawl', (), 'ycwcmc'),
  # ------------------------------------------------ Bulut Tapınağı
