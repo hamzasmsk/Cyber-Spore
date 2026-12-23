@@ -45,16 +45,17 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
     const land = i => p.evaluate(async i => { await SS.worldOf(i).done; SS.tour(i); }, i);
     // 1 horde: a real horde spread over the field, the squad in the middle of it
     await clean(); await land(1); await p.waitForTimeout(1500);
-    // n monsters in a field, none on top of another, tough enough to still be there for the still; whole() = unhurt, the blasts gone
-    const horde = (n, y, h, gap = 34) => p.evaluate(([n, y, h, gap]) => { SS.save.gun = 0; const at = []; for (let k = 0; at.length < n && k < 4000; k++) { const x = 30 + Math.random() * (SS.W - 60), q = y + Math.random() * h; if (at.every(a => Math.hypot(a[0] - x, (a[1] - q) * 1.15) > gap)) at.push([x, q]); } for (const [x, q] of at) { SS.spawnEnemy('none'); const e = SS.R.en[SS.R.en.length - 1]; e.x = x; e.y = q; e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } }, [n, y, h, gap]);
+    // n monsters in a field, none on top of another, too tough to fall before the still; whole() = unhurt, the blasts gone
+    const horde = (n, y, h, gap = 34) => p.evaluate(([n, y, h, gap]) => { SS.save.gun = 0; const at = []; for (let k = 0; at.length < n && k < 4000; k++) { const x = 30 + Math.random() * (SS.W - 60), q = y + Math.random() * h; if (at.every(a => Math.hypot(a[0] - x, (a[1] - q) * 1.15) > gap)) at.push([x, q]); } for (const [x, q] of at) { SS.spawnEnemy('none'); const e = SS.R.en[SS.R.en.length - 1]; e.x = x; e.y = q; e.age = 1; e.maxHp = e.hp = 1e30; e.vr = null; } }, [n, y, h, gap]);
     const whole = () => p.evaluate(() => { const R = SS.R; for (const e of R.en) e.hp = e.maxHp; for (const k of ['parts', 'specs', 'txt', 'decals', 'swish']) R[k].length = 0; });
-    await p.evaluate(() => { SS.R.horde = true; }); await horde(34, 165, 250);
+    const still = on => p.evaluate(on => { clearInterval(window.STILL); if (on) window.STILL = setInterval(() => { SS.R.combo = Math.min(SS.R.combo, 40); SS.R.sq.vx = SS.R.sq.vy = 0; SS.R.sq.x = SS.W / 2; }, 16); }, on);   // no flurry over the picture, the squad in the middle
+    await still(true); await p.evaluate(() => { SS.R.horde = true; }); await horde(34, 165, 250);
     await p.waitForTimeout(500); await clean(); await tidy(); await p.waitForTimeout(150); await whole(); await p.waitForTimeout(40); await shot(0); await p.evaluate(() => { SS.R.noText = false; });
     // 2 boss + weak spot. The squad holds its fire for a moment and the last blasts are cleared: they covered the boss
     await land(9); await p.evaluate(() => SS.startBoss({ key: 'Ryu', hp: SS.dmgPerShot() * 900, time: 99, sub: '' })); await p.waitForFunction(() => SS.R.boss && SS.R.boss.arrive >= 1 && SS.weakspot.spot, null, { timeout: 15000 });
     await p.evaluate(() => { SS.R.hold = setInterval(() => { for (const h of SS.R.heroes) h.fireT = Math.max(h.fireT, 0.4); SS.R.specT = 5; }, 30); }); await p.waitForTimeout(350);
-    // a fresh mark of the weak spot, high enough to lie on the head; then the game stands still
-    await p.waitForFunction(() => { const s = SS.weakspot.spot, b = SS.R.boss; if (s && b && !(s.life > 1.1 && Math.abs(s.ox) < 26)) s.life = Math.min(s.life, 0.01); return s && s.life > 1.1; }, null, { timeout: 40000, polling: 40 }); await p.evaluate(() => { const R = SS.R; for (const k of ['parts', 'specs', 'bolts', 'eb', 'txt', 'decals', 'swish']) R[k].length = 0; document.querySelectorAll('.bs-say').forEach(e => e.classList.remove('on')); }); await p.waitForTimeout(90); await p.evaluate(() => { SS.R.timeScale = 0.0001; }); await p.waitForTimeout(90); await shot(1); await p.evaluate(() => { SS.R.timeScale = 1; clearInterval(SS.R.hold); });
+    // a fresh mark of the weak spot on the head, the boss neither hurt nor about to strike (both redden him); then the game stands still
+    await p.waitForFunction(() => { const s = SS.weakspot.spot, b = SS.R.boss; const good = s && b && s.life > 1.1 && Math.abs(s.ox) < 26 && !(b.tele > 0) && !(b.flash > 0) && !b.rage; if (s && !good) s.life = Math.min(s.life, 0.01); return good; }, null, { timeout: 40000, polling: 40 }); await p.evaluate(() => { const R = SS.R; for (const k of ['parts', 'specs', 'bolts', 'eb', 'txt', 'decals', 'swish']) R[k].length = 0; document.querySelectorAll('.bs-say').forEach(e => e.classList.remove('on')); }); await p.waitForTimeout(90); await p.evaluate(() => { SS.R.timeScale = 0.0001; }); await p.waitForTimeout(90); await shot(1); await p.evaluate(() => { SS.R.timeScale = 1; clearInterval(SS.R.hold); });
     await p.evaluate(() => { if (SS.R.boss) SS.bossWin(); }); await p.waitForTimeout(1500); await clean();
     // 3 the ten lands: the middle of the field in each of them, two beside each other, at half size (whole pixels)
     const names = [];
@@ -65,6 +66,7 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
       await p.evaluate(() => { document.getElementById('ui').style.visibility = document.getElementById('bar').style.visibility = ''; SS.R.noText = false; });
     }
     await lands(b, raw, names);
+    await still(false);
     // 4 perks: the choice of cards after a boss, three of the finest
     await land(5); await p.evaluate(() => { const P = SS.perks.PERKS, all = P.slice(); P.splice(0, P.length, ...['storm', 'maneki', 'bubble'].map(k => all.find(p => p.id === k))); SS.perks.offer(); P.splice(0, P.length, ...all); }); await p.waitForSelector('.pk-ov .pk-card', { timeout: 12000 }); await p.waitForTimeout(700); await shot(3);
     await p.evaluate(() => { const c = document.querySelector('.pk-ov .pk-card'); if (c) c.click(); }); await p.waitForTimeout(1500); await clean(); await p.evaluate(() => { SS.save.perks = {}; });   // the later pictures show the plain squad
