@@ -109,7 +109,7 @@
   }
   // the week's poster on the Arena's wall (features/survival.js): the boss that waits, its rule, what it leaves, the tries left
   function poster() {
-    const w = WK(), r = rule(), key = weekBoss(), fr = SS.AF[`b_${key}_0`], u = SS.scene ? SS.scene.unit() : 2, dpr = window.devicePixelRatio || 1, off = w.done || w.tries >= 3;
+    const w = WK(), r = rule(), key = weekBoss(), fr = SS.AF[`b_${key}_0`], u = SS.scene ? SS.scene.unit() : 2, dpr = SS.dpr ? SS.dpr() : 1, off = w.done || w.tries >= 3;
     const c = SS.el(`<div class="ms-note p-b ar-post wk-card ${w.done ? 'fa-done' : ''}"><div class="hp-win"></div><div class="ms-txt"><h4>Haftalık: ${r.name}</h4><p>${r.txt}</p>
       <span class="ar-tries">${[0, 1, 2].map(i => `<i class="${i < 3 - w.tries ? 'on' : ''}"></i>`).join('')}<small>${w.done ? 'Tamamlandı' : `${3 - w.tries} hak`}</small></span></div>
       <div class="ar-get"><span><img src="assets/ui/kit/gem_s.png" alt="">40</span><span><img src="assets/ui/cm_${weekCharm()}.png" alt="">Sv.2</span><span><img src="assets/ui/ic_scroll.png" alt="">4</span></div>

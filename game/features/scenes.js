@@ -106,11 +106,11 @@
 
   // the arena: the captain in the ring, the horde closing in from every side
   function drawArena(host) {
-    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), sh = pic('village'), x = b.x, bi = bio(save.stage), W0 = SS.worldOf(bi), pool = SS.BIOMES[bi].pool, r = seeded(9), cx = Math.round(w / 2), cy = h - 33;
+    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), sh = pic('village'), x = b.x, bi = bio(save.stage), W0 = SS.worldOf(bi), pool = SS.BIOMES[bi].pool, r = seeded(9), cx = Math.round(w / 2), cy = h - (h < 80 ? 29 : 33);
     const M = [...Array(11)].map((_, i) => ({ a: i / 11 * 6.283 + r() * 0.4, d: 0.3 + r() * 0.7, v: 0.006 + r() * 0.006, k: pool[Math.floor(r() * pool.length)], hit: 0 })); let shot = null;
     Promise.all([ready(sh), W0.done]).then(() => live(b, n => {
       SS.paintGround(x, bi, 0, 0, w, h, 1); fade(x, w, h, 0.5, 0.2); put(x, sh, F.arena, cx, cy + 14); const act = [{ y: cy, f: () => { actor(x, `h_${SS.heroId(0)}_${shot ? shot.dir + 'a' : 'd0'}`, cx, cy + 4); } }];
-      for (const m of M) { m.d -= m.v; if (m.d < 0.24) { m.d = 1.05; m.a = r() * 6.283; } if (m.hit) m.hit--; const X = cx + Math.cos(m.a) * m.d * w * 0.52, Y = cy + Math.sin(m.a) * m.d * 32 + 4; m.X = X; m.Y = Y; const dir = Math.abs(Math.cos(m.a)) > 0.6 ? Math.cos(m.a) > 0 ? 'l' : 'r' : Math.sin(m.a) > 0 ? 'u' : 'd'; act.push({ y: Y, f: () => { x.fillStyle = 'rgba(16,17,28,.3)'; x.fillRect(Math.round(X) - 5, Math.round(Y) - 1, 10, 2); if (!m.hit || n % 2) actor(x, `m_${m.k}_${dir}${(n >> 1) % 4}`, X, Y); } }); }
+      for (const m of M) { m.d -= m.v; if (m.d < 0.24) { m.d = 1.05; m.a = r() * 6.283; } if (m.hit) m.hit--; const X = cx + Math.cos(m.a) * m.d * w * 0.52, Y = cy + Math.sin(m.a) * m.d * Math.min(32, cy - 17) + 4; m.X = X; m.Y = Y; const dir = Math.abs(Math.cos(m.a)) > 0.6 ? Math.cos(m.a) > 0 ? 'l' : 'r' : Math.sin(m.a) > 0 ? 'u' : 'd'; act.push({ y: Y, f: () => { x.fillStyle = 'rgba(16,17,28,.3)'; x.fillRect(Math.round(X) - 5, Math.round(Y) - 1, 10, 2); if (!m.hit || n % 2) actor(x, `m_${m.k}_${dir}${(n >> 1) % 4}`, X, Y); } }); }
       act.sort((p, q) => p.y - q.y).forEach(p => p.f());
       if (!shot && n % 9 === 0) { const t = M.reduce((p, q) => q.d < p.d ? q : p); shot = { t, p: 0, dir: Math.abs(t.X - cx) > Math.abs(t.Y - cy) ? t.X > cx ? 'r' : 'l' : t.Y > cy ? 'd' : 'u' }; }
       if (shot) { shot.p += 0.34; const t = shot.t; actor(x, `p_Shuriken_${n % 2}`, cx + (t.X - cx) * shot.p, cy + 2 + (t.Y - cy) * shot.p); if (shot.p >= 1) { t.d = 1.05; t.a = r() * 6.283; t.hit = 2; shot = null; } }

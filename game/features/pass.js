@@ -279,8 +279,9 @@
           path.style.setProperty('--walk', Math.max(0, cy - 16) + 'px');   // the walked part of the road is lit
           me.style.top = Math.round(cy - node.offsetHeight / 2 + 8 + me.offsetHeight / 26 * 2 - me.offsetHeight) + 'px';   // feet on the stone's top edge, its number still readable
           // opened anew: when your stone is below the fold, bring it to the middle (low levels keep the season card in view)
-          if (fresh) { const o = body.getBoundingClientRect(), z = o.width / body.offsetWidth || 1, y = (at.getBoundingClientRect().top - o.top) / z + body.scrollTop;   // z: a wide window is enlarged as a whole
-            if (y > body.clientHeight * 0.8) body.scrollTop = Math.max(0, y - body.clientHeight * 0.62); }
+          // (measured in the layout: on the screen the rows are still sliding in), and past the season card as a whole
+          if (fresh) { const y = path.offsetTop + at.offsetTop, tabs = [...body.children].find(e => e.classList.contains('dex-tabs'));
+            if (y > body.clientHeight * 0.8) body.scrollTop = Math.max(tabs ? tabs.offsetTop - 8 : 0, y - body.clientHeight * 0.62); }
         });
       } else {
         live.cap = SS.el(`<p class="ps-cap">${capLine()}</p>`); body.appendChild(live.cap);

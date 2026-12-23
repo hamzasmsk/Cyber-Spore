@@ -187,7 +187,7 @@
   // ---------------- in the album: a canvas on which one of them lives its small life, `wide` art pixels to walk about in
   const SHOWN = new Set(), calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); let timer = 0, last = 0;
   function alive(id, shade, scale, wide) {
-    const dpr = window.devicePixelRatio || 1, px = Math.max(1, Math.round(scale * dpr)), AW = Math.max(24, Math.floor(wide || 24)), AH = 25, cv = document.createElement('canvas');
+    const dpr = SS.dpr ? SS.dpr() : window.devicePixelRatio || 1, px = Math.max(1, Math.round(scale * dpr)), AW = Math.max(24, Math.floor(wide || 24)), AH = 25, cv = document.createElement('canvas');
     cv.width = AW * px; cv.height = AH * px; cv.style.width = AW * px / dpr + 'px'; cv.style.height = AH * px / dpr + 'px';
     const a = born(id), s = { cv, x: cv.getContext('2d'), a, px, AW, AH, shade, room: { x0: 12 - AW / 2, x1: AW / 2 - 12, flat: true, free: () => true } }; s.x.imageSmoothingEnabled = false;
     const go = () => { if (shade) { a.f = 0; a.z = a.w === 'fly' || a.w === 'swoop' ? 3 : 0; a.face = 1; } else live(a, 0.01, s.room); show(s); if (!shade && !calm()) { SHOWN.add(s); if (!timer) { last = performance.now(); timer = setInterval(beat, 80); } } };

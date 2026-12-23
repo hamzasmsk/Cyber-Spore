@@ -5,10 +5,11 @@
 #panel{position:fixed;inset:0;z-index:10;pointer-events:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 calc(var(--nav) + var(--safe-b));background:none}
 #panel:not(.hidden){animation:veil .2s linear both}
 @keyframes veil{0%{background-color:rgba(16,17,28,0)}100%{background-color:rgba(16,17,28,.18)}}
-#panel .panel{--tone:#4a5680;--tone-h:#8795c4;--tone-l:#2f3857;position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;min-height:0;max-height:min(66vh,calc(100vh - var(--nav) - var(--safe-b) - 190px - var(--safe-t)));padding:0 max(5px,var(--safe-r)) 0 max(5px,var(--safe-l));color:var(--fg);background:var(--n0)}
-html.uiz #panel .panel{max-height:calc(var(--uih)*.64)}
+#panel .panel{--tone:#4a5680;--tone-h:#8795c4;--tone-l:#2f3857;position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;min-height:0;--low:calc(100vh - var(--nav) - var(--safe-b) - var(--safe-t) - max(128px,50vh - 180px));max-height:max(min(66vh,calc(100vh - var(--nav) - var(--safe-b) - 190px - var(--safe-t))),var(--low));padding:0 max(5px,var(--safe-r)) 0 max(5px,var(--safe-l));color:var(--fg);background:var(--n0)}
+/* --low: on a low screen (a phone's browser between its bars, below 740) the strip of the field above gives its room to the page */
+html.uiz #panel .panel{--low:calc(var(--uih) - var(--nav) - max(128px,var(--uih)*.5 - 180px));max-height:max(calc(var(--uih)*.64),var(--low))}
 /* the village stands on the sheet with all its nine places: a little more room, so nobody has to scroll for the last three */
-#panel .panel:has(.v-town){max-height:min(72vh,calc(100vh - var(--nav) - var(--safe-b) - 150px - var(--safe-t)))}html.uiz #panel .panel:has(.v-town){max-height:calc(var(--uih)*.7)}
+#panel .panel:has(.v-town){max-height:max(min(72vh,calc(100vh - var(--nav) - var(--safe-b) - 150px - var(--safe-t))),var(--low))}html.uiz #panel .panel:has(.v-town){max-height:max(calc(var(--uih)*.7),var(--low))}
 #panel:not(.hidden) .panel.pop{animation:hoist .34s var(--ease) both}
 @keyframes hoist{0%{transform:translateY(46%);opacity:.4}100%{transform:none;opacity:1}}
 /* closing: the sheet drops behind the bar (features/feel.js holds it for the moment) */

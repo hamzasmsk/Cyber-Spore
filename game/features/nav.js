@@ -25,9 +25,9 @@
     else if (z0 > 1.15 || Math.abs(Math.round(q) - q) / q > 0.15) {
       let n = Math.ceil(q * Math.max(1, Math.min(1.6, z0)) - 0.35); while (n > 1 && (cb.h * q / n < 600 || cb.w * q / n < 340)) n--; z = n / q;
     }
-    root.classList.toggle('short', cb.h / z < 660);
+    root.classList.toggle('short', cb.h / z < 660); root.classList.toggle('low', cb.h / z < 720);   // low: the scenes on top of the pages get shorter, so what they lead to is in sight
     root.classList.toggle('uiz', z !== 1);   // tablets, wide windows, a phone on its side: drawn for a phone and scaled as a whole
-    st.setProperty('--uiz', z.toFixed(3)); st.setProperty('--uiw', (cb.w / z).toFixed(1) + 'px'); st.setProperty('--uih', (cb.h / z).toFixed(1) + 'px');
+    SS.uz = z; st.setProperty('--uiz', z.toFixed(3)); st.setProperty('--uiw', (cb.w / z).toFixed(1) + 'px'); st.setProperty('--uih', (cb.h / z).toFixed(1) + 'px');
     const d = dpr * z, tol = cb.x > 0 ? 0.25 : 0.15;   // a PC's column (cb.x: its left edge) has room for letters a size larger
     // k CSS px per drawn pixel, moved to a whole number of device pixels when that is close enough
     const whole = k => { const q = Math.max(1, Math.round(k * d)) / d; return Math.abs(q - k) / k <= tol ? q : k; };
@@ -39,7 +39,8 @@
     st.setProperty('--tv', (Math.max(1, Math.round(whole(1.9) * d) - 1) * 10 / d).toFixed(3) + 'px');   // one step below --t3: wide values on the cards
     // the pictures' own pixels, whole device pixels too: a portrait (38) and a weapon (32) in a 24-pixel frame, and the face
     // that has to fill the medal's window
-    const U = whole(2) * d; st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(Math.ceil(23 * U / 38 - 0.08)));
+    const U = whole(2) * d, full = Math.ceil(23 * U / 38 - 0.08); st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(full));
+    st.setProperty('--sp', dev(full > 1 && full * 38 > 23 * U * 1.5 ? full - 1 : full));   // your own portrait: a coarse screen would cut half the head away to fill the frame, there it stands whole inside it
   }
   scale(); if (SS.resnapAll) SS.resnapAll(); addEventListener('resize', scale);
   const dockSize = () => { const h = document.querySelector('.dock').offsetHeight; if (h) st.setProperty('--dock', h + 'px'); };

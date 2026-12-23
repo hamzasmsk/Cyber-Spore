@@ -93,17 +93,17 @@ function boot() {
       const cat = root.querySelector('.fb-bigpig'); cat.appendChild(SS.scene.cut('cat0', 'c0')); cat.appendChild(SS.scene.cut('cat1', 'c1'));
       const heap = Math.min(18, Math.ceil(P.gems / CAP * 18)); for (let i = 0; i < heap; i++) { const k = SS.scene.cut('koban', 'kb'), side = i % 2 ? 1 : -1, q = Math.floor(i / 2); k.style.left = `calc(50% + ${side * (62 + (q % 3) * 20 + Math.floor(q / 3) * 7)}px - 11px)`; k.style.bottom = 3 + Math.floor(q / 3) * 8 + 'px'; cat.appendChild(k); }
       if (paid) {
-        body.appendChild(SS.el(`<p class="big-note">Her ${KILLS_PER_GEM} düşmanda kumbaraya 1 elmas düşer (en fazla ${CAP}). En az ${MIN_PAID} elmas olunca tek seferlik ödemeyle kırılır — fiyat sabit, kumbara ne kadar doluysa o kadar kârlı.</p>`));
         const ok = canOpen();
         const b = SS.el(`<button class="btn wide ${ok ? 'yellow' : 'grey off'}">${ok ? `<img src="assets/ui/key.png" alt="">Kır · ${IAP.price('ss_piggy')}` : `<img src="assets/ui/lock.png" alt="">${MIN_PAID} elmasta açılır`}</button>`);
         b.onclick = () => { if (canOpen()) IAP.buy('ss_piggy'); };
         body.appendChild(b);
+        body.appendChild(SS.el(`<p class="big-note">Her ${KILLS_PER_GEM} düşmanda kumbaraya 1 elmas düşer (en fazla ${CAP}). En az ${MIN_PAID} elmas olunca tek seferlik ödemeyle kırılır — fiyat sabit, kumbara ne kadar doluysa o kadar kârlı.</p>`));
       } else {
-        body.appendChild(SS.el(`<p class="big-note">Her ${KILLS_PER_GEM} düşmanda kumbaraya 1 elmas düşer (en fazla ${CAP}). Kumbara <b class="fb-hl">dolunca</b> ya da bir <b class="fb-hl">boss yenince</b> ücretsiz kırılır.</p>`));
         const ok = canOpen();
         const b = SS.el(`<button class="btn wide ${ok ? 'yellow' : 'grey off'}">${ok ? '<img src="assets/ui/key.png" alt="">KIR VE AL' : (P.gems === 0 ? 'KUMBARA BOŞ' : '<img src="assets/ui/lock.png" alt="">KİLİTLİ')}</button>`);
         b.onclick = () => { if (canOpen()) { b.className = 'btn wide grey off'; b.textContent = 'TOPLANDI'; smash(root); } };
         body.appendChild(b);
+        body.appendChild(SS.el(`<p class="big-note">Her ${KILLS_PER_GEM} düşmanda kumbaraya 1 elmas düşer (en fazla ${CAP}). Kumbara <b class="fb-hl">dolunca</b> ya da bir <b class="fb-hl">boss yenince</b> ücretsiz kırılır.</p>`));
       }
     });
   }

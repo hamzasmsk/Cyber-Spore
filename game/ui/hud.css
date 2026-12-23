@@ -5,8 +5,8 @@
    (measured at nine densities, tools/tests/frames.js). Drawn parts come from tools/build_ui.py (assets/ui/kit), the type
    is the game's own (tools/build_font.js).
    --u is one art pixel, --t1 … --t5 are type sizes at which one drawn font pixel is a whole number of device pixels,
-   --s, --e, --b the pixel of small icons, of what stands between and of big pictures, --sf / --sw / --sm of a portrait, a
-   weapon and the medal's face (features/nav.js sets them all: whole device pixels, so no picture is ever uneven). */
+   --s, --e, --b the pixel of small icons, of what stands between and of big pictures, --sf / --sw / --sm / --sp of a portrait,
+   a weapon, the medal's face and the face in your own frame (features/nav.js sets them all: whole device pixels, so no picture is ever uneven). */
 @font-face{font-family:Shinobi;font-weight:400;font-display:block;src:url(../assets/fonts/shinobi-regular.woff2) format("woff2")}
 @font-face{font-family:Shinobi;font-weight:700;font-display:block;src:url(../assets/fonts/shinobi-bold.woff2) format("woff2")}
 
@@ -21,7 +21,7 @@
   /* roles: text, quiet text, number / highlight; paper turns them round (.cotton) */
   --fg:var(--cot);--fg2:#aeb9d3;--hi:var(--ukon-t);--good:var(--matcha-t);--bad:var(--akane-t);--line:rgba(253,243,220,.14);
   --cream:var(--cot);--gold:var(--ukon);--gold2:var(--ukon-t);--red:var(--akane);--green:var(--matcha);--blue:var(--asagi);--purple:var(--fuji);
-  --u:2px;--t1:11px;--t2:15px;--t3:20px;--t4:26px;--t5:38px;--s:1px;--b:3px;--sf:1.25px;--sw:1.5px;--sm:1.5px;
+  --u:2px;--t1:11px;--t2:15px;--t3:20px;--t4:26px;--t5:38px;--s:1px;--b:3px;--sf:1.25px;--sw:1.5px;--sm:1.5px;--sp:1.5px;
   --safe-t:max(env(safe-area-inset-top,0px),var(--cut-t,0px));--safe-b:max(env(safe-area-inset-bottom,0px),var(--cut-b,0px));--safe-l:max(env(safe-area-inset-left,0px),var(--cut-l,0px));--safe-r:max(env(safe-area-inset-right,0px),var(--cut-r,0px));
   --font:Shinobi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   /* small tags and wells that are filled only: a corner less */
@@ -101,7 +101,7 @@ body:has(.pk-ov,.ch-ov,.ks-ov) #bar{transform:translateY(130%)}
 /* you: the captain's portrait in a gold frame, opens the settings */
 .me{--f:#33405f;--h:#ffe58c;--r:#e09a2a;--l:#96580f;position:relative;width:calc(23*var(--u));height:calc(23*var(--u))}
 .me i{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
-.me img{width:calc(38*var(--sm));height:calc(38*var(--sm))}
+.me img{width:calc(38*var(--sp));height:calc(38*var(--sp))}
 .me::after{content:"";position:absolute;right:calc(-4*var(--u));bottom:calc(-4*var(--u));width:calc(10*var(--u));height:calc(10*var(--u));background:url(../assets/ui/kit/gear_s.png) center/100% no-repeat}
 .me:active{transform:translateY(var(--u))}
 /* the stage: its name, and how far along its five steps you are */
@@ -155,7 +155,9 @@ body:has(.pk-ov,.ch-ov,.ks-ov) #bar{transform:translateY(130%)}
 @keyframes spark{50%{transform:scale(.6) rotate(45deg);background:#fff}}
 
 /* what is going on: framed pictures at the two sides, each with its name on a plate over the lower edge */
-.side{--sd:0px;position:absolute;top:calc(98px + var(--sd) + var(--safe-t));display:flex;flex-direction:column;gap:17px;transition:top .32s var(--ease)}
+.side{--sd:0px;position:absolute;top:calc(98px + var(--sd) + var(--safe-t));display:flex;flex-direction:column;gap:17px;transition:top .32s var(--ease),opacity .2s}
+/* the knockout card is wider than the space between the two columns: they step back while it is up */
+body:has(>.ko-card:not(.out)) .side{opacity:0;pointer-events:none}
 html.bossing .side{--sd:40px}
 .side.left{left:max(9px,var(--safe-l));align-items:flex-start}.side.right{right:max(9px,var(--safe-r));align-items:flex-end}
 .side .sbtn{--f:var(--ink);--h:#ffe58c;--r:#e09a2a;--l:#96580f;position:relative;display:block;width:calc(24*var(--u));height:calc(24*var(--u))}

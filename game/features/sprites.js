@@ -22,10 +22,12 @@
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const pick = set => { const a = ACTS[set] || ACTS.stage; let r = Math.random() * a.reduce((n, x) => n + x[1], 0); for (const [k, w] of a) { r -= w; if (r <= 0) return k; } return 'idle'; };
 
+  // device pixels per layout pixel in the menus: a wide window or a tablet enlarges them as a whole (SS.uz, features/nav.js)
+  SS.dpr = () => (window.devicePixelRatio || 1) * (SS.uz || 1);
   function alive(id, set, scale, first) {
     const big = id.startsWith('b:') && SS.AF[`b_${id.slice(2)}_0`];
     const AW = big ? big[2] + 2 : set === 'path' ? 24 : 26, AH = big ? big[3] + 3 : set === 'path' ? 26 : 23;   // art pixels: the costume plus room for a hop and a throw
-    const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, px = Math.max(1, Math.round(scale * dpr));   // whole device pixels per art pixel
+    const cv = document.createElement('canvas'), dpr = SS.dpr(), px = Math.max(1, Math.round(scale * dpr));   // whole device pixels per art pixel
     cv.width = AW * px; cv.height = AH * px; cv.style.width = AW * px / dpr + 'px'; cv.style.height = AH * px / dpr + 'px';
     const sp = { cv, x: cv.getContext('2d'), id, set, px, AW, AH, big: !!big, shade: set === 'shade', off: Math.random() * 9, act: first || 'idle', t: 0, len: first ? LEN[first] : LEN.idle * (0.4 + Math.random() * 0.6) };
     sp.x.imageSmoothingEnabled = false;

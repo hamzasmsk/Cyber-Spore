@@ -149,10 +149,23 @@ Bir resmin pikseli yalnızca şu boylardan biridir; arada bir boy bulanık ya da
 | `--s` | Küçük simgeler (24'lük simge yazının yanında): `calc(24*var(--s))` |
 | `--e` | Arası: kartlardaki simgeler, küçük ödül simgeleri |
 | `--b` | Büyük an: yetenek kartı, boss portresi |
-| `--sf`, `--sw`, `--sm` | Çerçeve içindeki portre (38), silah (32) ve madalyadaki yüz |
+| `--sf`, `--sw`, `--sm`, `--sp` | Çerçeve içindeki portre (38), silah (32), madalyadaki yüz ve sol üstteki kendi portren |
 
 `kit/` resimleri `snapImg` ile kendiliğinden `--u` boyundadır; başka boy gerekiyorsa bulunduğu yere `--px` ver. Küçük
 fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük altın ve elmas resmi küçültülmez.
+
+Menüdeki tuval (`canvas`) boyunu `SS.dpr()` ile seçer: ekranın yoğunluğu çarpı pencerenin büyütmesi. Savaş alanının `P`
+ve `U` ölçüsü menüde kullanılmaz, pencere büyüyünce o da büyür (atış denemesinin zemini PC'de böyle kesilmişti).
+
+## Bakılacak ekranlar
+
+Bir sayfa şu ölçülerde bitmiş sayılır: 390×844 (telefon), 390×664 (tarayıcı çubukları arasındaki iPhone), 360×640 (küçük
+telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
+
+- 740'ın altında üstteki savaş şeridi yerini sayfaya bırakır (`--low`, `ui/sheet.css`); 720'nin altında `html.low` sayfanın
+  tepesindeki sahneyi kısaltır. Sayfanın **ana düğmesi** 390×664'te kaydırmadan görünür.
+- Sayfa kendini kaydırıyorsa bir bloğun başında durur, sekmeyi ya da düğmeyi ortadan kesmez.
+- Kutunun yüksekliği yazıya göre büyür (`min-height`); sabit yükseklik PC'de ve Almancada taşar.
 
 ## Parçalar
 
@@ -166,7 +179,7 @@ fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük al
 | Satır, karo | `.row-card`, `.s-tile`, `.lg-day` | Solda resim, ortada ad + tek satır, sağda düğme |
 | Sekme | `.dex-tabs` | Tek oluk; seçili olan menünün renginde |
 | Pencere | `SS.ask()` | Tarayıcının `confirm`/`prompt` pencereleri kullanılmaz |
-| Bant, kapı, kart | `ui/moments.css` | Büyük an tek tek gelir; sıraya `SS.flow.request` ile girer |
+| Bant, kapı, kart | `ui/moments.css` | Büyük an tek tek gelir; sıraya `SS.flow.request` ile girer. Oyuncunun açtığı sayfanın yerine hiçbir şey geçmez, sayfa kapandıktan 1,6 sn sonra sıra başlar |
 
 ## Hareket
 

@@ -12,7 +12,7 @@ const { chromium, devices } = require('playwright');
   await page.click('.hub-tabs [data-k="tower"]'); await page.waitForTimeout(400); await page.screenshot({ path: S + '/2-tower.png' });
   // the tower on the page: the storeys ahead with their boss at the window (three on a high screen, fewer on a low one, so
   // that the button is in sight), and the room with the one that waits
-  for (const [w, h, want] of [[390, 844, 3], [390, 664, 1], [360, 640, 1], [375, 553, 1]]) {
+  for (const [w, h, want] of [[390, 844, 3], [390, 664, 2], [360, 640, 1], [375, 553, 1]]) {
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(500); await page.evaluate(() => { SS.closePanel(); SS.tower.open(); }); await page.waitForTimeout(600);
     const r = await page.evaluate(() => { const q = s => document.querySelectorAll(s).length, B = document.getElementById('pBody'), at = s => document.querySelector(s).getBoundingClientRect(), b = B.getBoundingClientRect(), t = at('#pBody .dex-tabs'); return { ahead: q('.tw-st:not(.tw-now) .tw-win img'), room: q('.tw-now .tw-big canvas'), me: q('.tw-now .tw-me'), under: Math.round(b.bottom - at('.tw-now .btn').bottom), tabs: t.top >= b.top - 1 ? 'seen' : t.bottom <= b.top + 1 ? 'past' : 'cut' }; });
     console.log('storeys', w + 'x' + h, JSON.stringify(r)); if (r.ahead !== want || r.room !== 1 || r.me !== 1 || r.under < 12 || r.tabs === 'cut') throw new Error('tower page ' + JSON.stringify(r));

@@ -3623,6 +3623,7 @@ function toastShow(text) {
   t.style.top = ''; let low = 0;
   for (const sel of ['.top', '#goal', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
   if (low > t.offsetTop) t.style.top = low + 'px';
+  if (panelOpen()) { const b = document.querySelector('#panel .panel').offsetTop - t.offsetHeight - 4; if (t.offsetTop > b) t.style.top = Math.max(b, 60) + 'px'; }   // a page is open on a low screen: above its edge, not behind it
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
 const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now()), holdNotes = ms => { cardUntil = Math.max(cardUntil, performance.now() + ms); };   // a boss that speaks holds them too (features/story.js)
@@ -3703,11 +3704,14 @@ let prevRun = 0, dojoIm = null;
 const dojoPic = () => dojoIm || (dojoIm = Object.assign(new Image(), { src: 'assets/ui/kit/dojo.png' }));
 const gunView = (host, i) => { const n = gunStage(i); host.replaceChildren(n); startPreview(n.querySelector('canvas'), i); return n; };   // the chosen weapon on another page (features/shop.js)
 function startPreview(canvas, gi) {
-  const run = ++prevRun, g = GUNS[gi], CW = Math.max(260, Math.min(540, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)), CH = 116, GY = 104, TX = CW - 50;   // TX: the training dummy
-  const pw = Math.round(CW / L), ph = Math.round(CH / L);
-  canvas.width = pw; canvas.height = ph; canvas.style.width = pw * L + 'px'; canvas.style.height = ph * L + 'px';
+  // the range has a size of its own: the dojo's 58 art pixels, each a whole number of screen pixels and about two layout px
+  // (px). The field's own pixel (P) grows with the window: measured with it, the floor was cut off on a PC and on wide phones.
+  // A coarse screen shows a little less of the wall above, never less of the floor
+  const run = ++prevRun, g = GUNS[gi], D = (window.devicePixelRatio || 1) * ((window.SS && SS.uz) || 1), px = 2 * Math.max(1, Math.round(D)) / D, WS = P / 2;   // WS: speeds were set for P = 2
+  const aw = Math.round(Math.max(260, Math.min(540, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)) / px), ah = Math.min(58, Math.floor(142 / px)), CW = aw * P, CH = ah * P, GY = (ah - 6) * P, TX = CW - 25 * P;   // TX: the training dummy
+  canvas.width = aw * 2; canvas.height = ah * 2; canvas.style.width = aw * px + 'px'; canvas.style.height = ah * px + 'px';
   const pc = canvas.getContext('2d'); pc.imageSmoothingEnabled = false;
-  const mon = biome().pool[0], hero = { x: 46, y: GY, dir: 'r', atk: 0, wind: 0, recoil: 0, ang: 0, id: heroId(0), i: 0 }, PS = pstyle(g);
+  const mon = biome().pool[0], hero = { x: 23 * P, y: GY, dir: 'r', atk: 0, wind: 0, recoil: 0, ang: 0, id: heroId(0), i: 0 }, PS = pstyle(g);
   let shots = [], parts = [], t = 0, next = 0.4, flash = 0, lastT = performance.now();
   const step = now => {
     if (run !== prevRun || !canvas.isConnected) return;
@@ -3719,10 +3723,10 @@ function startPreview(canvas, gi) {
     for (const q of shots) {
       q.age += dt;
       q.a = turn(q.a, Math.atan2(GY - 8 * P - q.y, TX - q.x), dt * (g.curve ? 6 : 12));
-      q.x += Math.cos(q.a) * g.sp * 0.5 * dt; q.y += Math.sin(q.a) * g.sp * 0.5 * dt; q.od = (q.od || 0) + g.sp * 0.5 * dt;
+      const v = g.sp * 0.5 * WS * dt; q.x += Math.cos(q.a) * v; q.y += Math.sin(q.a) * v; q.od = (q.od || 0) + v;
       trailPush(q.trail, q.x, q.y, PS.len * 0.7 * U);
-      if (g.wobble) q.y += Math.cos(q.age * 16) * 40 * dt;
-      if (q.x > TX - 6) { q.dead = true; flash = 0.08;
+      if (g.wobble) q.y += Math.cos(q.age * 16) * 40 * WS * dt;
+      if (q.x > TX - 3 * P) { q.dead = true; flash = 0.08;
         parts.push({ a: nm(pj(pj('sxh_', PS.pal || 'steel'), '_'), D8(q.a)), x: q.x, y: q.y, life: 0.16, max: 0.16, s: 1 }); if (g.boom) parts.push({ a: pj('sxc_', PS.pal || 'steel'), x: q.x, y: q.y, life: 0.24, max: 0.24, s: 1 });
         for (let i = 0; i < PS.sparks; i++) { const a = q.a + Math.PI + rand(-1.1, 1.1), sp = rand(120, 240) * U; parts.push({ k: 'streak', x: q.x, y: q.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(0.12, 0.22), max: 0.22 }); } }
     }
@@ -3732,7 +3736,7 @@ function startPreview(canvas, gi) {
     const keep = ctx; ctx = pc;
     try {
       ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
-      const DJ = dojoPic(); if (DJ.naturalWidth) ctx.drawImage(DJ, 0, 0, DJ.naturalWidth, DJ.naturalHeight, Math.round((CW / P - DJ.naturalWidth) / 2) * P, 0, DJ.naturalWidth * P, DJ.naturalHeight * P); else { ctx.fillStyle = '#3a2a34'; ctx.fillRect(0, 0, CW, CH); }
+      const DJ = dojoPic(); if (DJ.naturalWidth) ctx.drawImage(DJ, 0, 0, DJ.naturalWidth, DJ.naturalHeight, Math.round((aw - DJ.naturalWidth) / 2) * P, (ah - DJ.naturalHeight) * P, DJ.naturalWidth * P, DJ.naturalHeight * P); else { ctx.fillStyle = '#3a2a34'; ctx.fillRect(0, 0, CW, CH); }
       ctx.globalAlpha = 0.8; spr('shadow', hero.x, hero.y + P); spr('shadow', TX, GY + P); ctx.globalAlpha = 1;
       spr(`m_${mon}_l${Math.floor(t * 4) % 4}`, TX, GY);
       if (flash > 0) spr(`m_${mon}_l0`, TX, GY, 1, 0.5, 1, false, 0, '#ffffff');
