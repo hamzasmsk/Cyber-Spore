@@ -52,12 +52,13 @@ başarımlar, güçlendirmeler, paketler, günlük ödül, sandıktan çıkanlar
 
 - `SS.cabinet.rows(host, items, pick, per, o)` dolabı kurar. Üstte **kiriş** (`o.title`, `o.note`: adı ve kaçı sende; başlık
   sayfada ayrı durmaz, kirişe yazılır), dikmelerin arasında oymalı kemeriyle bir **göz**, altta **tahta**. Bir göz boş kalmaz:
-  on şey 4 + 3 + 3 dizilir.
+  on şey 4 + 3 + 3 dizilir. Beş silah dar telefonda (412 pikselin altında) 3 + 2 durur, uçları dikmeye değmesin diye.
 - Her şey lake bir **ayaklığa** basar, hiçbiri tahtaya ya da kemere değmez. 24'lük simge plaket olur, pirinç çerçeve alır.
 - Arkasındaki yuvarlak **ışık** değeri söyler: gri sıradan, mavi nadir, mor destansı, altın efsane, kızıl özel, sönük = henüz
   yok. Kademelidir, bulanık ya da çizgili desen konmaz.
 - **Etiket** tahtaya asılır (`SS.cabinet.label`): kâğıt = fiyat ya da seviye, yeşil = takılı, sarı = şu an, kırmızı = dolu.
-  Henüz açılmayanda etiket yoktur, demir **kilit** (`kit/lock_i.png`) asılıdır. Büyük resim tahtanın üstüne konmaz.
+  Henüz açılmayanda etiket yoktur, demir **kilit** (`kit/lock_i.png`) asılıdır. Büyük resim tahtanın üstüne konmaz. Etiketin
+  boyunu harf belirler (`--l1`, `--l2`, `features/nav.js`): yazının üstünde ve altında birer harf pikseli kalır, her ekranda.
 - Seçilen şey üstteki tek gözlük dolapta büyük durur (`.cab-stage`), düğmeleri yanındadır; rafta altın çerçeveyle belli olur.
 - Bulunmamış yadigâr karanlıkta siluet (`.no`), henüz alınmayan ay ışığında (`.far`) durur: ne aradığını görürsün.
 - Bir sahne de aynı dolapta asılıdır: kiriş, sahne, tahta (`.cab-win`: Maden, Kumbara, Festival, teklif, Sıralama).

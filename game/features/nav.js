@@ -36,6 +36,9 @@
     // finer and coarser pixels of the pictures: --s small icons (the small letters' pixel), --e in between, --b big pictures
     st.setProperty('--s', dev(1.1 * d)); st.setProperty('--e', dev(1.5 * d)); st.setProperty('--b', dev(3 * d));
     [1.1, 1.4, 1.9, 2.6, 3.8].forEach((k, i) => st.setProperty('--t' + (i + 1), (whole(k) * 10).toFixed(3) + 'px'));
+    // the labels on the shelves (small and large letters): as many art pixels as the letters need with one of theirs to spare on
+    // both sides, an odd number, so the label sits on the grid of its board
+    [1.1, 1.4].forEach((k, i) => { const u = whole(2); let n = 5; while (n * u < whole(k) * 10 - 0.01) n += 2; st.setProperty('--l' + (i + 1), (n * u).toFixed(4) + 'px'); });
     st.setProperty('--tv', (Math.max(1, Math.round(whole(1.9) * d) - 1) * 10 / d).toFixed(3) + 'px');   // one step below --t3: wide values on the cards
     // the pictures' own pixels, whole device pixels too: a portrait (38) and a weapon (32) in a 24-pixel frame, and the face
     // that has to fill the medal's window

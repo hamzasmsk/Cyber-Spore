@@ -21,8 +21,9 @@
   /* roles: text, quiet text, number / highlight; paper turns them round (.cotton) */
   --fg:var(--cot);--fg2:#aeb9d3;--hi:var(--ukon-t);--good:var(--matcha-t);--bad:var(--akane-t);--line:rgba(253,243,220,.14);
   --cream:var(--cot);--gold:var(--ukon);--gold2:var(--ukon-t);--red:var(--akane);--green:var(--matcha);--blue:var(--asagi);--purple:var(--fuji);
-  --u:2px;--t1:11px;--t2:15px;--t3:20px;--t4:26px;--t5:38px;--s:1px;--b:3px;--sf:1.25px;--sw:1.5px;--sm:1.5px;--sp:1.5px;
+  --u:2px;--t1:11px;--t2:15px;--t3:20px;--t4:26px;--t5:38px;--l1:10px;--l2:14px;--s:1px;--b:3px;--sf:1.25px;--sw:1.5px;--sm:1.5px;--sp:1.5px;
   --safe-t:max(env(safe-area-inset-top,0px),var(--cut-t,0px));--safe-b:max(env(safe-area-inset-bottom,0px),var(--cut-b,0px));--safe-l:max(env(safe-area-inset-left,0px),var(--cut-l,0px));--safe-r:max(env(safe-area-inset-right,0px),var(--cut-r,0px));
+  --pretty:pretty;
   --font:Shinobi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   /* small tags and wells that are filled only: a corner less */
   --cut:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u));
@@ -32,6 +33,8 @@
   --e:1.5px;--o:min(.1em,var(--u)) 0 0 var(--ink),calc(-1*min(.1em,var(--u))) 0 0 var(--ink),0 min(.1em,var(--u)) 0 var(--ink),0 calc(-1*min(.1em,var(--u))) 0 var(--ink),min(.1em,var(--u)) min(.1em,var(--u)) 0 var(--ink),calc(-1*min(.1em,var(--u))) min(.1em,var(--u)) 0 var(--ink),min(.1em,var(--u)) calc(-1*min(.1em,var(--u))) 0 var(--ink),calc(-1*min(.1em,var(--u))) calc(-1*min(.1em,var(--u))) 0 var(--ink),0 calc(2*min(.1em,var(--u))) 0 var(--ink);
   --nav:64px;--ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.5,0,.9,.4);
 }
+/* Safari breaks short lines that would fit whole when they are asked to end prettily (three lines instead of two) */
+@supports (hanging-punctuation:first){:root{--pretty:wrap}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* every picture of the interface is drawn pixels: enlarged hard, never smoothed (set on the root: backgrounds need it too) */
 html{image-rendering:pixelated}

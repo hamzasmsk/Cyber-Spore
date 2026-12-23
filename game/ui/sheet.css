@@ -49,7 +49,7 @@ html.uiz #panel .panel{--low:calc(var(--uih) - var(--nav) - max(128px,var(--uih)
 .row-card.lock .ico img{filter:grayscale(.8) brightness(.7)}
 .row-card .info{flex:1;min-width:0}
 .row-card h4{font-size:var(--t2);line-height:1.15}
-.row-card p{margin:3px 0 0;font-size:var(--t1);line-height:1.35;color:var(--fg2);text-wrap:pretty}
+.row-card p{margin:3px 0 0;font-size:var(--t1);line-height:1.35;color:var(--fg2);text-wrap:var(--pretty)}
 .row-card p b{color:var(--good)}
 .row-card>.btn{flex:none;max-width:42%}
 .row-card .btn{min-height:34px;padding-inline:5px;min-width:58px}
@@ -63,7 +63,7 @@ button.row-card:active{transform:translateY(var(--u))}
 .ico canvas{width:44px;height:32px}
 .big-note{margin:2px 18px;font-size:var(--t1);line-height:1.45;text-align:center;text-wrap:balance;color:var(--fg2)}
 .big-note b{color:var(--hi)}
-.big-note.p-long{text-align:left;text-wrap:pretty}
+.big-note.p-long{text-align:left;text-wrap:var(--pretty)}
 .big-num{padding:2px 0;text-align:center;font-weight:700;font-size:var(--t5);line-height:1.1;color:var(--ukon-t)}
 /* a heading: a gold stud, the word, and a line to the edge */
 .dv-h{display:flex;align-items:center;gap:7px;margin:8px 6px 1px!important;font-weight:700;font-size:var(--t2);line-height:1.15;color:var(--cot)}
