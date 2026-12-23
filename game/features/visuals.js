@@ -76,12 +76,16 @@
   // of light stand on the ground, mist and dust drift on their own. [sideways, down (art pixels a second), how much it
   // follows the ground, strength]
   const AIR = { forest: [1.2, 0, 1, 0.9], grass: [5, 1, 1.12, 1], sand: [26, 2, 1.06, 0.9], snow: [-9, 5, 1.1, 0.9], ash: [3, -7, 1.05, 0.9], blossom: [4, 5, 1.04, 0.9], coast: [7, 1, 1.05, 0.9], town: [2, -3, 1.05, 0.9], swamp: [4, 0, 1.1, 1], sky: [-15, 2, 1.18, 0.9] };
-  let airPat = null, airOf = null;
+  // the tile stands at twice its size and is laid side by side: a repeating see-through pattern, filled anew for every
+  // frame, is what an old graphics chip (and the CI's emulator) breaks down on
+  let airPic = null, airOf = null;
   function airPass(ctx) {
     const g = SS.biome().ground, w = SS.world(g), a = AIR[g]; if (save.eco || R.fx || !w || !w.air || !a) return;
-    if (airOf !== w.air) { const c = document.createElement('canvas'); c.width = w.air.width * 2; c.height = w.air.height * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(w.air, 0, 0, c.width, c.height); airPat = ctx.createPattern(c, 'repeat'); airOf = w.air; airPat._w = c.width; airPat._h = c.height; }
-    const k = 2 / SS.P, ox = Math.round(R.t * a[0] * 2) % airPat._w, oy = Math.round(R.cam * k * a[2] + R.t * a[1] * 2) % airPat._h;
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, ox - airPat._w, oy - airPat._h); ctx.globalAlpha = a[3] * (g === 'forest' ? 0.8 + 0.2 * Math.sin(R.t * 0.5) : 1); ctx.fillStyle = airPat; ctx.fillRect(0, 0, ctx.canvas.width + airPat._w * 2, ctx.canvas.height + airPat._h * 2); ctx.restore();
+    if (airOf !== w.air) { const c = document.createElement('canvas'); c.width = w.air.width * 2; c.height = w.air.height * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(w.air, 0, 0, c.width, c.height); airPic = c; airOf = w.air; }
+    const tw = airPic.width, th = airPic.height, cw = ctx.canvas.width, ch = ctx.canvas.height, k = 2 / SS.P, off = (v, n) => (Math.round(v) % n + n) % n - n;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a[3] * (g === 'forest' ? 0.8 + 0.2 * Math.sin(R.t * 0.5) : 1);
+    for (let y = off(R.cam * k * a[2] + R.t * a[1] * 2, th); y < ch; y += th) for (let x = off(R.t * a[0] * 2, tw); x < cw; x += tw) ctx.drawImage(airPic, x, y);
+    ctx.restore();
   }
 
   // ---------------- weather

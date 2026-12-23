@@ -2,7 +2,7 @@
    Two lacquer doors stand closed over the screen; on their band the spinning shuriken, the name, and a groove that fills
    as the game loads (page parsed → game code run → sprite atlas → fonts) with the captain running at its head.
    It stays at least ~1.3 s, so a fast phone does not flash it, and when the game is ready (game.js calls SSBoot.done)
-   the name fades and the doors are drawn apart onto the living field. Reduced motion: a plain fade. Under automation (tests) it
+   the name fades, the fight begins and the doors are drawn apart onto it. Reduced motion: a plain fade. Under automation (tests) it
    steps aside at once, as before. Loaded right after assets/atlas.js, before the game. */
 'use strict';
 (() => {
@@ -10,7 +10,7 @@
   const t0 = performance.now(), auto = !!navigator.webdriver;
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fill = document.getElementById('ldFill'), cv = document.getElementById('ldRun'), pc = document.getElementById('ldPct');
-  let target = 12, shown = 0, done = null, leaving = false, raf = 0;
+  let target = 12, shown = 0, done = null, leaving = false, raf = 0, was = 0;
   const up = v => { target = Math.max(target, v); };
   if (document.readyState !== 'loading') up(25); else document.addEventListener('DOMContentLoaded', () => up(25));
 
@@ -21,8 +21,9 @@
 
   function tick(now) {
     // the bar eases toward what is known to be loaded, and creeps a little past it so it never looks stuck
-    const creep = Math.min(target + 8, 96);
-    shown += ((shown < target ? target : creep) - shown) * (shown < target ? 0.12 : 0.008);
+    // (by the clock, not by the frame: a slow phone does not wait longer for the doors)
+    const creep = Math.min(target + 8, 96), n = was ? Math.min(12, (now - was) / 16.7) : 1; was = now;
+    shown += ((shown < target ? target : creep) - shown) * (1 - Math.pow(1 - (shown < target ? 0.12 : 0.008), n));
     if (window.SS && window.SS.R) up(55);
     if (fill) fill.style.width = shown.toFixed(1) + '%';
     if (pc) pc.textContent = Math.floor(shown) + '%';

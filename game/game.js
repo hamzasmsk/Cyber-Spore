@@ -3628,6 +3628,7 @@ let toastNow = '';
 function toastShow(text) {
   toastNow = text;
   const t = $('toast'); t.textContent = dots(canvasT(text)); t.classList.remove('show');
+  t.style.paddingLeft = t.style.paddingRight = !panelOpen() && document.querySelector('.side .sbtn.is-new') ? '74px' : '';   // the "new" tag sticks out of its button
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
   t.style.top = ''; let low = 0;
   for (const sel of ['.top', '#goal', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
@@ -4041,12 +4042,15 @@ Promise.resolve(fontReady).then(() => { if (window.SSBoot) window.SSBoot.fonts()
 const allLoaded = new Promise(r => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(r, 0), { once: true }); else r(); });
 Promise.all([atlasReady, clock.ready, allLoaded, world(bioIdx()).done, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
-  if (window.SSBoot) window.SSBoot.done();   // the doors open onto the running game (features/boot.js)
-  else { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }
+  // behind the closed doors the field is drawn once, so it stands ready; the fight begins as they open (features/boot.js).
+  // Drawing on behind them cost a slow phone its first seconds, and the player the beginning of the fight.
+  update(1 / 60); render(); updateUI(1 / 60);
+  const start = () => { last = performance.now(); requestAnimationFrame(frame); };
+  if (window.SSBoot) window.SSBoot.done(start);
+  else { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); start(); }
   ctrlBadge();
   offlineReward();
   if (loadInfo.recovered && loadInfo.from === 'backup') setTimeout(() => banner('KAYIT KURTARILDI', 'Kayıt yedekten kurtarıldı'), 1200);
-  requestAnimationFrame(frame);
 });
 window.addEventListener('pointerdown', audioInit, { once: true });
 
