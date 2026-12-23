@@ -1,7 +1,8 @@
 // Nothing is lost and nothing jumps: a menu drawn again keeps its place; a knockout never shuts an open menu; an Arena run
 // and the boss button do not mix; the time away is paid even when a menu was open; a bought pass level keeps the XP already
 // earned; the daily gift gives what its row says; a chest's contents are saved before its lid opens; a slow ad shows that it
-// is loading; starting over keeps the settings and the season's premium path; words over the field are in the player's language.
+// is loading; starting over keeps the settings and the season's premium path; words over the field are in the player's language; the longest
+// goals stay readable.
 const { chromium } = require('playwright'), path = require('path');
 const DIR = 'file://' + path.resolve(__dirname, '../../index.html'), KEY = 'swarmsquad_idle_v1';
 const SAVE = { money: 1e30, gems: 99999, stage: 26, sub: 3, kills: 2, best: 26, lv: { power: 60, speed: 40, money: 40 }, gun: 3, wbest: 6, team: 5, rebirths: 2, rp: 9, lang: 'tr', rate: 1000, scrolls: [99, 99, 99, 99, 99], tree: { souls: 60, lv: { blade: 2 } }, inv: { star: 0, ticket: 3 },
@@ -34,7 +35,7 @@ const MENUS = [['weapon', "SS.nav.go('guns')", '.btn.eq'], ['weapon star', "SS.n
   const away = async () => { const p = await page(SAVE, () => { const d = Date.now.bind(Date); window.skew = 0; Date.now = () => d() + window.skew; }); const r = await p.evaluate(async () => {
       const o = {}, S = SS.save, hide = h => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); };
       SS.shop.open(); await wait(150); hide(true); window.skew += 3 * 3600e3; hide(false); await wait(900); o.waits = document.getElementById('pTitle').dataset.k === 'Mağaza';
-      SS.closePanel(); for (let i = 0; i < 40 && document.getElementById('pTitle').dataset.k !== 'Hoş geldin!'; i++) await wait(100); o.shown = /3 sa 0 dk/.test(document.getElementById('pBody').textContent) && !document.getElementById('panel').classList.contains('hidden');
+      for (let i = 0; i < 90; i++) { const k = document.getElementById('pTitle').dataset.k, up = !document.getElementById('panel').classList.contains('hidden'); if (up && k === 'Hoş geldin!') break; if (up) SS.closePanel(); if (SS.R.boss) SS.R.boss.hp = SS.R.boss.maxHp = 0.001; document.querySelectorAll('.pk-ov .pk-card').forEach(x => x.click()); await wait(100); } o.shown = /3 sa 0 dk/.test(document.getElementById('pBody').textContent) && !document.getElementById('panel').classList.contains('hidden');
       SS.closePanel(); await wait(500); hide(true); window.skew += 60e3; hide(false); await wait(1200); o.short = document.getElementById('panel').classList.contains('hidden'); return o; });
     ok(r.waits, 'coming back threw the open menu away'); ok(r.shown, 'the time away behind an open menu was not paid'); ok(r.short, 'a minute away opened the welcome panel'); await p.context().close(); };
   const gains = async () => { const p = await page(SAVE); const r = await p.evaluate(async () => {
@@ -56,8 +57,24 @@ const MENUS = [['weapon', "SS.nav.go('guns')", '.btn.eq'], ['weapon star', "SS.n
       window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { AdMob }, registerPlugin: () => null }; });
     const r = await p.evaluate(async () => { const o = {}; await wait(200); document.getElementById('toast').textContent = ''; const g = SS.Ads.show('freeGems'); await wait(300); o.veil = !!document.querySelector('.ad-wait'); o.second = await SS.Ads.show('freeGems'); await wait(100); o.note = document.getElementById('toast').textContent; adIn({}); o.ok = await g; o.gone = !document.querySelector('.ad-wait'); o.shows = window.shows; o.paused = !!SS.R.paused; return o; });
     ok(r.veil && r.gone, 'nothing shows that the ad is loading'); ok(r.second === false && !r.note, 'a second tap said: ' + r.note); ok(r.ok && r.shows === 1 && !r.paused, 'slow ad ' + JSON.stringify(r)); await p.context().close(); };
+  // the features' scripts come late (a slow disk, the pictures already there): the welcome-back waits for them, so its hours
+  // count the bonuses they add, and the menu around it is whole
+  const late = async () => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.route(/features\/tree\.js/, async r => { await new Promise(q => setTimeout(q, 2600)); await r.continue(); });
+    await p.addInitScript(([k, s]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(s)); }, [KEY, { ...SAVE, tree: { souls: 1, lv: { gold: 1, hunt: 1, sleep: 4 } }, t: Date.now() - 20 * 36e5 }]);
+    await p.goto(DIR, { waitUntil: 'commit' }); await p.waitForFunction(() => window.SS && document.getElementById('pTitle').dataset.k === 'Hoş geldin!', null, { timeout: 20000 }); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => ({ h: document.querySelector('.off-cap').textContent.trim(), stage: !!document.querySelector('#pBody .tm-stage'), sheet: document.documentElement.classList.contains('sheet') }));
+    ok(/16 sa/.test(r.h) && r.stage && r.sheet, 'the welcome-back came before the features: ' + JSON.stringify(r)); await c.close(); };
   // words over the field: in the player's language, in a font that has their letters
   const words = async () => { const p = await page({ ...SAVE, lang: 'ru', field: undefined }); const r = await p.evaluate(() => { SS.R.txt.length = 0; const t = SS.addText(200, 300, 'ZAYIF NOKTA x2', 'word'), m = SS.addText(200, 300, '1.2Mr', 'crit'); return [t && t.d, m && m.d]; }); ok(r[0] === 'СЛАБОЕ МЕСТО x2!' && !/Mr/.test(r[1]), 'words on the field ' + r); await p.context().close(); };
-  await Promise.all([places(), places(), places(), places(), rules(), away(), gains(), slowAd(), words()].map(q => q.catch(e => fail.push(e.message.split('\n')[0]))));
+  // the longest goal of the first days, on a small phone and in a PC window: every word readable, clear of what is around it
+  const goal = async ([l, w, h, d]) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, locale: l }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(([k, l]) => localStorage.setItem(k, JSON.stringify({ lang: l, money: 100, gems: 128400, stage: 5, best: 5, sub: 3, lv: { power: 20, speed: 12, money: 12 }, gun: 1, wbest: 1, team: 2, wstar: [2], t: Date.now(), login: { day: 1, week: 0, last: '' }, goals: { done: { power: true, boss1: true, kunai: true, speed: true, team2: true, daily: true, stage5: true } } })), [KEY, l]);
+    await p.goto(DIR); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0 && SS.unlock); await p.waitForTimeout(500); await p.evaluate(() => { SS.save.login.last = SS.clock.dayStr(); SS.unlock.all(); SS.closePanel(); document.querySelectorAll('.un-card,.fl-card,.mz-ov').forEach(x => x.remove()); }); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => { const s = document.querySelector('#goal span'), g = document.getElementById('goal').getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(s); const q = t.getBoundingClientRect(), o = s.getBoundingClientRect(), near = [...document.querySelectorAll('.side .sbtn,.side .sbtn *,#gemChip,.me')].filter(e => e.offsetWidth).find(e => { const x = e.getBoundingClientRect(); return x.left < g.right - 1 && x.right > g.left + 1 && x.top < g.bottom - 1 && x.bottom > g.top + 1; }); return { n: s.textContent.length, wide: Math.round(q.width - o.width), tall: Math.round(q.bottom - g.bottom), near: near ? near.id || near.className : '' }; });
+    ok(r.n > 40 && r.wide <= 1 && r.tall <= 0 && !r.near, `goal strip ${l} ${w}: ${JSON.stringify(r)}`); await c.close(); };
+  // six pages at a time
+  const jobs = [rules, away, gains, slowAd, late, words, ...[['fr', 360, 640, 3], ['de', 390, 844, 3], ['ru', 1536, 730, 1.25], ['fr', 1920, 945, 1]].map(q => () => goal(q))];
+  await Promise.all([places(), places(), places(), ...[1, 2, 3].map(async () => { for (let q; (q = jobs.shift());) await q().catch(e => fail.push(e.message.split('\n')[0])); })].map(q => q.catch(e => fail.push(e.message.split('\n')[0]))));
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed'); console.log(errs.length || fail.length ? 'errors ' + [...fail, ...errs].join(' ; ') : 'errors none'); await b.close(); process.exit(errs.length || fail.length ? 1 : 0);
 })();

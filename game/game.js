@@ -168,6 +168,8 @@ function btext(s, x, y, col = 'w', sc = 1) {
 // words over the field (ZAYIF NOKTA, İNFAZ): the pack's font has plain Latin letters only (İNFAZ came out as NFAZ, and
 // every language read the Turkish word), so a word is set once in the game's own font, in the player's language, and
 // kept as a picture: one font pixel is one picture pixel, with an ink line around it
+// canvasT: a word put together with signs or drawn on the field is translated here (the page's own texts are translated as
+// they appear, whole sentences at a time: features/i18n.js)
 const wordPics = new Map(), canvasT = s => window.SS && window.SS.t ? window.SS.t(s) : s;
 function wordPic(s) {
   let c = wordPics.get(s); if (c) return c;
@@ -683,7 +685,7 @@ function giveScroll(n, x, y) {
   save.scrolls[i] = (save.scrolls[i] || 0) + n;
   if (x !== undefined) { addText(x, y, '+' + n, 'gem'); }
   const ready = hlv(i) < HERO_MAX && save.scrolls[i] >= scrollNeed(hlv(i));
-  if (!lootAdd('ic_scroll', `+${n} · ${TEAM[i].name}${ready ? ' ↑' : ''}`)) toast(`Parşömen +${n} · ${TEAM[i].name}${ready ? ' · seviye atlayabilir!' : ''}`);
+  if (!lootAdd('ic_scroll', `+${n} · ${canvasT(TEAM[i].name)}${ready ? ' ↑' : ''}`)) toast(`Parşömen +${n} · ${TEAM[i].name}${ready ? ' · seviye atlayabilir!' : ''}`);
 }
 
 // ================================================================ audio
@@ -1190,7 +1192,7 @@ function startBoss(ex) {
   $('bossImg').src = `assets/ui/boss_${key}.png`;
   bossUi(true);
   putT($('bossName'), bd.name); putW($('bossFuse'), '100%');
-  const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${guardian() ? 'Bölge Muhafızı' : biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; }
+  const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${guardian() ? 'Bölge Muhafızı' : biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; requestAnimationFrame(() => fitTitle(card.querySelector('b'))); }
   sfx('boss', 0); R.shake = 5; uiKey = '';
   if (!ex && guardian()) { R.boss.guard = true; setTimeout(() => { if (R.boss && R.boss.guard) banner2('BÖLGE MUHAFIZI · ' + bd.name, 'hot'); }, 1500); }   // the region's last boss: stronger, more time, more gems
   runHooks('bossStart', R.boss);
@@ -1370,7 +1372,7 @@ function bossWin() {
   R.bossFails = 0; R.stop = 0.32; R.cheerT = 2; R.flash = 0.35; R.shake = 8;   // the kill blow freezes for a beat
   save.stage++; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best, save.stage);
   bossUi(false);
-  banner('ZAFER!', `Bölüm ${save.stage - 1} geçildi`, 'win'); sfx('win', 0);
+  banner('ZAFER!', `${canvasT('Bölüm ' + (save.stage - 1))} ✓`, 'win'); sfx('win', 0);
   persist();
   setTimeout(() => { newBiomeAhead(); musicUpdate(); }, 1100);
   if ((save.stage - 1) % REGION === 0) setTimeout(regionCardSoon, 3600);   // a new region scrolls in: named once the card pick is done
@@ -3405,7 +3407,7 @@ function updateUI(dt) {
   // the same way round the boss medal: 18 lights for the whole stage (a strip of 19 pictures, ui/hud.css)
   { const n = save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18), bb = $('bossBtn'); if (bb._n !== n) { const up = n > bb._n; bb._n = n; bb.style.setProperty('--n', n); if (up && !save.eco) { bb.classList.remove('lit'); void bb.offsetWidth; bb.classList.add('lit'); } } }   // one more light: the ring flashes once
   putSrc($('meFace'), `assets/ui/face_${heroId(0)}.png`);
-  { const g = rebirthGain(); putT($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? `+${fmt(g)} puan` : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
+  { const g = rebirthGain(); putT($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? '+' + fmt(g) : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
   for (const c of cards) {
     const k = c.dataset.up, lv = save.lv[k], plan = buyPlan(k), cost = plan.cost, maxed = k === 'speed' && stat.speed(lv) >= SPEED_CAP;
     const bx = c.querySelector('.bx'); if (bx) putT(bx, !maxed && (save.buyX || 1) !== 1 ? '+' + plan.n : '');
@@ -3471,7 +3473,16 @@ $('bossBtn').onclick = () => {
   };
 // kind 'win': a reward moment (gold title, turning light rays behind it); 'soul': the same in the rebirth's soul light
 // (features/rebirth.css); 'region': a new region's name; default: plain announcement
-function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('show', 'win', 'region', 'soul'); void b.offsetWidth; if (kind === 'win' || kind === 'region' || kind === 'soul') b.classList.add(kind); b.classList.add('show'); }
+// a title in the largest size at which it stays on one line: only sizes that draw every pixel of a letter as whole device
+// pixels (a size in between makes the strokes uneven); past two thirds of the full size it takes two lines instead
+function fitTitle(e) {
+  const root = document.documentElement, cs = getComputedStyle(root), d = (window.devicePixelRatio || 1) * (root.classList.contains('uiz') ? parseFloat(cs.getPropertyValue('--uiz')) || 1 : 1);
+  const n0 = Math.max(1, Math.round(parseFloat(cs.getPropertyValue('--t5')) / 10 * d)); e.style.whiteSpace = ''; let n = n0;
+  for (; n >= n0 * 0.62; n--) { e.style.fontSize = (n * 10 / d).toFixed(3) + 'px'; if (e.scrollWidth <= e.clientWidth) return; }
+  e.style.whiteSpace = 'normal'; e.style.fontSize = (Math.max(1, Math.round(n0 * 0.8)) * 10 / d).toFixed(3) + 'px';
+}
+function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = `<span class="bt">${text}</span>` + (sub ? `<small>${sub}</small>` : ''); requestAnimationFrame(() => { if (b.firstChild) fitTitle(b.firstChild); });   // measured once translated (features/i18n.js)
+  b.classList.remove('show', 'win', 'region', 'soul'); void b.offsetWidth; if (kind === 'win' || kind === 'region' || kind === 'soul') b.classList.add(kind); b.classList.add('show'); }
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
 // small news does not flicker over the fight
 const toastQ = []; let toastAt = 0, toastTm = 0, cardUntil = 0;   // notes wait while the boss name card is on screen
@@ -3479,7 +3490,7 @@ function toastShow(text) {
   const t = $('toast'); t.textContent = text; t.classList.remove('show');
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
   t.style.top = ''; let low = 0;
-  for (const sel of ['.top', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
+  for (const sel of ['.top', '#goal', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
   if (low > t.offsetTop) t.style.top = low + 'px';
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
@@ -3614,7 +3625,7 @@ function startPreview(canvas, gi) {
 const PANELS = {
   guns: (sel) => openPanel('Silahlar', 'blue', body => {
     const show = sel === undefined ? save.gun : sel;
-    const sg = GUNS[show], evoTxt = evolved(show) ? `EVRİM: ${sg.evo.name}` : sg.tags.join(' · ');
+    const sg = GUNS[show], evoTxt = evolved(show) ? sg.evo.desc : sg.tags.join(' · ');
     const pv = el(`<div class="wprev"><canvas></canvas><div class="wcap"><b>${evolved(show) ? sg.evo.name : sg.name}</b><span>${evoTxt}</span></div></div>`);
     body.appendChild(pv); startPreview(pv.querySelector('canvas'), show);
     body.appendChild(shotBlock(show));
@@ -3623,7 +3634,7 @@ const PANELS = {
       const owned = gunOwned(i), next = !g.excl && i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i);
       const stars = owned ? `<div class="stars">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</div>` : '';
       const awk = awakened(i);
-      const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.name}</b> · ${g.evo.desc}` : evo ? `<b class="evo">${g.evo.name}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
+      const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.desc}</b>` : evo ? `<b class="evo">${g.evo.desc}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
       let btn;
       if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_luck.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
       else if (cur && !awk) btn = `<button class="btn yellow awk"><img src="assets/ui/kit/gem_s.png" alt="">${fmt(awakeCost(i))}</button>`;
@@ -3784,7 +3795,7 @@ function offlineReward(owed) {
     body.appendChild(el(`<div class="big-num off-gold"><img src="assets/ui/coin.png" alt="">+${fmt(gain)}</div>`));
     body.appendChild(el(`<div class="off-cap ${full ? 'full' : ''}"><div class="fa-bar ${full ? 'full' : ''}"><i style="width:${Math.min(100, used / capS * 100).toFixed(1)}%"></i><span>${ht(used)} / ${capH} sa</span></div>
       ${full ? `<small>Sınır doldu: ${capH} saatten sonrası sayılmadı. Ruh Ağacı'ndaki Derin Uyku sınırı uzatır.</small>` : ''}</div>`));
-    if (mine >= 1) body.appendChild(el(`<div class="off-mine"><img src="assets/ui/ic_mine.png" alt=""><span>Madende <b>${mine}</b> elmas birikti</span></div>`));
+    if (mine >= 1) body.appendChild(el(`<div class="off-mine"><img src="assets/ui/ic_mine.png" alt=""><span>Madende ${mine} elmas birikti</span></div>`));
     const Ads = SSx && SSx.Ads, two = Ads && Ads.available('offline');
     const row = el(`<div class="btnrow"><button class="btn green"><img src="assets/ui/kit/coin_s.png" alt="">TOPLA</button>${two ? `<button class="btn yellow"><img src="assets/ui/play.png" alt="">x2 TOPLA<small class="off-left">${Ads.remaining('offline')}/3</small></button>` : ''}</div>`);
     // paid exactly once: buttons lock on the first tap, and closing the panel any other way (X, backdrop, back
@@ -3855,7 +3866,10 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', persist);
 const fontReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 20px Shinobi'), document.fonts.load('400 20px Shinobi')]).catch(() => {}) : Promise.resolve();
 Promise.resolve(fontReady).then(() => { if (window.SSBoot) window.SSBoot.fonts(); }, () => {});
-Promise.all([atlasReady, clock.ready, world(bioIdx()).done, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
+// every feature's script has run by then too: from a fast disk the pictures can be there first, and the welcome-back would
+// be worked out without the bonuses the features add (Derin Uyku, companions, costumes) and open without their menus
+const allLoaded = new Promise(r => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(r, 0), { once: true }); else r(); });
+Promise.all([atlasReady, clock.ready, allLoaded, world(bioIdx()).done, Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))])]).then(() => {
   resize();
   if (window.SSBoot) window.SSBoot.done();   // the doors open onto the running game (features/boot.js)
   else { const ld = $('loading'); ld.classList.add('out'); setTimeout(() => ld.classList.add('hidden'), 300); }

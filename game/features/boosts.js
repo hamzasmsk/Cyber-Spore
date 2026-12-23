@@ -96,16 +96,18 @@
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {
       if (refs.state !== stateKey()) open();
       else {
-        refs.adTxt.textContent = adText();
-        refs.rateTxt.textContent = rateText();
+        say(refs.adTxt, adText()); say(refs.rateTxt, rateText());
       }
     }
   }
   const stateKey = () => [adOn(), adCooling(), rateOn(), (save.gems || 0) >= RATE_COST].join();
-  // the sentence is translated once with a stand-in for the time (h:mm:ss has one number more than mm:ss)
-  const withTime = (s, ms) => (SS.t ? SS.t(s) : s).replace('00:00', mmss(ms));
-  const adText = () => adOn() ? withTime('Aktif · 00:00 kaldı', st().adEnd - now()) : adCooling() ? withTime('Bekleme · 00:00', st().adCd - now()) : 'Hasar ve altın x2 · 3 dakika';
-  const rateText = () => rateOn() ? withTime('Aktif · 00:00 kaldı', st().rateEnd - now()) : 'Atış hızı x1.5 · 2 dakika';
+  // [words, time]: the words are translated on their own, the time beside them counts
+  const adText = () => adOn() ? ['Kalan süre:', mmss(st().adEnd - now())] : adCooling() ? [`Bekleme · ${mmss(st().adCd - now())}`] : ['Hasar ve altın x2 · 3 dakika'];
+  const rateText = () => rateOn() ? ['Kalan süre:', mmss(st().rateEnd - now())] : ['Atış hızı x1.5 · 2 dakika'];
+  const say = (p, [words, time]) => {
+    if (p._w !== words) { p._w = words; p.innerHTML = `<span></span>${time ? ' <b></b>' : ''}`; p.firstChild.textContent = words; }
+    const b = p.querySelector('b'); if (b && b.textContent !== time) b.textContent = time;
+  };
 
   function open() {
     SS.openPanel('Güçlendirme', 'red', body => {
@@ -126,7 +128,7 @@
       wrap.appendChild(ad); wrap.appendChild(rate);
       body.appendChild(wrap);
       refs = { wrap, adTxt: ad.querySelector('p'), rateTxt: rate.querySelector('p'), state: stateKey() };
-      refs.adTxt.textContent = adText(); refs.rateTxt.textContent = rateText();
+      say(refs.adTxt, adText()); say(refs.rateTxt, rateText());
     });
   }
 

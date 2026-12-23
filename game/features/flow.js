@@ -22,8 +22,8 @@
   const GAP = 25000;   // calm time between two interruptions
   let queue = [], lastShown = 0, busy = false;
   // right after a boss win the card picker and the gem card come first: hold everything else for a few seconds
-  let winAt = 0; SS.HOOKS.bossWin.push(() => { winAt = Date.now(); });
-  const calm = () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.mz-ov,.mz-card,.un-card,.fl-card,#koCard') && !R.boss && !R.mode && !(R.sq && R.sq.ko > 0) && !R.paused && !R.psave && Date.now() - winAt > 3000;
+  let winAt = 0; SS.HOOKS.bossWin.push(() => { winAt = Date.now(); }); SS.HOOKS.tower.push(() => { winAt = Date.now(); });
+  const calm = () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.ch-ov,.mz-ov,.mz-card,.un-card,.fl-card,#koCard') && !R.boss && !R.mode && !(R.sq && R.sq.ko > 0) && !R.paused && !R.psave && Date.now() - winAt > 3000;
   // fn() shows the popup (return false if it decided not to); prio: lower first; gap: true = 25 s calm before it, a number = that many ms, false = none
   function request(id, fn, prio = 5, gap = true) {
     if (queue.some(q => q.id === id)) return;
@@ -69,8 +69,12 @@
   let shown = null, lastTxt = '', lastGems = -1;
   // the chip's text and gem count are written only when they change: rebuilding the gem <img> twice a second made
   // the page measure its layout again every time (interface image snapping) during the fight
+  // words that do not fit on one line take two (measured once translated: the longest goals are twice the Turkish ones)
+  const fold = () => { const s = chip.querySelector('span'), r = document.createRange(); chip.classList.remove('two'); r.selectNodeContents(s); if (r.getBoundingClientRect().width > s.getBoundingClientRect().width + 0.6) chip.classList.add('two'); };
+  addEventListener('resize', () => requestAnimationFrame(fold));
+  { let once = false; SS.HOOKS.update.push(() => { if (once) return; once = true; requestAnimationFrame(fold); }); }   // the first frame of the game: the letters' size (features/nav.js) and the font are there now
   const setChip = (txt, gems) => {
-    if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; }
+    if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; requestAnimationFrame(fold); }
     if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/kit/gem_s.png" alt="">${gems}` : ''; }
   };
   // the words always stay: folded to its icon and a number the strip said nothing (until December 2026 it folded after 6 s)

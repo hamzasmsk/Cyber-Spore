@@ -290,13 +290,25 @@
     if (n.nodeType === 3) { if (done.get(n) === n.data) return; const p = n.parentNode; if (p && (p.closest && p.closest('script,style,.dv-grid,.dv-h'))) return; const v = tr(n.data); if (v !== n.data) n.data = v; done.set(n, n.data); return; }
     if (n.nodeType === 1) { if (/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(n.tagName)) return; for (const c of n.childNodes) walk(c); }
   }
-  // long words (Wiedergeburt, Перерождение) must not spill out of the side buttons and upgrade cards: such a label gets a
-  // smaller font until it fits (never below 7 px)
+  // long words (Velocidade, Перерождение) must not spill out of the side buttons and upgrade cards. The cards first give
+  // up room of their pictures (all four alike: smaller, then none), so the letters keep their whole pixels; only then a
+  // label gets a smaller font until it fits (never below 7 px)
   let fitQ = 0;
   const fitOne = (e, max) => { e.style.fontSize = ''; const w = e.scrollWidth, lim = max || e.clientWidth; if (w > lim + 1 && lim > 0) e.style.fontSize = Math.max(7, Math.floor(parseFloat(getComputedStyle(e).fontSize) * lim / w)) + 'px'; };
-  const fitAll = () => { fitQ = 0; document.querySelectorAll('.side .sbtn > span').forEach(e => fitOne(e, 92)); document.querySelectorAll('#bar .sbtn > span').forEach(e => fitOne(e, (e.parentNode.clientWidth || 70) - 2)); document.querySelectorAll('.cards .lbl > span').forEach(e => fitOne(e)); };
+  const fitCards = () => {
+    const box = document.querySelector('.cards'), S = box ? [...box.querySelectorAll('.lbl > span')].filter(e => e.offsetWidth) : []; if (!S.length) return;
+    S.forEach(e => { e.style.fontSize = ''; }); box.classList.remove('lb1', 'lb2');
+    // (the last card also keeps clear of the red knot at its corner)
+    const over = () => S.some(e => e.scrollWidth > e.clientWidth - (e.closest('.rcard') && !/lb/.test(box.className) ? 7 : 0)); if (!over()) return;
+    box.classList.add('lb1'); if (!over()) return; box.classList.replace('lb1', 'lb2'); if (over()) S.forEach(e => fitOne(e));
+  };
+  const fitAll = () => { fitQ = 0; document.querySelectorAll('.side .sbtn > span').forEach(e => { const k = e.textContent.replace(/\d/g, '0'); if (e._fit === k) return; e._fit = k; fitOne(e, 116); }); document.querySelectorAll('#bar .sbtn > span').forEach(e => fitOne(e, (e.parentNode.clientWidth || 70) - 2)); fitCards(); };
   const fit = () => { if (ON && !fitQ) fitQ = requestAnimationFrame(fitAll); };
-  const mo = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else for (const a of m.addedNodes) walk(a); } fit(); });
+  // only a change in one of these labels asks for a measurement: the gold and the damage change many times a second, and
+  // every other language than Turkish paid for it with a layout each time
+  const LABEL = '.side,#bar,.cards', isLabel = m => { const t = m.target.nodeType === 3 ? m.target.parentElement : m.target; return !!t && !!t.closest && (m.type === 'characterData' || m.addedNodes.length) && !!t.closest('.sbtn,.lbl,.side,#bar') && !!t.closest(LABEL); };
+  const mo = new MutationObserver(ms => { let f = false; for (const m of ms) { if (m.type === 'characterData') walk(m.target); else for (const a of m.addedNodes) walk(a); if (!f && isLabel(m)) f = true; } if (f) fit(); });
+  addEventListener('resize', () => { document.querySelectorAll('.side .sbtn > span').forEach(e => { e._fit = ''; }); fit(); });
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   if (ON) { walk(document.body); document.documentElement.lang = save.lang; document.title = 'Shuriken Squad'; fit(); if (document.fonts) document.fonts.ready.then(fit); }
 

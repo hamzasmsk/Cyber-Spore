@@ -119,7 +119,8 @@
   function drawMine(host) {
     const w = Math.ceil(host.clientWidth / unit()), h = 64, b = board(host, w, h), sh = pic('village'), cave = pic('cave'), x = b.x, cx = Math.round(w / 2), S = [];
     Promise.all([ready(sh), ready(cave)]).then(() => live(b, n => {
-      x.drawImage(cave, Math.round((w - cave.width) / 2), 0); const c = n % 9, down = c === 5 || c === 6, a = [-2.1, -2.3, -2.4, -2.3, -1.2, -0.1, -0.1, -0.9, -1.7][c]; put(x, sh, F.ore, cx + 17 + (c === 5 ? 1 : 0), 56);
+      const x0 = Math.round((w - cave.width) / 2); x.drawImage(cave, x0, 0); if (x0 > 0) for (const at of [x0, x0 + 2 * cave.width]) { x.save(); x.translate(at, 0); x.scale(-1, 1); x.drawImage(cave, 0, 0); x.restore(); }   // a wide window: the cave goes on, mirrored
+      const c = n % 9, down = c === 5 || c === 6, a = [-2.1, -2.3, -2.4, -2.3, -1.2, -0.1, -0.1, -0.9, -1.7][c]; put(x, sh, F.ore, cx + 17 + (c === 5 ? 1 : 0), 56);
       actor(x, `h_${SS.heroId(0)}_r${down || c === 4 ? 'a' : '0'}`, cx - 6, 56 - (c > 0 && c < 4 ? 1 : 0)); const f = F.pick; x.save(); x.translate(cx + 1, 48); x.rotate(a + 0.8); x.drawImage(sh, f[0], f[1], f[2], f[3], -f[4], -f[5], f[2], f[3]); x.restore();
       if (c === 5) for (let i = 0; i < 5; i++) S.push({ x: cx + 12, y: 46, vx: (Math.random() - 0.2) * 3, vy: -1.5 - Math.random() * 2, t: 0 });
       for (const s of S) { s.t++; s.x += s.vx; s.y += s.vy; s.vy += 0.5; x.fillStyle = s.t % 2 ? '#d5f7f7' : '#6dc0d5'; x.fillRect(Math.round(s.x), Math.round(s.y), s.t < 5 ? 2 : 1, s.t < 5 ? 2 : 1); } while (S.length && S[0].t > 9) S.shift();

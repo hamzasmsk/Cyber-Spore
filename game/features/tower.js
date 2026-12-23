@@ -57,7 +57,9 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
       SS.addMoney(SS.reward() * 12 * SS.moneyMul(), SS.W / 2, SS.H * 0.4, 10); setTimeout(() => SS.giveScroll(2), 1800);
       SS.banner(`${f}. KAT GEÇİLDİ!`, `+${r.gems} elmas${r.star ? ' · Yıldız Taşı' : ''}`, 'win');
       SS.HOOKS.tower && SS.HOOKS.tower.forEach(h => { try { h(f); } catch (e) { /* ignore */ } });
-      setTimeout(() => { if (!SS.R.boss && document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov')) open(); }, 2600);
+      // back to the ladder for the next floor, once the floor's chest (every 5th) has been seen
+      const again = n => { if (SS.R.boss || SS.R.mode || !document.getElementById('panel').classList.contains('hidden')) return; if (document.querySelector('.pk-ov,.ch-ov')) { if (n < 40) setTimeout(() => again(n + 1), 400); return; } open(); };
+      setTimeout(() => again(0), 2600);
     } else {
       T.used++;
       SS.banner('KULE: YENİLDİN', attempts() ? `${attempts()} hak kaldı · güçlen ve tekrar dene` : 'Haklar yarın yenilenir');

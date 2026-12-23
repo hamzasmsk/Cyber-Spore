@@ -36,20 +36,22 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
     ok(before.length > 8 && before.join() === after.join(), `${w}x${h}: pictures change size with the first resize: ${before.filter((x, i) => x !== after[i]).join(', ')} -> ${after.filter((x, i) => x !== before[i]).join(', ')}`);
     await ctx.close();
   }));
-  // every picture of every menu is enlarged by a whole number of device pixels: anything else is drawn uneven
-  await Promise.all([[2552, 1216, 1], [1536, 730, 1.25], [1920, 945, 1], [412, 915, 2.625]].map(async ([w, h, d]) => {
+  // every picture of every menu is enlarged by a whole number of device pixels, and so are the letters: anything else is drawn uneven
+  await Promise.all([[2552, 1216, 1], [1536, 730, 1.25], [1920, 945, 1], [412, 915, 2.625], [390, 844, 3], [360, 640, 2], [360, 800, 3]].map(async ([w, h, d]) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, locale: 'tr-TR' }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(`${w}x${h}: ${e.message}`));
     await p.goto(URL); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
     await p.evaluate(() => { Object.assign(SS.save, { stage: 18, best: 20, team: 4, gems: 900, rebirths: 2 }); SS.save.login.last = SS.clock.dayStr(); SS.unlock.all(); SS.closePanel(); });
     const bad = new Set();
-    for (const [n, js] of [['battle', ''], ['guns', "SS.nav.go('guns')"], ['team', "SS.nav.go('team')"], ['costumes', "document.getElementById('skinBtn').click()"], ['shop', "SS.shop.open('deals')"], ['gems', "SS.shop.open('gems')"], ['quests', 'SS.missions.open()'], ['map', 'SS.journey.openMap()'], ['tower', 'SS.tower.open()'], ['awards', 'SS.ach.open()'], ['daily', "document.getElementById('dailyBtn').click()"], ['pass', "document.getElementById('passBtn').click()"], ['tree', "SS.PANELS.rebirth('t')"], ['knocked out', 'SS.closePanel();SS.save.sub=3;SS.knockout()']]) {
+    for (const [n, js] of [['battle', ''], ['guns', "SS.nav.go('guns')"], ['team', "SS.nav.go('team')"], ['costumes', "document.getElementById('skinBtn').click()"], ['shop', "SS.shop.open('deals')"], ['gems', "SS.shop.open('gems')"], ['quests', 'SS.missions.open()'], ['map', 'SS.journey.openMap()'], ['tower', 'SS.tower.open()'], ['awards', 'SS.ach.open()'], ['daily', "document.getElementById('dailyBtn').click()"], ['pass', "document.getElementById('passBtn').click()"], ['tree', "SS.PANELS.rebirth('t')"], ['knocked out', 'SS.closePanel();SS.save.sub=3;SS.knockout()'], ['title', "SS.banner('YENİDEN DOĞDUN!','x3','win')"], ['long title', "SS.banner('10. KAT GEÇİLDİ!','x','win')"], ['settings', 'SS.settings.open()']]) {
       await p.evaluate(j => { eval(j); }, js); await p.waitForTimeout(420);
       for (const x of await p.evaluate(() => {
         const uz = document.documentElement.classList.contains('uiz') ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) : 1, out = [];
         for (const im of document.querySelectorAll('#ui img,#bar img,#panel img,.ko-card img')) { if (!im.offsetWidth || !im.naturalWidth) continue; const f = /\/kit\//.test(im.src) ? 1 : /\/(face|mon|boss|wi)_/.test(im.src) ? 3 : /lever/.test(im.src) ? 2 : 4, k = parseFloat(getComputedStyle(im).width) * uz * devicePixelRatio / (im.naturalWidth / f); if (Math.abs(k - Math.round(k)) > 0.04) out.push(im.src.split('/').pop() + ' x' + k.toFixed(2)); }
+        // the ink edge of the letters is never wider than one pixel of the letters: a wider one leaves a gap between them
+        for (const e of document.querySelectorAll('#ui *,#bar *,#panel *,.ko-card *')) { if (!e.offsetWidth || ![...e.childNodes].some(x => x.nodeType === 3 && x.nodeValue.trim())) continue; const cs = getComputedStyle(e), px = parseFloat(cs.fontSize) * uz * devicePixelRatio / 10; if (cs.visibility !== 'hidden' && !e.closest('.hidden') && Math.abs(px - Math.round(px)) > 0.05) out.push(`letters ${px.toFixed(2)} pixels to one: ${e.textContent.trim().slice(0, 14)}`); const m = /\) (-?[\d.]+)px 0px 0px/.exec(cs.textShadow); if (m && Math.abs(+m[1]) > parseFloat(cs.fontSize) / 10 + 0.06) out.push(`edge ${m[1]} on letters of ${cs.fontSize}: ${e.textContent.trim().slice(0, 12)}`); }
         return out; })) bad.add(`${n}: ${x}`);
     }
-    ok(!bad.size, `${w}x${h}@${d}: ${bad.size} pictures not on whole pixels: ${[...bad].slice(0, 8).join(', ')}`); await ctx.close();
+    ok(!bad.size, `${w}x${h}@${d}: ${bad.size} pictures or letters not on whole pixels: ${[...bad].slice(0, 8).join(', ')}`); await ctx.close();
   }));
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed');
   console.log(errs.length || fail.length ? 'errors ' + [...fail, ...errs].join(' ; ') : 'errors none');

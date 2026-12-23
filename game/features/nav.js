@@ -28,7 +28,7 @@
     root.classList.toggle('short', cb.h / z < 660);
     root.classList.toggle('uiz', z !== 1);   // tablets, wide windows, a phone on its side: drawn for a phone and scaled as a whole
     st.setProperty('--uiz', z.toFixed(3)); st.setProperty('--uiw', (cb.w / z).toFixed(1) + 'px'); st.setProperty('--uih', (cb.h / z).toFixed(1) + 'px');
-    const d = dpr * z, tol = root.classList.contains('col') ? 0.25 : 0.15;   // a PC's column has room for letters a size larger
+    const d = dpr * z, tol = cb.x > 0 ? 0.25 : 0.15;   // a PC's column (cb.x: its left edge) has room for letters a size larger
     // k CSS px per drawn pixel, moved to a whole number of device pixels when that is close enough
     const whole = k => { const q = Math.max(1, Math.round(k * d)) / d; return Math.abs(q - k) / k <= tol ? q : k; };
     const dev = v => (Math.max(1, Math.round(v)) / d).toFixed(4) + 'px';

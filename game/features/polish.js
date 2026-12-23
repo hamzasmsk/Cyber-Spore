@@ -1,6 +1,6 @@
 /* Shuriken Squad — menu polish. After every change inside a panel or an overlay:
    - a button label that does not fit on one line takes the next smaller type size (--t1 … keep the letters' pixels
-     whole); past the smallest it shrinks freely, and only then may wrap,
+     whole); past the smallest it gives up room at its sides, then takes two lines; a single word shrinks freely,
    - the settings choices (Grafik, Güç tasarrufu, Vuruş sesi, the languages) sit in one segmented track,
    - a note of four lines or more becomes a left-aligned callout,
    - the panel shows a stepped fade at an edge that has more to scroll.
@@ -20,12 +20,16 @@
   // both ways and scrollWidth only sees the end half; p-meas hides the button's own glow layers while measuring
   // (the green buttons' light sweep reaches 4 px past the edge and read as a label that does not fit)
   function shrink(e, min) {
-    e.style.fontSize = ''; e.classList.remove('p-wrap');
+    e.style.fontSize = ''; e.classList.remove('p-wrap', 'p-tight');
     if (!e.offsetWidth || e.closest('.dv-grid')) return;
     e.style.justifyContent = 'flex-start'; e.classList.add('p-meas');
     if (over(e)) {
       let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
       for (const v of sizes) { if (v >= fs - 0.2) continue; e.style.fontSize = (fs = v) + 'px'; if (!over(e)) break; }
+      // still too long: less room at the sides, then two lines (a size between the whole ones draws the letters uneven, so
+      // it is left to single words)
+      if (over(e)) e.classList.add('p-tight');
+      if (over(e) && /\S\s+\S/.test(e.textContent.trim()) && e.classList.contains('btn')) e.classList.add('p-wrap');
       while (fs > min && over(e) && n++ < 16) e.style.fontSize = (fs -= 0.5) + 'px';
       if (over(e)) { e.style.fontSize = sizes[sizes.length - 1] + 'px'; e.classList.add('p-wrap'); }
     }

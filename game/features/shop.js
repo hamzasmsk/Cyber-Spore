@@ -78,7 +78,7 @@ function boot() {
       const row = SS.el(`<div class="row-card mz-month-on"><div class="ico tile"><img src="assets/ui/ic_moon.png" alt=""></div>
         <div class="info"><h4>Aylık Kart</h4><p class="mz-m-p"></p></div><button class="btn green"><img src="assets/ui/kit/gem_s.png" alt="">+${save.mon.monthly.daily || 60}</button></div>`);
       row.querySelector('.btn').onclick = () => { mon.claimMonthly(); paints.forEach(f => f()); refreshBtn(); }; root.appendChild(row);
-      paints.push(() => { const can = mon.monthlyClaimable(), left = Math.ceil((save.mon.monthly.end - SS.now()) / DAY); row.querySelector('.mz-m-p').textContent = `${left} gün kaldı · ${can ? 'bugünkü elmasın hazır' : 'yarın tekrar gel'}`; row.querySelector('.btn').className = 'btn ' + (can ? 'green' : 'grey off'); });
+      paints.push(() => { const can = mon.monthlyClaimable(), left = Math.ceil((save.mon.monthly.end - SS.now()) / DAY); row.querySelector('.mz-m-p').textContent = `${left} gün kaldı · ${can ? `Bugünkü ${save.mon.monthly.daily || 60} elmasın hazır.` : 'Yarın tekrar gel'}`; row.querySelector('.btn').className = 'btn ' + (can ? 'green' : 'grey off'); });
     }
     const pack = (id, ico, tag, extra = '', cls = 'mz-hero') => { const p = IAP.product(id); if (p) root.appendChild(SS.el(`<div class="row-card ${cls}"><div class="ico ${/^face/.test(ico) ? 'face' : 'tile'}"><img src="assets/ui/${ico}" alt=""></div>
       <div class="info"><h4>${p.title}${tag ? `<em class="fb-tag">${tag}</em>` : ''}</h4><p>${p.desc}</p>${extra}</div>${buyBtn(id)}</div>`)); };
@@ -100,7 +100,7 @@ function boot() {
     if (!mon.monthlyActive()) windowed('ss_monthly', 'ic_moon.png', 'x5 DEĞER', '', 'mz-hero');
     if (!IAP.owns('ss_neo_pack')) windowed('ss_neo_pack', 'ic_neo.png', '-%45', once);
     if (!IAP.owns('ss_noads')) pack('ss_noads', 'ic_noads.png', '', '<p class="mz-once">Kalıcı</p>', 'p-card p-seen');
-    else root.appendChild(SS.el('<div class="row-card cur"><div class="ico tile"><img src="assets/ui/ic_noads.png" alt=""></div><div class="info"><h4>Reklamsız</h4><p>Aktif · ödüller anında · +%10 altın</p></div></div>'));
+    else root.appendChild(SS.el('<div class="row-card cur"><div class="ico tile"><img src="assets/ui/ic_noads.png" alt=""></div><div class="info"><h4>Reklamsız</h4><p class="cap1">ödüller anında · +%10 altın</p></div></div>'));
     if (mon.mode !== 'preview') {
       const rs = SS.el('<button class="btn grey wide mz-restore">Satın almaları geri yükle</button>');
       rs.onclick = () => IAP.restore().then(() => open()); root.appendChild(rs);

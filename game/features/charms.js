@@ -48,7 +48,11 @@
   function chest(items, title = 'Sandık') {
     for (const i of items) if (i.apply) { try { i.apply(); } catch (e) { console.error(e); } }
     SS.persist(); SS.refreshUI(); if (busy) return;
-    busy = true; SS.R.paused = true;
+    busy = true; show(items, title);
+  }
+  function show(items, title) {
+    if (!document.getElementById('panel').classList.contains('hidden') || document.querySelector('.pk-ov')) { setTimeout(() => show(items, title), 400); return; }   // never under an open menu
+    SS.R.paused = true;
     const ov = SS.el(`<div class="ch-ov"><div class="ch-box"><b class="ch-title">${title}</b><div class="ch-chest"><img src="assets/ui/chest.png" alt=""></div><div class="ch-items"></div><button class="btn green ch-ok">AL</button><small class="ch-hint">Dokun: aç</small></div></div>`);
     document.getElementById('ui').appendChild(ov);
     const ch = ov.querySelector('.ch-chest'), img = ch.querySelector('img'), list = ov.querySelector('.ch-items'), okb = ov.querySelector('.ch-ok');
