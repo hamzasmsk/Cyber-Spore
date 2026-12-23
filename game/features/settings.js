@@ -51,19 +51,31 @@
   }
 
   // ---------------- how to play: a short, replayable reference (also reachable after the first steps are done)
+  // [what stands in the window, headline, text]: 'n:' the captain, 'b:' a boss, 't:' the squad, 'w:' animals, 'c:' the mine's cart, else a picture
   const HELP = [
-    ['ic_explore', 'Takımın kendiliğinden savaşır', 'Düşmanlar gelir, ninjaların otomatik atar. İstersen parmağınla sürükleyip takımı yönet ve saldırılardan kaç.'],
-    ['ic_power', 'Altınla güçlen', 'Alttaki kartlar: Güç hasarı, Hız atış hızını, Altın kazancı artırır. Kartların üstündeki x1 / x10 / MAKS ile toplu al.'],
-    ['ic_bosshunt', 'Bölüm sonunda boss', 'Her bölüm 4 aşama ve bir bosstur. Bossu süre bitmeden yen. BOSS düğmesindeki etiket hazır olup olmadığını söyler. Bossun üstündeki hedefe dokun: büyük hasar!'],
-    ['wi_Kunai', 'Elmasla yeni silahlar', 'Bosslar elmas verir. Silah menüsünden yeni silah al, yıldızlarını yükselt; 5 yıldızda silah evrimleşir.'],
-    ['ic_team', 'Takımını büyüt', 'Yeni ninjalar ilerledikçe açılır; her biri bir atıcı ve bir yetenek ekler. Parşömenlerle seviye atlarlar.'],
+    ['n:', 'Takımın kendiliğinden savaşır', 'Düşmanlar gelir, ninjaların otomatik atar. İstersen parmağınla sürükleyip takımı yönet ve saldırılardan kaç.'],
+    ['gd_c2', 'Altınla güçlen', 'Alttaki kartlar: Güç hasarı, Hız atış hızını, Altın kazancı artırır. Kartların üstündeki x1 / x10 / MAKS ile toplu al.'],
+    ['b:GiantFrog', 'Bölüm sonunda boss', 'Her bölüm 4 aşama ve bir bosstur. Bossu süre bitmeden yen. BOSS düğmesindeki etiket hazır olup olmadığını söyler. Bossun üstündeki hedefe dokun: büyük hasar!'],
+    ['wb_Kunai', 'Elmasla yeni silahlar', 'Bosslar elmas verir. Silah menüsünden yeni silah al, yıldızlarını yükselt; 5 yıldızda silah evrimleşir.'],
+    ['t:', 'Takımını büyüt', 'Yeni ninjalar ilerledikçe açılır; her biri bir atıcı ve bir yetenek ekler. Parşömenlerle seviye atlarlar.'],
     ['ic_cards', 'Yetenek kartları', 'Her bosstan sonra 3 karttan birini seç. Kartlar birikir ve Doğuşa kadar kalır.'],
+    ['w:', 'Yol kenarındaki dostlar', 'Çalılardan çıkan hayvanlara dokun. Yeni tanıştığın her hayvan elmas verir; selamladıkça kalpleri dolar ve altın kazancın artar.'],
     ['ic_rebirth', 'Takıldın mı? Doğuş!', 'Doğuş bölümü sıfırlar ama kalıcı güç, elmas ve ruh verir. Ruhları Ruh Ağacında harca: her tur daha hızlı ilerlersin.'],
-    ['ic_clock', 'Sen yokken de', 'Takım çevrimdışı altın kazanır, madende elmas birikir. Her gün gel: günlük ödül, görevler ve Ninja Yolu seni bekler.'],
+    ['c:', 'Sen yokken de', 'Takım çevrimdışı altın kazanır, madende elmas birikir. Her gün gel: günlük ödül, görevler ve Ninja Yolu seni bekler.'],
   ];
+  function picture(box, what) {
+    const u = SS.scene ? SS.scene.unit() : 2, A = SS.sprites, k = what.slice(0, 2), add = (e, x) => { e.style.left = `calc(50% + ${x}*var(--u))`; box.appendChild(e); };
+    if (!A || k[1] !== ':') return box.appendChild(SS.el(`<img class="${what.startsWith('gd_') ? 'big' : ''}" src="assets/ui/${what}.png" alt="">`));
+    if (k === 'n:') { add(A.alive('m:' + SS.biome().pool[0], 'wall', u), 11); add(A.alive(SS.heroId(0), 'path', u, 'throw'), -9); }
+    else if (k === 'b:') add(A.alive(what, 'wall', u * 0.75), 0);
+    else if (k === 't:') [2, 1, 0].forEach((i, n) => add(A.alive(SS.heroId(i), 'wall', u), [13, -13, 0][n]));
+    else if (k === 'w:' && SS.wild) SS.wild.LIST.slice(0, 2).forEach((id, i) => add(SS.wild.alive(id, false, u, 20), i ? 9 : -10));
+    else if (k === 'c:') { const c = Object.assign(document.createElement('canvas'), { width: 46, height: 42, className: 'cart' }), x = c.getContext('2d'), im = new Image(); box.appendChild(c); im.onload = () => { [6, 5, 3, 1].forEach((m, r) => { for (let i = 0; i < m; i++) SS.scene.gem(x, 23 + (i - (m - 1) / 2) * 6, 16 - r * 4, (i + r) % 3 ? 0 : 1); }); x.drawImage(im, 0, 12); }; im.src = 'assets/ui/kit/cart.png'; }
+  }
   function help() {
     SS.openPanel('Nasıl oynanır', 'blue', body => {
-      for (const [ic, t, d] of HELP) body.appendChild(SS.el(`<div class="row-card hp-row"><div class="ico tile"><img src="assets/ui/${ic}.png" alt=""></div><div class="info"><h4>${t}</h4><p>${d}</p></div></div>`));
+      const sheet = SS.el('<div class="hp-sheet"></div>'); body.appendChild(sheet);
+      HELP.forEach(([pic, t, d], i) => { const r = SS.el(`<div class="hp-row"><div class="hp-win"></div><h4><em>${i + 1}</em>${t}</h4><p>${d}</p></div>`); sheet.appendChild(r); picture(r.firstChild, pic); });
       const b = SS.el('<button class="btn green wide">ANLADIM</button>'); b.onclick = () => { SS.sfx('accept'); SS.closePanel(); }; body.appendChild(b);
     });
   }

@@ -47,27 +47,24 @@ function boot() {
     accrue();
     SS.openPanel('Elmas Madeni', 'blue', body => {
       const wrap = SS.el(`<div class="fb-mine">
-        <div class="fb-mine-scene">
-          <img class="fb-mgem g1" src="assets/ui/gem.png" alt=""><img class="fb-mgem g2" src="assets/ui/gem.png" alt=""><img class="fb-mgem g3" src="assets/ui/gem.png" alt="">
-          <div class="fb-lv">Sv.<b></b></div>
-        </div>
-        <div class="fb-store"><img src="assets/ui/gem.png" alt=""><b class="fb-stored">0</b><small class="fb-cap">/ 0</small></div>
+        <div class="mn-box"><div class="fb-mine-scene"><div class="fb-lv ks-sign">Sv.<b></b></div></div><i class="cab-b"></i></div>
+        <div class="mn-take"><div class="fb-store"><img src="assets/ui/gem.png" alt=""><b class="fb-stored">0</b><small class="fb-cap">/ 0</small></div></div>
         <div class="fb-bar"><i></i><span class="fb-next"></span></div>
         <div class="fb-stats"><div><small>Üretim</small><b class="fb-rate"></b></div><div><small>Depo</small><b class="fb-capv"></b></div><div><small>Doluluk</small><b class="fb-full"></b></div></div>
       </div>`);
-      body.appendChild(wrap); SS.scene.mine(wrap.querySelector('.fb-mine-scene'));
-      body.appendChild(SS.el('<p class="big-note">Maden sen oyunda olmasan da elmas kazar. Depo dolunca üretim durur, sık sık topla!</p>'));
-      const collect = SS.el('<button class="btn green wide"><img src="assets/ui/kit/gem_s.png" alt="">TOPLA</button>');
+      body.appendChild(wrap); const cave = wrap.querySelector('.fb-mine-scene'); SS.scene.mine(cave, () => ({ lv: M.lv, fill: Math.min(1, Math.floor(M.stored) / capOf(M.lv)) }));
+      const collect = SS.el('<button class="btn green"><img src="assets/ui/kit/gem_s.png" alt="">TOPLA</button>');
       const up = SS.el('<div class="row-card fb-up"><div class="ico"><img src="assets/ui/ic_settings.png" alt=""></div><div class="info"><h4>Madeni Geliştir</h4><p class="fb-upinfo"></p></div><button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt=""><span>0</span></button></div>');
       // x2 collect with a rewarded ad (twice a day): only offered when there is something worth doubling
       const col2 = SS.Ads && SS.Ads.offer('mine') ? SS.el(`<button class="btn yellow wide fb-x2"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? 'x2 TOPLA' : 'İZLE · x2 TOPLA'}</button>`) : null;
-      body.appendChild(collect); if (col2) body.appendChild(col2); body.appendChild(up);
+      wrap.querySelector('.mn-take').appendChild(collect); if (col2) body.appendChild(col2); body.appendChild(up);
+      body.appendChild(SS.el('<p class="big-note">Maden sen oyunda olmasan da elmas kazar. Depo dolunca üretim durur, sık sık topla!</p>'));
       if (col2) col2.onclick = async () => {
         accrue(); const n = Math.floor(M.stored);
         if (n < 1) { SS.sfx('no'); SS.toast('Henüz elmas yok'); return; }
         if (!(await SS.Ads.show('mine'))) return;
         M.stored -= n; SS.save.gems += n * 2; SS.sfx('win'); SS.toast(`+${n * 2} elmas toplandı! (x2)`);
-        burst(wrap.querySelector('.fb-store'), n * 2);
+        burst(cave, n * 2);
         SS.persist(); SS.refreshUI(); paint();
       };
       const upBtn = up.querySelector('.btn');
@@ -76,7 +73,7 @@ function boot() {
         const n = Math.floor(M.stored);
         if (n < 1) { SS.sfx('no'); SS.toast('Henüz elmas yok'); return; }
         M.stored -= n; SS.save.gems += n; SS.sfx('win'); SS.toast(`+${n} elmas toplandı!`);
-        burst(wrap.querySelector('.fb-store'), n);
+        burst(cave, n);
         SS.persist(); SS.refreshUI(); paint();
       };
       upBtn.onclick = () => {
@@ -85,7 +82,7 @@ function boot() {
         if (SS.save.money < c) { SS.sfx('no'); SS.toast('Yeterli altın yok'); return; }
         accrue();
         SS.save.money -= c; M.lv++; SS.sfx('buy'); SS.toast(`Maden seviye ${M.lv}!`);
-        wrap.querySelector('.fb-mine-scene').classList.remove('lvup'); void wrap.offsetWidth; wrap.querySelector('.fb-mine-scene').classList.add('lvup');
+        cave.classList.remove('lvup'); void wrap.offsetWidth; cave.classList.add('lvup');
         SS.persist(); SS.refreshUI(); paint();
       };
       const q = s => wrap.querySelector(s);
@@ -101,7 +98,7 @@ function boot() {
         q('.fb-rate').textContent = (ph >= 10 ? Math.round(ph) : ph.toFixed(1)) + '/sa';
         q('.fb-capv').textContent = cap;
         q('.fb-full').textContent = full ? 'DOLU' : fmtT((cap - M.stored) / ph * 3600);
-        wrap.classList.toggle('full', full);
+        wrap.classList.toggle('full', full); if (cave._draw) cave._draw();
         collect.classList.toggle('off', M.stored < 1); if (col2) col2.classList.toggle('hidden', M.stored < 1 || !SS.Ads.offer('mine'));
         collect.classList.toggle('pulse', full);
         if (M.lv >= MAX_LV) {
@@ -122,7 +119,7 @@ function boot() {
     const r = anchor.getBoundingClientRect();
     for (let i = 0; i < Math.min(12, n + 3); i++) {
       const g = SS.el('<img class="fb-fly" src="assets/ui/gem.png" alt="">');
-      g.style.left = (r.left + r.width / 2) + 'px'; g.style.top = (r.top + r.height / 2) + 'px';
+      g.style.left = (r.left + r.width * 0.8) + 'px'; g.style.top = (r.top + r.height * 0.6) + 'px';   // out of the cart
       g.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); g.style.setProperty('--dy', (-60 - Math.random() * 90) + 'px');
       g.style.animationDelay = (i * 0.03) + 's';
       document.body.appendChild(g); setTimeout(() => g.remove(), 1100);

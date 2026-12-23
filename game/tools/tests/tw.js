@@ -10,7 +10,9 @@ const { chromium, devices } = require('playwright');
   await page.waitForTimeout(800); await page.evaluate(() => SS.closePanel());
   await page.evaluate(() => SS.nav.go('missions')); await page.waitForTimeout(400); await page.screenshot({ path: S + '/1-missions.png' });
   await page.click('.hub-tabs [data-k="tower"]'); await page.waitForTimeout(400); await page.screenshot({ path: S + '/2-tower.png' });
-  await page.click('#pBody .btn.wide'); await page.waitForTimeout(2500); await page.screenshot({ path: S + '/3-fight.png' });
+  // the tower on the page: three storeys ahead with their boss at the window, and the room with the one that waits
+  console.log('storeys', JSON.stringify(await page.evaluate(() => { const q = s => document.querySelectorAll(s).length, r = { ahead: q('.tw-st:not(.tw-now) .tw-win img'), room: q('.tw-now .tw-big canvas'), me: q('.tw-now .tw-me') }; if (r.ahead !== 3 || r.room !== 1 || r.me !== 1) throw new Error('tower page ' + JSON.stringify(r)); return r; })));
+  await page.click('.tw-now .btn'); await page.waitForTimeout(2500); await page.screenshot({ path: S + '/3-fight.png' });
   await page.waitForFunction(() => !SS.R.boss, null, { timeout: 60000 });
   await page.waitForTimeout(3200); await page.screenshot({ path: S + '/4-after.png' });
   console.log('tower', JSON.stringify(await page.evaluate(() => ({ t: SS.save.tower, stage: SS.save.stage, ready: SS.save.bossReady, phase: SS.R.phase }))));

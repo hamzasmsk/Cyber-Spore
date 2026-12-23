@@ -84,15 +84,14 @@ function boot() {
   function open() {
     SS.openPanel('Kumbara', 'purple', body => {
       const root = SS.el(`<div class="fb-piggy">
-        <div class="fb-pigstage"><div class="fb-bigpig"></div></div>
+        <div class="mn-box"><div class="fb-pigstage"><i class="sh-awn"></i><i class="pg-lamp"></i><i class="pg-lamp b"></i><i class="pg-lamp c"></i><i class="pg-lamp d"></i><i class="pg-cush"></i><div class="fb-bigpig"></div></div><i class="cab-b"></i></div>
         <div class="fb-store"><img src="assets/ui/gem.png" alt=""><b>${P.gems}</b><small>/ ${CAP}</small></div>
-        <div class="fb-bar pink"><i style="width:${P.gems / CAP * 100}%"></i><span>${nextTxt()}</span></div>
+        <div class="fb-bar pink"><i style="width:${P.gems / CAP * 100}%"></i><span>${nextTxt()}</span>${paid && P.gems < MIN_PAID ? `<em class="pg-tick" style="left:${MIN_PAID / CAP * 100}%"></em>` : ''}</div>
       </div>`);
       body.appendChild(root); openRoot = root; wasOpen = canOpen();
       // the lucky cat that keeps the savings: it beckons, and gold coins pile up around it as it fills
       const cat = root.querySelector('.fb-bigpig'); cat.appendChild(SS.scene.cut('cat0', 'c0')); cat.appendChild(SS.scene.cut('cat1', 'c1'));
-      const heap = Math.min(18, Math.ceil(P.gems / CAP * 18)); for (let i = 0; i < heap; i++) { const k = SS.scene.cut('koban', 'kb'), side = i % 2 ? 1 : -1, q = Math.floor(i / 2); k.style.left = `calc(50% + ${side * (34 + (q % 3) * 17 + (q > 5 ? 8 : 0))}px - 11px)`; k.style.bottom = 6 + Math.floor(q / 3) * 9 + 'px'; cat.appendChild(k); }
-      SS.scene.region(root.querySelector('.fb-pigstage'), { rare: false, top: 0.6, low: 0.25 });
+      const heap = Math.min(18, Math.ceil(P.gems / CAP * 18)); for (let i = 0; i < heap; i++) { const k = SS.scene.cut('koban', 'kb'), side = i % 2 ? 1 : -1, q = Math.floor(i / 2); k.style.left = `calc(50% + ${side * (62 + (q % 3) * 20 + Math.floor(q / 3) * 7)}px - 11px)`; k.style.bottom = 3 + Math.floor(q / 3) * 8 + 'px'; cat.appendChild(k); }
       if (paid) {
         body.appendChild(SS.el(`<p class="big-note">Her ${KILLS_PER_GEM} düşmanda kumbaraya 1 elmas düşer (en fazla ${CAP}). En az ${MIN_PAID} elmas olunca tek seferlik ödemeyle kırılır — fiyat sabit, kumbara ne kadar doluysa o kadar kârlı.</p>`));
         const ok = canOpen();

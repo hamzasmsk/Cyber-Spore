@@ -70,26 +70,25 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
     const f = T.best + 1, r = rule(f), a = attempts(), tk = (save.inv && save.inv.ticket) || 0;
     SS.openPanel('Kule', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'tower');
-      const top = SS.el('<div class="tw-scene"></div>'); body.appendChild(top);
-      top.appendChild(SS.el(`<div class="tw-head"><div><small>En yüksek kat</small><b>${T.best}</b></div><div><small>Bugünkü hak</small><span class="tw-dots">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span></div>${tk ? `<div><small>Boss Bileti</small><b>${tk}</b></div>` : ''}</div>`));
-      SS.scene.tower(top, f);
-      const card = SS.el(`<div class="tw-next ${f % 10 === 0 ? 'guard' : ''}"><div class="tw-floor"><small>KAT</small><b>${f}</b></div>
-        <div class="tw-boss"><img src="assets/ui/boss_${keyOf(f)}.png" alt=""></div>
-        <div class="tw-info"><h4>${SS.BOSSES[keyOf(f)].name}</h4><p class="tw-rule"><img src="assets/ui/${r.icon}.png" alt=""><b>${r.name}</b> ${r.txt}</p>
-          <p class="tw-hp">Can ${SS.fmt(hpOf(f))} · ${r.time || 30} sn · <em class="${diff(f).c}">${diff(f).t}</em></p><div class="tw-rew">${rewTxt(rewardOf(f))}</div></div></div>`);
-      body.appendChild(card);
-      const busy = !!SS.R.boss;
-      const b = SS.el(`<button class="btn ${a > 0 || tk ? 'purple' : 'grey off'} wide">${busy ? 'Boss dövüşü sürüyor' : a > 0 ? 'SAVAŞ' : tk ? 'Bilet ile SAVAŞ' : 'Haklar yarın yenilenir'}</button>`);
-      if (busy) b.classList.add('off');
-      b.onclick = () => { if (!busy) fight(); };
-      body.appendChild(b);
-      // the ladder ahead
-      const list = SS.el('<div class="tw-list"></div>');
-      for (let k = f + 1; k <= f + 6; k++) {
+      // the tower itself: the three floors ahead, each with its boss at the window, and the room that waits below them
+      const box = SS.el('<div class="tw-tower"></div>'), busy = !!SS.R.boss, d = diff(f), u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2; body.appendChild(box);
+      box.appendChild(SS.el(`<div class="tw-head"><div><small>En yüksek kat</small><b>${T.best}</b></div><div><small>Bugünkü hak</small><span class="tw-dots">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span></div>${tk ? `<div><small>Boss Bileti</small><b>${tk}</b></div>` : ''}</div>`));
+      for (let k = f + 3; k > f; k--) {
         const rk = rule(k);
-        list.appendChild(SS.el(`<div class="tw-row ${k % 10 === 0 ? 'guard' : ''}"><b>${k}</b><img class="tw-face" src="assets/ui/boss_${keyOf(k)}.png" alt=""><span><img src="assets/ui/${rk.icon}.png" alt="">${rk.name}</span><div class="tw-rew">${rewTxt(rewardOf(k))}</div></div>`));
+        box.appendChild(SS.el(`<div class="tw-st ${k % 10 === 0 ? 'guard' : ''}" style="--in:${(k - f) * 4}%"><i class="tw-eave"></i><div class="tw-wall"><b class="tw-n">${k}</b><span class="tw-win"><img src="assets/ui/boss_${keyOf(k)}.png" alt=""></span><span class="tw-rl"><img src="assets/ui/${rk.icon}.png" alt=""><em>${rk.name}</em></span><div class="tw-rew">${rewTxt(rewardOf(k))}</div></div></div>`));
       }
-      body.appendChild(list);
+      const room = SS.el(`<div class="tw-st tw-now ${f % 10 === 0 ? 'guard' : ''}"><i class="tw-eave"></i><div class="tw-room"><div class="tw-big"></div><b class="tw-n">${f}</b>
+        <div class="tw-info"><b>${SS.BOSSES[keyOf(f)].name}</b><p class="tw-rule"><img src="assets/ui/${r.icon}.png" alt=""><span><b>${r.name}</b> · ${r.txt}</span></p>
+          <p class="tw-hp">Can ${SS.fmt(hpOf(f))} · ${r.time || 30} sn <em class="${d.c}">${d.t}</em></p><div class="tw-rew">${rewTxt(rewardOf(f))}</div>
+          <button class="btn ${a > 0 || tk ? 'purple' : 'grey off'} ${busy ? 'off' : ''}">${busy ? 'Boss dövüşü sürüyor' : a > 0 ? 'SAVAŞ' : tk ? 'Bilet ile SAVAŞ' : 'Haklar yarın yenilenir'}</button></div></div></div>`);
+      box.appendChild(room); room.querySelector('.btn').onclick = () => { if (!busy) fight(); };
+      if (SS.sprites) { const me = SS.sprites.alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'path', u, 'hop'); me.className = 'tw-me'; room.appendChild(me); }
+      SS.scene.tower(box, f);
+      requestAnimationFrame(() => {
+        const big = room.querySelector('.tw-big'), fr = SS.AF[`b_${keyOf(f)}_0`], dpr = (window.devicePixelRatio || 1) * (fr && fr[2] === fr[3] ? 1.3 : 1);   // bosses are 40 to 132 pixels wide (the square frames have an empty edge): as large as the room allows, in whole device pixels
+        if (SS.sprites && fr && big.clientWidth) big.appendChild(SS.sprites.alive('b:' + keyOf(f), 'wall', Math.min(u, Math.max(1, Math.floor(Math.min(big.clientWidth * 1.06 * dpr / fr[2], (big.clientHeight - 4) * dpr / fr[3]))) / (window.devicePixelRatio || 1))));
+        const b = body.getBoundingClientRect(), q = room.getBoundingClientRect(); if (q.bottom > b.bottom - 40) body.scrollTop += (q.bottom - b.bottom + 46) * (body.offsetWidth / b.width || 1);   // a low screen: the room and its button first
+      });
       body.appendChild(SS.el('<p class="big-note">Galibiyet hak harcamaz. Kat zorluğu sabittir: silah, Doğuş ve Ruh Ağacı ile güçlendikçe daha yükseğe çıkarsın.</p>'));
     });
   }

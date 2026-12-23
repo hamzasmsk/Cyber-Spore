@@ -33,6 +33,7 @@ The Turkish texts below live in lists that a script can walk, so the translation
 | 51 lines about the monsters | `LORE` in features/collection.js |
 | 13 kinds of task and who asks for them (26 sentences) | `TYPES`, `ASK` in features/missions.js |
 | Names and texts of the packs | `monetize.config.js`, `PACKS` in features/shop.js |
+| One new step of the help page: Yol kenarındaki dostlar | `HELP` in features/settings.js |
 | Monsters, bosses, regions | the section above |
 
 Everything else that is new stands on a page: `node tools/tests/i18nscan.js` prints every sentence it meets without a translation

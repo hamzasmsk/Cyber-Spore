@@ -90,18 +90,18 @@
   // ---------------- heads of pages that move: about nine pictures a second while they are on screen
   function live(b, draw) { let n = 0; draw(n); if (calm()) return; const t = setInterval(() => { if (!b.cv.isConnected) { clearInterval(t); return; } if (!document.hidden) draw(++n); }, 110); }
 
-  // the tower, seen at the floor that waits: the higher, the deeper the night
-  const tower = (host, floor) => when(host, () => drawTower(host, floor)), arena = host => when(host, () => drawArena(host)), mine = host => when(host, () => drawMine(host));
+  // the sky behind the tower (features/tower.js): the higher the floor, the deeper the night
+  const tower = (host, floor) => when(host, () => drawTower(host, floor)), arena = host => when(host, () => drawArena(host)), mine = (host, st) => when(host, () => drawMine(host, st));
   function drawTower(host, floor) {
-    const w = Math.ceil(host.clientWidth / unit()), h = 66, b = board(host, w, h), sh = pic('village'), x = b.x, k = Math.min(1, floor / 40), mix = (p, q) => p.map((v, i) => Math.round(v + (q[i] - v) * k)), top = mix([52, 44, 92], [8, 12, 26]), low = mix([214, 116, 104], [38, 48, 92]), r = seeded(floor * 13 + 5), stars = [...Array(26)].map(() => [r() * w, r() * h * 0.7, r()]), cl = [...Array(4)].map((_, i) => [r() * w, 14 + i * 13, 16 + r() * 22]);
-    ready(sh).then(() => live(b, n => {
-      for (let i = 0; i < 11; i++) { const t = i / 10; x.fillStyle = `rgb(${top.map((v, j) => Math.round(v + (low[j] - v) * t))})`; x.fillRect(0, i * 6, w, 6); }
+    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), x = b.x, k = Math.min(1, floor / 40), mix = (p, q) => p.map((v, i) => Math.round(v + (q[i] - v) * k)), top = mix([52, 44, 92], [8, 12, 26]), low = mix([214, 116, 104], [38, 48, 92]), r = seeded(floor * 13 + 5);
+    const stars = [...Array(46)].map(() => [r() * w, r() * h * 0.75, r()]), cl = [...Array(7)].map((_, i) => [r() * w, 18 + i * h / 7, 18 + r() * 26]), hills = [[0.7, 26, '26,24,54'], [0.84, 17, '18,18,40']].map(([y, a, c]) => ({ y: h * y, c, p: [...Array(w)].map((_, i) => Math.abs(Math.sin(i * 0.031 + y * 9)) * a + Math.abs(Math.sin(i * 0.083 + y * 4)) * a * 0.35) })), mx = Math.round(w * 0.9), my = 34;
+    live(b, n => {
+      const st = 16; for (let i = 0; i < st; i++) { const t = i / (st - 1); x.fillStyle = `rgb(${top.map((v, j) => Math.round(v + (low[j] - v) * t))})`; x.fillRect(0, Math.floor(h * i / st), w, Math.ceil(h / st) + 1); }
       for (const [a, c, p] of stars) if (p < 0.35 + k * 0.6) { x.fillStyle = (n + Math.floor(p * 40)) % 23 < 2 ? '#ffffff' : 'rgba(255,246,220,.6)'; x.fillRect(Math.floor(a), Math.floor(c), 1, 1); }
-      x.fillStyle = '#f7ecc8'; x.beginPath(); x.arc(Math.round(w * 0.8), 15, 8, 0, 7); x.fill(); x.fillStyle = `rgb(${top})`; x.beginPath(); x.arc(Math.round(w * 0.8) - 4, 13, 7, 0, 7); x.fill();
-      const f = F.tier, cx = Math.round(w * 0.3); for (let i = -1; i < 4; i++) { const y = 46 + 24 * (1 - i) + 0; put(x, sh, f, cx, y, false); }
-      for (const c of cl) { const cx2 = (c[0] + n * 0.25) % (w + 60) - 30; x.fillStyle = 'rgba(200,205,235,.16)'; x.fillRect(Math.round(cx2), c[1], Math.round(c[2]), 3); x.fillRect(Math.round(cx2) + 5, c[1] - 2, Math.round(c[2] * 0.6), 2); }
-      const hop = n % 26 < 3 ? 2 : 0; x.fillStyle = 'rgba(16,17,28,.35)'; x.fillRect(cx + 26, 45, 10, 1); actor(x, `h_${SS.heroId(0)}_l${n % 26 > 22 ? 'a' : '0'}`, cx + 31, 46 - hop);
-    }));
+      for (let Y = -8; Y <= 8; Y++) for (let X = -8; X <= 8; X++) if (X * X + Y * Y < 68 && (X + 4) * (X + 4) + (Y + 2) * (Y + 2) > 46) { x.fillStyle = '#f7ecc8'; x.fillRect(mx + X, my + Y, 1, 1); }
+      for (const q of hills) { x.fillStyle = `rgba(${q.c},.62)`; for (let i = 0; i < w; i++) { const y = Math.round(q.y - q.p[i]); x.fillRect(i, y, 1, h - y); } }
+      for (const c of cl) { const cx = Math.round((c[0] + n * 0.25) % (w + 60) - 30); x.fillStyle = 'rgba(210,214,240,.15)'; x.fillRect(cx, Math.round(c[1]), Math.round(c[2]), 3); x.fillRect(cx + 5, Math.round(c[1]) - 2, Math.round(c[2] * 0.6), 2); }
+    });
   }
 
   // the arena: the captain in the ring, the horde closing in from every side
@@ -117,16 +117,37 @@
     }));
   }
 
-  // the mine: the captain at the rock face
-  function drawMine(host) {
-    const w = Math.ceil(host.clientWidth / unit()), h = 64, b = board(host, w, h), sh = pic('village'), cave = pic('cave'), x = b.x, cx = Math.round(w / 2), S = [];
-    Promise.all([ready(sh), ready(cave)]).then(() => live(b, n => {
-      const x0 = Math.round((w - cave.width) / 2); x.drawImage(cave, x0, 0); if (x0 > 0) for (const at of [x0, x0 + 2 * cave.width]) { x.save(); x.translate(at, 0); x.scale(-1, 1); x.drawImage(cave, 0, 0); x.restore(); }   // a wide window: the cave goes on, mirrored
-      const c = n % 9, down = c === 5 || c === 6, a = [-2.1, -2.3, -2.4, -2.3, -1.2, -0.1, -0.1, -0.9, -1.7][c]; put(x, sh, F.ore, cx + 17 + (c === 5 ? 1 : 0), 56);
-      actor(x, `h_${SS.heroId(0)}_r${down || c === 4 ? 'a' : '0'}`, cx - 6, 56 - (c > 0 && c < 4 ? 1 : 0)); const f = F.pick; x.save(); x.translate(cx + 1, 48); x.rotate(a + 0.8); x.drawImage(sh, f[0], f[1], f[2], f[3], -f[4], -f[5], f[2], f[3]); x.restore();
-      if (c === 5) for (let i = 0; i < 5; i++) S.push({ x: cx + 12, y: 46, vx: (Math.random() - 0.2) * 3, vy: -1.5 - Math.random() * 2, t: 0 });
-      for (const s of S) { s.t++; s.x += s.vx; s.y += s.vy; s.vy += 0.5; x.fillStyle = s.t % 2 ? '#d5f7f7' : '#6dc0d5'; x.fillRect(Math.round(s.x), Math.round(s.y), s.t < 5 ? 2 : 1, s.t < 5 ? 2 : 1); } while (S.length && S[0].t > 9) S.shift();
-    }));
+  // the mine: the captain at the rock face, a cart that fills with the storage; lanterns and a second miner come with its level
+  const GEM = ['.ddddd.', 'dwwlmmd', 'dwllmmd', '.dllmd.', '..dmd..', '...d...'], GC = [{ w: '#f2ffff', l: '#7fdcf2', m: '#34a0d8', d: '#123c70' }, { w: '#c9f2ff', l: '#56c2ea', m: '#2a86c4', d: '#123c70' }];
+  const HEAP = []; [7, 6, 5, 3, 2, 1].forEach((n, r) => { for (let i = 0; i < n; i++) HEAP.push([(i - (n - 1) / 2) * 6, -r * 4, (i * 3 + r) % 4 ? 0 : 1]); });
+  const gem = (x, X, Y, c = 0) => GEM.forEach((l, y) => [...l].forEach((k, i) => { if (k !== '.') { x.fillStyle = GC[c][k]; x.fillRect(Math.round(X) - 3 + i, Math.round(Y) - 5 + y, 1, 1); } }));
+  const kit = n => pics['kit/' + n] || (pics['kit/' + n] = Object.assign(new Image(), { src: `assets/ui/kit/${n}.png` }));
+  function drawMine(host, st = () => ({ lv: 1, fill: 0 })) {   // st(): the level and how full the storage is (0 to 1)
+    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), sh = pic('village'), cave = pic('cave'), kart = kit('cart'), x = b.x, fl = h - 8, X1 = Math.round(w * 0.44), CX = Math.round(w * 0.8), S = [], G = []; let hits = 0, bump = 0;
+    const dig = (who, X, dir, c) => {   // one miner and the rock in front of them; c: the beat of the pick, 0 to 8
+      const down = c === 5 || c === 6, a = [-2.1, -2.3, -2.4, -2.3, -1.2, -0.1, -0.1, -0.9, -1.7][c], f = F.pick; put(x, sh, F.ore, X + dir * (23 + (c === 5 ? 1 : 0)), fl, dir < 0);
+      actor(x, `h_${who}_${dir > 0 ? 'r' : 'l'}${down || c === 4 ? 'a' : '0'}`, X, fl - (c > 0 && c < 4 ? 1 : 0)); x.save(); x.translate(X + dir * 7, fl - 8); x.scale(dir, 1); x.rotate(a + 0.8); x.drawImage(sh, f[0], f[1], f[2], f[3], -f[4], -f[5], f[2], f[3]); x.restore();
+      if (c === 5) for (let i = 0; i < 5; i++) S.push({ x: X + dir * 18, y: fl - 10, vx: dir * (Math.random() - 0.2) * 3, vy: -1.5 - Math.random() * 2, t: 0 });
+    };
+    const lamp = (X, Y, n) => { const hot = (n + X) % 29 > 1; for (const [q, a] of [[17, 0.05], [12, 0.08], [7, 0.12]]) { x.fillStyle = `rgba(255,176,84,${hot ? a : a * 0.6})`; x.beginPath(); x.arc(X, Y + 5, q, 0, 7); x.fill(); } x.fillStyle = '#2a1a12'; x.fillRect(X, Y - 6, 1, 6); x.fillStyle = '#6e7a96'; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X - 2, Y + 8, 5, 1); x.fillStyle = '#7a4a1c'; x.fillRect(X - 3, Y + 1, 7, 7); x.fillStyle = hot ? '#ffd36a' : '#f0a444'; x.fillRect(X - 2, Y + 1, 5, 7); x.fillStyle = '#fff6cf'; x.fillRect(X - 1, Y + 3, 3, 4); };
+    Promise.all([ready(sh), ready(cave), ready(kart)]).then(() => {
+      let n0 = 0; const draw = n => {
+        n0 = n; const { lv, fill } = st(), x0 = Math.round((w - cave.width) / 2), top = h - cave.height, c = n % 9;
+        x.fillStyle = '#0b0e1c'; x.fillRect(0, 0, w, top + 1); x.drawImage(cave, x0, top); if (x0 > 0) for (const at of [x0, x0 + 2 * cave.width]) { x.save(); x.translate(at, top); x.scale(-1, 1); x.drawImage(cave, 0, 0); x.restore(); }   // a wide window: the cave goes on, mirrored
+        for (const X of [5, w - 11]) { x.fillStyle = '#5c3a24'; x.fillRect(X, 6, 6, h - 12); x.fillStyle = '#8a5c3a'; x.fillRect(X, 6, 1, h - 12); x.fillStyle = '#3a2216'; x.fillRect(X + 5, 6, 1, h - 12); }   // the timber that holds the roof
+        x.fillStyle = '#6b4329'; x.fillRect(0, 1, w, 6); x.fillStyle = '#96653f'; x.fillRect(0, 1, w, 1); x.fillStyle = '#3a2216'; x.fillRect(0, 6, w, 1); for (let i = 9; i < w; i += 23) { x.fillStyle = '#553420'; x.fillRect(i, 3, 9, 1); }
+        [0.57, 0.93, 0.29, 0.74].slice(0, 1 + Math.floor(lv / 3)).forEach((k, i) => lamp(Math.round(w * k), 12 + (i % 2) * 3, n));
+        if (lv >= 4) dig(SS.heroId(1), Math.round(w * 0.255), -1, (n + 5) % 9);
+        // the cart: gems heaped behind its front, a jolt when one lands
+        const cy = h - 32 + (bump > 0 ? 1 : 0), k = Math.round(fill * HEAP.length); if (bump) bump--; for (let i = k - 1; i >= 0; i--) gem(x, CX + HEAP[i][0], cy + 5 + HEAP[i][1], HEAP[i][2]); x.drawImage(kart, CX - 23, cy);
+        if (fill >= 1) for (let i = 0; i < 3; i++) { const s = Math.floor(n / 3) * 7 + i * 13, X = CX - 18 + (s * 11) % 37, Y = cy - 13 + (s * 5) % 17; x.fillStyle = '#ffffff'; x.fillRect(X, Y - 2, 1, 5); x.fillRect(X - 2, Y, 5, 1); }
+        if (c === 5 && ++hits % 2 && fill < 1) G.push({ t: 0 });
+        dig(SS.heroId(0), X1, 1, c);
+        for (const g of G) { g.t++; const p = g.t / 8; gem(x, X1 + 20 + (CX - X1 - 20) * p, fl - 14 + (cy + 14 - h) * p * 0.3 - Math.sin(p * Math.PI) * 24); } while (G.length && G[0].t >= 8) { G.shift(); bump = 2; }
+        for (const s of S) { s.t++; s.x += s.vx; s.y += s.vy; s.vy += 0.5; x.fillStyle = s.t % 2 ? '#d5f7f7' : '#6dc0d5'; x.fillRect(Math.round(s.x), Math.round(s.y), s.t < 5 ? 2 : 1, s.t < 5 ? 2 : 1); } while (S.length && S[0].t > 9) S.shift();
+      };
+      live(b, draw); host._draw = () => { if (calm()) draw(n0); };   // with the movement switched off the picture is drawn again when something was taken
+    });
   }
 
   // a long road in the dark behind a list (Ninja Yolu)
@@ -146,7 +167,7 @@
     }));
   });
 
-  SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit };
+  SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit, gem };
   // stages of other pages get their region as soon as they are on the page
   const RULES = [['.tm-stage', { top: 0.55 }], ['.sk-hero', { road: -78, rareX: 0, rare: false, top: 0.6, low: 0.4 }], ['.np-hero', { rare: false, top: 0.6, low: 0.62 }], ['.rb-hero', { rare: false, tint: 'rgba(58,40,124,.7)', top: 0.42, low: 0.3 }]];
   SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); body.querySelectorAll('.np-path').forEach(path); }); });

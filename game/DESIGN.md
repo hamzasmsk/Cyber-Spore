@@ -70,6 +70,13 @@ Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredi
   durur; görülmeyen karanlık gölgedir. Dokununca altında kâğıt açılır (`.dx-note`): adı, bir cümle, ilerleme.
 - **Tezgâh** (Mağaza): çizgili tente, malların durduğu raf, her malın fiyatı tahtanın altındaki düğmede (`.sh-shelf`); tek
   başına satılan şey geniş nişte (`.sh-good`). Her paketin resmi adının söylediği şeydir (`tools/goods.py`).
+- **Kule** (`features/tower.js`): sayfa kulenin kendisidir. Üstteki üç katın her birinde çatı (`kit/tw_eave.png`; muhafız katında
+  altın çatı), pencerede o katın boss'u, altta sıradaki oda ve savaş düğmesi. Boss odaya tam cihaz pikseliyle sığdırılır.
+- **Dojo duvarı** (Sıralama): rekorlar kâğıtta, oyuncular ahşap isimlikte (`kit/plate.png`; ilk üç altın, gümüş, bronz; kendin
+  kırmızı), her Doğuş bir bambu, en uzunu altın.
+- **Maden ve Kumbara**: sayı resmin içinde de görünür. Araba depo doldukça elmasla, kedinin yanı kumbara doldukça koban'la dolar;
+  maden seviyeyle değişir (3 seviyede bir fener, 4. seviyede ikinci madenci).
+- **Nasıl oynanır**: parşömende dokuz adım; her adımın penceresinde anlattığı şeyin kendisi canlı durur (`picture()`).
 - **Kâğıtta yazı koyudur** (`#2c1608`), ad kızıl (`#a3283a`); tahtadaki sayı mürekkep, büyükse kâğıt beyazı ve çizgilidir.
 - Kâğıdın, konuşma balonunun kuyruğu çizilmiş resimdir (`kit/ks_tail*.png`); `clip-path` ile kesilen kuyruk ince çizgi bırakır.
 

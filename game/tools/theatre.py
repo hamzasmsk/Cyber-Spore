@@ -177,10 +177,61 @@ def plate():   # 24 x 13 for border-image: a name on the dojo's wall, light wood
     for x, y in ((0, 0), (23, 0), (0, 12), (23, 12)): im.load()[x, y] = (0, 0, 0, 0)
     for x0, y, w in ((8, 4, 7), (10, 7, 6), (9, 9, 4)): box(im, x0, y, w, 1, 'cd9753')
     return im
+def eave(c):   # 48 x 13 for border-image (ends of 20, the middle repeats): a storey's roof, its corners turned up, as on the village's tower
+    hi, l, m, d, u = c.split(); im = new(48, 13); p = im.load()
+    for x in range(48):
+        e = min(x, 47 - x); top = 0 if e >= 13 else round((13 - e) * .62); low = 10 - (0 if e > 9 else round((10 - e) ** 1.6 * .11)); top = min(top, low - 1)
+        for y in range(top, low): p[x, y] = px(hi if y == top and e > 3 else (m, l, m, d)[x % 4] if y < low - 1 else l)
+        p[x, low] = px(hi); p[x, low + 1] = px(u)
+        if e > 7: p[x, min(12, low + 2)] = px('2c1420', 150)
+    return im
+def wall():   # 24 x 18, runs on: cream plaster in the shade of its roof, a rail below
+    im = new(24, 18, 'ead9b2'); box(im, 0, 0, 24, 2, 'a98a66'); box(im, 0, 2, 24, 1, 'cfb58a'); box(im, 0, 15, 24, 1, 'c9ad80'); box(im, 0, 16, 24, 1, '8a5a38'); box(im, 0, 17, 24, 1, '5e3826')
+    for x, y, w in ((3, 6, 5), (14, 9, 6), (8, 12, 4), (19, 5, 3)): box(im, x, y, w, 1, 'e0cda2')
+    return im
+def cart():   # the mine's cart, 46 x 30: iron bands on dark wood, two wheels; the gems are laid behind its front (features/mine.js)
+    im = new(46, 30)
+    for y in range(4, 22):
+        a = round((y - 4) * .28); box(im, 1 + a, y, 44 - 2 * a, 1, '8a5a36' if (y - 4) % 6 else '5e3a24'); box(im, 1 + a, y, 1, 1, '3a2218'); box(im, 44 - a, y, 1, 1, '3a2218'); box(im, 2 + a, y, 2, 1, 'a87448')
+    box(im, 0, 2, 46, 1, INK); box(im, 0, 3, 46, 1, 'dfe6f2'); box(im, 0, 4, 46, 2, '9aa8c0'); box(im, 0, 6, 46, 1, '5a6684'); box(im, 5, 21, 36, 1, '9aa8c0'); box(im, 5, 22, 36, 1, '5a6684'); box(im, 5, 23, 36, 1, INK)
+    for x in (9, 33): box(im, x, 7, 3, 14, '6e7a96'); box(im, x, 7, 1, 14, 'aab6cc'); box(im, x + 1, 10, 1, 1, 'f0f4ff'); box(im, x + 1, 17, 1, 1, 'f0f4ff')
+    for cx in (12, 33):
+        for y in range(-4, 5):
+            for x in range(-4, 5):
+                q = x * x + y * y
+                if q <= 18: im.putpixel((cx + x, 25 + y), px(INK if q > 12 else '9aa8c0' if q > 6 else '5a6684' if q > 1 else 'f0f4ff'))
+    return im
+def chochin():   # a lit paper lantern on its cord, 34 x 46 with its glow (the savings cat's alcove)
+    im = new(34, 46); p = im.load(); cx, cy = 16.5, 26
+    for y in range(46):
+        for x in range(34):
+            q = math.hypot(x - cx, (y - cy) * .92)
+            if q < 17: p[x, y] = px('ffb054', 16 if q > 14 else 28 if q > 11 else 44)
+    box(im, 16, 0, 2, 14, '2a1a12')
+    for y in range(16, 36):
+        t = (y - 25.5) / 10; w = round(10.6 * math.sqrt(max(0, 1 - t * t * .62)))
+        for x in range(17 - w, 17 + w):
+            e = (x - cx) / max(1, w); k = 'fff0c0' if abs(e) < .28 else 'ffc65c' if abs(e) < .62 else 'f08a3a' if e < 0 or e < .85 else 'c8542c'
+            if (y - 16) % 4 == 3: k = {'fff0c0': 'ffd98a', 'ffc65c': 'e89a3c', 'f08a3a': 'c8602c', 'c8542c': '96381f'}[k]
+            p[x, y] = px(k)
+        p[17 - w - 1, y] = p[17 + w, y] = px('5c2418')
+    for y0 in (13, 36): box(im, 11, y0, 12, 3, '2a1a12'); box(im, 12, y0, 10, 1, 'd9a13a')
+    box(im, 16, 39, 2, 4, 'c8323c'); box(im, 15, 42, 4, 2, 'e8605a')
+    return im
+def cushion():   # the red cushion the savings cat sits on (features/piggy.js), 76 x 15, tassels at its ends
+    im = new(76, 15); p = im.load()
+    for y in range(15):
+        a = max(0, round(5 - y * 1.6)) if y < 4 else max(0, round((y - 9) * 1.1)) if y > 9 else 0
+        for x in range(6 + a, 70 - a): p[x, y] = px('f07a70' if y == 0 else 'dc4a4c' if y < 5 else 'b83442' if y < 10 else '8c2438' if y < 13 else '561426')
+    for x in range(12, 66, 9):
+        for k, y in ((0, 6), (1, 7), (2, 6), (1, 5)): p[x + k, y] = px('ffd36a')
+    for x0, s in ((5, -1), (70, 1)):
+        for y in range(6, 13): p[x0, y] = px('ffd36a' if y < 9 else 'd9922e'); p[x0 + s, y] = px('e8a838' if 7 < y else 'ffe79a')
+    return im
 GREEN, AMBER = '2c5a30 4f8f3a 7cbc4a b4e276 21401f', '8a5418 d08a24 f4b93c ffe48a 5c3410'
 
 
-PARTS = {'bamboo': lambda: bamboo(GREEN), 'bamboo_t': lambda: bamboo(GREEN, True), 'bamboo_g': lambda: bamboo(AMBER), 'bamboo_gt': lambda: bamboo(AMBER, True), 'plate': plate, 'awning': awning, 'ks_tail': lambda: tail(1), 'ks_tail_d': lambda: tail(3, True), 'board': board, 'pin_r': lambda: pin('ffb0a0 e63e46 9c1c34'), 'pin_b': lambda: pin('b8e4ff 35a6e0 1c5c98'), 'pin_g': lambda: pin('d4f6a4 58b53a 2c6a20'), 'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
+PARTS = {'tw_eave': lambda: eave('f2948a dc5a5c b83a48 8c2438 561426'), 'tw_eave_g': lambda: eave('fff0b0 ffcf5a e09a2c b06c1c 5c3410'), 'tw_wall': wall, 'cart': cart, 'cushion': cushion, 'chochin': chochin, 'bamboo': lambda: bamboo(GREEN), 'bamboo_t': lambda: bamboo(GREEN, True), 'bamboo_g': lambda: bamboo(AMBER), 'bamboo_gt': lambda: bamboo(AMBER, True), 'plate': plate, 'awning': awning, 'ks_tail': lambda: tail(1), 'ks_tail_d': lambda: tail(3, True), 'board': board, 'pin_r': lambda: pin('ffb0a0 e63e46 9c1c34'), 'pin_b': lambda: pin('b8e4ff 35a6e0 1c5c98'), 'pin_g': lambda: pin('d4f6a4 58b53a 2c6a20'), 'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
 if __name__ == '__main__':
     im = {n: f() for n, f in PARTS.items()}
     if '--preview' in sys.argv:
