@@ -10,7 +10,7 @@ const { chromium, devices } = require('playwright');
   await page.evaluate(() => { const d = new Date(); SS.save.mon.offers.ss_starter = { shown: Date.now() }; SS.save.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; const s = SS.save; s.team = 5; s.money = 1e12; s.stage = 10; s.scrolls = [4, 2, 0, 9, 1]; s.hlv = [2, 1, 1, 3, 1]; SS.setupHeroes(); SS.forceEvent = true; });
   await page.waitForTimeout(600); await page.evaluate(() => SS.closePanel());
   await page.click('[data-open="team"]'); await page.waitForTimeout(400); await page.screenshot({ path: S + '/1-team.png' });
-  await page.click('.hl-row .btn.green.up'); await page.waitForTimeout(300);
+  await page.click('.cab-stage .btn.green.up'); await page.waitForTimeout(300);
   console.log('hlv', JSON.stringify(await page.evaluate(() => [SS.save.hlv, SS.save.scrolls])));
   await page.evaluate(() => { SS.closePanel(); SS.save.ev.fen = 500; SS.events.open(); }); await page.waitForTimeout(400); await page.screenshot({ path: S + '/2-fest.png' });
   await page.click('.ev-row .btn.red'); await page.waitForTimeout(400);

@@ -45,8 +45,8 @@ async function scan(b, lang) {
     await page.evaluate(id => { SS.closePanel(); const e = document.getElementById(id) || document.querySelector(`[data-open="${id}"]`); e && e.click(); }, id);
     await page.waitForTimeout(300); await grab(id);
     // click every tab-like button inside the panel once
-    const n = await page.evaluate(() => document.querySelectorAll('#pBody .dex-tabs button, #pBody .hub-tabs button, #pBody .tabs button, #pBody .cm-entry').length);
-    for (let i = 0; i < n; i++) { await page.evaluate(([id, i]) => { SS.closePanel(); const e = document.getElementById(id) || document.querySelector(`[data-open="${id}"]`); e && e.click(); const t = document.querySelectorAll('#pBody .dex-tabs button, #pBody .hub-tabs button, #pBody .tabs button, #pBody .cm-entry')[i]; t && t.click(); }, [id, i]); await page.waitForTimeout(250); await grab(id + ' tab' + i); }
+    const n = await page.evaluate(() => document.querySelectorAll('#pBody .dex-tabs button, #pBody .hub-tabs button, #pBody .tabs button, #pBody .sub-tabs button').length);
+    for (let i = 0; i < n; i++) { await page.evaluate(([id, i]) => { SS.closePanel(); const e = document.getElementById(id) || document.querySelector(`[data-open="${id}"]`); e && e.click(); const t = document.querySelectorAll('#pBody .dex-tabs button, #pBody .hub-tabs button, #pBody .tabs button, #pBody .sub-tabs button')[i]; t && t.click(); }, [id, i]); await page.waitForTimeout(250); await grab(id + ' tab' + i); }
   }
   await page.evaluate(() => { SS.closePanel(); SS.events && SS.events.open(); }); await page.waitForTimeout(300); await grab('events');
   await page.evaluate(() => { SS.closePanel(); SS.tree && SS.tree.open && SS.tree.open(); }); await page.waitForTimeout(300); await grab('tree');

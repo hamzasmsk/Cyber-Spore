@@ -19,7 +19,7 @@ async function scan(b, key) {
     await still();
     const r = await page.evaluate(() => {
       const out = [], U = document.getElementById('ui').getBoundingClientRect();
-      for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.s-tile,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs')) {
+      for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.s-tile,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs,.sub-tabs button,.cab-info,.cab-info>b,.cab-t,.of-win,.of-say,.bo-card,.rl-prize')) {
         if (e.closest('.hidden,.dv-grid') || getComputedStyle(e).visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (r.width < 2) continue;
         const tall = e.matches('.ko-card,.mz-box,.ch-box') && (r.top < -1 || r.bottom > innerHeight + 1);
         if (r.left < U.left - 5 || r.right > U.right + 5 || tall) out.push(`${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}  (outside the screen: ${Math.round(r.left - U.left)}..${Math.round(r.right - U.left)} of ${Math.round(U.width)}${tall ? `, ${Math.round(r.top)}..${Math.round(r.bottom)} of ${innerHeight} high` : ''}, .${[...e.classList].join('.')})`);

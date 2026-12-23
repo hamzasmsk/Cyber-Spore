@@ -14,17 +14,25 @@
   const weekNo = () => (CK.monday() - WEEK0) / 7;
 
   // ================================================================ pets
+  const tiers = () => Object.values(save.ach || {}).reduce((a, b) => a + b, 0), tw = () => (save.tower && save.tower.best) || 0, sv = () => (save.surv && save.surv.best) || 0, rl = () => SS.relics ? SS.relics.count() : 0;
+  // at() = how far along the wish is, [now, needed]
   const PETS = [
-    { id: 'Slime3', name: 'Balçık', txt: '+%10 altın', need: 'Bölüm 10\'a ulaş', ok: () => (save.best || 1) >= 10, mod: ['money', 1.1] },
-    { id: 'Butterfly', name: 'Kelebek', txt: '+%3 kritik şansı', need: 'Kule 10. kat', ok: () => ((save.tower && save.tower.best) || 0) >= 10, mod: ['crit', 0.03] },
-    { id: 'Racoon', name: 'Rakun', txt: '+%3 hazine canavarı şansı', need: 'Arena rekoru 150', ok: () => ((save.surv && save.surv.best) || 0) >= 150, mod: ['treasure', 0.03] },
-    { id: 'Mole', name: 'Köstebek', txt: '+%10 hasar', need: '3 Doğuş', ok: () => (save.rebirths || 0) >= 3, mod: ['dmg', 1.1] },
-    { id: 'Eye', name: 'Göz', txt: '+%8 boss hasarı', need: '10 başarım kademesi', ok: () => Object.values(save.ach || {}).reduce((a, b) => a + b, 0) >= 10, mod: ['boss', 1.08] },
+    { id: 'Slime3', name: 'Balçık', txt: '+%10 altın', gives: 'ic_money', need: 'Bölüm 10\'a ulaş', at: () => [save.best || 1, 10], mod: ['money', 1.1] },
+    { id: 'Butterfly', name: 'Kelebek', txt: '+%3 kritik şansı', gives: 'ic_crit', need: 'Kule 10. kat', at: () => [tw(), 10], mod: ['crit', 0.03] },
+    { id: 'Racoon', name: 'Rakun', txt: '+%3 hazine canavarı şansı', gives: 'ic_key', need: 'Arena rekoru 150', at: () => [sv(), 150], mod: ['treasure', 0.03] },
+    { id: 'Mole', name: 'Köstebek', txt: '+%10 hasar', gives: 'ic_power', need: '3 Doğuş', at: () => [save.rebirths || 0, 3], mod: ['dmg', 1.1] },
+    { id: 'Eye', name: 'Göz', txt: '+%8 boss hasarı', gives: 'ic_punch', need: '10 başarım kademesi', at: () => [tiers(), 10], mod: ['boss', 1.08] },
+    { id: 'Daru', name: 'Minik Daruma', txt: '+%12 takım canı', gives: 'heart', need: '5 yadigâr topla', at: () => [rl(), 5], mod: ['hp', 1.12] },
+    { id: 'Kitsu', name: 'Tilki Yavrusu', txt: '+%8 atış hızı', gives: 'ic_speed', need: 'Bölüm 40\'a ulaş', at: () => [save.best || 1, 40], mod: ['rate', 1.08] },
+    { id: 'Koi', name: 'Uçan Koi', txt: '+%18 altın', gives: 'ic_money', need: 'Kule 30. kat', at: () => [tw(), 30], mod: ['money', 1.18] },
+    { id: 'Aslan', name: 'Taş Aslan', txt: '+%16 hasar', gives: 'ic_power', need: '15 yadigâr topla', at: () => [rl(), 15], mod: ['dmg', 1.16] },
+    { id: 'Bulutcuk', name: 'Fırtına Bulutu', txt: '+%15 boss hasarı', gives: 'ic_punch', need: '35 başarım kademesi', at: () => [tiers(), 35], mod: ['boss', 1.15] },
   ];
+  for (const p of PETS) p.ok = () => { const [v, n] = p.at(); return v >= n; };
   if (!save.pet || typeof save.pet !== 'object') save.pet = { on: '', seen: {} };
   const PT = save.pet;
   const pet = () => PETS.find(p => p.id === PT.on && p.ok());
-  for (const k of ['money', 'dmg', 'boss']) SS.MODS[k].push(() => { const p = pet(); return p && p.mod[0] === k ? p.mod[1] : 1; });
+  for (const k of ['money', 'dmg', 'boss', 'hp', 'rate']) SS.MODS[k].push(() => { const p = pet(); return p && p.mod[0] === k ? p.mod[1] : 1; });
   for (const k of ['crit', 'treasure']) SS.MODS[k].push(() => { const p = pet(); return p && p.mod[0] === k ? p.mod[1] : 0; });
   const P0 = { x: 0, y: 0, atkT: 3, dir: 'u', anim: 0, hop: 0 };
   setInterval(() => {   // newly earned pets: tell once
@@ -53,19 +61,20 @@
     SS.spr(`m_${p.id}_${P0.dir}${n}`, P0.x, P0.y - lift, 1);
     if (Math.floor(R.t * 2) % 6 === 0) SS.spr('heart', P0.x, P0.y - lift - 18 * SS.P, 0.25, 0.5, 0.5);
   });
-  // pets section inside the Kostüm panel
-  new MutationObserver(() => {
-    if (document.getElementById('pTitle').dataset.k !== 'Kostüm') return;
-    const root = document.querySelector('#pBody .fb-skins'); if (!root || root.querySelector('.pt-sec')) return;
-    root.appendChild(SS.el('<h3 class="fb-sec pt-sec"><img src="assets/ui/ic_paw.png" alt="">Yoldaşlar</h3>'));
-    for (const p of PETS) {
-      const got = p.ok(), on = PT.on === p.id && got;
-      const r = SS.el(`<div class="row-card ${on ? 'cur' : ''} ${got ? '' : 'lock'}"><div class="ico face"><img src="assets/ui/mon_${p.id}.png" alt=""></div><div class="info"><h4>${p.name}</h4><p>${p.txt} · düşmanlara saldırır${got ? '' : ` · <b>${p.need}</b>`}</p></div>
-        ${on ? '<button class="btn grey off">YANINDA</button>' : got ? '<button class="btn green">AL</button>' : '<button class="btn grey off"><img src="assets/ui/lock.png" alt=""></button>'}</div>`);
-      if (got && !on) r.querySelector('.btn').onclick = () => { PT.on = p.id; SS.persist(); SS.sfx('accept', 0); SS.skins.open(); };
-      root.appendChild(r);
-    }
-  }).observe(document.getElementById('pBody'), { childList: true });
+  // their tab in the wardrobe (features/skins.js): each alive on its shelf, the ones still to be met in the dark
+  const PLIGHT = ['slate', 'slate', 'green', 'green', 'blue', 'blue', 'violet', 'violet', 'gold', 'red'];
+  if (SS.skins && SS.skins.addTab) SS.skins.addTab({
+    k: 'p', label: 'Yoldaş', first: () => (pet() || PETS[0]).id,
+    groups: () => [['', PETS.map((p, i) => { const got = p.ok(); return { id: p.id, name: p.name, light: got ? PLIGHT[i] : 'slate', cls: 'pt-n' + (got ? ' own' : ' no'), tag: PT.on === p.id && got ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : got ? '<img class="cab-ok" src="assets/ui/kit/i_check.png" alt="">' : `%${Math.min(99, Math.floor(p.at()[0] / p.at()[1] * 100))}`, put: box => { const cv = SS.sprites && SS.sprites.alive('m:' + p.id, 'pet', 3); if (cv) box.appendChild(cv); } }; })]],
+    view: (id, cheer) => {
+      const i = PETS.findIndex(p => p.id === id), p = PETS[i], got = p.ok(), on = PT.on === id && got, [v, n] = p.at();
+      const e = SS.el(`<div class="cab-stage l-${got ? PLIGHT[i] : 'slate'} ${got ? '' : 'no'}"><div class="cab-big"></div><div class="cab-info"><b>${got ? p.name : '???'}</b><div class="cab-gives"><span><img src="assets/ui/${p.gives}.png" alt="">${p.txt}</span></div><p>${got ? 'Yanında yürür, her 3 saniyede bir saldırır.' : p.need}</p>
+        ${got ? (on ? '<span class="cab-worn"><img src="assets/ui/kit/i_check.png" alt="">Yanında</span>' : '<button class="btn green pt-take">AL</button>') : `<div class="fa-bar"><i style="width:${Math.min(100, v / n * 100).toFixed(1)}%"></i><span>${SS.fmt(Math.min(v, n))} / ${SS.fmt(n)}</span></div>`}</div></div>`);
+      const cv = SS.sprites && SS.sprites.alive('m:' + id, 'pet', 5, cheer || 'hop'); if (cv) e.querySelector('.cab-big').appendChild(cv);
+      const b = e.querySelector('.pt-take'); if (b) b.onclick = () => { PT.on = id; SS.persist(); SS.sfx('accept', 0); SS.skins.look.p = null; SS.skins.open('p', 'hop'); };
+      return e;
+    },
+  }, 1);
 
   // ================================================================ weekly challenge
   const RULES = [
@@ -89,7 +98,7 @@
     const hp = 10 * Math.pow(1.3, ((save.best || 1) - 1) * 5 + 4) * (SS.earlyHp ? SS.earlyHp(save.best || 1) : 1) * 22 * r.hp;
     const ok = SS.startBoss({ key, hp, time: r.time || 40, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null, sub: `Haftalık · ${r.name}`, done: won => {
       glass = false;
-      if (won) { w.done = true; SS.chest([{ icon: 'gem', label: '40 elmas', apply: () => { save.gems += 40; } }, { icon: 'ic_amulet', label: 'Tılsım Sv.2', apply: () => SS.charms && SS.charms.give(['atk', 'gold', 'guard'][weekNo() % 3], 2) }, { icon: 'ic_scroll', label: '4 parşömen', apply: () => SS.giveScroll(4) }], 'Haftalık sandık'); }
+      if (won) { w.done = true; SS.chest([{ icon: 'gem', label: '40 elmas', apply: () => { save.gems += 40; } }, { icon: 'cm_' + ['atk', 'gold', 'guard'][weekNo() % 3], label: 'Tılsım Sv.2', apply: () => SS.charms && SS.charms.give(['atk', 'gold', 'guard'][weekNo() % 3], 2) }, { icon: 'ic_scroll', label: '4 parşömen', apply: () => SS.giveScroll(4) }], 'Haftalık sandık'); }
       else SS.banner('MEYDAN OKUMA', `${3 - w.tries} hak kaldı`);
       SS.persist();
     } });

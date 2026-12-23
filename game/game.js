@@ -306,6 +306,10 @@ const TEAM = [
   { id: 'NinjaYellow', name: 'Altın',   st: 6,  cost: 5e6,  perk: 'Takıma +%20 altın' },
   { id: 'NinjaBomb',   name: 'Bombacı', st: 12, cost: 5e11, perk: 'Atışlar %20 şansla patlar (alan hasarı)' },
   { id: 'NinjaMasked', name: 'Maske',   st: 20, cost: 5e17, perk: '+%6 kritik şansı' },
+  // drawn for this game (tools/tailor.py); what they do is in features/squad.js
+  { id: 'NinjaAyaz',   name: 'Ayaz',    st: 28, cost: 0,    perk: 'Atışlar %15 şansla dondurur' },
+  { id: 'NinjaPoyraz', name: 'Poyraz',  st: 38, cost: 0,    perk: 'Kasırgası sürüyü geri iter' },
+  { id: 'NinjaSifa',   name: 'Şifa',    st: 50, cost: 0,    perk: 'Dövüşte takımı iyileştirir' },
 ];
 const SLOTS = [[0, 0], [-0.75, -0.25], [0.75, -0.25], [-0.38, 0.7], [0.38, 0.7]];
 // more, weaker enemies (x0.55 HP, x0.6 gold each, 14 kills per step) keep the time and gold per step about the
@@ -664,7 +668,7 @@ const hlv = i => clamp(save.hlv[i] || 1, 1, HERO_MAX);
 const FIELD = 3;
 if (!Array.isArray(save.field)) save.field = [];
 let fieldPick = null;   // Takım panel: the bench ninja waiting to swap in
-let teamCheer = { i: -1, t: 0 };   // the ninja to celebrate on the Takım stage (hired, moved onto the field, levelled up)
+let teamLook = null, teamCheer = { i: -1, t: 0 };   // the ninja to celebrate on the Takım stage (hired, moved onto the field, levelled up)
 // the squad on a little stage (Takım, the welcome back): the ninjas on the field, the captain in the middle, alive
 // (features/sprites.js); cheer: a TEAM index that celebrates, or 'all'
 function squadStage(cheer) {
@@ -692,9 +696,11 @@ const scrollNeed = lv => lv * 2;
 const heroCost = lv => reward() * 40 * lv;
 const PERK_TXT = [
   l => `Takım canı +%${4 * (l - 1)}`, l => `Takıma +%${10 + (l - 1)} atış hızı`, l => `Takıma +%${20 + 2 * (l - 1)} altın`,
-  l => `Atışlar %${20 + (l - 1)} şansla patlar (alan hasarı)`, l => `+%${(6 + 0.5 * (l - 1)).toFixed(1).replace('.0', '')} kritik şansı`];
+  l => `Atışlar %${20 + (l - 1)} şansla patlar (alan hasarı)`, l => `+%${(6 + 0.5 * (l - 1)).toFixed(1).replace('.0', '')} kritik şansı`,
+  l => `Atışlar %${15 + (l - 1)} şansla dondurur`, l => `Her ${(8 - 0.2 * (l - 1)).toFixed(1).replace('.0', '')} saniyede sürüyü geri iter`, l => `Takımı saniyede %${(0.6 + 0.05 * (l - 1)).toFixed(2).replace(/\.?0+$/, '')} iyileştirir`];
 function giveScroll(n, x, y) {
-  const owned = Math.max(1, save.team), i = Math.floor(Math.random() * owned);
+  // the ninjas on the field learn twice as fast as the bench
+  const f = fieldIdx(), pool = [...Array(Math.max(1, save.team)).keys()].flatMap(k => f.includes(k) ? [k, k] : [k]), i = pool[Math.floor(Math.random() * pool.length)];
   save.scrolls[i] = (save.scrolls[i] || 0) + n;
   if (x !== undefined) { addText(x, y, '+' + n, 'gem'); }
   const ready = hlv(i) < HERO_MAX && save.scrolls[i] >= scrollNeed(hlv(i));
@@ -1570,7 +1576,7 @@ const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110
 // fractional number it computes - most of the garbage the phone had to sweep. Particles are also recycled.
 const EN_DEF = { id: 0, type: '', d: null, x: 0, y: 0, lane: 0, hp: 0, maxHp: 0, sp: 0, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
   ranged: false, stopped: false, atk: 0, wind: 0, dir: 'd', elite: false, sc: 1, gold: 1, vr: null, healT: 0, summoned: false, treasure: false,
-  vx: 0, spark: 0, dead: false, half: false, pend: 0, lw: 0, lunge: 0, rush: false, lt: 0, hitT: 0, dmg: 0, slow: 0, burn: 0, burnD: 0, burnT: 0,
+  vx: 0, spark: 0, dead: false, half: false, pend: 0, lw: 0, lunge: 0, rush: false, lt: 0, hitT: 0, dmg: 0, slow: 0, burn: 0, burnD: 0, burnT: 0, ven: 0, venS: 0, venD: 0,
   hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0, hitAt: -9, depth: 0 };
 function mkEnemy(o) { return Object.assign(Object.assign({}, EN_DEF), o); }
 const P_DEF = { k: '', a: '', f: '', x: 0, y: 0, vx: 0, vy: 0, s: 1, life: 0, max: 1, ay: 0.5, alpha: 0, flip: false, len: 0, ramp: null, add: false, r: 0, col: '', ref: null, ox: 0, oy: 0 };
@@ -2445,6 +2451,7 @@ function aiSteer() {
 function hurtSquad(dmg, x, y) {
   const sq = R.sq;
   if (!sq || sq.ko > 0 || sq.inv > 0) return false;
+  for (const f of HOOKS.block) if (f(dmg, x, y)) { sq.inv = 0.7; return false; }   // a shield took the blow
   dmg = Math.max(1, Math.round(dmg * modMul('taken') * (1 + Math.min(0.6, (ddaK() - 1) / 3))));   // adaptive: at most +60%
   sq.hp -= dmg; sq.inv = 0.7; sq.hit = 0.25; sq.calm = 0;
   R.shake = Math.max(R.shake, 4); R.hurt = 0.35;
@@ -2705,7 +2712,7 @@ function updateEnemyShots(dt) {
 }
 
 // ================================================================ update
-const HOOKS = { update: [], render: [], kill: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelOpen: [], panelClose: [] };
+const HOOKS = { update: [], render: [], kill: [], block: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], light: [], panelOpen: [], panelClose: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
@@ -3621,7 +3628,7 @@ function openPanel(title, color, build) {
   imgs.forEach((im, i) => { if (rs[i].width) { im.dataset.r = rs[i].width + ',' + rs[i].height; snapImg(im); } });
   runHooks('panelOpen', title, body);   // features/nav.js: the open menu's place in the bar, the way back, the tilt of the field
 }
-function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); if (fieldPick !== null) { const k = toastQ.indexOf('Kimin yerine? Sahadaki bir ninjaya dokun'); if (k >= 0) toastQ.splice(k, 1); } fieldPick = null; }
+function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); fieldPick = null; }
 const noGems = c => { const S = window.SS && window.SS.shop; if (S) S.need(c - save.gems); else { sfx('no'); toast('Yeterli elmas yok'); } };   // how many are missing, and the way to them (features/shop.js)
 // a question inside the game's own frame (confirm() opens a grey system box with the page's address on it).
 // ask({ title, text, ok, no, color, icon }) -> Promise<boolean>; a tap outside or Android's back button means no
@@ -3652,15 +3659,14 @@ function awakenMoment(g) {
   R.flash = 0.55; R.stop = 0.25; R.shake = 8; R.cheerT = 2.4; R.specT = 1.4;
   for (const h of R.heroes) { vfx('ring', 'gold', h.x, h.y - 8 * P, 1.8, 0.7); R.parts.push(mkPart({ k: 'anim', a: 'sxc_gold', x: h.x, y: h.y - 10 * P, s: 1, life: 0.3, max: 0.3, ay: 0.5 })); fx('fx_aura', h.x, h.y, 1, 0.7, 1); }
 }
-// Silahlar panel: how many blades a throw has now (5 pips: the weapon's own, extras in gold) and the three long
-// roads to more, each with its state; a tap on one says where it comes from
+// Silahlar page, over the live throw: how many blades a throw has now (5 pips: the weapon's own, extras in gold) and the
+// three long roads to more, each lit once it is walked; a tap on one says where it comes from
 function shotBlock(i) {
   const g = GUNS[i], awk = awakened(i), clone = !!(window.SS && SS.tree && SS.tree.lv('clone')), card = modAdd('shots') - (clone ? 1 : 0) > 0;
   const n = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots'));
   const pips = [...Array(SHOT_CAP)].map((_, k) => `<i class="${k < g.shots ? 'on' : k < n ? 'on x' : ''}"></i>`).join('');
   const src = [['awk', 'ic_awake', 'Uyanış', awk, `Evrim'den sonra silahı uyandır: ${fmt(awakeCost(i))} elmas`], ['clone', 'ic_clone', 'Gölge Klonu', clone, 'Ruh Ağacı: üç dalın son düğümü dolunca açılır'], ['card', 'ic_twin', 'Çifte Bıçak', card, 'Efsanevi kart: boss sonrası kartlarda nadiren çıkar']];
-  const b = el(`<div class="wshot"><div class="ws-top"><b>Atış</b><span class="ws-pips">${pips}</span><em>${n} / ${SHOT_CAP}</em></div>
-    <div class="ws-src">${src.map(([k, ic, t, ok]) => `<button class="${ok ? 'ok' : ''}" data-k="${k}"><img src="assets/ui/${ic}.png" alt="">${t}</button>`).join('')}</div></div>`);
+  const b = el(`<div class="wshot"><b>Atış</b><span class="ws-pips">${pips}</span><em>${n} / ${SHOT_CAP}</em><span class="ws-src">${src.map(([k, ic, t, ok]) => `<button class="${ok ? 'ok' : ''}" data-k="${k}" aria-label="${t}"><img src="assets/ui/${ic}.png" alt=""></button>`).join('')}</span></div>`);
   b.querySelectorAll('.ws-src button').forEach((bt, k) => bt.onclick = () => { sfx('tick', 0); toast(src[k][3] ? `${src[k][2]} · +1 atış (%60 hasar)` : src[k][4]); });
   return b;
 }
@@ -3670,8 +3676,9 @@ function unlockMoment(g) {
   R.flash = 0.3; R.stop = 0.1;
   for (const h of R.heroes) { fx('fx_circlew', h.x, h.y - 8 * P, 1, 0.4); fx('fx_aura', h.x, h.y, 1, 0.5, 1); h.atk = 0.4; h.dir = 'd'; }
 }
-// live weapon preview in the Silahlar panel: a ninja throws the selected weapon at a training dummy
-let prevRun = 0;
+// live weapon preview in the Silahlar panel: in the practice hall a ninja throws the selected weapon at one of the region's monsters
+let prevRun = 0, dojoIm = null;
+const dojoPic = () => dojoIm || (dojoIm = Object.assign(new Image(), { src: 'assets/ui/kit/dojo.png' }));
 function startPreview(canvas, gi) {
   const run = ++prevRun, g = GUNS[gi], CW = Math.max(260, Math.min(540, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)), CH = 116, GY = 104, TX = CW - 50;   // TX: the training dummy
   const pw = Math.round(CW / L), ph = Math.round(CH / L);
@@ -3702,7 +3709,7 @@ function startPreview(canvas, gi) {
     const keep = ctx; ctx = pc;
     try {
       ctx.setTransform(1 / L, 0, 0, 1 / L, 0, 0); ctx.imageSmoothingEnabled = false;
-      paintGround(ctx, bioIdx(), 0, 0, CW, CH, P);
+      const DJ = dojoPic(); if (DJ.naturalWidth) ctx.drawImage(DJ, 0, 0, DJ.naturalWidth, DJ.naturalHeight, Math.round((CW / P - DJ.naturalWidth) / 2) * P, 0, DJ.naturalWidth * P, DJ.naturalHeight * P); else { ctx.fillStyle = '#3a2a34'; ctx.fillRect(0, 0, CW, CH); }
       ctx.globalAlpha = 0.8; spr('shadow', hero.x, hero.y + P); spr('shadow', TX, GY + P); ctx.globalAlpha = 1;
       spr(`m_${mon}_l${Math.floor(t * 4) % 4}`, TX, GY);
       if (flash > 0) spr(`m_${mon}_l0`, TX, GY, 1, 0.5, 1, false, 0, '#ffffff');
@@ -3724,104 +3731,128 @@ function startPreview(canvas, gi) {
   };
   requestAnimationFrame(step);
 }
+const GUN_LIGHT = { common: 'slate', rare: 'blue', epic: 'violet', legend: 'gold', mythic: 'red', excl: 'amber' };
+const IAPx = () => { const I = window.SS && window.SS.IAP; return I && I.enabled ? I : null; };
+// what stands on the board under a weapon: worn, its stars, its price, or a lock
+function gunTag(i, own, next) {
+  const g = GUNS[i];
+  if (i === save.gun) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>';
+  if (own) return `<span class="cab-pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= star(i) ? 'on' : ''}"></i>`).join('')}</span>`;
+  if (next) return `<img src="assets/ui/kit/gem_s.png" alt="">${fmt(g.cost)}`;
+  if (g.excl) return IAPx() && IAPx().product(g.excl) ? IAPx().price(g.excl) : 'Mağaza';
+  return '<img src="assets/ui/lock.png" alt="">';
+}
+// the chosen weapon: what it is, what it does, and the one thing to do with it; under it the live throw with its blades
+function gunStage(i) {
+  const g = GUNS[i], own = gunOwned(i), next = !g.excl && i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i), awk = awakened(i), stone = save.inv && save.inv.star > 0;
+  const nsh = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots'));
+  const say = !own ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.desc}</b>` : evo ? `<b class="evo">${g.evo.desc}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `${g.tags.join(' · ')}<br>★${st + 1}: +%30 hasar`;
+  let btn = '';
+  if (cur && st < 5) btn = stone ? `<button class="btn purple up"><img src="assets/ui/ic_starstone.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up">★${st + 1}<img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
+  else if (cur && !awk) btn = `<button class="btn yellow awk">Uyandır<img src="assets/ui/kit/gem_s.png" alt="">${fmt(awakeCost(i))}</button>`;
+  else if (cur) btn = '<span class="cab-worn"><img src="assets/ui/kit/i_check.png" alt="">Uyanmış</span>';
+  else if (own) btn = '<button class="btn green eq">TAK</button>';
+  else if (next) btn = `<button class="btn yellow buy ${save.gems < g.cost ? 'cant' : ''}"><img src="assets/ui/kit/gem_s.png" alt="">${g.cost}</button>`;
+  else if (g.excl) btn = IAPx() && IAPx().product(g.excl) ? `<button class="btn purple iap">${IAPx().price(g.excl)}</button>` : '<button class="btn grey off">MAĞAZA</button>';
+  else btn = `<p class="far">Önce ${GUNS[save.wbest + 1].name} alınmalı</p>`;
+  const e = el(`<div class="gun-stage"><div class="cab-stage l-${GUN_LIGHT[g.rar]}${own ? ' own' : ''}"><div class="cab-big"><img src="assets/ui/wb_${g.spr}.png" alt=""></div><div class="cab-info"><b>${evo ? g.evo.name : g.name}</b><div class="gun-line"><em class="rar r-${g.rar}">${RAR_TXT[g.rar] || ''}</em>${own ? `<span class="stars">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</span>` : ''}</div>
+    <div class="cab-gives"><span><img src="assets/ui/ic_power.png" alt="">x${fmt(g.mult)} hasar${nsh > 1 ? ` · ${nsh} atış` : ''}</span></div><p>${say}</p>${btn}</div></div><div class="wprev"><canvas></canvas></div></div>`);
+  if (evo && own) e.querySelector('.stars').classList.add('evo');
+  e.querySelector('.wprev').appendChild(shotBlock(i));
+  const b = e.querySelector('.cab-info .btn'); if (!b) return e;
+  const has = c => b.classList.contains(c);
+  if (has('up')) b.onclick = () => {
+    const c = starCost(i, st);
+    if (stone) save.inv.star--; else { if (save.gems < c) { noGems(c); return; } save.gems -= c; }
+    save.wstar[i] = st + 1; persist(); uiKey = ''; runHooks('star');
+    if (st + 1 >= 5) { closePanel(); evolveMoment(g); } else { sfx('buy', 0, undefined, PENTA[st + 2]); vfx('burst', g.glow || 'gold', W / 2, H / 2, 1, 0.3); PANELS.guns(i); }
+  };
+  if (has('awk')) b.onclick = async () => {
+    const c = awakeCost(i);
+    if (save.gems < c) { noGems(c); return; }
+    if (!(await ask({ title: 'Silahı uyandır', text: `Her atışa +1 bıçak eklenir. Bedeli ${fmt(c)} elmas.`, ok: 'Uyandır', color: 'yellow', icon: 'wi_' + g.spr }))) return;
+    if (save.gems < c || awakened(i)) return;
+    save.gems -= c; save.wawake[i] = true; persist(); uiKey = ''; runHooks('star'); closePanel(); awakenMoment(g);
+  };
+  if (has('eq')) b.onclick = () => { save.gun = i; persist(); uiKey = ''; sfx('accept', 0); PANELS.guns(i); };
+  if (has('buy')) b.onclick = () => {
+    if (save.gems < g.cost) { noGems(g.cost); return; }
+    save.gems -= g.cost; save.wbest = i; if (!GUNS[save.gun].excl) save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g);   // a store weapon stays equipped (it grows with the line)
+  };
+  if (has('iap')) b.onclick = async () => { if (await IAPx().buy(g.excl)) { if (gunOwned(i)) { save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g); } } };
+  return e;
+}
+// Takım: the chosen ninja, its skill now and at the next level, its scrolls, and the buttons that belong to it
+function teamStage(i, act, o) {
+  const h = TEAM[i], own = i < Math.max(1, save.team), lv = hlv(i), max = lv >= HERO_MAX, have = save.scrolls[i] || 0, need = scrollNeed(lv), cost = heroCost(lv), on = own && fieldIdx().includes(i), ready = own && !max && have >= need, bonus = l => Math.round(0.08 * (l - 1) * 100);
+  const skill = own && !(i === 0 && lv <= 1) ? PERK_TXT[i](lv) : h.perk;
+  const e = el(`<div class="cab-stage l-${own ? on ? 'green' : 'slate' : o.hire(i) ? 'blue' : 'dim'} ${own || o.hire(i) ? '' : 'far'}"><div class="cab-big"></div><div class="cab-info"><b>${h.name}</b>${own ? `<div class="gun-line"><em class="rar">${max ? 'MAKS' : 'Seviye ' + lv}</em><span class="tm-seat ${on ? 'on' : ''}">${on ? 'Sahada' : 'Yedekte'}</span></div>` : ''}
+    <p>${skill}</p>${own && !max ? `<div class="cab-now"><span>+%${bonus(lv)} hasar</span><i></i><span class="next">+%${bonus(lv + 1)}</span></div><div class="hl-bar ${have >= need ? 'full' : ''}"><i style="width:${Math.min(100, have / need * 100)}%"></i><span><img src="assets/ui/kit/scroll_s.png" alt="">${have} / ${need}</span></div>` : own ? `<div class="cab-now"><span>+%${bonus(lv)} hasar</span></div>` : ''}
+    <div class="cab-btns">${own ? (max ? '' : `<button class="btn ${ready ? 'green' : 'grey off'} up"><img src="assets/ui/kit/coin_s.png" alt="">${fmt(cost)}</button>`) + (on || i === 0 ? '' : `<button class="btn blue fld">${fieldPick === i ? 'Vazgeç' : 'Sahaya al'}</button>`) : o.hire(i) ? `<button class="btn yellow hire ${save.money < teamCost(i) ? 'cant' : ''}"><img src="assets/ui/kit/coin_s.png" alt="">${fmt(teamCost(i))}</button>` : `<p class="far">${!teamOpen(i) ? `${h.st}. bölümde katılır` : `Önce ${TEAM[save.team].name} katılmalı`}</p>`}</div></div></div>`);
+  const cv = window.SS.sprites && SS.sprites.alive(heroId(i), 'dress', 5, act); if (cv) e.querySelector('.cab-big').appendChild(cv);
+  if (fieldPick === i) e.querySelector('.cab-info p').textContent = 'Kimin yerine? Raftan sahadaki bir ninjaya dokun.';
+  const up = e.querySelector('.btn.up'), seat = e.querySelector('.fld'), hire = e.querySelector('.hire');
+  if (hire) hire.onclick = () => {
+    const c = teamCost(i); if (save.money < c) { sfx('no'); toast('Yeterli altın yok'); return; }
+    // the new ninja walks onto the field; with the field full the earliest-unlocked pick goes to the bench
+    const f = fieldIdx().slice(1);
+    if (f.length >= FIELD - 1) { const out = Math.min(...f); f.splice(f.indexOf(out), 1); toast(`${h.name} sahada · ${TEAM[out].name} yedekte`); }
+    f.push(i); save.field = f; save.money -= c; save.team++; teamCheer = { i, t: performance.now() }; teamLook = i;
+    setupHeroes(); sfx('bonus', 0); persist(); uiKey = ''; PANELS.team();
+  };
+  if (seat) seat.onclick = () => { fieldPick = fieldPick === i ? null : i; sfx('tick', 0); o.redraw(); };
+  if (up && ready) up.onclick = () => {
+    if (save.money < cost) { sfx('no'); toast('Yeterli altın yok'); return; }
+    save.money -= cost; save.scrolls[i] = have - need; save.hlv[i] = lv + 1; teamCheer = { i, t: performance.now() }; persist(); uiKey = '';
+    sfx('buy', 0, undefined, PENTA[Math.min(lv, 10)]); sfx('skill', 0);
+    const hh = R.heroes.find(x => x.i === i); if (hh) { vfx('ring', 'gold', hh.x, hh.y - 8 * P, 1, 0.45); vfx('burst', 'gold', hh.x, hh.y - 10 * P, 1, 0.4); fx('fx_aura', hh.x, hh.y, 1, 0.5, 1); }
+    if (i === 0 && R.sq) R.sq.maxHp = sqMaxHp();
+    PANELS.team(i);
+  };
+  return e;
+}
 const PANELS = {
+  // the rack (features/cabinet.js): the chosen weapon large in the light of its rarity, thrown at a dummy below, and every
+  // weapon there is on the shelves
   guns: (sel) => openPanel('Silahlar', 'blue', body => {
-    const show = sel === undefined ? save.gun : sel;
-    const sg = GUNS[show], evoTxt = evolved(show) ? sg.evo.desc : sg.tags.join(' · ');
-    const pv = el(`<div class="wprev"><canvas></canvas><div class="wcap"><b>${evolved(show) ? sg.evo.name : sg.name}</b><span>${evoTxt}</span></div></div>`);
-    body.appendChild(pv); startPreview(pv.querySelector('canvas'), show);
-    body.appendChild(shotBlock(show));
-    const IAP = window.SS && SS.IAP;
-    GUNS.forEach((g, i) => {
-      const owned = gunOwned(i), next = !g.excl && i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i);
-      const stars = owned ? `<div class="stars">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</div>` : '';
-      const awk = awakened(i);
-      const nextTxt = !owned ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.desc}</b>` : evo ? `<b class="evo">${g.evo.desc}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `★${st + 1}: +%30 hasar`;
-      let btn;
-      if (cur && st < 5) btn = (save.inv && save.inv.star > 0) ? `<button class="btn purple up"><img src="assets/ui/ic_starstone.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up"><img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
-      else if (cur && !awk) btn = `<button class="btn yellow awk"><img src="assets/ui/kit/gem_s.png" alt="">${fmt(awakeCost(i))}</button>`;
-      else if (cur) btn = '<button class="btn purple off">UYANMIŞ</button>';
-      else if (owned) btn = '<button class="btn green eq">TAK</button>';
-      else if (next) btn = `<button class="btn yellow buy"><img src="assets/ui/kit/gem_s.png" alt="">${g.cost}</button>`;
-      else if (g.excl) btn = IAP && IAP.enabled && IAP.product(g.excl) ? `<button class="btn purple iap">${IAP.price(g.excl)}</button>` : '<button class="btn grey off sm">MAĞAZA</button>';
-      else btn = '<button class="btn grey off"><img src="assets/ui/lock.png" alt=""></button>';
-      const nsh = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots')), shot = `<span class="wsh ${nsh > g.shots ? 'up' : ''}">${nsh} atış</span>`;
-      const dmgTxt = g.excl ? `Hasar x${fmt(g.mult)} (en iyi silah x${g.rel})` : `Hasar x${fmt(g.mult)}`;
-      const row = el(`<div class="row-card r-${g.rar} ${cur ? 'cur' : ''} ${owned || next || g.excl ? '' : 'lock'} ${i === show ? 'sel' : ''} ${evo ? 'evolved' : ''} ${awk ? 'awake' : ''}"><div class="ico tile wtile r-${g.rar}"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
-        <div class="info"><h4>${evo ? g.evo.name : g.name}<em class="rar r-${g.rar}">${RAR_TXT[g.rar] || ''}</em></h4>${stars}<p>${dmgTxt} · ${shot} · ${nextTxt}</p></div>${btn}</div>`);
-      row.querySelector('.ico').onclick = row.querySelector('.info').onclick = () => { sfx('tick', 0); PANELS.guns(i); };
-      const b = row.querySelector('.btn');
-      if (b.classList.contains('up')) b.onclick = () => {
-        const c = starCost(i, st), stone = (save.inv && save.inv.star) > 0;
-        if (stone) save.inv.star--; else { if (save.gems < c) { noGems(c); return; } save.gems -= c; }
-        save.wstar[i] = st + 1; persist(); uiKey = ''; runHooks('star');
-        if (st + 1 >= 5) { closePanel(); evolveMoment(g); } else { sfx('buy', 0, undefined, PENTA[st + 2]); vfx('burst', g.glow || 'gold', W / 2, H / 2, 1, 0.3); PANELS.guns(i); }
-      };
-      if (b.classList.contains('awk')) b.onclick = async () => {
-        const c = awakeCost(i);
-        if (save.gems < c) { noGems(c); return; }
-        if (!(await ask({ title: 'Silahı uyandır', text: `Her atışa +1 bıçak eklenir. Bedeli ${fmt(c)} elmas.`, ok: 'Uyandır', color: 'yellow', icon: 'wi_' + g.spr }))) return;
-        if (save.gems < c || awakened(i)) return;
-        save.gems -= c; save.wawake[i] = true; persist(); uiKey = ''; runHooks('star'); closePanel(); awakenMoment(g);
-      };
-      if (b.classList.contains('eq')) b.onclick = () => { save.gun = i; persist(); uiKey = ''; sfx('accept', 0); PANELS.guns(i); };
-      if (b.classList.contains('buy')) b.onclick = () => {
-        if (save.gems < g.cost) { noGems(g.cost); return; }
-        save.gems -= g.cost; save.wbest = i; if (!GUNS[save.gun].excl) save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g);   // a store weapon stays equipped (it grows with the line)
-      };
-      if (b.classList.contains('iap')) b.onclick = async () => {
-        if (await IAP.buy(g.excl)) { if (gunOwned(i)) { save.gun = i; persist(); uiKey = ''; closePanel(); unlockMoment(g); } }
-      };
-      if (g.neo && !GUNS[i - 1].neo) body.appendChild(el('<h3 class="fb-sec neo-sec"><img src="assets/ui/ic_neo.png" alt="">NEO NİNJA</h3>'));
-      if (g.leg && !GUNS[i - 1].leg) body.appendChild(el('<h3 class="fb-sec leg-sec"><img src="assets/ui/wi_Dragon.png" alt="">EFSANE SERİSİ</h3>'));
-      if (g.excl && !GUNS[i - 1].excl) body.appendChild(el('<h3 class="fb-sec excl-sec"><img src="assets/ui/wi_Ryujin.png" alt="">MAĞAZAYA ÖZEL</h3>'));
-      body.appendChild(row);
-    });
+    let show = sel === undefined ? save.gun : sel, stage = null; const root = el('<div class="gun-page"></div>'), CB = window.SS.cabinet; body.appendChild(root);
+    const draw = () => { const n = gunStage(show); if (stage) stage.replaceWith(n); else root.appendChild(n); stage = n; startPreview(n.querySelector('canvas'), show); };
+    draw();
+    const pick = i => { i = +i; if (i === show) return; show = i; sfx('tick', 0); draw(); CB.mark(root, i); if (stage.offsetTop < $('pBody').scrollTop) $('pBody').scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); };
+    const head = { neo: '<h3 class="fb-sec neo-sec"><img src="assets/ui/ic_neo.png" alt="">NEO NİNJA</h3>', leg: '<h3 class="fb-sec leg-sec"><img src="assets/ui/wi_Dragon.png" alt="">EFSANE SERİSİ</h3>', excl: '<h3 class="fb-sec excl-sec"><img src="assets/ui/wi_Ryujin.png" alt="">MAĞAZAYA ÖZEL</h3>' };
+    for (const k of ['', 'neo', 'leg', 'excl']) {
+      const L = GUNS.map((g, i) => [g, i]).filter(([g]) => (g.neo ? 'neo' : g.leg ? 'leg' : g.excl ? 'excl' : '') === k); if (head[k]) root.appendChild(el(head[k]));
+      CB.rows(root, L.map(([g, i]) => { const own = gunOwned(i), next = !g.excl && i === save.wbest + 1; return { id: i, name: g.name, img: 'wb_' + g.spr, light: own || next || g.excl ? GUN_LIGHT[g.rar] : 'dim', cls: `r-${g.rar}${own ? ' own' : next || g.excl ? '' : ' far'}`, tag: gunTag(i, own, next), mark: awakened(i) ? '<img src="assets/ui/ic_awake.png" alt="">' : evolved(i) ? '<img src="assets/ui/kit/star_evo.png" alt="">' : '' }; }), pick, k === '' ? 4 : k === 'excl' ? 3 : 5);
+    }
+    CB.mark(root, show);
   }),
-  team: () => openPanel('Takım', 'green', body => {
-    if (fieldPick !== null && !(fieldPick < save.team)) fieldPick = null;
-    { const st = squadStage(performance.now() - teamCheer.t < 800 ? teamCheer.i : -1); if (st) body.appendChild(st); }   // one just hired, moved onto the field or levelled up celebrates
-    body.appendChild(el(`<p class="big-note">Sahada 3 ninja savaşır: Kaptan ve seçtiğin 2 ninja. Yedekler de takımın hasarına katkı verir, ama bir ninjanın yeteneği yalnızca sahadayken çalışır. Bosslardan düşen <b>parşömenlerle</b> seviye atlarlar (Doğuşta sıfırlanmaz).</p>`));
-    const fld = fieldIdx();
-    TEAM.forEach((h, i) => {
-      const owned = i < save.team, next = i === save.team, lv = hlv(i), sc2 = save.scrolls[i] || 0, need = scrollNeed(lv), max = lv >= HERO_MAX, cost = heroCost(lv), can = owned && !max && sc2 >= need;
-      const on = fld.includes(i), seat = owned && i > 0 && save.team > FIELD ? `<button class="fld ${on ? 'on' : ''} ${fieldPick === i ? 'pick' : ''} ${on && fieldPick !== null ? 'swap' : ''}">${on ? (fieldPick !== null ? 'ÇIKAR' : 'SAHADA') : 'YEDEK'}</button>` : '';
-      const bar = owned && !max ? `<div class="hl-bar ${sc2 >= need ? 'full' : ''}"><i style="width:${Math.min(100, sc2 / need * 100)}%"></i><span><img src="assets/ui/kit/scroll_s.png" alt="">${sc2} / ${need}</span></div>` : '';
-      const row = el(`<div class="row-card hl-row ${owned || next ? '' : 'lock'} ${owned && !on ? 'bench' : ''}"><div class="ico face"><img src="assets/ui/face_${heroId(i)}.png" alt="">${owned ? `<span class="hl-lv">${max ? 'MAKS' : 'Sv.' + lv}</span>` : ''}</div>
-        <div class="info"><h4>${h.name}${seat}</h4><p>${owned && !(i === 0 && lv <= 1) ? PERK_TXT[i](lv) : h.perk}${owned && lv > 1 ? ` · <b>+%${Math.round((heroMul(i) - 1) * 100)} hasar</b>` : ''}</p>${bar}</div>
-        ${owned ? (max ? '<button class="btn grey off">MAKS</button>' : `<button class="btn ${can ? 'green' : 'grey off'} up"><img src="assets/ui/kit/coin_s.png" alt="">${fmt(cost)}</button>`)
-          : next && teamOpen(i) ? `<button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt="">${fmt(teamCost(i))}</button>` : `<button class="btn grey off hl-st"><img src="assets/ui/lock.png" alt="">${!owned && !teamOpen(i) ? 'Bölüm ' + h.st : ''}</button>`}</div>`);
-      const b = row.querySelector('.btn');
-      if (next && teamOpen(i)) b.onclick = () => {
-        const c = teamCost(i); if (save.money < c) { sfx('no'); toast('Yeterli altın yok'); return; }
-        // the new ninja walks onto the field; with the field full the earliest-unlocked pick goes to the bench
-        const f = fieldIdx().slice(1);
-        if (f.length >= FIELD - 1) { const out = Math.min(...f); f.splice(f.indexOf(out), 1); toast(`${h.name} sahada · ${TEAM[out].name} yedekte`); }
-        f.push(i); save.field = f; save.money -= c; save.team++; teamCheer = { i, t: performance.now() };
-        setupHeroes(); sfx('bonus', 0); persist(); uiKey = ''; PANELS.team();
-      };
-      const sb = row.querySelector('.fld');
-      if (sb) sb.onclick = () => {
-        if (!on) { fieldPick = fieldPick === i ? null : i; sfx('tick', 0); if (fieldPick !== null) toast('Kimin yerine? Sahadaki bir ninjaya dokun'); }
-        else if (fieldPick === null) { sfx('no'); toast('Sahadan çıkarmak için önce yedekteki bir ninjaya dokun'); return; }
-        else {
-          const f = fieldIdx().slice(1); f[f.indexOf(i)] = fieldPick; save.field = f;
-          toast(`${TEAM[fieldPick].name} sahada · ${h.name} yedekte`); teamCheer = { i: fieldPick, t: performance.now() }; fieldPick = null;
-          setupHeroes(); sfx('accept', 0); persist(); uiKey = '';
-        }
-        PANELS.team();
-        const sw = fieldPick !== null && $('pBody').querySelector('.fld.swap'); if (sw) sw.scrollIntoView({ block: 'nearest' });   // the seats to swap with may be further up the list
-      };
-      if (can) b.onclick = () => {
-        if (save.money < cost) { sfx('no'); toast('Yeterli altın yok'); return; }
-        save.money -= cost; save.scrolls[i] = sc2 - need; save.hlv[i] = lv + 1; teamCheer = { i, t: performance.now() }; persist(); uiKey = '';
-        sfx('buy', 0, undefined, PENTA[Math.min(lv, 10)]); sfx('skill', 0);
-        const hh = R.heroes.find(x => x.i === i); if (hh) { vfx('ring', 'gold', hh.x, hh.y - 8 * P, 1, 0.45); vfx('burst', 'gold', hh.x, hh.y - 10 * P, 1, 0.4); fx('fx_aura', hh.x, hh.y, 1, 0.5, 1); }
-        if (i === 0 && R.sq) R.sq.maxHp = sqMaxHp();
-        PANELS.team();
-      };
-      body.appendChild(row);
-    });
+  // the squad: the chosen ninja large with its skill, its scrolls and its place, everyone on the shelves (green light = on
+  // the field; those three are fighting in sight above the sheet)
+  team: (sel) => openPanel('Takım', 'green', body => {
+    const CB = window.SS.cabinet, own = Math.max(1, save.team), root = el('<div class="team-page"></div>'), cheer = performance.now() - teamCheer.t < 800 ? teamCheer.i : -1; body.appendChild(root);
+    if (fieldPick !== null && !(fieldPick < own)) fieldPick = null;
+    const canUp = i => i < own && hlv(i) < HERO_MAX && (save.scrolls[i] || 0) >= scrollNeed(hlv(i)) && save.money >= heroCost(hlv(i)), hire = i => i === save.team && teamOpen(i);
+    if (sel === undefined) sel = teamCheer.i >= 0 && cheer >= 0 ? cheer : teamLook !== null ? teamLook : TEAM.findIndex((_, i) => canUp(i) || (hire(i) && save.money >= teamCost(i)));
+    if (!(sel >= 0 && sel < TEAM.length)) sel = 0; teamLook = sel;
+    const slot = el('<div class="team-shelf"></div>'); root.appendChild(slot);
+    const shelf = () => {
+      slot.innerHTML = ''; const fld = fieldIdx();
+      CB.rows(slot, TEAM.map((h, i) => { const o = i < own, on = fld.includes(i), out = o && on && i > 0 && fieldPick !== null; return { id: i, name: h.name, light: out ? 'red' : o ? on ? 'green' : 'slate' : hire(i) ? 'blue' : 'dim', cls: (o ? 'own' : hire(i) ? '' : 'far') + (out ? ' out' : ''),
+        tag: out ? '<em class="cab-on bad"><img src="assets/ui/kit/i_x.png" alt=""></em>' : o ? (hlv(i) >= HERO_MAX ? 'MAKS' : 'Sv.' + hlv(i)) : hire(i) ? `<img src="assets/ui/kit/coin_s.png" alt="">${fmt(teamCost(i))}` : `${h.st}. bölüm`, mark: canUp(i) ? '<i class="cab-up"></i>' : '', put: box => { const c = SS.sprites && SS.sprites.alive(heroId(i), 'wall', 3, cheer === i ? 'cheer' : null); if (c) box.appendChild(c); } }; }), pick);
+      CB.mark(slot, sel);
+    };
+    let stage = null; const show = act => { const n = teamStage(sel, act, { hire, canUp, redraw: () => { shelf(); show(); } }); if (stage) stage.replaceWith(n); else root.insertBefore(n, slot); stage = n; };
+    const pick = i => {
+      i = +i; const f = fieldIdx();
+      if (fieldPick !== null && i > 0 && f.includes(i)) {   // this one makes room for the one that was called
+        const g = f.slice(1); g[g.indexOf(i)] = fieldPick; save.field = g; toast(`${TEAM[fieldPick].name} sahada · ${TEAM[i].name} yedekte`); teamCheer = { i: fieldPick, t: performance.now() }; teamLook = fieldPick; fieldPick = null;
+        setupHeroes(); sfx('accept', 0); persist(); uiKey = ''; PANELS.team(); return;
+      }
+      if (fieldPick !== null) { fieldPick = null; sel = teamLook = i; sfx('tick', 0); shelf(); show('spin'); return; }
+      if (i === sel) return; sel = teamLook = i; sfx('tick', 0); CB.mark(slot, i); show('spin');
+    };
+    shelf(); show(cheer === sel ? 'cheer' : null);
+    root.appendChild(el('<p class="big-note">Sahada üç ninja savaşır: Kaptan ve seçtiğin iki kişi. Yedekler de hasara katkı verir ama yetenekleri yalnızca sahada çalışır. Seviyeler Doğuşta sıfırlanmaz.</p>'));
   }),
   rebirth: (tab) => openPanel('Yeniden Doğuş', 'purple', body => {
     const T = window.SS && window.SS.tree;
@@ -3989,7 +4020,7 @@ function snapImg(im) {
   if (!im || !im.naturalWidth || im.dataset.px || !/assets\/ui\//.test(im.src)) return;
   // the kit's own drawings (one image pixel per art pixel): exactly --u per pixel, or what their place asks for with --px
   if (/\/kit\//.test(im.src)) { im.style.width = `calc(${im.naturalWidth}*var(--px,var(--u)))`; im.style.height = `calc(${im.naturalHeight}*var(--px,var(--u)))`; im.style.maxWidth = im.style.maxHeight = 'none'; im.dataset.px = '1'; return; }
-  const f = /\/(face|mon|boss|wi)_/.test(im.src) ? 3 : /lever/.test(im.src) ? 2 : 4, aw = im.naturalWidth / f, ah = im.naturalHeight / f;
+  const f = /\/(face|mon|boss|wi|wb)_/.test(im.src) ? 3 : /lever/.test(im.src) ? 2 : 4, aw = im.naturalWidth / f, ah = im.naturalHeight / f;
   // measured in layout px (offsetWidth): a rect would include the panel's pop-in animation and snap the picture a
   // size too small or too large depending on the frame it was measured in
   const rr = im.dataset.r ? im.dataset.r.split(',').map(Number) : null, r = rr ? { width: rr[0], height: rr[1] } : { width: im.offsetWidth, height: im.offsetHeight }; if (!r.width) return;

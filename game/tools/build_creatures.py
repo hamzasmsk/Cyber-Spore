@@ -1,10 +1,10 @@
-# Puts the monsters (tools/monsters.py) and bosses (tools/build_bosses.py) of the later regions into the game: their pictures
+# Puts the monsters (tools/monsters.py) and bosses (tools/build_bosses.py) of the later regions, the captain's new costumes (tools/tailor.py)
 # and shots (tools/attacks.py) at the foot of assets/atlas.png, and a portrait of each (38 x 38 art pixels, shown three times as large) in assets/ui/.
 #   py tools/build_creatures.py            run it again after changing a drawing; the rest of the atlas is not touched
 import json, os, sys
 import numpy as np
 from PIL import Image
-import attacks, monsters, build_bosses as bosses
+import attacks, monsters, tailor, build_bosses as bosses
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); UI = os.path.join(G, 'assets', 'ui'); INK = (0x14, 0x1b, 0x1b, 255)
 FACE = {'Daruma': (30, 24), 'Kyubi': (42, 36), 'Heike': (45, 37), 'Kraken': (48, 38), 'Nekomata': (42, 31), 'Hortlak': (39, 36), 'Orochi': (52, 24), 'Lotus': (47, 41), 'Ryu': (66, 40), 'Raiden': (53, 37)}   # where to look at a boss
 
@@ -26,8 +26,10 @@ def main():
     for n in bosses.BOSSES:
         fr = bosses.frames(n); [pic.__setitem__(f'b_{n}_{i}', im) for i, im in enumerate(fr[:6])]; [pic.__setitem__(f'b_{n}_t{i}', im) for i, im in enumerate(fr[6:])]; anim[f'b_{n}'] = 6
         x, y = FACE[n]; bg = Image.new('RGBA', (38, 38), INK); bg.alpha_composite(fr[0].crop((x - 19, y - 19, x + 19, y + 19))); portrait(bg).save(os.path.join(UI, f'boss_{n}.png'), optimize=True)
+    for n in (*tailor.HEADS, *tailor.TEAM):   # new costumes for the captain: every pose, and a face for the menus
+        q = tailor.frames(n); [pic.__setitem__(f'h_{n}_{k}', im) for k, im in q.items()]; f = twice(q['d0']); f = f.crop(f.getbbox()); bg = Image.new('RGBA', (38, 38), INK); bg.alpha_composite(f, ((38 - f.width) // 2, 2 if f.height > 33 else 38 - f.height - 2), (0, 0, f.width, min(f.height, 36))); portrait(bg).save(os.path.join(UI, f'face_{n}.png'), optimize=True)
     shots = attacks.pictures(); pic.update(shots); more = attacks.ANIM(shots); anim.update(more)
-    js = os.path.join(G, 'assets', 'atlas.js'); s = open(js, encoding='utf8').read(); head = s[:s.index('{')]; A = json.loads(s[s.index('{'):s.rindex('}') + 1]); mine = lambda k: '_' in k and (k[:2] == 'm_' and k.split('_')[1] in monsters.MON or k[:2] == 'b_' and k.split('_')[1] in bosses.BOSSES or '_'.join(k.split('_')[:2]) in more)
+    js = os.path.join(G, 'assets', 'atlas.js'); s = open(js, encoding='utf8').read(); head = s[:s.index('{')]; A = json.loads(s[s.index('{'):s.rindex('}') + 1]); mine = lambda k: '_' in k and (k[:2] == 'm_' and k.split('_')[1] in monsters.MON or k[:2] == 'b_' and k.split('_')[1] in bosses.BOSSES or k[:2] == 'h_' and k.split('_')[1] in (*tailor.HEADS, *tailor.TEAM) or '_'.join(k.split('_')[:2]) in more)
     fr = {k: v for k, v in A['frames'].items() if not mine(k)}; y0 = max(v[1] + v[3] for v in fr.values()) + 2; sheet = Image.open(os.path.join(G, 'assets', 'atlas.png')).convert('RGBA'); W = sheet.width
     seen = {}; todo = []   # equal pictures share one place
     for k, im in pic.items():

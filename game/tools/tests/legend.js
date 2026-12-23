@@ -20,8 +20,8 @@ const { chromium } = require('playwright'), path = require('path');
 
   // ---- buy the five Efsane weapons through the panel
   for (let i = 13; i < 18; i++) {
-    await clean(); await p.evaluate(() => SS.PANELS.guns()); await p.waitForTimeout(150);
-    const r = await p.evaluate(i => { const b = document.querySelectorAll('#pBody .row-card')[i].querySelector('.btn.buy'); if (!b) return 'no buy'; b.click(); return SS.save.wbest === i && SS.save.gun === i ? 'ok' : 'not bought'; }, i);
+    await clean(); await p.evaluate(i => SS.PANELS.guns(i), i); await p.waitForTimeout(150);
+    const r = await p.evaluate(i => { const b = document.querySelector('#pBody .cab-stage .btn.buy'); if (!b) return 'no buy'; b.click(); return SS.save.wbest === i && SS.save.gun === i ? 'ok' : 'not bought'; }, i);
     ok(r === 'ok', `buy Efsane weapon ${i}: ${r}`);
   }
   // evolve the Void orb and see its black hole open
@@ -38,7 +38,7 @@ const { chromium } = require('playwright'), path = require('path');
   ok(await p.evaluate(() => Math.abs(SS.GUNS[20].mult - SS.GUNS[SS.save.wbest].mult * 2.2) < 1), 'store weapon damage follows the best line weapon');
   await clean();
   await p.evaluate(() => { SS.save.gun = 20; });
-  ok(await p.evaluate(() => { SS.PANELS.guns(); return document.querySelectorAll('#pBody .row-card.r-excl').length === 3 && !!document.querySelector('#pBody .excl-sec'); }), 'Mağazaya Özel section');
+  ok(await p.evaluate(() => { SS.PANELS.guns(); return document.querySelectorAll('#pBody .cab-n.r-excl').length === 3 && !!document.querySelector('#pBody .excl-sec'); }), 'Mağazaya Özel section');
 
   // ---- trails: every weapon draws its ribbon and leaves marks; the pool stays under its cap
   await clean();

@@ -1,0 +1,146 @@
+/* Shuriken Squad — "Lake ve Altın", part 4: pages that are a place of their own. Each shows its things standing somewhere
+   (a cabinet, a wardrobe, a rack) with the chosen one large in the light above; words only where they are needed. */
+
+/* ---------------- the cabinet (features/cabinet.js, pictures: tools/relics.py): four places to a shelf, each with its own
+   light. The light says what stands there: violet relics, for weapons and costumes how rare they are */
+.l-violet{--wall:#1d1630;--say:#c9bfe6;--nic:url(../assets/ui/kit/niche_violet.png)}
+.l-slate{--wall:#1a1e2e;--say:#b9c4dd;--nic:url(../assets/ui/kit/niche_slate.png)}
+.l-blue{--wall:#12203a;--say:#a9c8ec;--nic:url(../assets/ui/kit/niche_blue.png)}
+.l-green{--wall:#14261f;--say:#b3d9bf;--nic:url(../assets/ui/kit/niche_green.png)}
+.l-gold{--wall:#2a1d12;--say:#e6cf9e;--nic:url(../assets/ui/kit/niche_gold.png)}
+.l-red{--wall:#2a1220;--say:#eebfc6;--nic:url(../assets/ui/kit/niche_red.png)}
+.l-amber{--wall:#2b1812;--say:#ecc7a4;--nic:url(../assets/ui/kit/niche_amber.png)}
+.l-dim{--wall:#181b28;--say:#9aa5bf;--nic:url(../assets/ui/kit/niche_dim.png)}
+.cab{display:flex;flex-direction:column;gap:7px;margin:0 4px}
+.cab-row{position:relative;z-index:1;display:flex;margin:0 4px;pointer-events:none}
+.cab-n{position:relative;flex:1 1 0;min-width:0;height:calc(43*var(--u));display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;background:var(--wall) var(--nic) 50% 100%/calc(46*var(--u)) auto no-repeat}
+.cab-p{position:relative;z-index:1;display:block;margin-bottom:calc(-1*var(--u));transition:transform .16s var(--ease)}.cab-p img,.cab-p canvas{display:block}
+.cab-p img{width:calc(28*var(--u));height:calc(28*var(--u))}.cab-p img[src*="/wb_"]{width:calc(36*var(--u));height:calc(36*var(--u));margin-bottom:calc(-1*var(--u))}
+.cab-p img[src*="/trail_"],.cab-p img[src*="/fxi_"]{width:calc(24*var(--e));height:calc(24*var(--e));margin-bottom:calc(6*var(--u))}
+.cab-n:active .cab-p,.cab-n.sel .cab-p{transform:translateY(calc(-3*var(--u)))}
+.cab-n.sel{z-index:2;box-shadow:0 0 0 var(--u) #ffd769}
+.cab-n.sel::before{content:"";position:absolute;left:18%;right:18%;bottom:0;height:calc(2*var(--u));background:rgba(10,8,18,.45)}
+.cab-n.no .cab-p{filter:brightness(0);opacity:.6}
+.cab-n.new::after{content:"";position:absolute;z-index:3;right:5px;top:4px;width:calc(8*var(--u));height:calc(8*var(--u));background:url(../assets/ui/kit/bead.png) center/100% no-repeat}
+.cab-b{position:relative;display:block;height:calc(10*var(--u));margin-top:-7px;background:url(../assets/ui/kit/plank.png) 0 0/calc(64*var(--u)) auto repeat-x}
+/* what stands on the board: a price, how much is there, a seal */
+.cab-t{position:absolute;z-index:3;left:0;right:0;top:100%;height:calc(8*var(--u));display:flex;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:var(--t1);line-height:1;color:#2c1608;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.cab-t img{--px:var(--s)}.cab-t img[src*="lock"]{width:11px;height:13px}.cab-t .cab-ok{--px:var(--e)}
+/* worn: a green seal, the same in every language */
+.cab-on{display:flex;padding:calc(1*var(--u)) calc(4*var(--u));color:#fff;background:#3b8a27;box-shadow:inset 0 var(--u) 0 #7ccf4e;clip-path:var(--cut)}.cab-on img{--px:var(--s)}
+.cab-pips{display:flex;gap:calc(1*var(--u))}.cab-pips i{width:calc(4*var(--u));height:calc(3*var(--u));background:rgba(255,255,255,.18)}.cab-pips i.on{background:linear-gradient(#fff0b0 0 var(--u),#ffc53d 0 calc(2*var(--u)),#d98419 0)}
+.cab-t .cab-pips i{background:#6b4226}.cab-t .cab-pips i.on{background:linear-gradient(#fffbe6 0 var(--u),#ffd65e 0)}
+
+/* the chosen one, large in the light, with what it gives and the one button that belongs to it */
+.cab-stage{position:relative;display:flex;align-items:stretch;gap:9px;margin:0 4px;padding-right:9px;overflow:hidden;background:var(--wall);clip-path:var(--cut)}
+.cab-big{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;width:calc(44*var(--b));min-height:calc(48*var(--b));padding-bottom:calc(6*var(--b));background:var(--nic) 50% 100%/calc(46*var(--b)) auto no-repeat}
+.cab-big img{width:calc(28*var(--b));height:calc(28*var(--b));animation:rlup .3s var(--ease)}.cab-big img[src*="/wb_"]{width:calc(36*var(--b));height:calc(36*var(--b))}.cab-big img[src*="/trail_"],.cab-big img[src*="/fxi_"]{width:calc(24*var(--b));height:calc(24*var(--b));margin-bottom:calc(3*var(--b))}
+.cab-big canvas,.cab-big img{position:relative;z-index:2}.cab-big canvas{margin-bottom:calc(-1*var(--b))}
+@keyframes rlup{0%{transform:translateY(calc(5*var(--b)));opacity:0}}
+.cab-stage::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:calc(6*var(--b));background:url(../assets/ui/kit/plank.png) 0 0/calc(64*var(--b)) auto repeat-x}
+.cab-info{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:8px 0 calc(6*var(--b) + 7px)}
+.cab-info>b{font-size:var(--t3);line-height:1.05;color:var(--ukon-t);text-wrap:balance}.cab-info p{margin:0;font-size:var(--t1);line-height:1.35;color:var(--say,var(--fg2));text-wrap:pretty}
+.cab-info>.btn{align-self:stretch;min-height:38px;margin:2px calc(2*var(--u)) 0}.cab-info .fa-bar{align-self:stretch}
+.cab-btns{align-self:stretch;display:flex;gap:4px}.cab-btns .btn{flex:1;min-width:0;min-height:38px}
+.cab-gives{display:flex;flex-direction:column;gap:3px}.cab-gives span{display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--t1);line-height:1.15;color:var(--matcha-t)}.cab-gives img{width:calc(24*var(--s));height:calc(24*var(--s));margin:-2px 0;object-fit:contain}
+.cab-now{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-weight:700;font-size:var(--t1);line-height:1.2;color:var(--matcha-t)}
+.cab-now i{width:10px;height:8px;background:var(--say);clip-path:polygon(0 31%,50% 31%,50% 0,100% 50%,50% 100%,50% 69%,0 69%)}.cab-now .next{color:var(--ukon-t)}.cab-now .top{padding:0 5px;color:#3a2204;background:var(--ukon);clip-path:var(--cut)}
+.cab-stage.no .cab-big img,.cab-stage.no .cab-big canvas{filter:brightness(0);opacity:.6}
+.dex-tabs .btn>i{position:absolute;right:2px;top:2px;min-width:15px;padding:0 3px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.35;color:#fff;background:#dc3a42}
+
+.cab-m{position:absolute;z-index:3;right:4px;top:4px}.cab-m img{display:block}.cab-m img[src*="/ic_"]{width:calc(24*var(--s));height:calc(24*var(--s))}
+/* still out of reach: seen, but in the dark */
+.cab-n.far .cab-p{filter:brightness(.4) saturate(.6)}.cab-t img[src*="lock"]{filter:brightness(.35)}
+
+/* a plaque (a 24 px icon plate) stands on the board like the rest */
+.cab-p img[src*="/ic_"]{width:calc(24*var(--u));height:calc(24*var(--u));margin-bottom:calc(5*var(--u))}.cab-big img[src*="/ic_"]{width:calc(24*var(--b));height:calc(24*var(--b));margin-bottom:calc(4*var(--b))}
+.cab-p img[src*="/gem"],.cab-p img[src*="/coin"],.cab-p img[src*="/chest"]{width:calc(16*var(--b));height:calc(15*var(--b));object-fit:contain;margin-bottom:calc(6*var(--u))}
+.cab-get{display:block;min-width:calc(7*var(--u));height:calc(8*var(--u));padding:0 4px;font-size:var(--t1);line-height:calc(8*var(--u));text-align:center;color:#fff;background:#dc3a42;clip-path:var(--cut)}
+
+/* what is worn says so with a seal, not with a button that does nothing */
+.cab-worn{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 4px;font-weight:700;font-size:var(--t1);line-height:1.1;color:#fff;background:#3b8a27;clip-path:var(--cut)}.cab-worn img{--px:var(--s)}
+/* the pages of one menu, under its tabs: quieter than those, a gold line under the open one */
+.sub-tabs{display:flex;margin:-3px 8px 0}
+.sub-tabs button{position:relative;flex:1 1 0;min-width:0;min-height:30px;padding:0 3px 3px;font-size:var(--t2);color:var(--fg2);white-space:nowrap}
+.sub-tabs button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(1*var(--u));background:var(--n3)}
+.sub-tabs button.on{font-weight:700;color:var(--ukon-t)}.sub-tabs button.on::after{height:calc(2*var(--u));background:linear-gradient(#ffe58c 0 var(--u),#e8a12c 0)}
+.sub-tabs i{position:absolute;right:2px;top:0;min-width:15px;padding:0 3px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.35;color:#fff;background:#dc3a42}
+
+/* ---------------- Silahlar: the rack (game.js PANELS.guns) */
+.gun-page,.gun-stage{display:flex;flex-direction:column;gap:7px}.gun-page>.fb-sec{margin-bottom:-1px!important}
+.gun-line{display:flex;align-items:center;gap:7px}.gun-line .stars{margin:0}.gun-line .rar{margin:0}
+.stars.evo i.on{background-image:url(../assets/ui/kit/star_evo.png)}
+.cab-info .evo{color:var(--fuji-t)}.cab-info .far{color:var(--fg2)}
+/* over the live throw: the blades of one throw, and the three long roads to more */
+.wprev .wshot{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:7px;height:calc(16*var(--u));padding:0 3px 0 8px;font-size:var(--t1);background:rgba(16,17,28,.72)}
+.wshot em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.ws-pips{display:flex;gap:3px}.ws-pips i{width:calc(7*var(--u));height:calc(4*var(--u));background:var(--n3);clip-path:var(--cut)}.ws-pips i.on{background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0)}.ws-pips i.on.x{background:linear-gradient(#ffb09c 0 var(--u),#f2702c 0)}
+.ws-src{display:flex;gap:3px;margin-left:auto}.ws-src button{width:32px;height:28px;display:grid;place-items:center;background:#141723;clip-path:var(--cut)}.ws-src img{width:calc(24*var(--s));height:calc(24*var(--s));opacity:.5;filter:grayscale(1)}.ws-src button.ok{background:var(--ukon)}.ws-src button.ok img{opacity:1;filter:none}
+
+/* ---------------- Takım (game.js PANELS.team) */
+.team-page,.team-shelf{display:flex;flex-direction:column;gap:7px}
+.cab-on.bad{background:#c8323c;box-shadow:inset 0 var(--u) 0 #f07a78}.cab-n.out .cab-p{animation:nudge .5s steps(2) infinite}@keyframes nudge{50%{transform:translateX(var(--u))}}
+/* a green arrow: this one can rise a level now */
+.cab-up{display:block;width:calc(9*var(--u));height:calc(9*var(--u));background:#7be04a;clip-path:polygon(50% 0,100% 50%,70% 50%,70% 100%,30% 100%,30% 50%,0 50%);animation:nod 1s steps(3) infinite alternate}
+.tm-seat{padding:0 6px;font-size:var(--t1);line-height:1.45;color:#c7d0e6;background:var(--n3);clip-path:var(--cut)}.tm-seat.on{color:#fff;background:#3b8a27}
+.cab-info .hl-bar{align-self:stretch;margin:2px 2px 1px}.cab-info .rar{margin:0}
+.cab-stage.far .cab-big canvas{filter:brightness(.35) saturate(.6)}
+
+/* ---------------- Tılsımlar (features/charms.js): three of a kind become one of the next */
+.cm-merge{display:flex;align-items:center;gap:4px}.cm-merge>span{position:relative;width:calc(17*var(--u));height:calc(17*var(--u));display:grid;place-items:center;background:rgba(10,8,18,.45);clip-path:var(--cut)}
+.cm-merge>span.on{background:rgba(255,255,255,.14)}.cm-merge img{width:calc(28*var(--s));height:calc(28*var(--s));margin-top:-3px}.cm-merge i{position:absolute;right:0;bottom:0;padding:0 3px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.15;color:#3a2204;background:var(--ukon)}
+.cm-merge>em{width:12px;height:10px;margin:0 2px;background:var(--say);clip-path:polygon(0 31%,50% 31%,50% 0,100% 50%,50% 100%,50% 69%,0 69%)}.cm-merge .res:not(.on) img{filter:brightness(.4)}.cm-merge .res.on{background:#3b8a27}
+.cm-t{display:flex;align-items:center;gap:3px;padding-right:4px;font-size:var(--t1);line-height:1.4;background:rgba(10,8,18,.45)}.cm-t i{padding:0 5px;font-style:normal;font-weight:700;color:var(--ink);background:var(--cot3)}.cm-t.on i{background:var(--ukon)}
+
+/* ---------------- Başarımlar (features/achievements.js): a wall of plaques, their light climbs with the tiers */
+.ac-head{align-items:center}.ac-head>div{flex:1;min-width:0}.ac-all{flex:none;min-height:36px;font-size:var(--t1)}.ac-all i{margin-left:5px;padding:0 4px;font-style:normal;color:#fff;background:#dc3a42}
+.cab-info>.cab-pips i{width:calc(5*var(--u));height:calc(4*var(--u))}
+
+/* ---------------- Güçlendirme (features/boosts.js): two lamps on one shelf */
+.bo-row{position:relative;display:flex;gap:7px;margin:0 4px}.bo-row>.cab-b{position:absolute;left:0;right:0;top:calc(43*var(--u));margin:0;z-index:0}
+.bo-card{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.bo-card .cab-n{flex:none;align-self:stretch;margin:0 4px calc(11*var(--u))}.bo-card .cab-t em{padding:0 6px;font-style:normal;color:#3a2204;background:var(--ukon);clip-path:var(--cut)}
+.bo-card>b{font-size:var(--t3);line-height:1.05;color:var(--cot)}.bo-card>p{flex:1;margin:0;font-size:var(--t1);line-height:1.35;color:var(--fg2);text-wrap:balance}.bo-card>p b{color:var(--ukon-t)}
+.bo-card .fa-bar{align-self:stretch;margin:0 6px;height:calc(4*var(--u));visibility:hidden}.bo-card.fa-active .fa-bar{visibility:visible}.bo-card>.btn{align-self:stretch;margin:0 4px}
+.bo-card.fa-active>b{color:var(--ukon-t)}
+.bo-sum{display:flex;margin:6px 4px 0;padding:7px 4px;background:var(--n1);clip-path:var(--cut)}
+.bo-sum span{flex:1;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:7px}.bo-sum img{grid-row:1/3;width:calc(24*var(--s));height:calc(24*var(--s))}.bo-sum small{font-size:var(--t1);line-height:1.1;color:var(--fg2);align-self:end}.bo-sum b{font-size:var(--t2);line-height:1.15;color:var(--matcha-t);align-self:start}
+
+/* ---------------- the offer window (features/monetize.js offerOpen) */
+.of-win{display:flex;flex-direction:column;gap:8px}
+.of-hero{position:relative;margin:0 4px;height:calc(50*var(--b));display:flex;align-items:flex-end;justify-content:center;overflow:hidden;clip-path:var(--cut);background:var(--n0)}
+.of-hero>canvas:not(.scn){position:relative;z-index:2;margin-bottom:6px}
+.of-light{position:absolute;z-index:1;left:50%;bottom:calc(-54*var(--b));width:calc(168*var(--b));height:calc(168*var(--b));margin-left:calc(-84*var(--b));background:url(../assets/ui/kit/burst.png) center/100% no-repeat;opacity:.55;animation:oflight 2.4s steps(4) infinite alternate}@keyframes oflight{100%{opacity:.85}}
+.of-tag{position:absolute;z-index:3;right:0;top:calc(4*var(--u));padding:1px 9px 2px 12px;font-style:normal;font-weight:700;font-size:var(--t2);line-height:1.35;color:#fff;background:#dc3a42;clip-path:polygon(calc(3*var(--u)) 0,100% 0,100% 100%,calc(3*var(--u)) 100%,0 50%)}
+.of-hero .of-time{position:absolute;z-index:3;left:calc(3*var(--u));top:calc(3*var(--u));display:flex;align-items:center;gap:5px;margin:0;padding:2px 7px 2px 3px;font-size:var(--t2);color:var(--cot);background:rgba(16,17,28,.8);clip-path:var(--cut)}.of-time img{width:calc(24*var(--s));height:calc(24*var(--s))}
+.of-shelf .cab-n{pointer-events:none}.of-say{margin:0 14px;font-size:var(--t1);line-height:1.4;text-align:center;color:var(--fg2);text-wrap:balance}
+.of-buy{min-height:50px!important;font-size:var(--t4)!important}.of-later{align-self:center;min-height:36px;padding:0 18px;font-size:var(--t2);color:var(--fg2)}.of-later:active{color:var(--cot)}
+
+/* ---------------- Yadigârlar (features/relics.js) */
+.rl-page{display:flex;flex-direction:column;gap:9px}
+.rl-sum{display:flex;justify-content:space-between;gap:8px;margin:0 8px -4px;font-size:var(--t1);color:var(--fg2)}.rl-sum b{font-size:var(--t2);color:var(--ukon-t)}
+.rl-shelf{display:flex;flex-direction:column;gap:6px}.fb-sec small{font-weight:400;font-size:var(--t1);color:var(--fg2)}
+.rl-prize{display:flex;align-items:center;gap:9px;margin:0 8px;padding:6px 8px;background:var(--n1);clip-path:var(--cut)}
+.rl-prize p{flex:1;min-width:0;margin:0;font-size:var(--t1);line-height:1.35;color:var(--fg2)}.rl-prize p b{display:block;font-size:var(--t2);line-height:1.15;color:var(--cot)}
+.rl-face{flex:none;position:relative;width:calc(20*var(--u));height:calc(20*var(--u));display:grid;place-items:center;overflow:hidden;background:#141b1b;clip-path:var(--cut)}.rl-face img{width:calc(38*var(--s));height:calc(38*var(--s))}
+.rl-shelf:not(.done) .rl-face img,.rl-prize.crown:not(.done) .rl-face img{filter:brightness(.55) saturate(.7)}
+.rl-shelf.done .rl-prize{background:#23402a}.rl-shelf.done .rl-prize p{color:#b9dcae}.rl-prize .btn{flex:none;min-height:32px;min-width:58px}
+.rl-prize.crown{margin-top:4px;background:#40341f}.rl-prize.crown p{color:#e2cfa4}.rl-prize.crown p b{color:var(--ukon-t)}
+
+/* found: it rises out of the light on the announcement band; a tap goes to the cabinet */
+.rl-found{position:absolute;left:0;right:0;top:19%;z-index:21;display:flex;flex-direction:column;align-items:center;padding-top:calc(10*var(--b));pointer-events:auto;animation:veilin .18s linear}
+.rl-light{position:absolute;left:50%;top:calc(24*var(--b));width:calc(168*var(--b));height:calc(168*var(--b));margin:calc(-84*var(--b)) 0 0 calc(-84*var(--b));background:url(../assets/ui/kit/burst.png) center/100% no-repeat;animation:rlburst .7s var(--ease) both}
+@keyframes rlburst{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
+.rl-found .rl-pic{position:relative;z-index:2;width:calc(28*var(--b));height:calc(28*var(--b));margin-bottom:calc(-7*var(--b));animation:rlrise .7s var(--ease) both,rlbob 1.6s steps(2) .7s infinite}
+@keyframes rlrise{0%{transform:translateY(calc(26*var(--b))) scale(.4);opacity:0}100%{transform:none;opacity:1}}@keyframes rlbob{50%{transform:translateY(calc(-2*var(--b)))}}
+.rl-band{position:relative;align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:2px;padding:calc(9*var(--b)) 14px 13px;text-align:center;text-shadow:var(--o)}
+.rl-band::before{content:"";position:absolute;inset:0;z-index:-1;--c:rgba(16,17,28,.93);animation:unroll .34s var(--ease) both;
+  background:linear-gradient(90deg,transparent,#ffd769 14% 86%,transparent) 0 0/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#b8741f 14% 86%,transparent) 0 var(--u)/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#ffd769 14% 86%,transparent) 0 calc(100% - var(--u))/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#b8741f 14% 86%,transparent) 0 100%/100% var(--u) no-repeat,linear-gradient(90deg,transparent,var(--c) 16% 84%,transparent)}
+.rl-band small{font-size:var(--t2);color:#e9dcff}.rl-band b{font-size:var(--t4);line-height:1.05;color:#ffd769}.rl-band em{font-style:normal;font-weight:700;font-size:var(--t2);color:var(--matcha-t)}
+.rl-found.out{animation:fadeaway .24s linear forwards}
+/* ---------------- a chest opens: a light goes on over every prize as it lands on the shelf (features/charms.js) */
+.ch-items{gap:9px}.ch-items .cab{width:100%;margin:0 auto}.ch-items .cab-n{transition:background-image .1s}
+.cab-n.in .cab-p{animation:chland .5s var(--ease) both}@keyframes chland{0%{transform:translateY(-90px) scale(.4);opacity:0}60%{transform:translateY(calc(2*var(--u)));opacity:1}78%{transform:translateY(calc(-3*var(--u)))}100%{transform:none}}
+.ch-say{display:flex;margin:0 4px}.ch-say .ch-item{flex:1 1 0;min-width:0;padding:0 3px;font-weight:700;font-size:var(--t2);line-height:1.15;text-align:center;color:var(--cot);text-shadow:var(--o);text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.cab-n.in .cab-p,.of-light{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media (prefers-reduced-motion:reduce){.rl-found *,.cab-big img{animation-duration:.01s!important;animation-iteration-count:1!important}}

@@ -11,7 +11,7 @@ const { chromium, devices } = require('playwright');
   await page.evaluate(() => { for (const s of SS.charms.SLOTS) SS.charms.give(s.k, 1, 4); SS.charms.give('atk', 3, 1); });
   await page.evaluate(() => { SS.closePanel(); document.querySelector('[data-open="team"]').click(); }); await page.waitForTimeout(500);
   await page.screenshot({ path: out + '/team.png' });
-  await page.click('.cm-entry'); await page.waitForTimeout(400); await page.click('.cm-row .btn.green'); await page.waitForTimeout(400);
+  await page.click('.pair-tabs button:nth-child(3)'); await page.waitForTimeout(400); await page.click('.cm-row .btn.green'); await page.waitForTimeout(400);
   await page.screenshot({ path: out + '/charms.png' });
   console.log('charm', JSON.stringify(await page.evaluate(() => [SS.save.charm.atk.slice(0, 4), SS.charms.best('atk'), SS.modMul('dmg')])));
   console.log('errors', errs.length ? errs : 'none'); await b.close();

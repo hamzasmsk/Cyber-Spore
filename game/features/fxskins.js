@@ -89,21 +89,23 @@
   // the ad-free build sells nothing: the skins that are bought elsewhere cost gems there instead of saying "soon"
   const freeBuild = () => !!(SS.mon && SS.mon.mode === 'free');   // (the web preview shows them with their price)
   const gemCost = s => s.how === 'gems' ? s.cost : s.how === 'pack' ? 2000 : 1500;   // in line with the gem skin (Sakura, 1500)
-  function rowFor(id) {
+  // its tab in the wardrobe (features/skins.js)
+  const reopen = () => { if (SS.skins) SS.skins.open('f'); };
+  function view(id) {
     const s = SK[id], owned = !!X.owned[id], eq = X.on === id;
     let btn;
-    if (eq) btn = '<button class="btn grey off">TAKILI</button>';
+    if (eq) btn = '<button class="btn grey fx-off">ÇIKAR</button>';
     else if (owned) btn = '<button class="btn green fx-eq">TAK</button>';
     else if (s.how === 'gems' || ((s.how === 'iap' || s.how === 'pack') && freeBuild())) btn = `<button class="btn yellow fx-gem ${save.gems < gemCost(s) ? 'cant' : ''}" data-gem="${gemCost(s)}"><img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}</button>`;
     else if (s.how === 'iap' && IAP() && IAP().enabled) btn = `<button class="btn yellow fx-iap">${IAP().price(s.sku)}</button>`;
     else if (s.how === 'event') btn = `<button class="btn red fx-ev"><img src="assets/ui/kit/lantern_s.png" alt="">Festival</button>`;
     else if (s.how === 'pack' && IAP() && IAP().enabled) btn = '<button class="btn purple fx-pack">Neo Paketi</button>';
     else btn = '<button class="btn grey off">Yakında</button>';   // paid skins in a build without purchases
-    const r = SS.el(`<div class="row-card fx-row ${eq ? 'cur' : ''}"><div class="ico tile"><img src="assets/ui/fxi_${id}.png" alt=""></div>
-      <div class="info"><h4>${s.name}</h4><p>${s.desc}${owned ? ' · takılıyken +%5 altın' : ''}</p></div>
-      <div class="fx-btns">${owned ? '' : '<button class="btn blue fx-try">DENE</button>'}${btn}</div></div>`);
+    const r = SS.el(`<div class="cab-stage l-${LIGHT[id]} fx-row" data-id="${id}"><div class="cab-big"><img src="assets/ui/fxi_${id}.png" alt=""></div><div class="cab-info"><b>${s.name}</b><p>${s.desc}</p><div class="cab-gives"><span><img src="assets/ui/ic_money.png" alt="">+%5 altın</span></div>
+      <div class="cab-btns">${owned ? '' : '<button class="btn blue fx-try">DENE</button>'}${btn}</div></div></div>`);
     const on = (sel, f) => { const b = r.querySelector(sel); if (b) b.onclick = f; };
     on('.fx-try', () => tryOut(id));
+    on('.fx-off', () => { X.on = ''; SS.persist(); SS.sfx('accept'); reopen(); });
     on('.fx-eq', () => { equip(id); reopen(); });
     on('.fx-gem', () => {
       const c = gemCost(s);
@@ -115,22 +117,13 @@
     on('.fx-pack', () => { SS.sfx('click'); if (SS.mon) SS.mon.offerOpen('ss_neo_pack', { title: 'Neo Ninja Paketi', img: 'ic_neo.png' }); });
     return r;
   }
-  let reopen = () => {};
-  function section(root, after) {
-    const h = SS.el('<h3 class="fb-sec fx-sec"><img src="assets/ui/fxi_all.png" alt="">Efekt Kaplamaları</h3>');
-    const box = SS.el('<div class="fx-box"></div>');
-    box.appendChild(SS.el('<p class="big-note">Her silahta çalışır: atış parlaması, iz, isabet ve yok etme efekti değişir. Güç vermez; takılı olan <b>+%5 altın</b> verir.</p>'));
-    if (X.on) { const off = SS.el('<button class="btn grey wide fx-off">Kaplamayı çıkar</button>'); off.onclick = () => { X.on = ''; SS.persist(); SS.sfx('accept'); reopen(); }; box.appendChild(off); }
-    ORDER.forEach(id => box.appendChild(rowFor(id)));
-    if (after && after.parentNode) { after.parentNode.insertBefore(h, after); after.parentNode.insertBefore(box, after); } else { root.appendChild(h); root.appendChild(box); }
-  }
-  // the section lives in the Kostüm panel, right above the shot trails
-  new MutationObserver(() => {
-    const t = document.getElementById('pTitle').dataset.k, body = document.getElementById('pBody');
-    if (t !== 'Kostüm' || body.querySelector('.fx-sec')) return;
-    reopen = () => { if (SS.skins) SS.skins.open(); };
-    section(body, body.querySelector('h3.tr-sec'));
-  }).observe(document.getElementById('pBody'), { childList: true });
+  const LIGHT = { sakura: 'red', moon: 'violet', dragon: 'amber', lotus: 'blue', neon: 'green' };
+  const priceTag = id => { const s = SK[id]; if (X.on === id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>'; if (X.owned[id]) return '<img class="cab-ok" src="assets/ui/kit/i_check.png" alt="">'; if (s.how === 'event') return '<img src="assets/ui/kit/lantern_s.png" alt="">'; if (s.how === 'gems' || freeBuild()) return `<img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}`; return s.how === 'pack' ? 'Neo Paketi' : IAP() && IAP().enabled ? IAP().price(s.sku) : ''; };
+  if (SS.skins && SS.skins.addTab) SS.skins.addTab({
+    k: 'f', label: 'Efekt', first: () => X.on || ORDER[0], view,
+    note: 'Her silahta çalışır: atış parlaması, iz, isabet ve yok etme efekti değişir.',
+    groups: () => [['', ORDER.map(id => ({ id, name: SK[id].name, light: LIGHT[id], cls: 'fx-n' + (X.owned[id] ? ' own' : ''), img: 'fxi_' + id, tag: priceTag(id) }))]],
+  });
 
   // ---------------- purchases: skins and packs
   SS.HOOKS.purchase.push(p => {

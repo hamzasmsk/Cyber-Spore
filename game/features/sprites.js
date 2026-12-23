@@ -1,7 +1,8 @@
 /* Shuriken Squad — living costumes in the menus: a 16 x 16 costume from the atlas drawn onto a small canvas that does
    something now and then (a look around, steps on the spot, a throw, a hop, a spin) instead of standing still.
    Used by the Ninja Yolu season stage and path (features/pass.js) and the Kostüm stage (features/skins.js).
-   SS.sprites.alive(id, set, scale, first) -> canvas; SS.sprites.swap(canvas, id, act) puts another costume on it.
+   SS.sprites.alive(id, set, scale, first) -> canvas ('m:Slime3' = a monster or companion); SS.sprites.swap(canvas, id, act)
+   puts another costume on it.
    One shared clock, poses at 12 frames a second, only while the panel is on screen; reduced motion keeps the still
    pose. Load before the features that use it. */
 'use strict';
@@ -13,6 +14,8 @@
   const ACTS = {
     stage: [['idle', 3], ['spin', 2], ['throw', 2], ['hop', 1.5], ['look', 1]],
     path: [['idle', 4], ['look', 2.5], ['walk', 1.5], ['throw', 1.2], ['hop', 1]],
+    wall: [['idle', 8], ['look', 2], ['walk', 0.8], ['hop', 0.5], ['throw', 0.5]],   // many side by side in the cabinet
+    pet: [['walk', 5], ['look', 2], ['hop', 1.2], ['spin', 0.5]],
     dress: [['idle', 3], ['spin', 1.6], ['look', 1.6], ['throw', 1.4], ['hop', 1], ['walk', 1]],
   };
   const LEN = { idle: 2.4, look: 1.0, walk: 1.2, throw: 0.8, hop: 0.5, spin: 0.72, cheer: 1.4 };
@@ -62,13 +65,15 @@
       case 'throw': fr = p > 0.15 && p < 0.5 ? 'a' : '0'; lift = p < 0.15 ? 0 : p < 0.5 ? 1 : 0; break;
       case 'cheer': { const q = Math.floor(p * 4); fr = q % 2 ? 'a' : 'j'; lift = q % 2 ? 0 : Math.round(Math.sin((p * 4) % 1 * Math.PI) * 6); break; }
     }
+    // most of the time a figure stands still: the canvas is only drawn again when something in it changed
+    const mon = sp.id.startsWith('m:'), key = sp.id + dir + fr + lift + (sp.act === 'throw' && p > 0.2 ? Math.floor(sp.t * 12) : '') + (mon ? Math.floor(sp.t * 6) % 4 : ''); if (key === sp.key) return; sp.key = key;
     x.clearRect(0, 0, sp.cv.width, sp.cv.height);
     // a shadow that stays on the ground and narrows while the ninja is in the air
     const sw = lift > 3 ? 8 : 12; x.fillStyle = 'rgba(19,27,27,.3)';
     x.fillRect((AW - sw) / 2 * px, (base - 1) * px, sw * px, px); x.fillRect(((AW - sw) / 2 + 1) * px, base * px, (sw - 2) * px, px);
-    const f = AF[`h_${sp.id}_${dir}${fr}`] || AF[`h_${sp.id}_d0`]; if (!f) return;
-    x.drawImage(img, f[0], f[1], f[2], f[3], cx * px, (base - f[3] - lift) * px, f[2] * px, f[3] * px);
-    if (sp.act === 'throw' && p > 0.2) {   // the blade flies off to the upper right, turning a quarter each frame
+    const f = mon ? AF[`m_${sp.id.slice(2)}_${dir}${Math.floor(sp.t * 6) % 4}`] : AF[`h_${sp.id}_${dir}${fr}`] || AF[`h_${sp.id}_d0`]; if (!f) return;
+    x.drawImage(img, f[0], f[1], f[2], f[3], (mon ? Math.floor((AW - f[2]) / 2) : cx) * px, (base - f[3] - lift) * px, f[2] * px, f[3] * px);
+    if (!mon && sp.act === 'throw' && p > 0.2) {   // the blade flies off to the upper right, turning a quarter each frame
       const s = AF.p_Shuriken_0; if (!s) return;
       const q = Math.min(1, (p - 0.2) / 0.6), sx = cx + 13 + q * (AW - cx - 6), sy = base - 13 - q * (base - 4);
       x.save(); x.globalAlpha = 1 - q * q; x.translate(Math.round(sx) * px, Math.round(sy) * px); x.rotate(Math.floor(sp.t * 12) * Math.PI / 2);

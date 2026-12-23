@@ -119,7 +119,7 @@
       const b = SS.el('<button class="btn green wide">DEVAM</button>'); b.onclick = () => { SS.closePanel(); }; body.appendChild(b);
     });
     finish();
-    if (survived && SS.chest) { if (SS.charms) SS.charms.give(['atk', 'gold', 'guard'][Math.floor(Math.random() * 3)], Math.min(4, 1 + Math.floor((save.best || 1) / 20))); setTimeout(() => SS.chest([{ icon: 'ic_amulet', label: 'Rastgele Tılsım' }], 'Hayatta Kalma sandığı'), 600); }
+    if (survived && SS.chest) { const k = ['atk', 'gold', 'guard'][Math.floor(Math.random() * 3)], t = Math.min(4, 1 + Math.floor((save.best || 1) / 20)); if (SS.charms) SS.charms.give(k, t); setTimeout(() => SS.chest([{ icon: 'cm_' + k, label: `Tılsım Sv.${t}` }], 'Hayatta Kalma sandığı'), 600); }
   }
 
   // Arena tab content

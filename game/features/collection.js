@@ -48,7 +48,7 @@
   SS.HOOKS.bossWin.push(b => { if (b && b.key) bump(D.b, b.key, B_STEPS, (SS.BOSSES[b.key] || {}).name || b.key); });
 
   const btn = SS.addSideButton({ side: 'left', label: 'Koleksiyon', icon: 'assets/ui/ic_book.png', color: 'blue', id: 'dexBtn', onClick: () => open() });
-  function paintDot() { btn.classList.toggle('notify', D.unseen.length > 0); }
+  function paintDot() { btn.classList.toggle('notify', D.unseen.length > 0 || !!(SS.relics && SS.relics.unseen)); }
 
   let tab = 'm';
   function card(key, isBoss) {
@@ -62,14 +62,17 @@
       <div class="stars">${[1, 2, 3].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</div>
       <small>${seen ? `${SS.fmt(n)}${next ? ' / ' + SS.fmt(next) : ''}` : 'Keşfedilmedi'}</small></div>`;
   }
-  function open() {
+  function open(at) {
+    if (at) tab = at;
     SS.openPanel('Koleksiyon', 'blue', body => {
+      const rn = SS.relics ? SS.relics.unseen : 0;
+      const tabs = SS.el(`<div class="dex-tabs"><button class="btn ${tab === 'm' ? 'blue' : 'grey'}" data-t="m">Canavarlar</button><button class="btn ${tab === 'b' ? 'red' : 'grey'}" data-t="b">Bosslar</button>${SS.relics ? `<button class="btn ${tab === 'r' ? 'yellow' : 'grey'}" data-t="r">Yadigârlar${rn && tab !== 'r' ? `<i>${rn}</i>` : ''}</button>` : ''}</div>`);
+      tabs.querySelectorAll('button').forEach(b => b.onclick = () => { if (tab === b.dataset.t) return; SS.sfx('tick', 0); tab = b.dataset.t; open(); });
+      body.appendChild(tabs);
+      if (tab === 'r' && SS.relics) { SS.relics.build(body); paintDot(); return; }
       const ts = totalStars(), ms = maxStars();
       body.appendChild(SS.el(`<div class="dex-head"><div><b>${ts}</b> / ${ms} yıldız</div><span>Kalıcı altın bonusu: <em>+%${ts}</em></span>
         <div class="pbar"><i style="width:${Math.round(ts / ms * 100)}%"></i></div></div>`));
-      const tabs = SS.el(`<div class="dex-tabs"><button class="btn ${tab === 'm' ? 'blue' : 'grey'}" data-t="m">Canavarlar</button><button class="btn ${tab === 'b' ? 'red' : 'grey'}" data-t="b">Bosslar</button></div>`);
-      tabs.querySelectorAll('button').forEach(b => b.onclick = () => { SS.sfx('tick', 0); tab = b.dataset.t; open(); });
-      body.appendChild(tabs);
       SS.BIOMES.forEach(bio => {
         const keys = tab === 'm' ? bio.pool : bio.bosses;
         body.appendChild(SS.el(`<h3 class="dex-region"><span>${bio.name}</span></h3>`));
@@ -83,5 +86,5 @@
     });
   }
   paintDot();
-  SS.collection = { open, totalStars };
+  SS.collection = { open, totalStars, dot: paintDot };
 })();

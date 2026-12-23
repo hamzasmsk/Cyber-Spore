@@ -28,6 +28,12 @@
     { id: 'multi', r: 'l', max: 1, name: 'Çifte Bıçak', icon: 'ic_twin', txt: '+1 atış (%60 hasar)' },   // legendary: one of the three roads past 2 blades
     { id: 'chain', r: 'e', max: 3, name: 'Şimşek Zinciri', icon: 'ic_chain', txt: '%12 şansla zincir şimşek', glow: 'magic' },
     { id: 'blast', r: 'e', max: 3, name: 'Patlayan Uç', icon: 'ic_explosion', txt: '%12 şansla alan patlaması', glow: 'gold' },
+    { id: 'venom', r: 'c', max: 4, name: 'Zehirli Uç', icon: 'ic_venom', txt: 'Vuruşlar zehir biriktirir, bossları da eritir' },
+    { id: 'maneki', r: 'c', max: 3, name: 'Şans Kedisi', icon: 'ic_maneki', txt: 'Düşmanlar %5 şansla 5 kat altın bırakır' },
+    { id: 'petals', r: 'r', max: 3, name: 'Yaprak Dansı', icon: 'ic_petals', txt: 'Her 6 saniyede keskin yapraklar çevreye savrulur' },
+    { id: 'bubble', r: 'r', max: 3, name: 'Köpük Kalkanı', icon: 'ic_bubble', txt: 'Bir vuruşu yutar, 13 saniyede yenilenir' },
+    { id: 'storm', r: 'e', max: 3, name: 'Yıldırım Çağrısı', icon: 'ic_storm', txt: 'Her 5 saniyede en güçlü düşmana yıldırım iner' },
+    { id: 'echo', r: 'e', max: 3, name: 'Yankı', icon: 'ic_echo', txt: '%12 şansla atış kendini tekrarlar' },
     { id: 'orbit', r: 'e', max: 3, name: 'Dönen Bıçaklar', icon: 'ic_orbit', txt: 'Takımın etrafında 2 shuriken döner, yaklaşanı keser' },
   ];
   const W8 = { c: 6, r: 3, e: 1.5, l: 0.35 }, RNAME = { c: 'Sıradan', r: 'Nadir', e: 'Destansı', l: 'Efsanevi' };
@@ -108,7 +114,57 @@
       SS.spr(`pps_Shuriken_${f}`, L0.x + Math.cos(a) * rad, L0.y - 10 * SS.P + Math.sin(a) * rad * 0.6, 0.6, 0.5, 0.5);
     }
   });
-  SS.HOOKS.rebirth.push(() => { save.perks = {}; winds = 0; });
+  // Zehirli Uç: every hit adds a dose (ten at most, they wear off together); the poison bites twice a second, a boss too
+  let venT = 0;
+  SS.HOOKS.hit.push((q, c) => { const k = n('venom'); if (!k || q.special || !c || c.dead || c.treasure) return; c.ven = 4; c.venS = Math.min(10, (c.venS || 0) + 1); c.venD = Math.max(c.venD || 0, SS.dmgPerShot() * 0.06 * k); });
+  function poison(e, isB, show) {
+    if (!(e.ven > 0) || e.dead) return false; e.ven -= 0.5; if (e.ven <= 0) { e.venS = 0; e.venD = 0; return false; }
+    if (show) { const y = SS.aimY(e); SS.vfx('burst', 'jade', e.x, y - 4 * SS.P, 0.35, 0.22); SS.part({ k: 'anim', a: 'fxp_bit', x: e.x, y, vx: 0, vy: -20 * SS.U, s: 1, life: 0.5, max: 0.5, ay: 0.5 }); }
+    SS.damage(e, e.venD * e.venS * 0.5, false, isB); return true;
+  }
+  // Şans Kedisi: the kill hook runs before the gold is counted
+  SS.HOOKS.kill.push(e => { const k = n('maneki'); if (!k || !e || e.treasure || Math.random() >= 0.05 * k) return; e.gold = (e.gold || 1) * 5; SS.addText(e.x, e.y - 24 * SS.P, 'x5', 'crit'); SS.vfx('burst', 'gold', e.x, e.y - 10 * SS.P, 0.6, 0.28); SS.sfx('gold', 0.2, e.x); });
+  // Yaprak Dansı: a ring of petals leaves the captain on a widening spiral; each cuts three enemies at most
+  const PET = []; let petT = 3;
+  function scatter() {
+    const k = n('petals'), L0 = SS.leader, N = 6 + 2 * k; SS.vfx('ring', 'sakura', L0.x, L0.y - 8 * SS.P, 1.3, 0.4); SS.sfx('throw2', 0, L0.x, 5);
+    for (let i = 0; i < N; i++) PET.push({ a: i / N * 6.283, t: 0, x: L0.x, y: L0.y - 8 * SS.P, cx: L0.x, cy: L0.y - 8 * SS.P, hit: new Set(), dmg: SS.dmgPerShot() * (0.5 + 0.2 * k) });
+  }
+  // Köpük Kalkanı: the bubble round the captain takes one blow and bursts
+  let bub = 0;
+  SS.HOOKS.block.push(() => {
+    if (!n('bubble') || bub > 0) return false; const L0 = SS.leader; bub = 16 - 3 * n('bubble');
+    if (L0) { SS.vfx('ring', 'ice', L0.x, L0.y - 8 * SS.P, 1.5, 0.35); SS.vfx('burst', 'ice', L0.x, L0.y - 8 * SS.P, 1, 0.3); SS.sfx('hit_ice', 0, L0.x, 7); } return true;
+  });
+  // Yankı: the same ninja throws once more, a breath later
+  const ECHO = []; let echoing = false;
+  SS.HOOKS.shot.push(q => { if (echoing) { q.pg = 'magic'; return; } const k = n('echo'), h = q && q.from; if (!k || !h || h.echoAt === SS.R.t) return; h.echoAt = SS.R.t; if (Math.random() < 0.12 * k) ECHO.push({ h, t: 0.14 }); });
+  // Yıldırım Çağrısı: the sky picks the strongest enemy in sight
+  let stormT = 4;
+  function strike() {
+    const R = SS.R, k = n('storm'); let e = R.boss && R.boss.arrive >= 1 ? R.boss : null; if (!e) for (const x of R.en) if (!x.dead && x.y > SS.H * 0.1 && (!e || x.hp > e.hp)) e = x;
+    if (!e) return false; R.specs.push({ k: 'strike', tgt: e, t: 0, tele: 0.18, dmg: SS.dmgPerShot() * (5 + 3 * k), done: false }); return true;
+  }
+  SS.HOOKS.update.push(dt => {
+    const R = SS.R, L0 = SS.leader; if (R.paused || !L0) return; const down = R.sq && R.sq.ko > 0, foes = !down && (R.boss ? R.boss.arrive >= 1 : R.en.length > 0);
+    if (n('venom') && (venT -= dt) <= 0) { venT = 0.5; let m = 0; for (let i = R.en.length - 1; i >= 0; i--) if (R.en[i] && poison(R.en[i], false, m < 6)) m++; if (R.boss) poison(R.boss, true, true); }
+    if (bub > 0) { bub -= dt; if (bub <= 0 && n('bubble')) SS.vfx('ring', 'ice', L0.x, L0.y - 8 * SS.P, 0.8, 0.3); }
+    if (n('petals') && foes && (petT -= dt) <= 0) { petT = 6; scatter(); }
+    if (n('storm') && foes && (stormT -= dt) <= 0) stormT = strike() ? 5 : 0.5;
+    for (let i = ECHO.length - 1; i >= 0; i--) { const c = ECHO[i]; c.t -= dt; if (c.t > 0) continue; ECHO.splice(i, 1); if (down) continue; echoing = true; try { SS.throwNow(c.h); } finally { echoing = false; } SS.vfx('ring', 'magic', c.h.x, c.h.y - 10 * SS.P, 0.5, 0.2); }
+    for (let i = PET.length - 1; i >= 0; i--) {
+      const p = PET[i]; p.t += dt; if (p.t > 1.25) { PET.splice(i, 1); continue; }
+      const r = (20 + 165 * p.t) * SS.U, a = p.a + p.t * 3.4; p.x = p.cx + Math.cos(a) * r; p.y = p.cy + Math.sin(a) * r * 0.85; if (p.hit.size > 2) continue;
+      for (const e of R.en) if (!e.dead && !p.hit.has(e) && Math.abs(e.x - p.x) < 18 * SS.U && Math.abs(SS.aimY(e) - p.y) < 20 * SS.U) { p.hit.add(e); SS.damage(e, p.dmg, false, false); break; }
+      const b = R.boss; if (b && b.arrive >= 1 && !p.hit.has(b) && Math.hypot(b.x - p.x, SS.aimY(b) - p.y) < 34 * SS.U) { p.hit.add(b); SS.damage(b, p.dmg, false, true); }
+    }
+  });
+  SS.HOOKS.render.push(() => {
+    const L0 = SS.leader; if (!L0) return; const c = SS.ctx, t = SS.R.t;
+    if (PET.length) { const ga = c.globalAlpha; for (const p of PET) { c.globalAlpha = ga * Math.min(1, (1.25 - p.t) * 4); SS.spr(`p_Petal_${(Math.floor(t * 14) + Math.floor(p.a * 3)) % 4}`, p.x, p.y, 1, 0.5, 0.5); } c.globalAlpha = ga; }
+    if (n('bubble') && bub <= 0 && !(SS.R.sq && SS.R.sq.ko > 0)) { const ga = c.globalAlpha; c.globalAlpha = ga * 0.75; SS.spr(`p_BigBubble_${Math.floor(t * 4) % 3}`, L0.x, L0.y - 8 * SS.P, 1, 0.5, 0.5); c.globalAlpha = ga; }
+  });
+  SS.HOOKS.rebirth.push(() => { save.perks = {}; winds = 0; PET.length = ECHO.length = 0; });
 
   // ---------------- the offer
   function roll(k) {

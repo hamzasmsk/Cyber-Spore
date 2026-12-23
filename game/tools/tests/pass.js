@@ -15,7 +15,7 @@ const { chromium, devices } = require('playwright');
   await page.screenshot({ path: `${S}/03-prem.png` });
   console.log(await page.evaluate(() => JSON.stringify({ inv: SS.save.inv, cos: SS.save.cos, gems: SS.save.gems, lv: SS.pass.level(), skins: Object.keys(SS.save.skins.owned) })));
   await page.evaluate(() => { SS.closePanel(); SS.pass.open('t'); }); await page.waitForTimeout(200); await page.screenshot({ path: `${S}/04-tasks.png` });
-  await page.evaluate(() => { SS.closePanel(); SS.save.cos.trails = { fire: true, magic: true }; SS.save.skins.owned.Master = true; SS.skins.open(); document.getElementById('pBody').scrollTop = 900; }); await page.waitForTimeout(300); await page.screenshot({ path: `${S}/05-costume.png` });
+  await page.evaluate(() => { SS.closePanel(); SS.save.cos.trails = { fire: true, magic: true }; SS.save.skins.owned.Master = true; SS.skins.open('t'); }); await page.waitForTimeout(300); await page.screenshot({ path: `${S}/05-costume.png` });
   await page.evaluate(() => { SS.closePanel(); SS.save.cos.trail = 'fire'; SS.save.gun = 1; }); await page.waitForTimeout(2500); await page.screenshot({ path: `${S}/06-trail.png` });
   // panel opening timing: frames between click and stable panel
   const t = await page.evaluate(async () => { const t0 = performance.now(); SS.pass.open(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return performance.now() - t0; });

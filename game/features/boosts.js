@@ -95,9 +95,7 @@
     put(badge, a ? 'x2' : 'AD');
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {
       if (refs.state !== stateKey()) open();
-      else {
-        say(refs.adTxt, adText()); say(refs.rateTxt, rateText());
-      }
+      else burn();
     }
   }
   const stateKey = () => [adOn(), adCooling(), rateOn(), (save.gems || 0) >= RATE_COST].join();
@@ -109,28 +107,27 @@
     const b = p.querySelector('b'); if (b && b.textContent !== time) b.textContent = time;
   };
 
+  // two places on one shelf: what it multiplies, its button below; while it runs its light is on and the time burns down.
+  // Under them what the squad's strength adds up to right now
   function open() {
     SS.openPanel('Güçlendirme', 'red', body => {
-      const wrap = SS.el('<div class="fa-mwrap"></div>');
-      wrap.appendChild(SS.el('<p class="big-note">Kısa süreli güçlendirmelerle bölümleri hızla geç!</p>'));
-      const a = adOn(), cd = adCooling();
-      const ad = SS.el(`<div class="row-card fa-boostrow ${a ? 'fa-active' : ''}">
-        <div class="ico fa-x"><img src="assets/ui/ic_boost.png" alt=""><em>x2</em></div>
-        <div class="info"><h4>Süper Güç</h4><p></p></div>
-        ${a ? '<button class="btn grey off">AKTİF</button>' : cd ? '<button class="btn grey off">BEKLE</button>' : (SS.mon && SS.mon.adfree ? '<button class="btn green">AL</button>' : '<button class="btn green"><img src="assets/ui/play.png" alt="">İZLE</button>')}</div>`);
+      const wrap = SS.el('<div class="fa-mwrap"></div>'), free = SS.mon && SS.mon.adfree, a = adOn(), cd = adCooling(), r = rateOn(), canBuy = (save.gems || 0) >= RATE_COST;
+      const card = (on, light, icon, x, name, btn) => `<div class="bo-card fa-boostrow ${on ? 'fa-active' : ''}"><div class="cab-n l-${on ? light : 'slate'}"><span class="cab-p"><img src="assets/ui/${icon}.png" alt=""></span><span class="cab-t"><em>${x}</em></span></div>
+        <b>${name}</b><p></p><div class="fa-bar"><i></i></div>${btn}</div>`;
+      const row = SS.el(`<div class="bo-row"><i class="cab-b"></i>${card(a, 'red', 'ic_boost', 'x2', 'Süper Güç', a ? '<button class="btn grey off">AKTİF</button>' : cd ? '<button class="btn grey off">BEKLE</button>' : `<button class="btn green">${free ? 'AL' : '<img src="assets/ui/play.png" alt="">İZLE'}</button>`)}${card(r, 'blue', 'ic_rapid', 'x1.5', 'Hızlı Ateş', r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/kit/gem_s.png" alt="">${RATE_COST}</button>`)}</div>`);
+      const [ad, rate] = row.querySelectorAll('.bo-card');
       if (!a && !cd) ad.querySelector('.btn').onclick = startAd;
-      const canBuy = (save.gems || 0) >= RATE_COST, r = rateOn();
-      const rate = SS.el(`<div class="row-card fa-boostrow ${r ? 'fa-active' : ''}">
-        <div class="ico fa-x"><img src="assets/ui/ic_rapid.png" alt=""><em>x1.5</em></div>
-        <div class="info"><h4>Hızlı Ateş</h4><p></p></div>
-        ${r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/kit/gem_s.png" alt="">${RATE_COST}</button>`}</div>`);
       if (!r) rate.querySelector('.btn').onclick = buyRate;
-      wrap.appendChild(ad); wrap.appendChild(rate);
+      wrap.appendChild(row);
+      const sum = [['ic_power', 'Hasar', SS.modMul('dmg')], ['ic_agile', 'Hız', SS.modMul('rate')], ['ic_money', 'Altın', SS.modMul('money')]];
+      wrap.appendChild(SS.el(`<div class="bo-sum">${sum.map(([ic, n, v]) => `<span><img src="assets/ui/${ic}.png" alt=""><small>${n}</small><b>x${v < 100 ? v.toFixed(v < 10 ? 2 : 1) : SS.fmt(v)}</b></span>`).join('')}</div>`));
+      wrap.appendChild(SS.el('<p class="big-note">Kostüm, yoldaş, yadigâr, tılsım ve başarımların toplam çarpanı. Güçlendirmeler bunun içinde.</p>'));
       body.appendChild(wrap);
-      refs = { wrap, adTxt: ad.querySelector('p'), rateTxt: rate.querySelector('p'), state: stateKey() };
-      say(refs.adTxt, adText()); say(refs.rateTxt, rateText());
+      refs = { wrap, adTxt: ad.querySelector('p'), rateTxt: rate.querySelector('p'), adBar: ad.querySelector('.fa-bar i'), rateBar: rate.querySelector('.fa-bar i'), state: stateKey() };
+      burn();
     });
   }
+  const burn = () => { say(refs.adTxt, adText()); say(refs.rateTxt, rateText()); const t = now(); refs.adBar.style.width = (adOn() ? Math.max(0, st().adEnd - t) / AD_DUR * 100 : 0).toFixed(1) + '%'; refs.rateBar.style.width = (rateOn() ? Math.max(0, st().rateEnd - t) / RATE_DUR * 100 : 0).toFixed(1) + '%'; };
 
   // ---------------- boost expiry watcher (no screen glow: the side tile + timer show the active state)
   let tk = 0, wasA = adOn(), wasR = rateOn();

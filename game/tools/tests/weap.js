@@ -14,10 +14,10 @@ const { chromium, devices } = require('playwright');
   // panel preview
   await page.evaluate(() => { SS.save.gun = 3; SS.save.wbest = 3; SS.save.mon.offers.ss_starter = { shown: Date.now() }; });
   await page.evaluate(() => SS.closePanel()); await page.click('[data-open="guns"]'); await page.waitForTimeout(1300); await page.screenshot({ path: `${S}/panel.png` });
-  await page.click('.row-card:nth-of-type(6) .ico', { force: true }).catch(() => {}); await page.waitForTimeout(900); await page.screenshot({ path: `${S}/panel2.png` });
+  await page.click('.cab-n[data-id="2"]'); await page.waitForTimeout(900); await page.screenshot({ path: `${S}/panel2.png` });
   // buy next weapon -> unlock moment
   await page.evaluate(() => SS.closePanel()); await page.click('[data-open="guns"]'); await page.waitForTimeout(300);
-  await page.click('.row-card .btn.yellow'); await page.waitForTimeout(400); await page.screenshot({ path: `${S}/unlock.png` });
+  await page.click('.cab-n[data-id="4"]'); await page.waitForTimeout(500); await page.click('.cab-stage .btn.buy'); await page.waitForTimeout(400); await page.screenshot({ path: `${S}/unlock.png` });
   const ms = await page.evaluate(() => new Promise(r => { let n = 0, t0 = performance.now(); const f = () => { if (++n < 120) requestAnimationFrame(f); else r((performance.now() - t0) / n); }; requestAnimationFrame(f); }));
   console.log('frame ms', ms.toFixed(2), 'errors', errs.length ? errs.slice(0, 5) : 'none');
   await b.close();

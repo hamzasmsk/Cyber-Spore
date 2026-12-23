@@ -1,4 +1,5 @@
-"""Weapon icons (assets/ui/wi_<spr>.png): every weapon drawn the same premium way so the arsenal reads as one set.
+"""Weapon icons (assets/ui/wi_<spr>.png, wb_<spr>.png without the tile): every weapon drawn the same premium way so the
+arsenal reads as one set.
 
 32 art pixels, stored x3 (96 px). Each tile shows the weapon's real in-game sprite (tools/projectiles.py, re-rendered
 larger from the same vector shapes, pointing up and to the right, or a spin frame) with:
@@ -100,10 +101,10 @@ def trim(im):
     return im.crop(bb) if bb else im
 
 
-def fitted(name, box=21):
+def fitted(name, box=21, cap=1.7):
     """the weapon at the largest whole-ish scale that fits the box (art drawn again at that scale, not resized)"""
     sp = trim(sprite(name, 1.0))
-    k = min(box / sp.width, box / sp.height, 1.7)
+    k = min(box / sp.width, box / sp.height, cap)
     for _ in range(6):
         sp = trim(sprite(name, k))
         if sp.width <= box and sp.height <= box:
@@ -274,8 +275,19 @@ def twin_icon():
     return im
 
 
+def bare(name, box=32):
+    """the weapon alone, for the rack in the Silahlar page (assets/ui/wb_<spr>.png): 36 art pixels, a light rim on ink"""
+    sp = fitted(name, box, 2.8)
+    im = Image.new('RGBA', (36, 36))
+    im.alpha_composite(sp, ((36 - sp.width) // 2, (36 - sp.height) // 2))
+    a = np.array(im); m = a[:, :, 3] > 0; ring = dilate(m) & ~m
+    a[ring] = INK; a[m, 3] = 255
+    return Image.fromarray(a, 'RGBA')
+
+
 def make():
     for name in STYLE:
+        bare(name).resize((108, 108), Image.NEAREST).save(os.path.join(UIDIR, f'wb_{name}.png'), optimize=True)
         tile(name).resize((96, 96), Image.NEAREST).save(os.path.join(UIDIR, f'wi_{name}.png'), optimize=True)
     clone_icon().resize((96, 96), Image.NEAREST).save(os.path.join(UIDIR, 'ic_clone.png'), optimize=True)
     awake_icon().resize((96, 96), Image.NEAREST).save(os.path.join(UIDIR, 'ic_awake.png'), optimize=True)

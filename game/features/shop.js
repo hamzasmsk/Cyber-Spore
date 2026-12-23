@@ -96,9 +96,9 @@ function boot() {
     const off = mon.activeOffer(), rb = SS.fxskins && SS.fxskins.rebirthOffer();
     if (off) windowed(off, 'ic_boost.png', 'SÜRELİ', timer(save.mon.offers[off].until), 'mz-hero mz-offer-row');
     if (rb) windowed('ss_rebirth_pack', 'ic_rebirth.png', 'SÜRELİ', timer(rb), 'mz-hero mz-offer-row');
-    if (!IAP.owns('ss_starter')) windowed('ss_starter', 'face_KnightGold.png', 'x4 DEĞER', once);
-    if (!mon.monthlyActive()) windowed('ss_monthly', 'ic_moon.png', 'x5 DEĞER', '', 'mz-hero');
-    if (!IAP.owns('ss_neo_pack')) windowed('ss_neo_pack', 'ic_neo.png', '-%45', once);
+    if (!IAP.owns('ss_starter')) windowed('ss_starter', 'face_KnightGold.png', mon.TAG.ss_starter, once);
+    if (!mon.monthlyActive()) windowed('ss_monthly', 'ic_moon.png', mon.TAG.ss_monthly, '', 'mz-hero');
+    if (!IAP.owns('ss_neo_pack')) windowed('ss_neo_pack', 'ic_neo.png', mon.TAG.ss_neo_pack, once);
     if (!IAP.owns('ss_noads')) pack('ss_noads', 'ic_noads.png', '', '<p class="mz-once">Kalıcı</p>', 'p-card p-seen');
     else root.appendChild(SS.el('<div class="row-card cur"><div class="ico tile"><img src="assets/ui/ic_noads.png" alt=""></div><div class="info"><h4>Reklamsız</h4><p class="cap1">ödüller anında · +%10 altın</p></div></div>'));
     if (mon.mode !== 'preview') {
@@ -170,7 +170,7 @@ function boot() {
     if (SS.fxskins) {
       const fxr = SS.el(`<button class="row-card fx-link"><div class="ico tile"><img src="assets/ui/fxi_all.png" alt=""></div>
         <div class="info"><h4>Efekt Kaplamaları</h4><p>5 kaplama · her silahta çalışır · önce 10 sn dene</p></div><span class="btn purple">GÖR</span></button>`);
-      fxr.onclick = () => { SS.sfx('click'); if (SS.skins) SS.skins.open(); setTimeout(() => { const h = document.querySelector('#pBody .fx-sec'); if (h) h.scrollIntoView({ block: 'start' }); }, 60); };
+      fxr.onclick = () => { SS.sfx('click'); if (SS.skins) SS.skins.open('f'); };
       root.appendChild(fxr);
     }
   }

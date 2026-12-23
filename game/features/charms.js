@@ -50,12 +50,19 @@
     SS.persist(); SS.refreshUI(); if (busy) return;
     busy = true; show(items, title);
   }
+  const GLOW = { gem: 'blue', coin: 'gold', ic_scroll: 'amber', ic_starstone: 'blue', ic_ticket: 'red', ic_amulet: 'violet', ic_boost: 'red', ic_rapid: 'red', cm_atk: 'red', cm_gold: 'gold', cm_guard: 'blue' };
   function show(items, title) {
     if (!document.getElementById('panel').classList.contains('hidden') || document.querySelector('.pk-ov')) { setTimeout(() => show(items, title), 400); return; }   // never under an open menu
     SS.R.paused = true;
     const ov = SS.el(`<div class="ch-ov"><div class="ch-box"><b class="ch-title">${title}</b><div class="ch-chest"><img src="assets/ui/chest.png" alt=""></div><div class="ch-items"></div><button class="btn green ch-ok">AL</button><small class="ch-hint">Dokun: aç</small></div></div>`);
     document.getElementById('ui').appendChild(ov);
     const ch = ov.querySelector('.ch-chest'), img = ch.querySelector('img'), list = ov.querySelector('.ch-items'), okb = ov.querySelector('.ch-ok');
+    // the shelf waits in the dark; a light goes on over every prize as it comes out
+    const per = items.length < 5 ? items.length : 3, places = [], says = [];
+    for (let i = 0; i < items.length; i += per) {
+      const n = Math.min(per, items.length - i), c = SS.el(`<div class="cab"><div class="cab-row">${'<span class="cab-n l-dim"><span class="cab-p"></span></span>'.repeat(n)}</div><i class="cab-b"></i><div class="ch-say">${'<span class="ch-item"></span>'.repeat(n)}</div></div>`);
+      if (per < 3) c.style.maxWidth = `calc(${per * 58}*var(--u))`; list.appendChild(c); places.push(...c.querySelectorAll('.cab-n')); says.push(...c.querySelectorAll('.ch-item'));
+    }
     let opened = false;
     const open = () => {
       if (opened) return; opened = true; ov.querySelector('.ch-hint').remove();
@@ -63,8 +70,8 @@
       setTimeout(() => {
         ch.classList.remove('shake'); ch.classList.add('burst'); img.src = 'assets/ui/chest_open.png'; SS.sfx('gold', 0); SS.sfx('bonus', 0);
         items.forEach((it, i) => setTimeout(() => {
-          const row = SS.el(`<div class="ch-item"><img src="assets/ui/${it.icon}.png" alt=""><span>${it.label}</span></div>`);
-          list.appendChild(row); SS.sfx('accept', 0, undefined, i * 2);
+          const n = places[i]; n.className = `cab-n l-${it.light || GLOW[it.icon] || 'violet'} in`; n.querySelector('.cab-p').innerHTML = `<img src="assets/ui/${it.icon === 'gem' ? 'gem_big' : it.icon}.png" alt="">`; says[i].textContent = it.label;
+          SS.sfx('accept', 0, undefined, i * 2);
           if (i === items.length - 1) okb.classList.add('show');
         }, 250 + i * 260));
       }, 620);
@@ -75,35 +82,34 @@
   }
   SS.chest = chest;
 
-  // ---------------- panel (from the Takım panel)
+  // ---------------- the page: three pouches on their shelf (features/cabinet.js), the chosen one large with what it does
+  // now and one tier up, and the three places in which three of a kind become one of the next
+  const LIGHT = { atk: 'red', gold: 'gold', guard: 'blue' }; let look = null;
+  const mergeAt = k => C[k].findIndex((n, t) => t >= 1 && t < MAX && n >= 3);
+  // the merge nearest to done: three of a kind if there are any, else the highest kind there is something of
+  const nextMerge = k => { const m = mergeAt(k); if (m > 0) return m; for (let t = Math.min(MAX - 1, best(k)); t >= 1; t--) if (C[k][t] > 0) return t; return 0; };
+  function view(k) {
+    const s = SLOTS.find(x => x.k === k), b = best(k), m = nextMerge(k), n = m ? Math.min(3, C[k][m]) : 0, can = mergeAt(k) > 0;
+    const others = C[k].map((q, t) => t >= 1 && q > 0 && t !== m ? `<span class="cm-t ${t === b ? 'on' : ''}"><i>${t}</i>×${q}</span>` : '').join('');
+    const e = SS.el(`<div class="cab-stage l-${LIGHT[k]} cm-row"><div class="cab-big"><img src="assets/ui/cm_${k}.png" alt=""></div><div class="cab-info"><b>${s.name}</b><div class="gun-line"><em class="rar">${b ? 'Seviye ' + b : 'Henüz yok'}</em>${others}</div>
+      ${b ? `<div class="cab-now"><span>${s.fx(b)}</span></div>` : '<p>Bosslardan ve Kule sandıklarından düşer</p>'}
+      ${m ? `<div class="cm-merge">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}">${i < n ? `<img src="assets/ui/cm_${k}.png" alt=""><i>${m}</i>` : ''}</span>`).join('')}<em></em><span class="res ${can ? 'on' : ''}"><img src="assets/ui/cm_${k}.png" alt=""><i>${m + 1}</i></span></div>` : ''}
+      ${can ? '<button class="btn green">BİRLEŞTİR</button>' : ''}</div></div>`);
+    const bt = e.querySelector('.btn'); if (bt) bt.onclick = () => {
+      const t = mergeAt(k); if (t < 1) return; C[k][t] -= 3; C[k][t + 1]++; SS.persist(); SS.refreshUI(); look = k;
+      SS.sfx('skill', 0); SS.sfx('buy', 0, undefined, t * 2); SS.toast(`${s.name} ${t + 1}!`); open();
+    };
+    return e;
+  }
   function open() {
     SS.openPanel('Tılsımlar', 'purple', body => {
-      body.appendChild(SS.el('<p class="big-note">Her yuvada en iyi tılsımın otomatik takılır. Aynı seviyeden <b>3 tılsım</b> birleşip bir üst seviyeye çıkar. Bosslardan (ilk geçiş) ve Kule\'nin her 5. katından düşer.</p>'));
-      for (const s of SLOTS) {
-        const b = best(s.k), counts = C[s.k];
-        const tiers = counts.map((n, t) => t >= 1 && n > 0 ? `<span class="cm-t ${t === b ? 'on' : ''}"><i>${t}</i>×${n}</span>` : '').join('');
-        const canMerge = counts.findIndex((n, t) => t >= 1 && t < MAX && n >= 3);
-        const r = SS.el(`<div class="row-card cm-row ${s.col}"><div class="ico tile"><img src="assets/ui/${s.icon}.png" alt="">${b ? `<span class="hl-lv">Sv.${b}</span>` : ''}</div>
-          <div class="info"><h4>${s.name}</h4><p>${b ? 'Takılı: <b>' + s.fx(b) + '</b>' : 'Henüz yok'}</p><div class="cm-tiers">${tiers || '<small>Bosslardan ve Kule sandıklarından düşer</small>'}</div></div>
-          <button class="btn ${canMerge > 0 ? 'green' : 'grey off'}">BİRLEŞTİR</button></div>`);
-        if (canMerge > 0) r.querySelector('.btn').onclick = () => {
-          counts[canMerge] -= 3; counts[canMerge + 1]++; SS.persist(); SS.refreshUI();
-          SS.sfx('skill', 0); SS.sfx('buy', 0, undefined, canMerge * 2); SS.toast(`${s.name} ${canMerge + 1}!`); open();
-        };
-        body.appendChild(r);
-      }
+      const k0 = look || (SLOTS.find(s => mergeAt(s.k) > 0) || SLOTS.find(s => best(s.k)) || SLOTS[0]).k, root = SS.el('<div class="team-page"></div>'); body.appendChild(root); look = null;
+      let stage = view(k0); root.appendChild(stage);
+      SS.cabinet.rows(root, SLOTS.map(s => ({ id: s.k, name: s.name, img: 'cm_' + s.k, light: best(s.k) ? LIGHT[s.k] : 'dim', cls: best(s.k) ? 'own' : 'far', tag: best(s.k) ? 'Sv.' + best(s.k) : '–', mark: mergeAt(s.k) > 0 ? '<i class="cab-up"></i>' : '' })), (k, el) => { if (el.classList.contains('sel')) return; SS.sfx('tick', 0); const v = view(k); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, k); }, 3);
+      SS.cabinet.mark(root, k0);
+      root.appendChild(SS.el('<p class="big-note">Aynı seviyeden <b>3 tılsım</b> birleşip bir üst seviyeye çıkar. Her keseden en iyisi kendiliğinden takılır. Bosslardan ilk geçişte ve Kule\'nin her 5. katında düşer.</p>'));
     });
   }
-  // entry row at the top of the Takım panel
   function paintTeam() { const b = document.querySelector('[data-open="team"]'); if (b && mergeable()) b.classList.add('notify'); }
-  new MutationObserver(() => {
-    if (document.getElementById('pTitle').dataset.k !== 'Takım') return;
-    const body = document.getElementById('pBody'); if (body.querySelector('.cm-entry')) return;
-    const n = SLOTS.reduce((a, s) => a + best(s.k), 0);
-    const e = SS.el(`<button class="row-card cm-entry"><div class="ico tile"><img src="assets/ui/ic_amulet.png" alt=""></div><div class="info"><h4>Tılsımlar ${mergeable() ? '<span class="cm-new">birleştir!</span>' : ''}</h4><p>${SLOTS.map(s => `${s.name.split(' ')[0]} ${best(s.k)}`).join(' · ')}</p></div><span class="btn purple">AÇ</span></button>`);
-    e.onclick = () => { SS.sfx('click'); open(); };
-    const note = body.querySelector(':scope > .big-note');   // after the Takım note (the squad stage, if any, comes first)
-    body.insertBefore(e, note ? note.nextSibling : body.children[1] || null);
-  }).observe(document.getElementById('pBody'), { childList: true });
-  SS.charms = { open, give, best, SLOTS, chest };
+  SS.charms = { open, give, best, SLOTS, chest, mergeable };
 })();

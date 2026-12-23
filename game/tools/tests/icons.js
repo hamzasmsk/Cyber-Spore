@@ -3,7 +3,7 @@
 // price, a weapon's own icon in its row and on the Silah button) are allowed through ALLOW.
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
-const ALLOW = /\/(gem|gem_s|gem_big|coin|coin_s|lock|play|key|x|heart|lantern_s|ic_lantern|face_[A-Za-z]+|wi_[A-Za-z]+|mon_[A-Za-z0-9]+|boss_[A-Za-z0-9]+|chest|chest_open|cup|ic_neo|ic_rebirth|ic_starstone|ic_ticket|ic_rapid|ic_boost|ic_scroll|ic_amulet|ic_missions|ic_death|ic_towerach|ic_explore|ic_reap|ic_bosshunt)\.png$/;
+const ALLOW = /\/(gem|gem_s|gem_big|coin|coin_s|lock|play|key|x|heart|lantern_s|ic_lantern|face_[A-Za-z]+|w[ib]_[A-Za-z]+|rl_[A-Za-z0-9]+|cm_[a-z]+|fxi_[a-z]+|trail_[a-z]+|mon_[A-Za-z0-9]+|boss_[A-Za-z0-9]+|chest|chest_open|cup|ic_neo|ic_rebirth|ic_starstone|ic_ticket|ic_rapid|ic_boost|ic_scroll|ic_amulet|ic_missions|ic_death|ic_towerach|ic_explore|ic_reap|ic_bosshunt)\.png$/;
 (async () => {
   const b = await chromium.launch(), use = new Map();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' })).newPage();
@@ -16,10 +16,11 @@ const ALLOW = /\/(gem|gem_s|gem_big|coin|coin_s|lock|play|key|x|heart|lantern_s|
       const out = [], key = s => s.replace(/[\d.,%+×x:]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 28);
       for (const im of document.querySelectorAll('#ui .sbtn img, #pBody img, #pTitle img')) {
         if (!im.offsetParent) continue;
-        const holder = im.closest('.row-card, .sbtn, h3, .dex-card, .tr-node, .ev-head, .ac-head, button');
-        if (!holder) continue;
-        const t = holder.querySelector('h4, span, b') || holder;
-        out.push([im.getAttribute('src'), key(holder.matches('h3') ? holder.textContent : t.textContent || '')]);
+        // on a shelf: the name of what stands there; what a thing gives is a line of its own; the chosen one large has its name beside it
+        const holder = im.closest('.cab-gives span, .bo-sum span, .ws-src button, .cab-n, .cab-stage, .bo-card, .row-card, .sbtn, h3, .dex-card, .tr-node, .ev-head, .ac-head, button');
+        if (!holder || im.closest('.cab-m, .cab-t')) continue;
+        const own = holder.getAttribute('aria-label') || (holder.matches('h3, .cab-gives span') ? holder.textContent : ''), t = holder.querySelector('.cab-info>b, h4, span, b') || holder;
+        out.push([im.getAttribute('src'), key(own || t.textContent || '')]);
       }
       return out;
     });

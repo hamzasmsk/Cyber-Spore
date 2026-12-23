@@ -103,7 +103,7 @@
   const INSIDE = { Görevler: 1, 'Elmas Madeni': 1, Arena: 1, Kule: 1, Kumbara: 1, Başarımlar: 1, Koleksiyon: 1, Sıralama: 1, Yolculuk: 1, 'Paylaşım kartı': 1 };
   const HOME = { Silahlar: 'guns', Takım: 'team', Kostüm: 'team', Tılsımlar: 'team', Köy: 'village', Mağaza: 'shop' };
   // menus that are two pages of one thing share a row of tabs
-  const PAIRS = [[['Takım', () => SS.PANELS.team()], ['Kostüm', () => $('skinBtn').click(), 'skinBtn'], ['Tılsımlar', () => SS.charms.open()]]];
+  const PAIRS = [[['Takım', () => SS.PANELS.team()], ['Kostüm', () => $('skinBtn').click(), 'skinBtn'], ['Tılsımlar', () => SS.charms.open(), null, () => SS.charms.mergeable()]]];
   const key = () => title.dataset.k;
   function mark() {
     const k = isOpen() ? key() : '', home = HOME[k] || (INSIDE[k] && from ? 'village' : '');
@@ -118,7 +118,7 @@
     if (k !== shown || !root.classList.contains('sheet')) { shown = k; body.classList.add('p-fresh'); clearTimeout(freshT); freshT = setTimeout(() => body.classList.remove('p-fresh'), 620); }
     for (const pair of PAIRS) if (pair.some(p => p[0] === k) && !body.querySelector('.pair-tabs')) {
       const list = pair.filter(p => !p[2] || !SS.unlocked || SS.unlocked(p[2])); if (list.length < 2) continue;
-      const t = SS.el(`<div class="dex-tabs pair-tabs">${list.map(p => `<button class="btn ${p[0] === k ? 'purple' : 'grey'}">${p[0]}</button>`).join('')}</div>`);
+      const t = SS.el(`<div class="dex-tabs pair-tabs">${list.map(p => `<button class="btn ${p[0] === k ? 'purple' : 'grey'}">${p[0]}${p[3] && p[0] !== k && p[3]() ? '<i>!</i>' : ''}</button>`).join('')}</div>`);
       [...t.children].forEach((b, i) => { b.onclick = () => { if (list[i][0] === k) return; SS.sfx('tick', 0); list[i][1](); }; });
       body.insertBefore(t, body.firstChild);
     }

@@ -82,13 +82,12 @@
 .pk-t{height:calc(3*var(--u));margin:0 calc(2*var(--u));background:rgba(253,243,220,.16)}.pk-t i{display:block;height:100%;width:100%;background:linear-gradient(#ffe58c 0 var(--u),#ffb02e 0)}
 /* ---------------- a chest */
 .ch-ov{z-index:26}.ch-ov.out{animation:fadeaway .22s linear forwards}@keyframes fadeaway{100%{opacity:0}}
-.ch-box{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(310px,86vw)}
+.ch-box{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(350px,94vw)}
 .ch-chest{position:relative;width:132px;height:118px;display:grid;place-items:center;cursor:pointer}.ch-chest img{position:relative;width:112px;height:auto}
 .ch-chest::before{content:"";position:absolute;inset:-60px;background:url(../assets/ui/kit/spot_gold.png) 50%/calc(144*var(--u)) auto no-repeat;opacity:0;transition:opacity .3s}
 .ch-chest.shake{animation:rattle .62s linear}@keyframes rattle{10%{transform:rotate(-5deg)}25%{transform:rotate(5deg)}40%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-9deg)}85%{transform:scale(.88)}100%{transform:none}}
 .ch-chest.burst::before{opacity:1}.ch-chest.burst img{animation:burst .45s var(--ease)}
 .ch-items{display:flex;flex-direction:column;gap:6px;align-self:stretch}
-.ch-item{--f:#4b3b22;--h:#ffe58c;--r:#e8a12c;--l:#96580f;display:flex;align-items:center;gap:11px;padding:6px 12px;font-weight:700;font-size:var(--t2);animation:sew .4s var(--ease) both}.ch-item img{width:32px;height:32px;object-fit:contain}
 .ch-ok{min-width:150px;opacity:0;pointer-events:none}.ch-ok.show{opacity:1;pointer-events:auto;transition:opacity .2s}.ch-hint{font-size:var(--t1);color:var(--fg2)}
 
 /* ---------------- cards over the field: a new menu, double gems, knocked out */

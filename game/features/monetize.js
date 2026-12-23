@@ -431,16 +431,34 @@
 
   // ================================================================ offers (contextual, rate-limited, dismissible)
   const OFFER_GAP = DAY;   // at most one popup per day
+  // what is in a pack, as things that stand on a shelf (features/cabinet.js): its costume alive, the rest as pictures
+  const FXL = { dragon: 'amber', lotus: 'blue', neon: 'green' };
+  function inside(p) {
+    const L = [], add = (light, img, tag, name) => L.push({ id: img, light, img, tag, name: name || tag });
+    if (p.skin) L.push({ id: p.skin, light: 'gold', tag: 'Kostüm', name: 'Kostüm', put: box => { if (SS.sprites) box.appendChild(SS.sprites.alive(p.skin, 'wall', 3)); } });
+    for (const f of [].concat(p.fx || [])) add(FXL[f] || 'violet', 'fxi_' + f, 'Efekt');
+    if (p.gems) add('blue', 'gem_big', SS.fmt(p.gems), `${p.gems} elmas`);
+    if (p.souls) add('violet', 'ic_soul', `${p.souls} ruh`);
+    if (p.monthly) add('slate', 'ic_daily', `${p.monthly.days} x ${p.monthly.daily}`);
+    if (p.boostMin) add('red', 'ic_boost', `x2 · ${p.boostMin / 60} saat`);
+    if (p.flag === 'noads') { add('green', 'ic_noads', 'Reklam yok'); add('gold', 'ic_treasure', 'Ödül anında'); add('amber', 'ic_money', '+%10 altın'); }
+    return L;
+  }
+  const TAG = { ss_starter: 'x4 DEĞER', ss_neo_pack: '-%45', ss_monthly: 'x5 DEĞER' };
+  // the window: its costume (or the captain) alive in the player's own region, under it on a shelf everything that is in
+  // it, then the price. Saying no is always one plain tap
   function offerOpen(id, opts = {}) {
     const p = P[id]; if (!p || !IAP.enabled) return;
-    SS.openPanel(opts.title || 'Özel Teklif', 'red', body => {
-      const until = M.offers[id] && M.offers[id].until;
-      body.appendChild(SS.el(`<div class="mz-offer"><div class="mz-offer-ico"><img src="assets/ui/${opts.img || 'chest_open.png'}" alt=""></div>
-        <h3>${p.title}</h3><p>${p.desc || ''}</p>${until ? `<p class="mz-timer">Kalan süre: <b data-until="${until}"></b></p>` : ''}</div>`));
-      const b = SS.el(`<button class="btn yellow wide">${IAP.price(id)}</button>`);
-      b.onclick = async () => { if (await IAP.buy(id)) { if (M.offers[id]) M.offers[id].bought = now(); SS.closePanel(); } };
-      body.appendChild(b);
-      const later = SS.el('<button class="btn grey wide">Belki sonra</button>'); later.onclick = () => SS.closePanel(); body.appendChild(later);
+    SS.openPanel(opts.title || p.title || 'Özel Teklif', 'red', body => {
+      const until = M.offers[id] && M.offers[id].until, live = until > now(), L = inside(p);
+      const w = SS.el(`<div class="of-win"><div class="of-hero"><i class="of-light"></i>${TAG[id] ? `<em class="of-tag">${TAG[id]}</em>` : ''}${live ? `<p class="mz-timer of-time"><img src="assets/ui/ic_time.png" alt=""><b data-until="${until}">${fmtT(until - now())}</b></p>` : ''}</div>
+        <p class="of-say">${p.desc || ''}</p><button class="btn yellow wide of-buy">${IAP.price(id)}</button><button class="of-later">Belki sonra</button></div>`), hero = w.querySelector('.of-hero');
+      if (SS.sprites) hero.appendChild(SS.sprites.alive(p.skin || SS.heroId(0), 'stage', 6, 'cheer'));
+      const shelf = SS.el('<div class="of-shelf"></div>'); w.insertBefore(shelf, w.querySelector('.of-say'));
+      if (L.length && SS.cabinet) SS.cabinet.rows(shelf, L, () => {}, L.length);
+      w.querySelector('.of-buy').onclick = async () => { if (await IAP.buy(id)) { if (M.offers[id]) M.offers[id].bought = now(); SS.closePanel(); } };
+      w.querySelector('.of-later').onclick = () => SS.closePanel();
+      body.appendChild(w); if (SS.scene) SS.scene.region(hero, { rare: false, top: 0.5, low: 0.12, ...(p.souls ? { tint: 'rgba(58,40,124,.6)' } : {}) });
     });
   }
   function maybePopup(id, opts, hours) {
@@ -488,7 +506,7 @@
     for (const id in P) { const p = P[id]; if (!M.owned[id]) continue; if (p.skin) o.skins.owned[p.skin] = true; if (p.weapon) o.wown[p.weapon] = true; if (p.fx) [].concat(p.fx).forEach(f => { o.fxs.owned[f] = true; }); }
     return o;
   }
-  SS.mon = { mode, adfree, devPage, STORE, keep, settle, platform, inter: Inter, payer, privacy, grant, bossReward, canContinue, offerContinue, offerOpen, activeOffer, monthlyActive, monthlyClaimable, claimMonthly, fmtT, M };
+  SS.mon = { mode, adfree, devPage, STORE, keep, settle, platform, inter: Inter, payer, privacy, grant, bossReward, canContinue, offerContinue, offerOpen, inside, TAG, activeOffer, monthlyActive, monthlyClaimable, claimMonthly, fmtT, M };
 
   // ================================================================ boot native SDKs
   if (mode === 'native') {

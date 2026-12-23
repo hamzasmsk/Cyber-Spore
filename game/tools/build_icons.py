@@ -134,7 +134,7 @@ COPY = {   # new name: pack icon tile
     'ic_frost': 'Meteo/Snow', 'ic_flame': 'Spell/OrbFire', 'ic_chain': 'Spell/BookThunder', 'ic_fatal': 'Spell/BookDeath', 'ic_sleep': 'Spell/Mist',
     'ic_armor': 'Items&Weapon/Armor', 'ic_shadow': 'Spell/BookDarkness', 'ic_explore': 'Items&Weapon/Hook', 'ic_summon': 'Spell/Necromancy',
     'ic_reborn': 'Spell/OrbPlant', 'ic_towerach': 'Spell/BookRock', 'ic_weaponm': 'Spell/BookFire', 'ic_squad': 'Job&Action/Talk',
-    'ic_rain': 'Meteo/Rain', 'ic_helmet': 'Items&Weapon/Helmet', 'ic_reap': 'Job&Action/Harvest', 'ic_soul': 'Spell/BookPlant', 'ic_wind': 'Spell/BookWind',
+    'ic_rain': 'Meteo/Rain', 'ic_helmet': 'Items&Weapon/Helmet', 'ic_reap': 'Job&Action/Harvest', 'ic_wind': 'Spell/BookWind',
 }
 ITEMS = {   # new name: (tile colour, item sprite, rotation)
     'ic_goldsoul': ('#a5608b', 'Items/Treasure/GoldCoin.png', 0), 'ic_goldrain': ('#56864c', 'Items/Treasure/Coin2.png', 0),
