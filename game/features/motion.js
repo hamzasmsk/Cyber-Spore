@@ -106,7 +106,10 @@
       const x0 = -l.L, x1 = -l.L + 2 * l.L * g;
       for (const [w, col] of [[4.5, '#f2702c'], [2.4, '#ffffff']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo((x0 + x1) / 2, -w * P * th); ctx.lineTo(x1, 0); ctx.lineTo((x0 + x1) / 2, w * P * th); ctx.fill(); }
       ctx.restore();
-      if (t < 0.13) { const c = Math.cos(l.a), s = Math.sin(l.a), d = (-l.L + 2 * l.L * g) * dir; SS.spr(`h_${id}_${c * dir > 0 ? 'r' : 'l'}a`, l.x + c * d, l.y + s * d + 9 * P, HS, 0.5, 1, false, 0, t > 0.07 ? '#fdf3dc' : null); }
+      if (t < 0.17) {   // the captain himself at the end of his cut: a gleam runs over him and he is gone again (all white he was an empty block)
+        const c = Math.cos(l.a), s = Math.sin(l.a), d = (-l.L + 2 * l.L * g) * dir, a = t < 0.09 ? 1 : 1 - (t - 0.09) / 0.08, me = [`h_${id}_${c * dir > 0 ? 'r' : 'l'}a`, Math.max(9 * P, Math.min(SS.W - 9 * P, l.x + c * d)), l.y + s * d + 9 * P, HS, 0.5, 1, false, 0];
+        ctx.globalAlpha = a; SS.spr(...me); if (t > 0.05) { ctx.globalAlpha = 0.4 * a; SS.spr(...me, '#fdf3dc'); } ctx.globalAlpha = 1;
+      }
     }
   }
   SS.HOOKS.light.push(ctx => { if (fl) drawFlurry(ctx); });

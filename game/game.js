@@ -2994,7 +2994,7 @@ function drawEntities(list, t) {
       else if (o.vr) outline(name, o.x, o.y - lift, VAR[o.vr].rim, es, 0.9);
       spr(name, o.x, o.y - lift, es);
       if (o.flash > 0) { ctx.globalAlpha = 0.62; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = 1; }   // a blink through which the face still shows: a crowd under fire is not a wall of white blocks
-      else if ((o.wind > 0 || o.lw > 0) && Math.floor(t * 16) % 2) spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#fce2ca');
+      else if ((o.wind > 0 || o.lw > 0) && Math.floor(t * 16) % 2) { ctx.globalAlpha = 0.62; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#fce2ca'); ctx.globalAlpha = 1; }
       if (o.slow > 0) { ctx.globalAlpha = 0.5; spr(name, o.x, o.y - lift, es, 0.5, 1, false, 0, '#b8dce5'); }
       if (sq) ctx.restore();
       ctx.globalAlpha = 1;
@@ -3054,7 +3054,7 @@ function drawEntities(list, t) {
       if (behind) drawHeld(o, hx, hy);
       if (rim) outline(name, hx, hy, rim, HS, R.ultT > 0 ? 1 : 0.8);
       spr(name, hx, hy, HS);
-      if (sq.hit > 0 && !ko) spr(name, hx, hy, HS, 0.5, 1, false, 0, '#ffffff');
+      if (sq.hit > 0 && !ko) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.62; spr(name, hx, hy, HS, 0.5, 1, false, 0, '#ffffff'); ctx.globalAlpha = ga; }
       if (!behind) { const d0 = o.dir; o.dir = dir; drawHeld(o, hx, hy); o.dir = d0; }   // the weapon follows the facing shown
       ctx.globalAlpha = 1;
     }
