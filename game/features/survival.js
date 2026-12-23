@@ -111,7 +111,7 @@
       if (R.sq && R.sq.ko > 0) { R.sq.ko = 0.01; }
       SS.persist(); SS.refreshUI();
     };
-    SS.sfx(survived ? 'win' : 'fail', 0);
+    SS.sfx(survived ? 'win' : 'fail', 0); if (SS.missions) SS.missions.bump('arena', 1);
     SS.openPanel(survived ? 'Hayatta Kaldın!' : 'Koşu Bitti', survived ? 'green' : 'red', body => {
       body.appendChild(SS.el(`<div class="sv-res"><div><small>Düşman</small><b>${k}</b></div><div><small>Süre</small><b>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</b></div><div><small>Seviye</small><b>${run.lvl}</b></div></div>`));
       if (rec) body.appendChild(SS.el('<p class="big-note"><b>Yeni rekor!</b></p>'));

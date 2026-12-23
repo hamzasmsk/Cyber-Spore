@@ -158,5 +158,5 @@
   }, 15000);
   const rebirthOffer = () => { const m = M(), o = m && m.offers.ss_rebirth_pack; return o && o.until > nowMs() && !(SS.IAP && SS.IAP.owns('ss_rebirth_pack')) ? o.until : 0; };
 
-  SS.fxskins = { SK, ORDER, give, equip, tryOut, cur, owned: id => !!X.owned[id], rebirthOffer };
+  SS.fxskins = { SK, ORDER, LIGHT, priceTag, give, equip, tryOut, cur, owned: id => !!X.owned[id], rebirthOffer };
 })();

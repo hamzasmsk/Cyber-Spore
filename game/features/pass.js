@@ -268,7 +268,7 @@
         }
         path.appendChild(SS.el(`<div class="np-row np-bonus mile ${L >= LEVELS ? 'done' : ''}">${rewardCell({ gems: 10, chest: 1 }, 'np-free', false, false, bonusChests() > 0)}<div class="np-node"><b>+</b></div>${rewardCell({ gems: 35, rapidMin: 15, chest: 1 }, 'np-prem', false, !s.premium, s.premium && bonusChests() > 0)}</div>`));
         // your ninja, in your costume, on the last stone you reached (a reward just taken: it celebrates)
-        const me = alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'path', 3, cheer ? 'cheer' : null); me.className = 'np-me';
+        const me = alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'path', 2.5, cheer ? 'cheer' : null); me.className = 'np-me';
         path.appendChild(me);
         body.appendChild(path);
         body.appendChild(SS.el(`<p class="big-note">30. seviyeden sonra her ${BONUS_XP} XP bir bonus sandık.</p>`));
@@ -284,19 +284,19 @@
         });
       } else {
         live.cap = SS.el(`<p class="ps-cap">${capLine()}</p>`); body.appendChild(live.cap);
-        const section = (title, items, reset) => {
-          body.appendChild(SS.el(`<h3 class="dex-region">${title} <small>${reset}</small></h3>`));
-          items.forEach(t => {
+        const section = (title, items, reset) => {   // the same notice board as in Görevler: a note for every task, a red seal on what is done
+          const page = SS.el(`<div class="ms"><i class="ks-roof"></i><b class="ks-sign">${title}</b><div class="fa-mwrap ms-board"><div class="ms-top"><span>${reset}</span></div></div></div>`), wrap = page.querySelector('.ms-board'); body.appendChild(page);
+          items.forEach((t, i) => {
             const d = def(t.id), ok = t.n >= d.goal;
-            const r = SS.el(`<div class="row-card ${t.done ? 'lock' : ok ? 'cur' : ''}"><div class="info"><h4>${d.text}</h4><div class="pbar"><i style="width:${Math.round(t.n / d.goal * 100)}%"></i><span>${SS.fmt(t.n)} / ${SS.fmt(d.goal)}</span></div></div>
-              <button class="btn ${t.done ? 'grey off' : ok ? 'green' : 'grey off'}">${t.done ? 'ALINDI' : `+${d.xp} XP`}</button></div>`);
+            const r = SS.el(`<div class="ms-note ps-note p-${'rbg'[i % 3]} ${t.done ? 'done' : ''}"><div class="ms-txt"><h4>${d.text}</h4><div class="dx-bar ${ok ? 'full' : ''}"><i style="width:${Math.round(t.n / d.goal * 100)}%"></i><span>${SS.fmt(t.n)} / ${SS.fmt(d.goal)}</span></div></div>
+              <div class="ms-rew">${ok && !t.done ? `<button class="btn green">+${d.xp} XP</button>` : t.done ? '<i class="ps-seal"></i>' : `<b class="ps-xp">+${d.xp} XP</b>`}</div></div>`);
             if (ok && !t.done) r.querySelector('.btn').onclick = () => { t.done = true; addXp(d.xp); cheerAt = performance.now(); SS.sfx('bonus', 0); SS.persist(); open('t'); };
-            body.appendChild(r); if (!t.done) live.tasks.push([t, d, r.querySelector('.pbar')]);
+            wrap.appendChild(r); if (!t.done) live.tasks.push([t, d, r.querySelector('.dx-bar')]);
           });
         };
         const hl = Math.max(1, Math.ceil(CK.midnight() / 36e5));
-        section('Günlük', s.tasks.list, `· ${hl} sa içinde yenilenir`);
-        section('Haftalık', s.week.list, '· pazartesi yenilenir');
+        section('Günlük', s.tasks.list, `${hl} sa içinde yenilenir`);
+        section('Haftalık', s.week.list, 'Pazartesi yenilenir');
         body.appendChild(SS.el('<p class="big-note">Oynarken de XP kazanırsın: elit +2 · hazine +10 · boss +15 · günün ilk girişi +60</p>'));
       }
       paintDot();

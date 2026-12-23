@@ -39,7 +39,7 @@
 @keyframes rlup{0%{transform:translateY(calc(5*var(--b)));opacity:0}}
 .cab-stage::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:calc(6*var(--b));background:url(../assets/ui/kit/plank.png) 0 0/calc(64*var(--b)) auto repeat-x}
 .cab-info{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:8px 0 calc(6*var(--b) + 7px)}
-.cab-info>b{font-size:var(--t3);line-height:1.05;color:var(--ukon-t);text-wrap:balance}.cab-info p{margin:0;font-size:var(--t1);line-height:1.35;color:var(--say,var(--fg2));text-wrap:pretty}
+.cab-info>b{max-width:100%;font-size:var(--t3);line-height:1.05;color:var(--ukon-t);text-wrap:balance}.cab-info p{margin:0;font-size:var(--t1);line-height:1.35;color:var(--say,var(--fg2));text-wrap:pretty}
 .cab-info>.btn{align-self:stretch;min-height:38px;margin:2px calc(2*var(--u)) 0}.cab-info .fa-bar{align-self:stretch}
 .cab-btns{align-self:stretch;display:flex;gap:4px}.cab-btns .btn{flex:1;min-width:0;min-height:38px}
 .cab-gives{display:flex;flex-direction:column;gap:3px}.cab-gives span{display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--t1);line-height:1.15;color:var(--matcha-t)}.cab-gives img{width:calc(24*var(--s));height:calc(24*var(--s));margin:-2px 0;object-fit:contain}
@@ -115,6 +115,56 @@
 .of-hero .of-time{position:absolute;z-index:3;left:calc(3*var(--u));top:calc(3*var(--u));display:flex;align-items:center;gap:5px;margin:0;padding:2px 7px 2px 3px;font-size:var(--t2);color:var(--cot);background:rgba(16,17,28,.8);clip-path:var(--cut)}.of-time img{width:calc(24*var(--s));height:calc(24*var(--s))}
 .of-shelf .cab-n{pointer-events:none}.of-say{margin:0 14px;font-size:var(--t1);line-height:1.4;text-align:center;color:var(--fg2);text-wrap:balance}
 .of-buy{min-height:50px!important;font-size:var(--t4)!important}.of-later{align-self:center;min-height:36px;padding:0 18px;font-size:var(--t2);color:var(--fg2)}.of-later:active{color:var(--cot)}
+
+/* ---------------- Koleksiyon (features/collection.js): every land is a stage of its own ground, whoever lives there stands
+   on its plank; a note on paper tells about the chosen one */
+.dx-page{display:flex;flex-direction:column;gap:9px}.dx{position:relative}
+.dx .cab-row{clip-path:inset(0 0 calc(-12*var(--u)) 0);background:#141723}.dx .cab-n{height:calc(50*var(--u));background:none}.dx.boss .cab-n{height:calc(77*var(--u));flex-basis:0}
+.dx .cab-p{margin-bottom:calc(1*var(--u))}.dx .cab-n.sel{box-shadow:none;background:url(../assets/ui/kit/spot_gold.png) 50% calc(100% + 4*var(--u))/calc(58*var(--u)) auto no-repeat}.dx .cab-n.sel::before{display:none}
+.dx .cab-n.new::after{right:auto;left:calc(50% + 7*var(--u));top:auto;bottom:calc(27*var(--u))}.dx.boss .cab-n.new::after{left:calc(50% + 16*var(--u));bottom:calc(50*var(--u))}
+.dx-sign{left:0;top:0;transform:none;padding:2px 12px calc(2*var(--u) + 1px) 9px;z-index:3}.dx-sign.g-rare{background:var(--ukon)}.dx.far .dx-sign{color:#8b93b0;background:#262c42}
+.dx-cnt{position:absolute;z-index:3;right:0;top:0;display:flex;align-items:center;gap:5px;padding:3px 8px 4px 9px;font-weight:700;font-size:var(--t1);line-height:1.2;color:var(--cot);background:rgba(16,17,28,.82);clip-path:var(--cut)}.dx-cnt i,.dx-sum>i{width:calc(7*var(--u));height:calc(7*var(--u));background:url(../assets/ui/kit/star_on.png) center/100% no-repeat}
+.dx-st{display:flex;gap:calc(1*var(--u))}.dx-st i{width:calc(4*var(--u));height:calc(4*var(--u));background:#7a4a28;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.dx-st i.on{background:linear-gradient(#fffbe0,#ffc53d 60%,#e8931c)}
+.dx-sum{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:4px 6px;margin:2px 8px 0;font-size:var(--t1);color:var(--fg2)}.dx-sum>b{font-size:var(--t3);line-height:1;color:var(--ukon-t)}.dx-sum>i{width:calc(9*var(--u));height:calc(9*var(--u))}.dx-sum em{font-style:normal;font-weight:700;font-size:var(--t2);color:var(--matcha-t)}.dx-sum .pbar{grid-column:1/-1}
+.dx-note{position:relative;z-index:4;margin:2px 4px 0;padding:0 6px 2px;border:calc(4*var(--u)) solid transparent;border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;color:#2c1608}.dx-note.in{animation:dxnote .18s steps(4)}@keyframes dxnote{0%{transform:translateY(calc(-5*var(--u)));opacity:0}}
+.dx-note::before{content:"";position:absolute;left:var(--tail,50%);top:calc(-9*var(--u));width:calc(13*var(--u));height:calc(8*var(--u));margin-left:calc(-10*var(--u));background:url(../assets/ui/kit/ks_tail.png) center/100% no-repeat}
+.dx-who{display:flex;align-items:center;gap:8px}.dx-who b,.dx-note.no b{flex:1;min-width:0;font-size:var(--t2);line-height:1.15;color:#a3283a}.dx-who .stars{flex:none;margin:0;padding:calc(1*var(--u)) calc(3*var(--u));background:#33264f;clip-path:var(--cut)}
+.dx-note p{margin:2px 0 5px;font-size:var(--t2);line-height:1.22;text-wrap:pretty}.dx-note q{quotes:"\201C" "\201D"}
+.dx-bar{position:relative;height:calc(7*var(--u));background:#d8c39a;box-shadow:inset 0 0 0 1px #a88a5a}.dx-bar i{position:absolute;left:0;top:0;bottom:0;max-width:100%;background:linear-gradient(#ffd769,#e8a12c)}.dx-bar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:var(--t1);line-height:1}
+.dx-rl{display:flex;align-items:center;gap:7px;width:100%;margin-top:5px;padding:2px 4px;text-align:left;font-weight:700;font-size:var(--t1);line-height:1.2;color:#5b3f0c;background:rgba(122,74,42,.14);clip-path:var(--cut)}.dx-rl img{width:calc(28*var(--s));height:calc(28*var(--s))}.dx-rl.no{color:#8a6c44}.dx-rl.no img{filter:brightness(0);opacity:.35}
+
+/* ---------------- Görevler (features/missions.js): the village notice board, everything somebody asks for on its own paper */
+.ms{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:2px}.ms>.ks-roof{z-index:2}.ms>.ks-sign{z-index:3;top:calc(13*var(--u));max-width:calc(150*var(--u))}
+.ms-board{align-self:stretch;margin:0 calc(5*var(--u));padding:calc(9*var(--u)) calc(5*var(--u)) calc(7*var(--u));gap:calc(6*var(--u))!important;--f:#4a2f1f;--h:#f0bf7c;--r:#c4844a;--l:#6f4024;background:#4a2f1f url(../assets/ui/kit/board.png) 0 0/calc(96*var(--u)) auto}
+.ms-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:var(--t1);color:#dcbf96}.ms-top b{font-size:var(--t2);color:var(--ukon-t)}.ms-top .fa-timer{color:#fdf3dc}
+.ms-note{position:relative;display:flex;align-items:center;gap:8px;min-height:62px;padding:3px 2px 2px;border:calc(4*var(--u)) solid transparent;border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;color:#2c1608}
+.ms-note::before{content:"";position:absolute;z-index:2;left:50%;top:calc(-6*var(--u));width:calc(8*var(--u));height:calc(8*var(--u));margin-left:calc(-4*var(--u));background:url(../assets/ui/kit/pin_r.png) center/100% no-repeat}.ms-note.p-b::before{background-image:url(../assets/ui/kit/pin_b.png)}.ms-note.p-g::before{background-image:url(../assets/ui/kit/pin_g.png)}
+.ms-txt{flex:1;min-width:0}.ms-txt h4{margin:0;font-size:var(--t2);line-height:1.15;color:#2c1608;text-wrap:balance}.ms-txt p{margin:2px 0 5px;font-size:var(--t1);line-height:1.3;color:#6d4a2c;text-wrap:pretty}
+.ms-rew{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:calc(23*var(--u))}.ms-rew .fa-rew{flex-direction:column;gap:3px;margin:0}.ms-rew .fa-rew span{font-size:var(--t2);color:#2c1608}.ms-rew .btn{min-height:36px;padding:0 12px}
+.ms-note.fa-done::after{content:"";position:absolute;z-index:2;left:calc(18*var(--u));bottom:calc(-1*var(--u));width:calc(15*var(--u));height:calc(15*var(--u));background:url(../assets/ui/kit/seal.png) center/100% no-repeat}.ms-note.fa-done .dx-bar i{background:linear-gradient(#a8e07c,#58b53a)}
+
+/* ---------------- Günlük Ödül (features/daily.js): seven gifts on two shelves */
+.dl{display:flex;flex-direction:column;gap:8px}.dl .cab-n.big{flex-grow:2}.dl .cab-n.big .cab-p img{width:calc(24*var(--b));height:calc(22*var(--b));margin-bottom:calc(2*var(--u))}.dl-btns{display:flex;gap:2px;margin:0 2px}.dl-btns:empty{display:none}.dl-btns .btn{flex:1;width:auto;min-width:0}
+.dl-now{padding:0 5px;font-style:normal;color:#3a2204;background:var(--ukon);clip-path:var(--cut)}.dl .cab-big img[src*="/chest"],.dl .cab-big img[src*="/gem_"]{width:calc(24*var(--b));height:calc(24*var(--b));object-fit:contain;margin-bottom:calc(4*var(--b))}
+
+/* ---------------- Mağaza (features/shop.js, pictures: tools/goods.py): a stall under a striped awning */
+.fb-shop{position:relative;gap:9px}.sh-awn{display:block;height:calc(17*var(--u));margin:0 -1px -3px;background:url(../assets/ui/kit/awning.png) 50% 0/calc(32*var(--u)) auto repeat-x}
+.sh-good{position:relative;margin:0 4px}.sh-in{position:relative;display:flex;align-items:stretch;gap:9px;margin:0 4px;padding-right:7px;background:var(--wall)}.sh-in>.cab-n{flex:none;width:calc(46*var(--u));height:auto;min-height:calc(43*var(--u))}
+.sh-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:6px 0 7px}.sh-info h4{max-width:100%;margin:0;font-size:var(--t2);line-height:1.12;color:var(--cot);text-wrap:balance}.sh-info h4 .fb-tag{margin-left:6px}.sh-info p{margin:0;font-size:var(--t1);line-height:1.35;color:var(--say);text-wrap:pretty}.sh-info .mz-once{color:var(--ukon-t)}
+.sh-in>.btn{flex:none;align-self:center;min-height:40px;padding:0 10px}.sh-in>.cab-worn{align-self:center}.sh-good>.cab-b{margin-top:0}.sh-good.off .cab-p{filter:brightness(.5) saturate(.6)}
+.sh-shelf{margin:4px 0 0}.sh-bar{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));gap:0 1px;margin:3px 7px 5px}.sh-shelf .cab{gap:7px}
+.sh-cell{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;text-align:center}.sh-cell .btn{min-width:0!important;min-height:34px;padding-inline:4px}.sh-cell small{font-size:var(--t1);line-height:1.25;color:var(--fg2)}.sh-cell small s{text-decoration-color:var(--akane)}.sh-cell i{font-style:normal}
+.sh-shelf .cab-n{height:calc(45*var(--u))}.sh-shelf .cab-t{font-size:var(--t2);height:calc(9*var(--u));color:var(--cot);text-shadow:var(--o)}.sh-shelf .cab-b{height:calc(10*var(--u))}.sh-shelf .cab-m{left:0;right:0;top:-3px;display:flex;justify-content:center}.sh-shelf .cab-m .fb-tag{margin:0;box-shadow:inset 0 var(--u) 0 rgba(255,255,255,.35)}.fb-tag.free{background:#3b8a27}
+.sh-shelf .cab-p img[src*="/gem."]{margin-bottom:calc(8*var(--u))}
+
+/* ---------------- Fener Festivali (features/events.js) and Ninja Yolu (features/pass.js) */
+.ev-stall{display:flex;flex-direction:column;gap:8px}.ev-stall .cab-t img[src*="lantern"]{--px:var(--s)}
+.ps-note .ms-rew{min-width:calc(30*var(--u))}.ps-xp{font-size:var(--t2);color:#7a2f8a}.ps-note .ms-txt h4{margin-bottom:5px}.ps-note.done .ms-txt{opacity:.6}.ps-seal{width:calc(15*var(--u));height:calc(15*var(--u));background:url(../assets/ui/kit/seal.png) center/100% no-repeat}.dx-bar.full i{background:linear-gradient(#a8e07c,#58b53a)}.ms+.ms{margin-top:8px}
+/* a reward on the road stands in its own light, on the side away from the stones */
+.np-row{min-height:52px}.np-cell{min-height:calc(23*var(--u));padding:0 7px 0 0;gap:7px;background:var(--wall,#1a1e2e);box-shadow:inset 0 var(--u) 0 rgba(255,255,255,.07),inset 0 calc(-1*var(--u)) 0 rgba(0,0,0,.35);--wall:#1a1e2e;--nic:url(../assets/ui/kit/niche_slate.png)}.np-cell.np-free{padding:0 0 0 7px}
+.np-cell .np-ico{align-self:stretch;width:calc(25*var(--u));height:auto;display:flex;align-items:center;justify-content:center;background:var(--nic) 50% 34%/calc(36*var(--u)) auto no-repeat}.np-cell .np-ico img{width:calc(24*var(--e));height:calc(24*var(--e))}.np-cell .np-ico img[src*="/gem"],.np-cell .np-ico img[src*="/coin"]{width:calc(17*var(--e));height:calc(17*var(--e))}
+.np-cell.rare{background:#12203a;--nic:url(../assets/ui/kit/niche_blue.png)}.np-cell.epic{background:#1d1630;--nic:url(../assets/ui/kit/niche_violet.png)}.np-cell.chest{background:#2a1d12;--nic:url(../assets/ui/kit/niche_gold.png)}.np-cell.ready{background:#2f6d20;--nic:url(../assets/ui/kit/niche_green.png)}
+.np-cell.locked .np-ico img{filter:none}.np-txt{flex:1}
 
 /* ---------------- the Şafak Feneri on the Yolculuk page (features/story.js head): its ten bands fill from below */
 .fn-head{display:flex;align-items:center;gap:12px;padding:9px 10px;background:linear-gradient(90deg,#33264f,#1d1630 62%);clip-path:var(--cut)}

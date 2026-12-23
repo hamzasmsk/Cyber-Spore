@@ -23,13 +23,13 @@
   // the stock is refilled by a LATER festival only (another date is not enough: the date could be set back and forth)
   function sync() { if (!active()) return; const w = cur(); if (w.key === 'test' ? E.key !== 'test' : CK.ok && CK.dayOf(w.key) > CK.dayOf(E.key)) { E.key = w.key; E.bought = {}; } }
   const ITEMS = [
-    { id: 'skin', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi', 'win'); } },
-    { id: 'moon', name: 'Gece Hilali', txt: 'Festivale özel efekt kaplaması · her silahta', img: 'fxi_moon', cost: 300, stock: 1, give: () => SS.fxskins && SS.fxskins.give('moon') },
-    { id: 'star', name: 'Yıldız Taşı', txt: 'Silah yıldızı için', img: 'ic_starstone', cost: 60, stock: 3, give: () => { save.inv.star = (save.inv.star || 0) + 1; } },
-    { id: 'scroll', name: '2 Parşömen', txt: 'Rastgele bir ninjaya', img: 'ic_scroll', cost: 40, stock: 5, give: () => SS.giveScroll(2) },
-    { id: 'rapid', name: '30 dk Hızlı Ateş', txt: 'Takım daha hızlı atar', img: 'ic_rapid', cost: 30, stock: 5, give: () => { const b = save.boost = save.boost || {}; b.rateEnd = Math.max(SS.now(), b.rateEnd || 0) + 30 * 60000; } },
-    { id: 'ticket', name: 'Boss Bileti', txt: '+15 sn ya da +1 Kule hakkı', img: 'ic_ticket', cost: 30, stock: 5, give: () => { save.inv.ticket = (save.inv.ticket || 0) + 1; } },
-    { id: 'gems', name: '40 Elmas', txt: '', img: 'gem_big', cost: 80, stock: 3, give: () => { save.gems += 40; } },
+    { id: 'skin', light: 'red', name: 'Fener Prensesi', txt: 'Festivale özel kostüm · +%6 hasar · +%6 altın', img: 'face_Princess', cost: 400, stock: 1, give: () => { const K = save.skins; K.owned.Princess = true; SS.banner('YENİ KOSTÜM!', 'Fener Prensesi', 'win'); } },
+    { id: 'moon', light: 'violet', name: 'Gece Hilali', txt: 'Festivale özel efekt kaplaması · her silahta', img: 'fxi_moon', cost: 300, stock: 1, give: () => SS.fxskins && SS.fxskins.give('moon') },
+    { id: 'star', light: 'blue', name: 'Yıldız Taşı', txt: 'Silah yıldızı için', img: 'ic_starstone', cost: 60, stock: 3, give: () => { save.inv.star = (save.inv.star || 0) + 1; } },
+    { id: 'scroll', light: 'amber', name: '2 Parşömen', txt: 'Rastgele bir ninjaya', img: 'ic_scroll', cost: 40, stock: 5, give: () => SS.giveScroll(2) },
+    { id: 'rapid', light: 'blue', name: '30 dk Hızlı Ateş', txt: 'Takım daha hızlı atar', img: 'ic_rapid', cost: 30, stock: 5, give: () => { const b = save.boost = save.boost || {}; b.rateEnd = Math.max(SS.now(), b.rateEnd || 0) + 30 * 60000; } },
+    { id: 'ticket', light: 'red', name: 'Boss Bileti', txt: '+15 sn ya da +1 Kule hakkı', img: 'ic_ticket', cost: 30, stock: 5, give: () => { save.inv.ticket = (save.inv.ticket || 0) + 1; } },
+    { id: 'gems', light: 'blue', name: '40 Elmas', txt: '', img: 'gem_big', cost: 80, stock: 3, give: () => { save.gems += 40; } },
   ];
   if (SS.skins && !SS.skins.byId('Princess')) SS.skins.SKINS.push({ id: 'Princess', name: 'Fener Prensesi', cost: 0, event: 'Fener Festivali mağazası', bonus: { dmg: 1.06, money: 1.06 }, desc: '+%6 hasar · +%6 altın' });
 
@@ -60,26 +60,28 @@
     if (!live) return; if (!live.n.isConnected || document.getElementById('panel').classList.contains('hidden')) { live = null; return; }
     const t = about(); if (active() && live.t !== t) live.info.textContent = live.t = t;
     if (live.fen === E.fen) return; live.fen = E.fen; live.n.textContent = `${E.fen} fener`;
-    live.rows.forEach(([it, b]) => { const can = !sold(it) && E.fen >= it.cost; b.classList.toggle('red', can); b.classList.toggle('grey', !can); b.classList.toggle('off', !can); });
+    const it = live.it, can = !sold(it) && E.fen >= it.cost, b = live.b; b.classList.toggle('red', can); b.classList.toggle('grey', !can); b.classList.toggle('off', !can);
   }
+  // the stall: the chosen thing large under the lanterns' light with its price, everything there is on the shelves
+  let look = 'skin';
   function open() {
     sync();
-    const sc = document.getElementById('pTitle').dataset.k === 'Fener Festivali' ? document.getElementById('pBody').scrollTop : 0;
+    const pb = document.getElementById('pBody'), sc = document.getElementById('pTitle').dataset.k === 'Fener Festivali' ? pb.scrollTop : 0;
     SS.openPanel('Fener Festivali', 'red', body => {
-      const sky = SS.el('<div class="fs-scene"></div>'); body.appendChild(sky); SS.scene.fest(sky);
-      const head = SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>${about()}</span></div></div>`); body.appendChild(head);
-      live = { n: head.querySelector('b'), info: head.querySelector('span'), t: about(), fen: E.fen, rows: [] };
-      for (const it of ITEMS) {
-        const got = E.bought[it.id] || 0, out = sold(it), can = !out && E.fen >= it.cost;
-        const r = SS.el(`<div class="row-card ev-row ${it.id === 'skin' ? 'mz-hero' : ''}"><div class="ico ${it.id === 'skin' ? 'face' : 'tile'}"><img src="assets/ui/${it.img}.png" alt=""></div>
-          <div class="info"><h4>${it.name}</h4><p>${it.txt}${it.txt ? ' · ' : ''}${out ? 'Tükendi' : `Kalan ${it.stock - got}`}</p></div>
-          <button class="btn ${out ? 'grey off' : can ? 'red' : 'grey off'}"><img src="${COIN}" alt="">${it.cost}</button></div>`);
-        const b = r.querySelector('.btn'); b.onclick = () => buy(it); live.rows.push([it, b]);
-        body.appendChild(r);
-      }
-      body.appendChild(SS.el('<p class="big-note">Her hafta sonu (Cuma–Pazar) gelir. Fenerler kaybolmaz; mağaza stokları her festivalde yenilenir.</p>'));
+      const sky = SS.el('<div class="fs-scene"></div>'), root = SS.el('<div class="ev-stall"></div>'); body.appendChild(sky); SS.scene.fest(sky);
+      const head = SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>${about()}</span></div></div>`); body.appendChild(head); body.appendChild(root);
+      const view = it => {
+        const out = sold(it), can = !out && E.fen >= it.cost, v = SS.el(`<div class="cab-stage ev-row l-${it.light}"><div class="cab-big">${it.id === 'skin' ? '' : `<img src="assets/ui/${it.img}.png" alt="">`}</div><div class="cab-info"><b>${it.name}</b>${it.txt ? `<p>${it.txt}</p>` : ''}<p>${out ? 'Tükendi' : `Kalan ${it.stock - (E.bought[it.id] || 0)}`}</p><button class="btn ${can ? 'red' : 'grey off'}"><img src="${COIN}" alt="">${it.cost}</button></div></div>`);
+        if (it.id === 'skin' && SS.sprites) v.querySelector('.cab-big').appendChild(SS.sprites.alive('Princess', 'dress', 5, 'cheer'));
+        const b = v.querySelector('.btn'); b.onclick = () => buy(it); live = { n: head.querySelector('b'), info: head.querySelector('span'), t: about(), fen: E.fen, it, b }; return v;
+      };
+      const of = id => ITEMS.find(q => q.id === id) || ITEMS[0]; let stage = view(of(look)); root.appendChild(stage);
+      const pick = id => { look = id; SS.sfx('tick', 0); const v = view(of(id)); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, id); if (stage.offsetTop < pb.scrollTop) pb.scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); };
+      const place = it => ({ id: it.id, name: it.name, img: it.id === 'skin' ? '' : it.img, put: it.id === 'skin' && SS.sprites ? b => b.appendChild(SS.sprites.alive('Princess', 'wall', 3)) : null, light: it.light, cls: sold(it) ? 'far' : '', tag: sold(it) ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : `<img src="${COIN}" alt="">${it.cost}` });
+      SS.cabinet.rows(root, ITEMS.slice(0, 3).map(place), pick, 3); SS.cabinet.rows(root, ITEMS.slice(3).map(place), pick, 4); SS.cabinet.mark(root, look);
+      root.appendChild(SS.el('<p class="big-note">Her hafta sonu (Cuma–Pazar) gelir. Fenerler kaybolmaz; mağaza stokları her festivalde yenilenir.</p>'));
     });
-    if (sc) document.getElementById('pBody').scrollTop = sc;
+    if (sc) pb.scrollTop = sc;
   }
   // while a festival runs, its button stands at the right (a red mark: a lantern item is in reach); one banner when it starts
   const btn = SS.addSideButton({ side: 'right', label: 'Festival', icon: ICON, id: 'festBtn', onClick: () => open() }); btn.classList.add('hidden');

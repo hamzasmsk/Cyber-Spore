@@ -103,7 +103,7 @@
 .ko-card>b{font-size:var(--t4);line-height:1.1;color:var(--akane-t)}.ko-card>span{font-weight:700;font-size:var(--t2);color:var(--ukon-t)}.ko-card>small{font-size:var(--t1);line-height:1.35;color:#d9bfc4}
 .ko-acts{display:flex;gap:0;width:100%;margin-top:7px}.ko-acts .btn{flex:1;min-width:0;gap:5px;padding-inline:2px}.ko-acts .btn img{--px:var(--e);margin:-2px 0}.ko-card.out{opacity:0;transition:opacity .2s}
 .ko-rev{align-self:stretch;flex-wrap:wrap;gap:1px 6px;min-height:46px}.ko-rev small{flex-basis:100%;font-weight:400;font-size:var(--t1)}
-.fl-card{top:calc(140px + var(--safe-t));width:min(340px,92vw)}.fl-revive{top:auto;bottom:calc(var(--dock,170px) + 40px)}
+.fl-card{top:calc(140px + var(--safe-t));width:min(340px,92vw)}
 
 /* ---------------- rewards on their way to the purse */
 .p-fly{position:fixed;left:0;top:0;z-index:40;width:22px;height:22px;margin:-11px 0 0 -11px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(16,17,28,.55));will-change:transform}
@@ -157,6 +157,6 @@ body.ps-on #ui,body.ps-on #bar,body.ps-on #c{visibility:hidden}
 /* ---------------- a boss says a word: paper with a tail towards its head */
 .bs-say{position:absolute;left:0;top:0;z-index:12;max-width:min(230px,64vw);pointer-events:none;opacity:0;transition:opacity .16s steps(3)}.bs-say.on{opacity:1}
 .bs-say p{margin:0;padding:1px 3px 2px;border:calc(4*var(--u)) solid transparent;border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;font-weight:700;font-size:var(--t2);line-height:1.2;color:#2c1608;text-align:center;text-wrap:balance}
-.bs-say::after{content:"";position:absolute;left:var(--tail,50%);top:calc(100% - 3*var(--u));width:calc(8*var(--u));height:calc(7*var(--u));margin-left:calc(-4*var(--u));background:linear-gradient(#4a3420,#4a3420);clip-path:polygon(0 0,100% 0,50% 100%)}.bs-say::before{content:"";position:absolute;z-index:1;left:var(--tail,50%);top:calc(100% - 4*var(--u));width:calc(6*var(--u));height:calc(6*var(--u));margin-left:calc(-3*var(--u));background:#f7edd3;clip-path:polygon(0 0,100% 0,50% 100%)}
+.bs-say::after{content:"";position:absolute;left:var(--tail,50%);top:calc(100% - 4*var(--u));width:calc(13*var(--u));height:calc(10*var(--u));margin-left:calc(-6*var(--u));background:url(../assets/ui/kit/ks_tail_d.png) center/100% no-repeat}
 
 @media (prefers-reduced-motion:reduce){#banner.show::before,#banner.win::after,#banner.soul::after,#evoTag.show,#loot .lt,.pk-card,.ch-chest.shake,.ch-chest.burst img,.ch-item,.un-card,.mz-card,.ko-card,.ps-hero,.ps-zz{animation-duration:.01s!important}#evoTag.show{animation-duration:1.5s!important}#bossCard.show *{animation:none!important}.p-fly{display:none!important}}

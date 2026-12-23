@@ -1,4 +1,5 @@
-/* Shuriken Squad feature: Görevler (rotating daily missions). Requires window.SS from game.js.
+/* Shuriken Squad feature: Görevler (rotating daily missions), notes pinned on the village board by the people who live there.
+   Requires window.SS from game.js.
    Eight a day (SS.caps 'mission'; a rewarded ad adds three, twice): without an end, missions of a few minutes each
    paid gems for as long as one kept tapping. The board never shows more than can still be claimed today. */
 'use strict';
@@ -14,41 +15,55 @@
   const nice = v => { if (v < 100) return Math.ceil(v); const p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.ceil(v / p) * p; };
   const killReward = () => { try { return (SS.reward ? SS.reward() : SS.enemyHp()) * 0.5 * SS.moneyMul(); } catch (e) { return 10; } };
 
-  // ---------------- mission templates (icons come from the Ninja Adventure pack in assets/ui/)
-  const bio = () => { try { return SS.biome() || {}; } catch (e) { return {}; } };
-  const monIcon = () => { const p = bio().pool; return `assets/ui/mon_${(p && p[0]) || 'Slime3'}.png`; };
-  const bossIcon = () => { const b = bio().bosses; return `assets/ui/boss_${(b && b[0]) || 'GiantSlime2'}.png`; };
-  const icon = t => { const i = TYPES[t].icon; return typeof i === 'function' ? i() : i; };
+  // ---------------- what a note may ask for (ok = possible today; best = a height to reach instead of a number to collect)
   const TYPES = {
     kill: {
-      icon: monIcon,
       make: () => { const n = pickOf([400, 700, 1100, 1600]); return { goal: n, gems: n >= 1100 ? 4 : 3, cash: nice(killReward() * n * 0.6) }; },
       text: m => `${m.goal} düşman yok et`,
     },
     buy: {
-      icon: 'assets/ui/ic_upq.png',
       make: () => { const n = pickOf([30, 45, 60, 80]); return { goal: n, gems: n >= 60 ? 4 : 3, cash: 0 }; },   // one tap on MAKS buys ten and more
       text: m => `${m.goal} yükseltme satın al`,
     },
     boss: {
-      icon: bossIcon,
       make: () => { const n = Math.random() < 0.7 ? 1 : 2; return { goal: n, gems: 4 + n * 2, cash: 0 }; },
       text: m => m.goal > 1 ? `${m.goal} boss yen` : 'Bir boss yen',
     },
     stage: {
-      icon: 'assets/ui/ic_stamp.png',
       make: () => { const add = pickOf([1, 1, 2]); return { goal: (save.stage || 1) + add, base: save.stage || 1, gems: 4 + add * 2, cash: 0 }; },
       text: m => `${m.goal}. bölüme ulaş`,
     },
     earn: {
-      icon: 'assets/ui/coin.png',
       make: () => { const rate = Math.max(save.rate || 0, killReward() * 1.5); const g = nice(rate * pickOf([90, 150, 240])); return { goal: g, gems: 3, cash: 0 }; },
       text: m => `${SS.fmt(m.goal)} altın kazan`,
     },
+    combo: { make: () => { const n = pickOf([25, 40, 60]); return { goal: n, gems: n > 40 ? 4 : 3, cash: 0 }; }, text: m => `x${m.goal} kombo yap`, best: 1 },
+    elite: { ok: () => (save.stage || 1) >= 2, make: () => { const n = pickOf([4, 6, 9]); return { goal: n, gems: n > 6 ? 4 : 3, cash: 0 }; }, text: m => `${m.goal} elit düşman yen` },
+    treasure: { ok: () => (save.stage || 1) >= 2, make: () => ({ goal: 1, gems: 5, cash: 0 }), text: () => 'Altın Rakun yakala' },
+    weak: { make: () => { const n = pickOf([2, 3, 5]); return { goal: n, gems: n > 3 ? 5 : 4, cash: 0 }; }, text: m => `Bossun zayıf noktasını ${m.goal} kez vur` },
+    perk: { ok: () => !!SS.perks, make: () => { const n = pickOf([1, 2]); return { goal: n, gems: 2 + n * 2, cash: 0 }; }, text: m => m.goal > 1 ? `${m.goal} yetenek kartı seç` : 'Bir yetenek kartı seç' },
+    tower: { ok: () => SS.tower && SS.unlocked && SS.unlocked('tower') && SS.tower.attempts() > 0, make: () => { const n = pickOf([1, 2]); return { goal: n, gems: 3 + n * 2, cash: 0 }; }, text: m => `Kulede ${m.goal} kat çık` },
+    arena: { ok: () => SS.survival && SS.unlocked && SS.unlocked('surv') && SS.survival.free(), make: () => ({ goal: 1, gems: 5, cash: 0 }), text: () => 'Arenada bir koşu yap' },
   };
+  // who pinned the note up, and why: [portrait, words]
+  const ASK = {
+    kill: [['face_StormMonk', 'Ağlarımı kesiyorlar. Kumsalı temizleyin.'], ['face_Sakura', 'Yine çiçeklerin üstünde top oynuyorlar.'], ['mon_Mole', 'Tepemde tepiniyorlar, gündüz uyuyamıyorum.']],
+    buy: [['face_Master', 'Bilenmeyen bıçak paslanır.'], ['face_Master', 'Dünkü gücünle yarının kapısı açılmaz.']],
+    boss: [['face_NinjaEskimo', 'Horultusu geçitte çığ düşürüyor.'], ['face_Sakura', 'Festival var, koca canavar davetli değil.']],
+    stage: [['face_Master', 'Yol yürüyünce kısalır.'], ['mon_Racoon', 'Oraya gidersen bana da harita getir.']],
+    earn: [['face_StormMonk', 'Köprünün üç tahtası eksik, para topluyoruz.'], ['mon_Kedi', 'Balık yine pahalandı.']],
+    combo: [['face_Sakura', 'Ritmi bozmadan, bir nefeste.'], ['face_Master', 'Duran el üşür. Art arda vur.']],
+    elite: [['mon_Mole', 'Kırmızı halkalı olanlar kapımda nöbet tutuyor.'], ['face_NinjaEskimo', 'Büyükleri gidince küçükleri dağılır.']],
+    treasure: [['mon_Kedi', 'O rakunun bana borcu var.'], ['mon_Racoon', 'Kuzenim o. Paylaşmayı hiç öğrenemedi.']],
+    weak: [['face_Master', 'Güçlü yerine herkes vurur. Zayıf yerini bul.'], ['face_SnakeSha', 'Her pulun altında yumuşak bir yer vardır.']],
+    perk: [['face_SnakeSha', 'Yeni bir numara öğren, eskisini biliyorlar.'], ['face_Shade', 'Bir kart seç. Hangisi olduğunu biliyorum.']],
+    tower: [['mon_Kedi', 'Kulenin çatısına güneş güzel vuruyor.'], ['face_Master', 'Basamağın en zoru ilkidir.']],
+    arena: [['mon_Racoon', 'Tribünler boş kaldı, bilet satıyorum.'], ['face_Shade', 'Yüz elli saniye. Ben olsam dayanırdım.']],
+  };
+  const askOf = m => { const a = ASK[m.type] || ASK.kill; let h = 0; for (const c of String(m.id)) h = (h * 31 + c.charCodeAt(0)) & 0xffff; return a[h % a.length]; };
 
   function newMission(exclude) {
-    const keys = Object.keys(TYPES).filter(k => !exclude.includes(k));
+    const keys = Object.keys(TYPES).filter(k => !exclude.includes(k) && (!TYPES[k].ok || TYPES[k].ok()));
     const type = pickOf(keys.length ? keys : Object.keys(TYPES));
     const m = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type, p: 0, done: false }, TYPES[type].make());
     if (type === 'stage') m.p = save.stage || 1;
@@ -85,7 +100,7 @@
     const s = state(); let changed = false;
     for (const m of s.list) {
       if (m.type !== type || isDone(m)) continue;
-      if (type === 'stage') m.p = Math.max(m.p, v); else m.p += v;
+      if (type === 'stage' || TYPES[type].best) { if (v <= m.p) continue; m.p = v; } else m.p += v;   // a height to reach, or a number to collect
       changed = true;
       if (isDone(m)) { if (!(SS.loot && SS.loot('ic_goal', 'Görev tamamlandı!'))) SS.toast('Görev tamamlandı!'); SS.sfx('coin'); }
     }
@@ -94,7 +109,8 @@
 
   // ---------------- tracking
   let lastEarned = 0, lastEarnT = 0, tick = 0, lastStage = save.stage;
-  SS.HOOKS.kill.push(() => bump('kill', 1));
+  SS.HOOKS.kill.push(e => { bump('kill', 1); if (e && e.elite) bump('elite', 1); if (e && e.treasure) bump('treasure', 1); if (SS.R.combo >= 10) bump('combo', SS.R.combo); });
+  if (SS.HOOKS.perk) SS.HOOKS.perk.push(() => bump('perk', 1)); if (SS.HOOKS.tower) SS.HOOKS.tower.push(() => bump('tower', 1));   // weakspot.js and survival.js report their own
   SS.HOOKS.buy.push(() => bump('buy', 1));
   SS.HOOKS.bossWin.push(() => bump('boss', 1));
   SS.HOOKS.update.push(dt => {
@@ -156,34 +172,28 @@
     SS.openPanel('Görevler', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'missions');
       const rows = {};
-      const wrap = SS.el('<div class="fa-mwrap"></div>');
-      const head = SS.el(`<div class="fa-mhead"><div><b>Günlük görevler</b><small>Tamamla, elmas kazan!</small></div>
-        <div class="fa-timer"><img src="assets/ui/ic_time.png" alt=""><span></span></div></div>`);
+      // the village notice board: a tiled roof, planks, and a note on paper for everything somebody asks for
+      const used = SS.caps.used('mission'), max = SS.caps.max('mission'), page = SS.el('<div class="ms"><i class="ks-roof"></i><b class="ks-sign">Günlük görevler</b></div>'), wrap = SS.el('<div class="fa-mwrap ms-board"></div>'); page.appendChild(wrap);
+      const head = SS.el(`<div class="ms-top"><span>Bugün <b>${used} / ${max}</b></span><div class="fa-timer"><img src="assets/ui/ic_time.png" alt=""><span></span></div></div>`);
       wrap.appendChild(head);
       // claimable first
       const list = s.list.slice().sort((a, b) => (isDone(b) ? 1 : 0) - (isDone(a) ? 1 : 0));
       for (const m of list) {
         const done = isDone(m);
-        const row = SS.el(`<div class="row-card fa-mission ${done ? 'fa-done' : ''}">
-          <div class="ico ${m.type === 'kill' || m.type === 'boss' ? 'face' : ''}"><img src="${icon(m.type)}" alt=""></div>
-          <div class="info"><h4>${TYPES[m.type].text(m)}</h4>
-            <div class="fa-bar ${done ? 'full' : ''}"><i style="width:${(pct(m) * 100).toFixed(1)}%"></i><span>${progTxt(m)}</span></div>
-            <div class="fa-rew"><span><img src="assets/ui/kit/gem_s.png" alt="">${m.gems}</span>${m.cash > 0 ? `<span><img src="assets/ui/kit/coin_s.png" alt="">${SS.fmt(m.cash)}</span>` : ''}</div>
-          </div>
-          ${done ? '<button class="btn green fa-claim">AL</button>' : '<button class="btn grey off fa-claim">AL</button>'}</div>`);
+        const [who, words] = askOf(m), row = SS.el(`<div class="ms-note fa-mission ${done ? 'fa-done' : ''} p-${'rbg'[list.indexOf(m) % 3]}"><span class="ks-face"><img src="assets/ui/${who}.png" alt=""></span>
+          <div class="ms-txt"><h4>${TYPES[m.type].text(m)}</h4><p>${words}</p><div class="dx-bar"><i style="width:${(pct(m) * 100).toFixed(1)}%"></i><span>${progTxt(m)}</span></div></div>
+          <div class="ms-rew"><div class="fa-rew"><span><img src="assets/ui/kit/gem_s.png" alt="">${m.gems}</span>${m.cash > 0 ? `<span><img src="assets/ui/kit/coin_s.png" alt="">${SS.fmt(m.cash)}</span>` : ''}</div>${done ? '<button class="btn green fa-claim">AL</button>' : ''}</div></div>`);
         if (done) row.querySelector('.fa-claim').onclick = () => claim(m);
-        rows[m.id] = { fill: row.querySelector('.fa-bar i'), txt: row.querySelector('.fa-bar span'), done };
+        rows[m.id] = { fill: row.querySelector('.dx-bar i'), txt: row.querySelector('.dx-bar span'), done };
         wrap.appendChild(row);
       }
-      const used = SS.caps.used('mission'), max = SS.caps.max('mission');
-      if (!list.length) wrap.appendChild(SS.el(`<div class="row-card cur fa-alldone"><div class="ico tile"><img src="assets/ui/cup.png" alt=""></div><div class="info"><h4>Bugünkü görevler tamam!</h4><p>Yeni görevler gece yarısı gelir.</p></div></div>`));
+      if (!list.length) wrap.appendChild(SS.el(`<div class="ms-note fa-alldone p-g"><span class="ks-face"><img src="assets/ui/face_Master.png" alt=""></span><div class="ms-txt"><h4>Bugünkü görevler tamam!</h4><p>Yeni görevler gece yarısı gelir.</p></div></div>`));
       if (max - used < SLOTS && SS.Ads && SS.Ads.offer('missions')) {   // the board is running out: three more for a rewarded ad
         const more = SS.el(`<button class="btn yellow wide fa-more"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? '3 GÖREV DAHA' : 'İZLE · 3 GÖREV DAHA'}</button>`);
         more.onclick = async () => { if (!(await SS.Ads.show('missions'))) return; SS.caps.more('mission', 3); SS.sfx('bonus', 0); SS.persist(); if (panelOpen()) open(true); refresh(); };
         wrap.appendChild(more);
       }
-      wrap.appendChild(SS.el(`<p class="big-note">Bugün alınan ödül: <b class="fa-gold">${used} / ${max}</b></p>`));
-      body.appendChild(wrap);
+      body.appendChild(page);
       panelRefs = { body: wrap, rows, timer: head.querySelector('.fa-timer span') };
       panelRefs.timer.textContent = hms(msToMidnight());
     });

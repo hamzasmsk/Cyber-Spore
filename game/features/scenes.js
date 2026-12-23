@@ -149,5 +149,5 @@
   SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit };
   // stages of other pages get their region as soon as they are on the page
   const RULES = [['.tm-stage', { top: 0.55 }], ['.sk-hero', { road: -78, rareX: 0, rare: false, top: 0.6, low: 0.4 }], ['.np-hero', { rare: false, top: 0.6, low: 0.62 }], ['.rb-hero', { rare: false, tint: 'rgba(58,40,124,.7)', top: 0.42, low: 0.3 }]];
-  SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); if (k === 'Koleksiyon') [...body.querySelectorAll('.dex-region')].slice(0, SS.BIOMES.length).forEach((e, i) => { e.classList.add('land'); near(e, () => region(e, { bi: i, rare: false, top: 0.3, low: 0.12 })); }); body.querySelectorAll('.np-path').forEach(path); }); });
+  SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); body.querySelectorAll('.np-path').forEach(path); }); });
 })();

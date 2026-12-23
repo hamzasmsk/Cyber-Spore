@@ -4,7 +4,7 @@
 // December 2026: frames cut out of a picture showed thin dark lines on a scaled PC screen.   node tools/tests/frames.js
 const { chromium } = require('playwright'), path = require('path'), { PNG } = require('playwright-core/lib/utilsBundle');
 const CSS = 'file:///' + path.join(__dirname, '../../ui/hud.css').replace(/\\/g, '/');
-const BIG = ['btn', 'row-card', 'ucard', 's-tile'], SMALL = ['chip', 'goal'];
+const BIG = ['btn', 'row-card', 'ucard', 'ms-board'], SMALL = ['chip', 'goal'];
 (async () => {
   let bad = 0; const lines = [];
   await Promise.all([[1, 1.6], [1.25, 1.329], [1.25, 1], [1.5, 1], [1.5, 1.42], [2, 1.153], [2.625, 1], [2.75, 1], [3, 1]].map(async ([d, z]) => {

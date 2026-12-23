@@ -53,24 +53,20 @@
     SS.closePanel();
     if (!save.notifyAsked && Notif.native) { if (SS.flow) SS.flow.request('notify', askNotify, 8); else setTimeout(askNotify, 2600); }
   }
-  function open() {
+  // seven gifts on two shelves (features/cabinet.js), the chosen day large above: today's to be taken, the next ones to look forward to
+  function open(at) {
+    const can = ready(), sel = typeof at === 'number' ? at : L.day;
     SS.openPanel('Günlük Ödül', 'green', body => {
-      body.appendChild(SS.el(`<p class="big-note">Her gün gir, ödülün büyüsün. Kaçırdığın gün sıfırlamaz, seni bekler.${L.week ? ` · <b>${L.week + 1}. hafta: elmaslar x${wk().toFixed(1).replace('.0', '')}</b>` : ''}</p>`));
-      const g = SS.el('<div class="lg-grid"></div>');
-      DAYS.forEach((d, i) => {
-        const r = scaled(d), done = i < L.day, cur = i === L.day, p = parts(r);
-        const c = SS.el(`<div class="lg-day ${done ? 'done' : ''} ${cur ? (ready() ? 'now' : 'next') : ''} ${d.chest ? 'big' : ''}"><small>${i + 1}. gün</small>
-          <div class="lg-ico">${d.chest ? '<img src="assets/ui/chest.png" alt="">' : `<img src="assets/ui/${p[0][1]}.png" alt="">`}</div>
-          <span>${p.map(x => x[0]).join('<br>')}</span>${done ? '<i class="lg-ok"></i>' : ''}</div>`);
-        g.appendChild(c);
-      });
-      body.appendChild(g);
-      const b = SS.el(`<button class="btn ${ready() ? 'green' : 'grey off'} wide">${ready() ? 'ÖDÜLÜ AL' : 'Yarın tekrar gel'}</button>`);
-      b.onclick = () => claim(); body.appendChild(b);
-      if (ready() && SS.Ads && SS.Ads.offer('daily')) {
-        const b2 = SS.el(`<button class="btn yellow wide lg-x2"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? 'x2 AL' : 'İZLE · x2 AL'}</button>`);
-        b2.onclick = claimX2; body.appendChild(b2);
-      }
+      const root = SS.el('<div class="dl"></div>'), pic = i => DAYS[i].chest ? 'chest' : parts(DAYS[i])[0][1], light = i => i < L.day ? 'dim' : i === L.day ? 'gold' : DAYS[i].chest ? 'amber' : 'blue'; body.appendChild(root);
+      const view = i => { const k = i - L.day; return SS.el(`<div class="cab-stage l-${light(i)}"><div class="cab-big"><img src="assets/ui/${pic(i) === 'gem' ? 'gem_big' : pic(i)}.png" alt=""></div><div class="cab-info"><b>${i + 1}. gün</b><div class="cab-gives">${parts(scaled(DAYS[i])).map(p => `<span><img src="assets/ui/${p[1]}.png" alt="">${p[0]}</span>`).join('')}</div>${k < 0 ? '<p>Bu ödülü aldın</p>' : k === 0 ? (can ? '' : '<p>Yarın tekrar gel</p>') : `<p>${k + (can ? 0 : 1)} gün sonra</p>`}</div></div>`); };
+      let stage = view(sel); root.appendChild(stage);
+      const row = SS.el('<div class="dl-btns"></div>'); root.appendChild(row);
+      if (can) { const b = SS.el('<button class="btn green wide">ÖDÜLÜ AL</button>'); b.onclick = () => claim(); row.appendChild(b); }
+      if (can && SS.Ads && SS.Ads.offer('daily')) { const b = SS.el(`<button class="btn yellow wide lg-x2"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? 'x2 AL' : 'İZLE · x2 AL'}</button>`); b.onclick = claimX2; row.appendChild(b); }
+      const pick = i => { i = +i; SS.sfx('tick', 0); const v = view(i); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, i); };
+      const items = DAYS.map((d, i) => ({ id: i, name: `${i + 1}. gün`, img: pic(i), light: light(i), cls: (i < L.day ? 'far' : '') + (d.chest ? ' big' : ''), tag: i < L.day ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : i === L.day && can ? '<em class="dl-now">Bugün</em>' : `${i + 1}. gün` }));
+      SS.cabinet.rows(root, items.slice(0, 4), pick, 4); SS.cabinet.rows(root, items.slice(4), pick, 3); SS.cabinet.mark(root, sel);
+      root.appendChild(SS.el(`<p class="big-note">Her gün gir, ödülün büyüsün. Kaçırdığın gün sıfırlamaz, seni bekler.${L.week ? ` · <b>${L.week + 1}. hafta: elmaslar x${wk().toFixed(1).replace('.0', '')}</b>` : ''}</p>`));
       if (Notif.native) {
         const t = SS.el(`<button class="toggle ${save.notify ? 'on' : ''}"><img src="assets/ui/ic_bell.png" alt=""><span>Hatırlatıcılar<small>Ödül hazır, maden dolu… (günde en fazla 2)</small></span><em>${save.notify ? 'AÇIK' : 'KAPALI'}</em><b></b></button>`);
         t.onclick = async () => { if (save.notify) { save.notify = false; Notif.cancel(); } else await Notif.enable(); SS.persist(); open(); };
@@ -78,7 +74,7 @@
       }
     });
   }
-  const btn = SS.addSideButton({ side: 'right', label: 'Ödül', icon: 'assets/ui/ic_daily.png', color: 'green', id: 'dailyBtn', onClick: open });
+  const btn = SS.addSideButton({ side: 'right', label: 'Ödül', icon: 'assets/ui/ic_daily.png', color: 'green', id: 'dailyBtn', onClick: () => open() });
   function paint() { btn.classList.toggle('notify', ready()); }
   paint(); setInterval(paint, 30000);
   // show the calendar once per day on start (after the welcome-back panel, never on top of another panel)

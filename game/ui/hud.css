@@ -50,19 +50,19 @@ canvas#c{position:fixed;left:0;top:0;display:block;touch-action:none;transition:
 /* ---------------- frames. The rectangle is the face; round it a ring (--h above, --r at the sides, --l below) and the ink
    line, both with a corner less, so the whole has round pixel corners. A frame reaches 2 art pixels out of its box: the
    margin keeps that room. --f face, --lp how many pixels of the face's foot belong to the lip */
-.btn,.rbtn,.me,.side .sbtn,#bossHud>i,.ucard,.rcard,.row-card,.s-tile,.lg-day,.tw-next,.tr-detail,.dex-card,.mz-box,.un-card,.mz-card,.fl-card,.ko-card,.fa-adbox,.mz-show,.pk-card,.ico,.un-ico,.pk-ico,.tw-boss,.dex-face,.np-node,.tr-node{
+.btn,.rbtn,.me,.side .sbtn,#bossHud>i,.ucard,.rcard,.row-card,.ms-board,.tw-next,.tr-detail,.mz-box,.un-card,.mz-card,.fl-card,.ko-card,.fa-adbox,.mz-show,.pk-card,.ico,.un-ico,.pk-ico,.tw-boss,.np-node,.tr-node{
   --f:var(--n2);--h:var(--n4);--r:var(--n3);--l:#1b1f2e;--lp:0;margin:calc(2*var(--u));background-color:var(--f);
   box-shadow:inset 0 calc(-1*var(--lp)*var(--u)) 0 var(--l),
     0 calc(-1*var(--u)) 0 var(--h),0 var(--u) 0 var(--l),var(--u) 0 0 var(--r),calc(-1*var(--u)) 0 0 var(--r),
     var(--u) var(--u) 0 var(--ink),calc(-1*var(--u)) var(--u) 0 var(--ink),var(--u) calc(-1*var(--u)) 0 var(--ink),calc(-1*var(--u)) calc(-1*var(--u)) 0 var(--ink),
     0 calc(-2*var(--u)) 0 var(--ink),0 calc(2*var(--u)) 0 var(--ink),calc(2*var(--u)) 0 0 var(--ink),calc(-2*var(--u)) 0 0 var(--ink)}
 /* small things: only the ink line, one pixel out */
-.chip,.goal,.btimer,.sv-hud,.psbtn,.buyx,.tagp,.bossbar,.fa-bar,.fb-bar,.pbar,.hl-bar,.knot,#loot .lt{
+.chip,.goal,.btimer,.sv-hud,.psbtn,.buyx,.bossbar,.fa-bar,.fb-bar,.pbar,.hl-bar,.knot,#loot .lt{
   --f:var(--n1);--h:var(--n3);background-color:var(--f);margin:var(--u);
   box-shadow:inset 0 var(--u) 0 var(--h),0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
 
 /* windows cut into a frame: a picture larger than its window stays in the middle of it */
-.me i,.medal i.m-win,#bossHud>i,.ico,.un-ico,.pk-ico,.tw-boss,.dex-face,.jm-disc{grid-template:100%/100%}
+.me i,.medal i.m-win,#bossHud>i,.ico,.un-ico,.pk-ico,.tw-boss,.jm-disc{grid-template:100%/100%}
 
 /* ---------------- buttons: glazed blocks with a lip that goes down under the finger; paper-white letters, inked round */
 .btn{--f:#f2702c;--h:#ffb27c;--r:var(--f);--l:#a63d12;--lp:1;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:2px 8px 4px;
@@ -173,7 +173,6 @@ html.bossing .side{--sd:40px}
 #menus{display:none}
 /* sleep mode: a small moon between the cards and the bar */
 .psbtn{position:absolute;right:max(4px,var(--safe-r));bottom:calc(var(--nav) + var(--safe-b) + 4px);width:52px;height:22px;display:grid;place-items:center}
-
 
 /* ---------------- the dock: four upgrade cards over the five menus. A card: its picture, name and level, what it gives now,
    and the price as the button it is */

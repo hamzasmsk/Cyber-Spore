@@ -19,7 +19,7 @@ async function scan(b, key) {
     await still();
     const r = await page.evaluate(() => {
       const out = [], U = document.getElementById('ui').getBoundingClientRect();
-      for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.s-tile,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs,.sub-tabs button,.cab-info,.cab-info>b,.cab-t,.of-win,.of-say,.bo-card,.rl-prize')) {
+      for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.sh-cell,.sh-info,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs,.sub-tabs button,.cab-info,.cab-info>b,.cab-t,.of-win,.of-say,.bo-card,.rl-prize')) {
         if (e.closest('.hidden,.dv-grid') || getComputedStyle(e).visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (r.width < 2) continue;
         const tall = e.matches('.ko-card,.mz-box,.ch-box') && (r.top < -1 || r.bottom > innerHeight + 1);
         if (r.left < U.left - 5 || r.right > U.right + 5 || tall) out.push(`${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}  (outside the screen: ${Math.round(r.left - U.left)}..${Math.round(r.right - U.left)} of ${Math.round(U.width)}${tall ? `, ${Math.round(r.top)}..${Math.round(r.bottom)} of ${innerHeight} high` : ''}, .${[...e.classList].join('.')})`);
@@ -31,7 +31,7 @@ async function scan(b, key) {
         const t = e.textContent.trim().replace(/\s+/g, ' ').slice(0, 60);
         if (cs.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 1 && !/auto|scroll/.test(cs.overflowX)) { out.push(`${t}  (${e.scrollWidth} > ${e.clientWidth}, .${[...e.classList].join('.') || e.tagName.toLowerCase()} in .${[...e.parentElement.classList].join('.')})`); continue; }
         // a label wider than the button or tile that holds it
-        const p = e.closest('button,.v-tile,.s-tile'); if (p && p !== e) { const q = p.getBoundingClientRect(); if (r.left < q.left - 2 || r.right > q.right + 2) { if (!e.matches('.fb-tag,.dot') && !p.matches('.side .sbtn,.medal')) out.push(`${t}  (sticks out of .${[...p.classList].join('.')} by ${Math.round(Math.max(q.left - r.left, r.right - q.right))})`); } }
+        const p = e.closest('button,.v-tile,.sh-cell'); if (p && p !== e) { const q = p.getBoundingClientRect(); if (r.left < q.left - 2 || r.right > q.right + 2) { if (!e.matches('.fb-tag,.dot') && !p.matches('.side .sbtn,.medal')) out.push(`${t}  (sticks out of .${[...p.classList].join('.')} by ${Math.round(Math.max(q.left - r.left, r.right - q.right))})`); } }
       }
       return out;
     });

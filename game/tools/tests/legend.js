@@ -31,8 +31,8 @@ const { chromium } = require('playwright'), path = require('path');
   // ---- a store weapon: the shop row, a test-mode purchase, damage = best line weapon x rel, it stays equipped
   await clean();
   await p.evaluate(() => SS.shop.open('arms')); await p.waitForTimeout(300);   // the shop's third page
-  ok(await p.evaluate(() => document.querySelectorAll('#pBody .mz-wpn').length === 3), 'shop lists three store weapons');
-  await p.evaluate(() => document.querySelector('#pBody .mz-buy[data-sku="ss_w_scythe"]').click()); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.querySelectorAll('#pBody .cab-n.mz-wpn').length === 3), 'shop lists three store weapons');
+  await p.evaluate(() => { [...document.querySelectorAll('#pBody .cab-n.mz-wpn')].find(e => +e.dataset.id === SS.GUNS.findIndex(g => g.excl === 'ss_w_scythe')).click(); document.querySelector('#pBody .gun-stage .btn.iap').click(); }); await p.waitForTimeout(300);
   await p.evaluate(() => { const b = document.querySelector('.mz-ov .btn.green'); b && b.click(); }); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!SS.save.wown.Scythe && SS.GUNS[SS.save.gun].spr === 'Scythe'), 'store weapon bought and equipped');
   ok(await p.evaluate(() => Math.abs(SS.GUNS[20].mult - SS.GUNS[SS.save.wbest].mult * 2.2) < 1), 'store weapon damage follows the best line weapon');

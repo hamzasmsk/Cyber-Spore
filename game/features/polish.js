@@ -96,7 +96,7 @@
   // the name in a row: a word too long for its column (Reichtumstalisman) takes the smaller size, it ran under the button
   // beside it. All are looked at first, so only the few that do not fit cost a new layout
   function names() {
-    const hs = [...body.querySelectorAll('.row-card h4')].filter(h => full || h._pk !== h.textContent);
+    const hs = [...body.querySelectorAll('.row-card h4,.cab-info>b,.sh-info h4')].filter(h => full || h._pk !== h.textContent);
     if (full) hs.forEach(h => { h.style.fontSize = ''; h.classList.remove('p-wrap', 'p-tight'); });
     hs.filter(h => { h._pk = h.textContent; return over(h); }).forEach(h => shrink(h, 8.5));
   }

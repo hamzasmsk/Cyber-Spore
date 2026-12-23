@@ -118,7 +118,44 @@ def sign():   # 24 x 13 for border-image: the board on which the region's name h
     return im
 
 
-PARTS = {'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
+def board():   # 96 x 36, repeats: the dark planks of the village notice board
+    im = new(96, 36, '4a2f1f')
+    for k, (y, a, b, c) in enumerate(((0, '52341f', '5e3d26', '432a1b'), (18, '4b2f1e', '573823', '3e2618'))):
+        box(im, 0, y, 96, 18, a); box(im, 0, y, 96, 1, b); box(im, 0, y + 16, 96, 2, '33200f')
+        for x, d, n in ((6, 4, 22), (40, 7, 30), (78, 5, 16), (20, 11, 34), (64, 13, 24)): box(im, (x + k * 37) % 96, y + d, min(n, 96 - (x + k * 37) % 96), 1, c if d % 2 else b)
+        for x in (3 + k * 48, ): box(im, x, y + 7, 2, 2, '2b1a10'); box(im, x, y + 7, 1, 1, '8a6240')
+    return im
+
+
+def pin(c):   # what holds a note: a round head, its light, its shadow on the paper
+    im = new(8, 8); a, b, d = c.split()
+    for y, r in enumerate(('..kkkk..', '.kaabbk.', '.kabbbk.', '.kbbbdk.', '.kbbddk.', '..kkkk..', '...sss..', '....s...')):
+        for x, ch in enumerate(r):
+            if ch != '.': im.load()[x, y] = px(INK) if ch == 'k' else px('3a2410', 90) if ch == 's' else px({'a': a, 'b': b, 'd': d}[ch])
+    return im
+
+
+def tail(flat, down=False):   # the tail of a paper strip: a stepped point; its flat rows lie over the paper's own edge
+    im = new(13, 7 + flat); p = im.load()
+    for y in range(7):
+        for x in range(6 - y, 7 + y): p[x, y] = px('4a3420' if x in (6 - y, 6 + y) else 'f7edd3')
+    for y in range(7, 7 + flat):
+        for x in range(1, 12): p[x, y] = px('f7edd3')
+    return im.transpose(Image.FLIP_TOP_BOTTOM) if down else im
+
+
+def awning():   # 32 x 17, repeats: the striped cloth over the shop, a rail of wood above it
+    im = new(32, 17); p = im.load(); box(im, 0, 0, 32, 1, INK); box(im, 0, 1, 32, 1, 'f0bf7c'); box(im, 0, 2, 32, 1, 'b5753f'); box(im, 0, 3, 32, 1, '4a2a1a')
+    for k, C in enumerate((('f0626a', 'dc3a42', 'a8283a', '6e1626'), ('fffaea', 'f3e4c4', 'd2b98c', '8a6c46'))):
+        for x in range(8):
+            for q in (0, 16):
+                X = q + k * 8 + x; edge = (3, 1, 0, 0, 0, 0, 1, 3)[x]
+                for y in range(4, 16 - edge): p[X, y] = px(C[2] if y == 4 else C[0] if x == 1 and y < 11 else C[1] if y < 12 else C[2])
+                p[X, 16 - edge] = px(C[3])
+    return im
+
+
+PARTS = {'awning': awning, 'ks_tail': lambda: tail(1), 'ks_tail_d': lambda: tail(3, True), 'board': board, 'pin_r': lambda: pin('ffb0a0 e63e46 9c1c34'), 'pin_b': lambda: pin('b8e4ff 35a6e0 1c5c98'), 'pin_g': lambda: pin('d4f6a4 58b53a 2c6a20'), 'ks_frame': frame, 'ks_doors': doors, 'ks_roof': roof, 'ks_paper': paper, 'ks_sign': sign, 'fener_on': lambda: lantern(60, 82), 'fener_off': lambda: lantern(60, 82, False)}
 if __name__ == '__main__':
     im = {n: f() for n, f in PARTS.items()}
     if '--preview' in sys.argv:

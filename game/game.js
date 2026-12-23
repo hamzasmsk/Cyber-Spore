@@ -3679,6 +3679,7 @@ function unlockMoment(g) {
 // live weapon preview in the Silahlar panel: in the practice hall a ninja throws the selected weapon at one of the region's monsters
 let prevRun = 0, dojoIm = null;
 const dojoPic = () => dojoIm || (dojoIm = Object.assign(new Image(), { src: 'assets/ui/kit/dojo.png' }));
+const gunView = (host, i) => { const n = gunStage(i); host.replaceChildren(n); startPreview(n.querySelector('canvas'), i); return n; };   // the chosen weapon on another page (features/shop.js)
 function startPreview(canvas, gi) {
   const run = ++prevRun, g = GUNS[gi], CW = Math.max(260, Math.min(540, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)), CH = 116, GY = 104, TX = CW - 50;   // TX: the training dummy
   const pw = Math.round(CW / L), ph = Math.round(CH / L);
@@ -3746,7 +3747,7 @@ function gunTag(i, own, next) {
 function gunStage(i) {
   const g = GUNS[i], own = gunOwned(i), next = !g.excl && i === save.wbest + 1, cur = i === save.gun, st = star(i), evo = evolved(i), awk = awakened(i), stone = save.inv && save.inv.star > 0;
   const nsh = Math.min(SHOT_CAP, g.shots + (awk ? 1 : 0) + modAdd('shots'));
-  const say = !own ? g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.desc}</b>` : evo ? `<b class="evo">${g.evo.desc}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `${g.tags.join(' · ')}<br>★${st + 1}: +%30 hasar`;
+  const say = !own ? (g.excl ? `Her zaman en iyi silahının x${g.rel} hasarı<br>` : '') + g.tags.join(' · ') : awk ? `<b class="evo">${g.evo.desc}</b>` : evo ? `<b class="evo">${g.evo.desc}</b> · Uyanış: +1 atış` : st === 4 ? `★5: Evrim → ${g.evo.name}` : `${g.tags.join(' · ')}<br>★${st + 1}: +%30 hasar`;
   let btn = '';
   if (cur && st < 5) btn = stone ? `<button class="btn purple up"><img src="assets/ui/ic_starstone.png" alt="">Taş (${save.inv.star})</button>` : `<button class="btn yellow up">★${st + 1}<img src="assets/ui/kit/gem_s.png" alt="">${starCost(i, st)}</button>`;
   else if (cur && !awk) btn = `<button class="btn yellow awk">Uyandır<img src="assets/ui/kit/gem_s.png" alt="">${fmt(awakeCost(i))}</button>`;
@@ -4065,7 +4066,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  refitCards, resnapAll, holdNotes, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
+  refitCards, resnapAll, holdNotes, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   MOVES, eachLamp, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,

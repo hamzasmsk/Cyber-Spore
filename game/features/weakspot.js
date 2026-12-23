@@ -47,6 +47,7 @@
     SS.addText(x, y - 14 * SS.P, streak > 1 ? `ZAYIF NOKTA x${streak}` : 'ZAYIF NOKTA', 'word');
     SS.sfx('elite', 0); SS.sfx('hit', 0);
     if (SS.vibrate) SS.vibrate(30);
+    if (SS.missions) SS.missions.bump('weak', 1);
     if (SS.analytics) SS.analytics.send('addDesignEvent', 'Boss:WeakSpot', streak);
   }
   document.getElementById('c').addEventListener('pointerdown', e => {

@@ -50,17 +50,42 @@
   const btn = SS.addSideButton({ side: 'left', label: 'Koleksiyon', icon: 'assets/ui/ic_book.png', color: 'blue', id: 'dexBtn', onClick: () => open() });
   function paintDot() { btn.classList.toggle('notify', D.unseen.length > 0 || !!(SS.relics && SS.relics.unseen)); }
 
-  let tab = 'm';
-  function card(key, isBoss) {
-    const n = (isBoss ? D.b : D.m)[key] || 0, steps = isBoss ? B_STEPS : M_STEPS, st = starsOf(n, steps), seen = n > 0;
-    const name = seen ? (isBoss ? (SS.BOSSES[key] || {}).name : NAMES[key]) || key : '???';
-    const next = st < 3 ? steps[st] : null;
-    const isNew = D.unseen.includes(key);
-    return `<div class="dex-card ${seen ? '' : 'locked'} ${isNew ? 'new' : ''}">
-      <div class="dex-face"><img src="assets/ui/${isBoss ? 'boss' : 'mon'}_${key}.png" alt=""></div>
-      <b>${name}</b>
-      <div class="stars">${[1, 2, 3].map(k => `<i class="${k <= st ? 'on' : ''}"></i>`).join('')}</div>
-      <small>${seen ? `${SS.fmt(n)}${next ? ' / ' + SS.fmt(next) : ''}` : 'Keşfedilmedi'}</small></div>`;
+  // ---------------- the page: every land is a small stage of its own ground, and who lives there stands on its plank.
+  // Whoever was not met is a dark shape. A tap opens a note about that one: what it is like, how many, the next star.
+  const LORE = {
+    Slime3: 'Her yağmurdan sonra iki tane olur.', Mushroom: 'Şapkasını kimseye ödünç vermez.', Snake2: 'Bambu taklidi yapar. Tıslamasa inanırsın.', Butterfly: 'Peşinden giden yolunu kaybeder.',
+    Cicek: 'Koparılan her çiçeği tek tek sayar.', Daru: 'İtersen kalkar. Yine it, yine kalkar.', Kitsu: 'Ateş atmayı dün öğrendi, duramıyor.', Kasa: 'Yüz yıl unutulan şemsiye yürümeye başlar.', Koi: 'Şelaleyi tırmandı, durmayı unuttu.',
+    Bamboo: 'Günde bir boğum uzar, her boğumda huysuzlaşır.', KappaGreen: 'Eğilip selam ver. O da eğilir, başındaki su dökülür.', Racoon: 'Cebinde üç anahtar var, hiçbiri onun değil.', SpiderRed: 'Ağını yola kurar, sonra yolu kapattın diye kızar.', BlueBat: 'Baş aşağı uyur, baş aşağı uyanır.',
+    Yengec: 'Yan yan yaklaşır ki niyeti anlaşılmasın.', Yildiz: 'Beş kolu var, beşi de ayrı yöne gitmek ister.', Balon: 'Kızınca şişer. Hep kızgındır.', Denizana: 'Kemiği yok, beyni yok, acelesi de yok.', Kaplumba: 'Yarışı kazandığı günü hâlâ anlatıyor.',
+    Lizard: 'Kuyruğunu bırakıp kaçar, sonra geri ister.', Mole: 'Gündüzü yalnızca duymuş.', Reptile2: 'Bir taşın üstünde üç gün kıpırdamadan durur.', YellowsBat: 'Güneşte uçan tek yarasa. Gözlük arıyor.', Skull: 'Gövdesini aramaya çıktı, buldu, beğenmedi.',
+    Kedi: 'Dokuz canı var, yedisini balıkçıda harcadı.', Fare: 'Kilitli kapı ona davetiyedir.', Kagit: 'Yırtık bir kapıdan uçtu. Yağmuru hiç sevmez.', Cayd: 'Sinirlenince kaynar, sakinleşince çay ikram eder.', Karga: 'Parlayan her şeyi toplar, sonra yerini unutur.',
+    Slime: 'Dokunan yapışır. Dilinle sakın deneme.', AxolotBlue: 'Kopan kolu bir haftada yenilenir, gülüşü hiç gitmez.', Octopus2: 'Eldivenlerini örmesi bütün kış sürer.', Eye: 'Göz kırpmama yarışını hiç kaybetmedi.', SkullBlue: 'Üşümez ama dişleri takırdar.',
+    Zehirk: 'Öpersen prens olmaz, doktor gerekir.', Sinek: 'Kulağının dibinde vızıldamak için saatlerce bekler.', Isirgan: 'Koklamak isteyeni ısırır.', Camur: 'Çizmeni alır, geri vermez.', Salya: 'Dün yola çıktı, yarın burada olur.',
+    Flam: 'Üflersen büyür. Üfleme.', Spirit2: 'Sönen ocakların sıcağını toplar.', Cyclope: 'Tek gözü var, onu da hep sana diker.', Beast2: 'Homurtusunu duyan gök gürlüyor sanır.', LanternRed: 'İçindeki mum yüz yıldır bitmedi.',
+    Bulutcuk: 'Küçük bir bulut, büyük bir öfke.', Gelin: 'Rüzgârla yarışır, rüzgâr hile yapar.', Can: 'Yalnızca bela gelirken çalar.', Turna: 'Bin turna katlayan dilek tutar. Bu, bininci.', Aslan: 'Tapınak kapısını bekler, topunu kimseye vermez.',
+    GoldRacoon: 'Çantası senden ağır. Yakalarsan paylaşır.',
+  };
+  let tab = 'm', look = null;
+  const px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 2;
+  const many = (k, boss) => (boss ? D.b : D.m)[k] || 0, starRow = (n, c) => `<span class="${c}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  function note(k, boss, met) {
+    const n = many(k, boss), steps = boss ? B_STEPS : M_STEPS, st = starsOf(n, steps), to = steps[st];
+    if (!n) return SS.el(`<div class="dx-note no"><b>???</b><p>${met ? 'Bu diyarda bir yerde saklanıyor.' : 'Bu diyara varınca karşına çıkar.'}</p></div>`);
+    const say = boss && SS.story && SS.story.SAYS[k], L = boss && SS.relics && SS.relics.RELICS[k] ? SS.relics : null, has = L && L.lv(k) > 0;
+    const e = SS.el(`<div class="dx-note"><div class="dx-who"><b>${(boss ? (SS.BOSSES[k] || {}).name : NAMES[k]) || k}</b>${starRow(st, 'stars')}</div>${boss ? (say ? `<p><q>${say[0]}</q></p>` : '') : `<p>${LORE[k] || ''}</p>`}
+      <div class="dx-bar"><i style="width:${to ? Math.round(n / to * 100) : 100}%"></i><span>${SS.fmt(n)}${to ? ` / ${SS.fmt(to)}` : ''} ${boss ? 'zafer' : 'yenildi'}</span></div>
+      ${L ? `<button class="dx-rl ${has ? '' : 'no'}"><img src="assets/ui/rl_${k}.png" alt=""><span>${has ? L.nameOf(k) : 'Yadigârı henüz bulunmadı'}</span></button>` : ''}</div>`);
+    const r = e.querySelector('.dx-rl'); if (r) r.onclick = () => { SS.sfx('click'); L.show(k); };
+    return e;
+  }
+  function land(body, keys, boss, bio, i, pick) {
+    const met = !bio || i < SS.regionNo(save.best || 1), got = keys.reduce((a, k) => a + starsOf(many(k, boss), boss ? B_STEPS : M_STEPS), 0), sec = SS.el(`<section class="dx ${boss ? 'boss' : ''} ${met ? '' : 'far'}"></section>`); body.appendChild(sec);
+    const fig = k => SS.sprites.alive((boss ? 'b:' : 'm:') + k, many(k, boss) ? 'wall' : 'shade', px(boss ? '--e' : '--b'));
+    SS.cabinet.rows(sec, keys.map(k => ({ id: k, name: many(k, boss) ? (boss ? SS.BOSSES[k].name : NAMES[k]) : '???', light: 'dim', cls: D.unseen.includes(k) ? 'new' : '', put: b => b.appendChild(fig(k)), tag: starRow(starsOf(many(k, boss), boss ? B_STEPS : M_STEPS), 'dx-st') })), (k, e) => pick(k, e, sec, met), keys.length);
+    const row = sec.querySelector('.cab-row'); row.appendChild(SS.el(`<b class="jm-sign dx-sign g-${bio ? bio.ground : 'rare'}">${bio ? bio.name : 'Nadir'}</b>`)); row.appendChild(SS.el(`<span class="dx-cnt"><i></i>${got} / ${keys.length * 3}</span>`));
+    if (boss) row.querySelectorAll('.cab-n').forEach(e => { const f = SS.AF[`b_${e.dataset.id}_0`]; if (f) e.style.flexGrow = f[2]; });   // each as wide as it is
+    const paint = () => SS.scene.region(row, { bi: bio ? i : SS.BIOMES.indexOf(SS.biome()), rare: met && !boss, rareX: 0, top: met ? 0.2 : 0.8, low: met ? 0.02 : 0.72, tint: bio ? '' : 'rgba(96,62,6,.42)' }); if (SS.scene) SS.cabinet.near(row, paint);
+    return sec;
   }
   function open(at) {
     if (at) tab = at;
@@ -70,19 +95,19 @@
       tabs.querySelectorAll('button').forEach(b => b.onclick = () => { if (tab === b.dataset.t) return; SS.sfx('tick', 0); tab = b.dataset.t; open(); });
       body.appendChild(tabs);
       if (tab === 'r' && SS.relics) { SS.relics.build(body); paintDot(); return; }
-      const ts = totalStars(), ms = maxStars();
-      body.appendChild(SS.el(`<div class="dex-head"><div><b>${ts}</b> / ${ms} yıldız</div><span>Kalıcı altın bonusu: <em>+%${ts}</em></span>
-        <div class="pbar"><i style="width:${Math.round(ts / ms * 100)}%"></i></div></div>`));
-      SS.BIOMES.forEach(bio => {
-        const keys = tab === 'm' ? bio.pool : bio.bosses;
-        body.appendChild(SS.el(`<h3 class="dex-region"><span>${bio.name}</span></h3>`));
-        body.appendChild(SS.el(`<div class="dex-grid">${keys.map(k => card(k, tab === 'b')).join('')}</div>`));
-      });
-      if (tab === 'm') { body.appendChild(SS.el('<h3 class="dex-region">Nadir</h3>')); body.appendChild(SS.el(`<div class="dex-grid">${card('GoldRacoon', false)}</div>`)); }
-      body.appendChild(SS.el(`<p class="big-note">${tab === 'm' ? 'Canavar yıldızları: 20 · 500 · 5000 yenme' : 'Boss yıldızları: 1 · 5 · 20 zafer'} — her yıldız kalıcı +%1 altın.</p>`));
-      // cards shown in this tab are no longer "new"
-      const shown = new Set(tab === 'm' ? allMon() : allBoss());
-      D.unseen = D.unseen.filter(k => !shown.has(k)); paintDot(); SS.persist();
+      const ts = totalStars(), ms = maxStars(), boss = tab === 'b', root = SS.el('<div class="dx-page"></div>'), all = boss ? allBoss() : allMon();
+      body.appendChild(SS.el(`<div class="dx-sum"><i></i><b>${ts}</b><span>/ ${ms} yıldız</span><em>+%${ts} altın</em><div class="pbar"><i style="width:${Math.round(ts / ms * 100)}%"></i></div></div>`)); body.appendChild(root);
+      let open1 = null; const pick = (k, e, sec, met, quiet) => {
+        look = k; if (!quiet) SS.sfx('tick', 0); SS.cabinet.mark(root, k); e.classList.remove('new'); const n = note(k, boss, met); if (open1) open1.remove(); sec.appendChild(open1 = n); if (!quiet) n.classList.add('in');
+        const a = e.getBoundingClientRect(), b = sec.getBoundingClientRect(), z = b.width / (sec.offsetWidth || 1) || 1; n.style.setProperty('--tail', Math.round((a.left + a.width / 2 - b.left) / z) + 'px');
+        if (!quiet) { const pb = document.getElementById('pBody'), r = n.getBoundingClientRect(), c = pb.getBoundingClientRect(); if (r.bottom > c.bottom - 60) pb.scrollBy({ top: (r.bottom - c.bottom) / z + 90, behavior: 'smooth' }); }
+      };
+      const secs = SS.BIOMES.map((bio, i) => land(root, boss ? bio.bosses : bio.pool, boss, bio, i, pick)); if (!boss) secs.push(land(root, ['GoldRacoon'], false, null, 0, pick));
+      root.appendChild(SS.el(`<p class="big-note">${boss ? 'Boss yıldızları: 1 · 5 · 20 zafer' : 'Canavar yıldızları: 20 · 500 · 5000 yenme'}. Her yıldız kalıcı +%1 altın.</p>`));
+      // the note opens on the newest one, else on the one looked at last, else on the first that was met
+      const fresh = D.unseen.filter(k => all.includes(k)), sel = fresh[fresh.length - 1] || (all.includes(look) && look) || all.find(k => many(k, boss)) || all[0], at0 = [...root.querySelectorAll('.cab-n')].find(e => e.dataset.id === sel);
+      const settle = () => { if (!at0 || !at0.isConnected) return; const sec = at0.closest('.dx'); pick(sel, at0, sec, !sec.classList.contains('far'), true); if (fresh.length && sec !== secs[0]) { const pb = document.getElementById('pBody'); pb.scrollTop = Math.max(0, sec.offsetTop - 8); } }; requestAnimationFrame(settle);
+      D.unseen = D.unseen.filter(k => !all.includes(k)); paintDot(); SS.persist();   // what this tab shows is no longer new
     });
   }
   paintDot();

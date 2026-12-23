@@ -1,7 +1,9 @@
 /* Shuriken Squad feature: "Mağaza".
    Real-money items (through SS.IAP, see features/monetize.js) + free rewards (daily gift, rewarded-ad gems,
    monthly-card daily claim) + in-game exchanges (gems -> gold packs, gold -> gems).
-   Three pages: Fırsatlar (the free gift, offers, packs), Elmas (gems and gold as a shelf), Silahlar (store weapons, effects). */
+   A stall under a striped awning with three pages: Fırsatlar (the free gift, offers, packs), Elmas (gems and gold on
+   shelves, the price as the button under each), Silahlar (a store weapon thrown live, the others and the effects on
+   shelves). Pictures: tools/goods.py; shelves: features/cabinet.js; styles: ui/pages.css .sh-. */
 (() => {
 'use strict';
 function boot() {
@@ -17,11 +19,11 @@ function boot() {
 
   const income = () => Math.max(Math.min(save.rate || 0, SS.reward() * 0.5 * SS.moneyMul() * 8), SS.reward() * 0.5 * SS.moneyMul() * 0.6, 1);   // ~gold per second, from the reward curve
   const PACKS = [
-    { gems: 10, min: 30, name: 'Altın Kesesi', img: 'coin.png' },
-    { gems: 35, min: 120, name: 'Altın Sandığı', img: 'chest.png', tag: '+%14' },
-    { gems: 90, min: 360, name: 'Altın Hazinesi', img: 'chest_open.png', tag: '+%33' },
+    { gems: 10, min: 30, name: 'Altın Kesesi', img: 'gd_c1' },
+    { gems: 35, min: 120, name: 'Altın Sandığı', img: 'gd_c2', tag: '+%14' },
+    { gems: 90, min: 360, name: 'Altın Hazinesi', img: 'gd_c3', tag: '+%33' },
   ];
-  const EXCH = [{ gems: 1, min: 15, img: 'gem.png' }, { gems: 5, min: 70, img: 'gem_big.png' }];
+  const EXCH = [{ gems: 1, min: 15, img: 'gem' }, { gems: 5, min: 70, img: 'gem_big' }];
   // the streak this gift will make: one more, or 1 after two days without it. The row shows the same number the tap gives
   const streakNext = () => S.daily > 0 && SS.now() - S.daily < 2 * DAY ? S.streak + 1 : 1;
   const dailyGems = () => 5 + Math.min(6, streakNext());
@@ -48,7 +50,7 @@ function boot() {
       const paints = [], tabs = SS.el(`<div class="dex-tabs">${TABS.map(([k, n]) => `<button class="btn ${k === tab ? 'yellow' : 'grey'}" data-k="${k}">${n}</button>`).join('')}</div>`);
       tabs.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.k === tab) return; SS.sfx('tick', 0); open(b.dataset.k); });
       body.appendChild(tabs);
-      const root = SS.el('<div class="fb-shop"></div>'); body.appendChild(root);
+      const root = SS.el('<div class="fb-shop"><i class="sh-awn"></i></div>'); body.appendChild(root);
       ({ deals, gems, arms })[tab](root, paints);
       if (paid) wireBuys(root);
       const paint = () => paints.forEach(f => f());
@@ -57,8 +59,7 @@ function boot() {
   }
 
   function deals(root, paints) {
-    const gift = SS.el(`<div class="row-card fb-gift"><div class="ico fb-gift-box"><img src="assets/ui/chest.png" alt=""></div>
-      <div class="info"><h4>Günlük Hediye</h4><p class="fb-gift-p"></p></div><button class="btn green">AL</button></div>`), gBtn = gift.querySelector('.btn');
+    const gift = good({ cls: 'fb-gift', light: 'green', img: 'gd_gift', title: 'Günlük Hediye', text: '', pc: 'fb-gift-p', btn: '<button class="btn green">AL</button>' }), gBtn = gift.querySelector('.btn');
     root.appendChild(gift);
     gBtn.onclick = () => {
       if (!dailyReady()) { SS.sfx('no'); return; }
@@ -68,25 +69,23 @@ function boot() {
       SS.persist(); SS.refreshUI(); paints.forEach(f => f()); refreshBtn();
     };
     paints.push(() => {
-      const r = dailyReady(); gift.classList.toggle('cur', r);
-      gift.querySelector('.fb-gift-box img').src = 'assets/ui/' + (r ? 'chest.png' : 'chest_open.png');
+      const r = dailyReady(); gift.classList.toggle('off', !r);
       gBtn.className = 'btn ' + (r ? 'green' : 'grey off'); gBtn.textContent = r ? 'AL' : fmtT(S.daily + DAY - SS.now());
       gift.querySelector('.fb-gift-p').innerHTML = `${dailyGems()} elmas + ${SS.fmt(dailyMoney())} altın${streakNext() > 1 ? ` · seri ${S.streak}` : ''}`;
     });
     if (!paid) return;
     if (mon.monthlyActive()) {
-      const row = SS.el(`<div class="row-card mz-month-on"><div class="ico tile"><img src="assets/ui/ic_moon.png" alt=""></div>
-        <div class="info"><h4>Aylık Kart</h4><p class="mz-m-p"></p></div><button class="btn green"><img src="assets/ui/kit/gem_s.png" alt="">+${save.mon.monthly.daily || 60}</button></div>`);
+      const row = good({ cls: 'mz-month-on', light: 'violet', img: 'ic_moon', title: 'Aylık Kart', text: '', pc: 'mz-m-p', btn: `<button class="btn green"><img src="assets/ui/kit/gem_s.png" alt="">+${save.mon.monthly.daily || 60}</button>` });
       row.querySelector('.btn').onclick = () => { mon.claimMonthly(); paints.forEach(f => f()); refreshBtn(); }; root.appendChild(row);
       paints.push(() => { const can = mon.monthlyClaimable(), left = Math.ceil((save.mon.monthly.end - SS.now()) / DAY); row.querySelector('.mz-m-p').textContent = `${left} gün kaldı · ${can ? `Bugünkü ${save.mon.monthly.daily || 60} elmasın hazır.` : 'Yarın tekrar gel'}`; row.querySelector('.btn').className = 'btn ' + (can ? 'green' : 'grey off'); });
     }
-    const pack = (id, ico, tag, extra = '', cls = 'mz-hero') => { const p = IAP.product(id); if (p) root.appendChild(SS.el(`<div class="row-card ${cls}"><div class="ico ${/^face/.test(ico) ? 'face' : 'tile'}"><img src="assets/ui/${ico}" alt=""></div>
-      <div class="info"><h4>${p.title}${tag ? `<em class="fb-tag">${tag}</em>` : ''}</h4><p>${p.desc}</p>${extra}</div>${buyBtn(id)}</div>`)); };
+    const LAMP = { ss_monthly: 'violet', ss_neo_pack: 'blue', ss_noads: 'red', ss_starter: 'gold' };
+    const pack = (id, ico, tag, extra = '') => { const p = IAP.product(id); if (p) root.appendChild(good({ light: LAMP[id] || 'gold', img: ico.replace('.png', ''), title: p.title, tag, text: p.desc, extra, btn: buyBtn(id) })); };
     // the first thing worth buying gets a shop window: its costume or sign in the player's own region, what is inside as
     // pictures, the price as a wide button. The rest stay plain rows
     let shown = false;
     const windowed = (id, ico, tag, extra, cls) => {
-      const p = IAP.product(id); if (!p) return; if (shown) { pack(id, ico, tag, extra, cls); return; } shown = true;
+      const p = IAP.product(id); if (!p) return; if (shown) { pack(id, ico, tag, extra); return; } shown = true;
       const in_ = [p.gems && ['gem.png', SS.fmt(p.gems)], p.skin && [`face_${p.skin}.png`, 'Kostüm'], p.boostMin && ['ic_boost.png', `${p.boostMin / 60} sa`], p.monthly && ['ic_daily.png', `${p.monthly.days} x ${p.monthly.daily}`], ...(p.fx || []).map(f => [`fxi_${f}.png`, ''])].filter(Boolean);
       const c = SS.el(`<div class="mz-show ${cls || ''}"><div class="mz-art"></div><div class="mz-side"><h4>${p.title}</h4>${tag ? `<em class="fb-tag">${tag}</em>` : ''}<div class="mz-in">${in_.map(([i, t]) => `<span><img src="assets/ui/${i}" alt="">${t ? `<b>${t}</b>` : ''}</span>`).join('')}</div>${extra || ''}</div>${buyBtn(id)}</div>`);
       const art = c.querySelector('.mz-art'); art.appendChild(p.skin && SS.sprites ? SS.sprites.alive(p.skin, 'stage', 5, 'cheer') : SS.el(`<img src="assets/ui/${ico}" alt="">`));
@@ -99,80 +98,81 @@ function boot() {
     if (!IAP.owns('ss_starter')) windowed('ss_starter', 'face_KnightGold.png', mon.TAG.ss_starter, once);
     if (!mon.monthlyActive()) windowed('ss_monthly', 'ic_moon.png', mon.TAG.ss_monthly, '', 'mz-hero');
     if (!IAP.owns('ss_neo_pack')) windowed('ss_neo_pack', 'ic_neo.png', mon.TAG.ss_neo_pack, once);
-    if (!IAP.owns('ss_noads')) pack('ss_noads', 'ic_noads.png', '', '<p class="mz-once">Kalıcı</p>', 'p-card p-seen');
-    else root.appendChild(SS.el('<div class="row-card cur"><div class="ico tile"><img src="assets/ui/ic_noads.png" alt=""></div><div class="info"><h4>Reklamsız</h4><p class="cap1">ödüller anında · +%10 altın</p></div></div>'));
+    if (!IAP.owns('ss_noads')) pack('ss_noads', 'ic_noads.png', '', '<p class="mz-once">Kalıcı</p>');
+    else root.appendChild(good({ light: 'red', img: 'ic_noads', title: 'Reklamsız', text: 'ödüller anında · +%10 altın', pc: 'cap1', btn: '<span class="cab-worn"><img src="assets/ui/kit/i_check.png" alt=""></span>' }));
     if (mon.mode !== 'preview') {
       const rs = SS.el('<button class="btn grey wide mz-restore">Satın almaları geri yükle</button>');
       rs.onclick = () => IAP.restore().then(() => open()); root.appendChild(rs);
     }
   }
 
-  // a shelf: the picture, how much, and the price as the button
-  const tile = (img, amount, sub, btn, tag, cls = '') => SS.el(`<div class="s-tile ${cls}">${tag ? `<em class="fb-tag">${tag}</em>` : ''}<span class="s-pic"><img src="assets/ui/${img}" alt=""></span><b>${amount}</b><small>${sub}</small>${btn}</div>`);
-  function gems(root, paints) {
-    const g1 = SS.el('<div class="s-grid"></div>');
-    if (Ads && Ads.enabled) {
-      const n = 3, free = mon && mon.adfree, t = tile(free ? 'gem_big.png' : 'gem.png', `+${n}`, '<i class="mz-ad-p"></i>', `<button class="btn green">${free ? 'AL' : '<img src="assets/ui/play.png" alt="">İZLE'}</button>`, 'ÜCRETSİZ', 's-free');
-      t.querySelector('.btn').onclick = async () => { if (await Ads.show('freeGems')) { save.gems += n; SS.sfx('gem', 0); SS.toast(`+${n} elmas`); SS.persist(); SS.refreshUI(); } paints.forEach(f => f()); };
-      paints.push(() => { const left = Ads.remaining('freeGems'), e = t.querySelector('.mz-ad-p'), v = `Bugün ${left} hak`; if (e.dataset.v !== v) { e.dataset.v = v; e.textContent = v; } t.querySelector('.btn').classList.toggle('off', left <= 0); });
-      g1.appendChild(t);
+  // one thing on a board of its own: the picture in its light, what it is, the button that belongs to it
+  const good = o => SS.el(`<div class="sh-good l-${o.light} ${o.cls || ''}"><div class="sh-in"><span class="cab-n l-${o.light}"><span class="cab-p"><img src="assets/ui/${o.img}.png" alt=""></span></span><div class="sh-info"><h4>${o.title}${o.tag ? `<em class="fb-tag">${o.tag}</em>` : ''}</h4><p class="${o.pc || ''}">${o.text}</p>${o.extra || ''}</div>${o.btn}</div><i class="cab-b"></i></div>`);
+  // things side by side on a shelf (features/cabinet.js): how much stands on the board, the price is the button under it. A tap on the thing is a tap on its button
+  function shelf(root, L, per = 3) {
+    for (let k = 0; k < L.length; k += per) {   // every board has the prices of its own things under it
+      const part = L.slice(k, k + per), box = SS.el('<div class="sh-shelf"></div>'), bar = SS.el(`<div class="sh-bar" style="--per:${per}"></div>`);
+      SS.cabinet.rows(box, part.map((g, i) => ({ id: i, name: g.name, img: g.img, light: g.light, tag: g.tag, mark: g.mark ? `<em class="fb-tag ${g.free ? 'free' : ''}">${g.mark}</em>` : '' })), i => { const b = part[i].btnEl; if (b) b.click(); }, per);
+      part.forEach((g, i) => { g.cell = SS.el(`<div class="sh-cell ${g.cls || ''}">${g.btn}<small>${g.sub || ''}</small></div>`); g.tagEl = box.querySelectorAll('.cab-n')[i].querySelector('.cab-t'); g.btnEl = g.cell.querySelector('.btn'); bar.appendChild(g.cell); });
+      box.appendChild(bar); root.appendChild(box);
     }
-    if (paid) ['ss_gems_1', 'ss_gems_2', 'ss_gems_3', 'ss_gems_4', 'ss_gems_5'].forEach(id => {
+    return L;
+  }
+  function gems(root, paints) {
+    const L = [];
+    if (Ads && Ads.enabled) {
+      const n = 3, free = mon && mon.adfree, g = { name: 'Ücretsiz elmas', img: 'gem', light: 'green', tag: `+${n}`, mark: 'ÜCRETSİZ', free: true, sub: '<i class="mz-ad-p"></i>', cls: 's-free', btn: `<button class="btn green">${free ? 'AL' : '<img src="assets/ui/play.png" alt="">İZLE'}</button>` }; L.push(g);
+      g.go = async () => { if (await Ads.show('freeGems')) { save.gems += n; SS.sfx('gem', 0); SS.toast(`+${n} elmas`); SS.persist(); SS.refreshUI(); } paints.forEach(f => f()); };
+      paints.push(() => { const left = Ads.remaining('freeGems'), e = g.cell.querySelector('.mz-ad-p'), v = `Bugün ${left} hak`; if (e.dataset.v !== v) { e.dataset.v = v; e.textContent = v; } g.btnEl.classList.toggle('off', left <= 0); });
+    }
+    if (paid) ['ss_gems_1', 'ss_gems_2', 'ss_gems_3', 'ss_gems_4', 'ss_gems_5'].forEach((id, i) => {
       const p = IAP.product(id); if (!p) return;
       const first = p.first2x && !(save.mon.owned || {})['x2_' + id];   // the first purchase of each pack doubles
-      g1.appendChild(tile(p.img, SS.fmt(p.gems * (first ? 2 : 1)), first ? `<s>${SS.fmt(p.gems)}</s> ${p.title}` : p.title, buyBtn(id, id === 'ss_gems_5' ? 'yellow' : 'blue'), first ? 'İLK ALIM x2' : p.tag || '', id === 'ss_gems_5' ? 's-best' : ''));
+      L.push({ name: p.title, img: p.img.replace('.png', ''), light: ['slate', 'blue', 'blue', 'violet', 'gold'][i], tag: SS.fmt(p.gems * (first ? 2 : 1)), mark: first ? 'İLK ALIM x2' : p.tag || '', sub: first ? `<s>${SS.fmt(p.gems)}</s> ${p.title}` : p.title, cls: i === 4 ? 's-best' : '', btn: buyBtn(id, i === 4 ? 'yellow' : 'blue') });
     });
-    root.appendChild(g1);
+    if (L.length) shelf(root, L).forEach(g => { if (g.go) g.btnEl.onclick = g.go; });
 
     root.appendChild(sec('Altın Paketleri', 'coin.png'));
-    const g2 = SS.el('<div class="s-grid"></div>'); root.appendChild(g2);
-    PACKS.forEach(p => {
-      const t = tile(p.img, '', `${p.min >= 60 ? p.min / 60 + ' sa' : p.min + ' dk'} gelir`, `<button class="btn blue"><img src="assets/ui/kit/gem_s.png" alt="">${p.gems}</button>`, p.tag || '');
-      t.querySelector('.btn').onclick = () => {
+    const gold = shelf(root, PACKS.map(p => ({ name: p.name, img: p.img, light: 'amber', tag: '', mark: p.tag || '', sub: `${p.min >= 60 ? p.min / 60 + ' sa' : p.min + ' dk'} gelir`, btn: `<button class="btn blue"><img src="assets/ui/kit/gem_s.png" alt="">${p.gems}</button>` })));
+    PACKS.forEach((p, i) => {
+      gold[i].btnEl.onclick = () => {
         if (save.gems < p.gems) { need(p.gems - save.gems); return; }
         const v = income() * p.min * 60; save.gems -= p.gems; SS.addMoney(v, SS.W / 2, SS.H * 0.45, 24);
         SS.sfx('buy'); SS.toast(`+${SS.fmt(v)} altın!`); SS.persist(); SS.refreshUI(); paints.forEach(f => f());
       };
-      paints.push(() => { const v = '+' + SS.fmt(income() * p.min * 60), e = t.querySelector('b'); if (e.textContent !== v) e.textContent = v; t.querySelector('.btn').classList.toggle('cant', save.gems < p.gems); });
-      g2.appendChild(t);
+      paints.push(() => { const v = '+' + SS.fmt(income() * p.min * 60), e = gold[i].tagEl; if (e.textContent !== v) e.textContent = v; gold[i].btnEl.classList.toggle('cant', save.gems < p.gems); });
     });
 
     root.appendChild(sec('Elmas Takası', 'gem.png'));
-    const note = SS.el('<p class="big-note fb-exnote"></p>'); root.appendChild(note);   // a daily amount, or gold would turn into gems without end
-    EXCH.forEach(x => {
-      const row = SS.el(`<div class="row-card fb-pack"><div class="ico"><img src="assets/ui/${x.img}" alt=""></div>
-        <div class="info"><h4>${x.gems} Elmas</h4><p>${x.min} dk gelir</p></div>
-        <button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt=""><span></span></button></div>`);
-      row.querySelector('.btn').onclick = () => {
+    const back = shelf(root, EXCH.map(x => ({ name: `${x.gems} Elmas`, img: x.img, light: 'blue', tag: `+${x.gems}`, sub: `${x.min} dk gelir`, cls: 'fb-pack', btn: '<button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt=""><span></span></button>' })), 2);
+    EXCH.forEach((x, i) => {
+      back[i].btnEl.onclick = () => {
         const c = income() * x.min * 60;
         if (SS.caps.left('exchange') < x.gems) { SS.sfx('no'); SS.toast('Bugünlük takas hakkın bitti'); return; }
         if (save.money < c) { SS.sfx('no'); SS.toast('Yeterli altın yok'); return; }
         save.money -= c; save.gems += SS.caps.take('exchange', x.gems); SS.sfx('buy'); SS.toast(`+${x.gems} elmas!`); SS.persist(); SS.refreshUI(); paints.forEach(f => f());
       };
-      root.appendChild(row);
-      paints.push(() => { const c = income() * x.min * 60; row.querySelector('.btn span').textContent = SS.fmt(c); row.querySelector('.btn').classList.toggle('cant', save.money < c || SS.caps.left('exchange') < x.gems); });
+      paints.push(() => { const c = income() * x.min * 60; back[i].btnEl.querySelector('span').textContent = SS.fmt(c); back[i].btnEl.classList.toggle('cant', save.money < c || SS.caps.left('exchange') < x.gems); });
     });
+    const note = SS.el('<p class="big-note fb-exnote"></p>'); root.appendChild(note);   // a daily amount, or gold would turn into gems without end
     paints.push(() => { const v = `Bugün ${SS.caps.left('exchange')} elmas daha takas edebilirsin`; if (note.dataset.v !== v) { note.dataset.v = v; note.textContent = v; } });
   }
 
-  // store-exclusive weapons (game.js GUNS with excl): bought here or in the Silahlar panel, equipped from here once owned
+  // store-exclusive weapons (game.js GUNS with excl): the chosen one thrown live as on the rack in Silahlar, and bought
+  // there; below it the effects that go with every weapon
+  let arm = null;
   function arms(root) {
-    if (paid) SS.GUNS.map((g, i) => ({ g, i })).filter(({ g }) => g.excl && IAP.product(g.excl)).forEach(({ g, i }) => {
-      const own = SS.gunOwned(i), on = save.gun === i;
-      const row = SS.el(`<div class="row-card r-excl mz-wpn ${on ? 'cur' : ''}"><div class="ico tile wtile r-excl"><img src="assets/ui/wi_${g.spr}.png" alt=""></div>
-        <div class="info"><h4>${g.name}<em class="rar r-excl">ÖZEL</em></h4><p>Her zaman en iyi silahının x${g.rel} hasarı · yıldız ve evrim kendi yolunda</p><p class="mz-once">${g.tags.join(' · ')}</p></div>
-        ${own ? `<button class="btn ${on ? 'grey off' : 'green'} mz-eq">${on ? 'TAKILI' : 'TAK'}</button>` : buyBtn(g.excl, 'purple')}</div>`);
-      const eq = row.querySelector('.mz-eq');
-      if (eq && !on) eq.onclick = () => { save.gun = i; SS.persist(); SS.refreshUI(); SS.sfx('accept', 0); open(); };
-      row.querySelector('.ico').onclick = () => { SS.sfx('tick', 0); SS.PANELS.guns(i); };
-      root.appendChild(row);
-    });
-    if (SS.fxskins) {
-      const fxr = SS.el(`<button class="row-card fx-link"><div class="ico tile"><img src="assets/ui/fxi_all.png" alt=""></div>
-        <div class="info"><h4>Efekt Kaplamaları</h4><p>5 kaplama · her silahta çalışır · önce 10 sn dene</p></div><span class="btn purple">GÖR</span></button>`);
-      fxr.onclick = () => { SS.sfx('click'); if (SS.skins) SS.skins.open('f'); };
-      root.appendChild(fxr);
+    const L = paid ? SS.GUNS.map((g, i) => ({ g, i })).filter(({ g }) => g.excl && IAP.product(g.excl)) : [];
+    if (L.length) {
+      if (!L.some(q => q.i === arm)) arm = (L.find(q => !SS.gunOwned(q.i)) || L[0]).i;
+      const slot = SS.el('<div class="gun-page"></div>'); root.appendChild(slot); SS.gunView(slot, arm);
+      SS.cabinet.rows(root, L.map(({ g, i }) => ({ id: i, name: g.name, img: 'wb_' + g.spr, light: 'amber', cls: 'mz-wpn r-excl', tag: SS.gunTag(i, SS.gunOwned(i), false) })), i => { arm = +i; SS.sfx('tick', 0); SS.gunView(slot, arm); SS.cabinet.mark(root, i); }, 3);
+      SS.cabinet.mark(root, arm);
     }
+    const F = SS.fxskins; if (!F) return;
+    root.appendChild(sec('Efekt Kaplamaları', 'fxi_all.png'));
+    SS.cabinet.rows(root, F.ORDER.map(id => ({ id, name: F.SK[id].name, img: 'fxi_' + id, light: F.LIGHT[id], cls: 'fx-n' + (F.owned(id) ? ' own' : ''), tag: F.priceTag(id) })), id => { SS.sfx('click'); if (SS.skins) { SS.skins.look.f = id; SS.skins.open('f'); } }, 5);
+    root.appendChild(SS.el('<p class="big-note">Her silahta çalışır. Almadan önce 10 saniye deneyebilirsin.</p>'));
   }
 
   // not enough gems for something: how many are missing, and the way to them
