@@ -40,8 +40,10 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
     await clean(); await p.waitForTimeout(1500);
     await p.evaluate(() => { const R = SS.R; R.horde = true; for (let i = 0; i < 46; i++) { SS.spawnEnemy('none'); const e = R.en[R.en.length - 1]; e.y = 150 + Math.random() * 260; e.x = 40 + Math.random() * (SS.W - 80); e.age = 1; e.maxHp = e.hp = SS.dmgPerShot() * 60; } /* tough enough to still be there for the still: the Legend weapon would clear a stage-3 horde in a blink */ });
     await p.waitForTimeout(650); await clean(); await tidy(); await p.waitForTimeout(250); await shot(0); await p.evaluate(() => { SS.R.noText = false; });
-    // 2 boss + weak spot
-    await land(4); await p.evaluate(() => SS.startBoss({ key: 'GiantFlam', hp: SS.dmgPerShot() * 900, time: 99, sub: '' })); await p.waitForFunction(() => SS.weakspot.spot, null, { timeout: 15000 }); await p.waitForTimeout(400); await shot(1);
+    // 2 boss + weak spot. The squad holds its fire for a moment and the last blasts are cleared: they covered the boss
+    await land(4); await p.evaluate(() => SS.startBoss({ key: 'TenguRed', hp: SS.dmgPerShot() * 900, time: 99, sub: '' })); await p.waitForFunction(() => SS.R.boss && SS.R.boss.arrive >= 1 && SS.weakspot.spot, null, { timeout: 15000 });
+    await p.evaluate(() => { SS.R.hold = setInterval(() => { for (const h of SS.R.heroes) h.fireT = Math.max(h.fireT, 0.4); SS.R.specT = 5; }, 30); }); await p.waitForTimeout(350);
+    await p.waitForFunction(() => SS.weakspot.spot && SS.weakspot.spot.life > 0.7, null, { timeout: 9000 }); await p.evaluate(() => { const R = SS.R; for (const k of ['parts', 'specs', 'bolts', 'eb', 'txt', 'decals', 'swish']) R[k].length = 0; }); await p.waitForTimeout(90); await shot(1); await p.evaluate(() => { clearInterval(SS.R.hold); });
     await p.evaluate(() => { if (SS.R.boss) SS.bossWin(); }); await p.waitForTimeout(1500); await clean();
     // 3 perks: the choice of cards after a boss
     await land(1); await p.evaluate(() => { SS.perks.offer(); }); await p.waitForSelector('.pk-ov .pk-card', { timeout: 12000 }); await p.waitForTimeout(700); await shot(2);

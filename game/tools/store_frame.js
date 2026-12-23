@@ -112,7 +112,8 @@ function html(lang, i, raw, sprDir) {
   // the frame of the menus (ui/hud.css), one art pixel = 6: a gold ring and the line, both with a corner less
   const U = 6, INK = '#10111c', ring = [`0 -${U}px 0 #ffe58c`, `0 ${U}px 0 #96580f`, `${U}px 0 0 #e8a12c`, `-${U}px 0 0 #e8a12c`, ...[[1, 1], [-1, 1], [1, -1], [-1, -1], [0, -2], [0, 2], [2, 0], [-2, 0]].map(([x, y]) => `${x * U}px ${y * U}px 0 ${INK}`)].join(',');
   const [hi, face, foot] = t.t, stops = [[INK, 1], ['#ffd769', 2], ['#b8741f', 3], [INK, 4], [hi, 5]].map(([c, n]) => `${c} 0 ${n * U}px`).join(','), ends = [[face, 6], [foot, 4], [INK, 3], ['#ffd769', 2], ['#b8741f', 1]].map(([c, n]) => `${c} 0 calc(100% - ${n * U}px)`).join(',');
-  const o = n => [[n, 0], [-n, 0], [0, n], [0, -n], [n, n], [-n, n], [n, -n], [-n, -n], [0, 2 * n]].map(([x, y]) => `${x}px ${y}px 0 ${INK}`).join(',');
+  // the letters' ink edge: one of their own pixels (.1em), also after fit() has made a long title smaller
+  const edge = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2]].map(([x, y]) => `${x / 10}em ${y / 10}em 0 ${INK}`).join(',');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:S;font-weight:400;src:url(${font('shinobi-regular.woff2')})}@font-face{font-family:S;font-weight:700;src:url(${font('shinobi-bold.woff2')})}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:${INK};font-family:S;-webkit-font-smoothing:none}
@@ -121,8 +122,8 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:${INK};
 #sh{position:absolute;inset:0;background:linear-gradient(rgba(16,17,28,.25),rgba(16,17,28,.5))}
 /* the band across the top: the headline between two gold lines */
 #band{position:absolute;left:0;right:0;top:24px;height:270px;text-align:center;color:#fff;background:linear-gradient(${stops},${ends},${INK} 0)}
-#band b{display:block;width:max-content;margin:0 auto;white-space:nowrap;font-size:80px;line-height:88px;text-shadow:${o(8)}}#band b:first-child{padding-top:34px;color:#ffd769}#band b+b{margin-top:10px;font-size:90px;line-height:92px}
-#sub{position:absolute;left:0;right:0;top:308px;text-align:center;font-weight:700;font-size:40px;line-height:50px;color:#fff;text-shadow:${o(4)};white-space:nowrap}#sub span{display:inline-block}
+#band b{display:block;width:max-content;margin:0 auto;white-space:nowrap;font-size:80px;line-height:88px;text-shadow:${edge}}#band b:first-child{padding-top:34px;color:#ffd769}#band b+b{margin-top:10px;font-size:90px;line-height:92px}
+#sub{position:absolute;left:0;right:0;top:308px;text-align:center;font-weight:700;font-size:40px;line-height:50px;color:#fff;text-shadow:${edge};white-space:nowrap}#sub span{display:inline-block}
 /* the phone in a gold frame */
 #pan{position:absolute;left:126px;top:388px;width:828px;height:1514px;box-shadow:${ring}}
 #pan img{position:absolute;left:0;top:0;width:828px;height:1514px;object-fit:cover;object-position:50% 0}
