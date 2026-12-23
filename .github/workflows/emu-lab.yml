@@ -7,27 +7,37 @@ on:
 jobs:
   lab:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        variant: [now, noload, nodoor, old]
-        how: ['']
-        run: [1, 2, 3]
         include:
-          - { variant: now, how: settle, run: 4 }
-          - { variant: now, how: settle, run: 5 }
-          - { variant: now, how: settle, run: 6 }
-          - { variant: now, how: settle, run: 7 }
-          - { variant: now, how: noshot, run: 8 }
-          - { variant: now, how: noshot, run: 9 }
-          - { variant: now, how: noshot, run: 10 }
+          - { variant: now, ref: '' }
+          - { variant: old, ref: '26c4334' }
+          - { variant: world, ref: '7fbaf39' }
+          - { variant: before-ui, ref: '03f474c' }
+          - { variant: new-ui, ref: '3854c5c' }
+          - { variant: nopix, ref: '' }
+          - { variant: noclip, ref: '' }
+          - { variant: nobox, ref: '' }
+          - { variant: notextsh, ref: '' }
+          - { variant: nograd, ref: '' }
+          - { variant: nofilter, ref: '' }
+          - { variant: noanim, ref: '' }
+          - { variant: nowill, ref: '' }
+          - { variant: nofont, ref: '' }
+          - { variant: nobg, ref: '' }
+          - { variant: noimg, ref: '' }
+          - { variant: nohud, ref: '' }
+          - { variant: noload, ref: '' }
+          - { variant: noadmob, ref: '' }
+          - { variant: nocanvas, ref: '' }
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - name: The game as it was before the new interface
-        if: matrix.variant == 'old'
-        run: git checkout -q 26c4334 -- game
+      - name: The game as it was at another commit
+        if: matrix.ref
+        run: git checkout -q ${{ matrix.ref }} -- game
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
@@ -51,7 +61,7 @@ jobs:
           profile: pixel_7
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
-          script: node .github/lab/emu-lab.mjs run ${{ matrix.variant }} game/android/app/build/outputs/apk/debug/app-debug.apk screens ${{ matrix.how }}
+          script: node .github/lab/emu-lab.mjs run ${{ matrix.variant }} game/android/app/build/outputs/apk/debug/app-debug.apk screens 6
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: 'lab-${{ matrix.variant }}${{ matrix.how }}-${{ matrix.run }}', path: screens }
+        with: { name: 'lab-${{ matrix.variant }}', path: screens }

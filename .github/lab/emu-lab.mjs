@@ -1,47 +1,55 @@
-// Temporary: finds what kills the CI emulator's graphics: the same app with one part switched off at a time.
-//   node emu-lab.mjs patch <variant>          (in game/) edits the built page (www/) before it goes into the app
-//   node emu-lab.mjs run <variant> <apk> <out> opens the app and watches the emulator for two and a half minutes
+// Temporary: finds what freezes the CI emulator's graphics: the same app with one part switched off, several fresh starts each.
+//   node emu-lab.mjs patch <variant>                    (in game/) edits the built page (www/) before it goes into the app
+//   node emu-lab.mjs run <variant> <apk> <out> <times>  opens the app on a fresh emulator again and again; counts the freezes
 import { execFileSync, execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-const [mode, variant, apk, out, how = ''] = process.argv.slice(2);   // how: settle = the phone rests 45 s after its start, noshot = no pictures taken
-const PIC = 'url(assets/ui/kit/ld.png)', DOOR = '#loading>.ld-door', BAND = '#loading>.ld-door::after';
-const GRAD = 'linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#8c1c2c 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)';
+const [mode, variant, apk, out, times = '6'] = process.argv.slice(2);
+const A = '*,*::before,*::after';
 const CSS = {
-  noload: '#loading{display:none!important}',
-  nodoor: `${DOOR}{background:#1b1f2f!important;box-shadow:none!important}${BAND}{background:#8c1c2c!important}`,
-  dnograd: `${BAND}{background-image:${PIC}!important;background-color:#8c1c2c!important}`,
-  dgradonly: `${BAND}{background:${GRAD}!important}`,
-  dnopic: `${DOOR}{background-image:none!important}`,
-  dnoafter: `${BAND}{display:none!important}`,
-  dnowill: `${DOOR}{will-change:auto!important}`,
-  dnobox: `${DOOR}{box-shadow:none!important}`,
+  noload: '#loading{display:none!important}', noui: '#ui,#bar,#panel,#loading{display:none!important}', nohud: '#ui,#bar,#panel{display:none!important}',
+  nopix: `html,${A}{image-rendering:auto!important}`, noclip: `${A}{clip-path:none!important}`, nobox: `${A}{box-shadow:none!important}`, notextsh: `${A}{text-shadow:none!important}`,
+  nofilter: `${A}{filter:none!important}`, noanim: `${A}{animation:none!important;transition:none!important}`, nowill: `${A}{will-change:auto!important}`, nofont: '*{font-family:sans-serif!important}',
+  nobg: `${A}{background-image:none!important}`, noimg: 'img{visibility:hidden!important}',
 };
-const RET = { noair: [['www/features/visuals.js', 'function airPass(ctx) {']], nolight: [['www/features/visuals.js', 'function lightPass(ctx) {']], noweather: [['www/features/visuals.js', 'function weatherPass(ctx) {']],
-  nosoft: [['www/game.js', "function grade() {"]], nocanvas: [['www/game.js', 'function render() {']] };
-RET.plain = [...RET.noair, ...RET.nolight, ...RET.noweather, ...RET.nosoft];
+// every linear-gradient(...) in the styles becomes "none"
+function nograd(s) { for (let i; (i = s.search(/(repeating-)?linear-gradient\(/)) >= 0;) { let d = 0, j = s.indexOf('(', i); do { if (s[j] === '(') d++; if (s[j] === ')') d--; j++; } while (d); s = s.slice(0, i) + 'none' + s.slice(j); } return s; }
 if (mode === 'patch') {
   if (CSS[variant]) { const f = 'www/index.html', s = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, s.replace('</head>', `<style>${CSS[variant]}</style></head>`)); }
-  for (const [f, a] of RET[variant] || []) { const s = fs.readFileSync(f, 'utf8'); if (!s.includes(a)) throw new Error('not found: ' + a); fs.writeFileSync(f, s.replace(a, a + ' return;')); }
+  if (variant === 'nograd') for (const f of ['ui/hud.css', 'ui/sheet.css', 'ui/moments.css', 'ui/pages.css', 'features/boot.css']) fs.writeFileSync('www/' + f, nograd(fs.readFileSync('www/' + f, 'utf8')));
+  if (variant === 'noadmob') { const f = 'www/features/monetize.js', s = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, s.replace("'use strict';", "'use strict'; if (window.Capacitor && window.Capacitor.Plugins) delete window.Capacitor.Plugins.AdMob;")); }
+  if (variant === 'nocanvas') { const f = 'www/game.js', s = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, s.replace('function render() {', 'function render() { return;')); }
   console.log('patched', variant); process.exit(0);
 }
 const PKG = 'com.shurikensquad.game'; fs.mkdirSync(out, { recursive: true });
-const adb = (...a) => { try { return execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: 60000 }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const alive = () => { try { return +execSync('ps aux | grep -c "[q]emu-system"', { encoding: 'utf8' }).trim() > 0; } catch (e) { return false; } };
-for (let i = 0; i < 5; i++) { adb('wait-for-device'); if (/Success/.test(adb('install', '-r', '-g', apk))) break; await sleep(6000); }
-if (how === 'settle') await sleep(45000);
-adb('logcat', '-c');
-const live = fs.openSync(path.join(out, 'logcat-live.txt'), 'w'); spawn('adb', ['logcat', '-v', 'time'], { stdio: ['ignore', live, 'ignore'], detached: true }).unref();   // the last words before it goes
-const t0 = Date.now(), at = () => Math.round((Date.now() - t0) / 100) / 10; adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
-let died = null, n = 0;
-while (at() < 150) {
-  if (!alive()) { died = at(); break; }
-  if (how !== 'noshot' && n++ % 2 === 0) { try { fs.writeFileSync(path.join(out, `t${String(Math.round(at())).padStart(3, '0')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6, timeout: 20000 })); } catch (e) { /* gone */ } }
-  await sleep(1000);
+const adb = (ms, ...a) => { try { return execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: ms, killSignal: 'SIGKILL' }); } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms)), sh = c => { try { return execSync(c, { encoding: 'utf8', timeout: 90000 }).trim(); } catch (e) { return String(e.stdout || ''); } };
+const pid = () => sh('pgrep -f "[q]emu-system" | head -1');
+async function fresh(k) {   // a new emulator, its data wiped
+  sh('pkill -9 -f "[q]emu-system"; pkill -9 -f "[e]mulator/emulator"; sleep 2; rm -f ~/.android/avd/*.avd/*.lock; adb kill-server; adb start-server');
+  const log = fs.openSync(path.join(out, `emu-${k}.txt`), 'w');
+  spawn(process.env.ANDROID_HOME + '/emulator/emulator', ['-port', '5554', '-avd', 'test', '-no-window', '-gpu', 'swiftshader_indirect', '-noaudio', '-no-boot-anim', '-camera-back', 'none', '-no-snapshot', '-wipe-data'], { stdio: ['ignore', log, log], detached: true }).unref();
+  for (let i = 0; i < 90; i++) { await sleep(2000); if (adb(5000, 'shell', 'getprop', 'sys.boot_completed').trim() === '1') return true; } return false;
 }
-let why = ''; try { why = execSync('sudo dmesg | grep -iE "segfault|qemu|traps|oom" | tail -4', { encoding: 'utf8' }).trim().replace(/\s+/g, ' '); } catch (e) { /* nothing there */ }
-if (died === null) fs.writeFileSync(path.join(out, 'logcat.txt'), adb('logcat', '-d', '-v', 'time'));
-const gl = died === null ? (adb('shell', 'dumpsys', 'SurfaceFlinger').match(/GLES:.*/) || [''])[0] : '';
-console.log(`::${died === null ? 'notice' : 'error'} title=lab ${variant}${how ? '-' + how : ''}::${variant}${how ? '-' + how : ''}: ${died === null ? 'ALIVE after 150 s' : 'emulator died ' + died + ' s after the app was opened'} ${gl} ${why}`);
-process.exit(0);
+const R = []; let bt = false;
+for (let k = 1; k <= +times; k++) {
+  if (k > 1 && !(await fresh(k))) { R.push('no boot'); continue; }
+  adb(8000, 'shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); adb(8000, 'shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+  let ok = false; for (let i = 0; i < 5 && !ok; i++) { ok = /Success/.test(adb(60000, 'install', '-r', '-g', apk)); if (!ok) await sleep(4000); } if (!ok) { R.push('no install'); continue; }
+  const live = fs.openSync(path.join(out, `log-${k}.txt`), 'w'), lc = spawn('adb', ['logcat', '-v', 'time'], { stdio: ['ignore', live, 'ignore'] });
+  const t0 = Date.now(), at = () => Math.round((Date.now() - t0) / 1000); adb(15000, 'shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
+  let miss = 0, since = 0, res = 'ok';
+  while (at() < 75) {
+    await sleep(2000); const good = adb(5000, 'shell', 'echo', 'fine').includes('fine');
+    if (good) { miss = 0; continue; } if (!miss) since = at(); if (++miss < 3) continue;
+    res = 'froze@' + since;
+    // where does it hang? every thread of the frozen emulator, once
+    if (!bt && pid()) { bt = true; sh('which gdb || sudo apt-get install -y gdb > /dev/null 2>&1'); fs.writeFileSync(path.join(out, `threads-${k}.txt`), sh(`sudo gdb -p ${pid()} -batch -ex "set pagination off" -ex "thread apply all bt 14" 2>&1`)); }
+    break;
+  }
+  lc.kill(); R.push(res); console.log(variant, k, res);
+  if (res === 'ok' && k === 1) { try { fs.writeFileSync(path.join(out, 'end.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6, timeout: 20000 })); } catch (e) { /* no matter */ } }
+}
+const bad = R.filter(x => /froze/.test(x)).length, good = R.filter(x => x === 'ok').length;
+console.log(`::${bad ? 'error' : 'notice'} title=lab ${variant}::${variant}: ${bad} of ${bad + good} froze (${R.join(' ')})`);
+sh('pkill -9 -f "[q]emu-system"'); process.exit(0);
