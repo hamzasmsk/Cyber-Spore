@@ -26,6 +26,8 @@ const ok = (c, m) => { if (!c) fails.push(m); };
 
 tryAdb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
 tryAdb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');   // a slow emulator: "Pixel Launcher isn't responding" over every picture
+// one that came up while the emulator was still starting stays until it is told to go (the launcher's own, not the game's: ours would be in the log)
+const quiet = () => { tryAdb('shell', 'am', 'force-stop', 'com.google.android.apps.nexuslauncher'); tryAdb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS'); };
 // a fresh emulator may refuse the first install while its services are still coming up
 for (let i = 1; ; i++) {
   tryAdb('wait-for-device');
@@ -35,7 +37,7 @@ for (let i = 1; ; i++) {
   await sleep(8000);
 }
 tryAdb('shell', 'settings', 'put', 'system', 'font_scale', '1.3'); await sleep(2500);   // a phone set to large text, as many are: checked below
-tryAdb('logcat', '-c');
+quiet(); tryAdb('logcat', '-c');
 const t0 = Date.now();
 adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`);
 for (const [ms, name] of [[700, '1-start'], [1800, '2-start'], [3500, '3-start'], [9000, '4-start']]) { await sleep(Math.max(0, ms - (Date.now() - t0))); shot(name); }
@@ -80,6 +82,7 @@ if (pg) {
   // half a minute of play first: what the phone's graphics make of it shows here, before anything else is tried
   let up = false; for (let i = 0; i < 60 && !up; i++) { up = await js('!!(window.SS && SS.R && SS.R.heroes.length && document.getElementById("loading").classList.contains("hidden"))').catch(() => false); if (!up) await sleep(1000); }
   ok(up, 'the game did not start');
+  if (/isn't responding|Application Not Responding/.test(tryAdb('shell', 'dumpsys', 'window', 'windows'))) { quiet(); await sleep(1500); }
   shot('5-game');
   if (up) {
     const info = await js(`(() => { const r = e => { const q = document.querySelector(e); if (!q) return null; const b = q.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
@@ -110,6 +113,7 @@ if (pg) {
 }
 const log = tryAdb('logcat', '-d', '-v', 'brief'); fs.writeFileSync(path.join(out, 'logcat.txt'), log);
 ok(!/FATAL EXCEPTION/.test(log), 'the app crashed (FATAL EXCEPTION in logcat)');
+ok(!new RegExp('ANR in ' + PKG.replace(/\./g, '\\.')).test(log), 'the app did not respond (ANR in logcat)');
 for (const n of notes) console.log('::notice title=Android smoke::' + n);
 for (const f of fails) console.log('::error title=Android smoke::' + f);
 fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ notes, fails }, null, 1));

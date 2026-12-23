@@ -24,5 +24,9 @@
   ['rebirth', `await go('Yeniden Doğuş', () => SS.nav.go('rebirth'));`, 1200],
   ['ask', `SS.closePanel(); SS.ask({ title: 'Oyundan çıkılsın mı?', text: 'Takımın sen yokken de savaşmaya devam eder.', ok: 'ÇIK', color: 'red', icon: 'ic_team' });`, 700],
   ['fight', `document.querySelector('.dlg-ov').shut(); SS.closePanel(); SS.save.team = 3; SS.save.gun = SS.save.wbest = 3; SS.save.lv = { power: 70, speed: 40, money: 40 }; SS.setupHeroes(); SS.R.en.length = 0; SS.startWave();`, 5000],
-  ['boss', `SS.save.bossReady = true; SS.startBoss();`, 2500],
+  // the tallest boss, under a real camera hole: its head has to stand below the top bar
+  ['boss', `const wait = ms => new Promise(r => setTimeout(r, ms)), S = SS.save; S.best = S.stage = 47; S.sub = SS.SUBS; S.login.last = SS.clock.dayStr(); SS.closePanel(); SS.setupHeroes(); await wait(6000); document.querySelectorAll('.un-card,.fl-card').forEach(x => x.remove());
+    S.bossReady = true; if (!SS.startBoss()) throw new Error('no boss came'); const B = SS.R.boss; B.hp = B.maxHp = 1e30; for (let i = 0; i < 200 && B.arrive < 1; i++) await wait(150);
+    const bar = document.querySelector('.top').getBoundingClientRect().bottom, head = B.y - SS.bossTall(B); if (B.arrive < 1) throw new Error('it never arrived'); if (head < bar) throw new Error('its head is ' + Math.round(bar - head) + ' px behind the top bar');
+    return 'boss ' + B.key + ': the top bar ends at ' + Math.round(bar) + ', its head is at ' + Math.round(head);`, 1500],
 ]
