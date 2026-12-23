@@ -76,8 +76,8 @@ const BASE = { money: 4.2e9, gems: 4200, stage: 3, sub: 3, best: 40, lv: { power
     await shot(4); await p.evaluate(() => { SS.R.timeScale = 1; SS.R.noText = false; });
     // 6 the weapons: a legend on its shelf, thrown on the range
     await land(8); await p.evaluate(() => SS.PANELS.guns(14)); await p.waitForTimeout(1250); await shot(5); await clean();
-    // 7 the costumes
-    await p.evaluate(() => { SS.skins.SKINS.forEach((s, i) => { if (i < 17 || i % 2) SS.save.skins.owned[s.id] = true; }); }); await land(6); await p.evaluate(() => document.querySelector('#skinBtn').click()); await p.waitForTimeout(600); await p.evaluate(() => { const c = document.querySelector('#pBody .cab-n[data-id="KnightGold"]') || document.querySelectorAll('#pBody .cab-n')[7]; if (c) c.click(); }); await p.waitForTimeout(500); await p.evaluate(() => { const B = document.getElementById('pBody'), s = B.querySelector('.cab-stage'); B.scrollTop = s ? s.offsetTop - 6 : 0; }); await p.waitForTimeout(200); await shot(6); await clean();
+    // 7 the costumes, standing still and facing us (a panda from behind is a sheep)
+    await p.evaluate(() => { SS.skins.SKINS.forEach((s, i) => { if (i < 17 || i % 2) SS.save.skins.owned[s.id] = true; }); }); await land(6); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => document.querySelector('#skinBtn').click()); await p.waitForTimeout(600); await p.evaluate(() => { const c = document.querySelector('#pBody .cab-n[data-id="KnightGold"]') || document.querySelectorAll('#pBody .cab-n')[7]; if (c) c.click(); }); await p.waitForTimeout(500); await p.evaluate(() => { const B = document.getElementById('pBody'), s = B.querySelector('.cab-stage'); B.scrollTop = s ? s.offsetTop - 6 : 0; }); await p.waitForTimeout(200); await shot(6); await p.emulateMedia({ reducedMotion: null }); await clean();
     // 8 the village
     await land(0); await p.evaluate(() => document.querySelector('#villageBtn').click()); await p.waitForTimeout(900); await shot(7);
     await ctx.close();
