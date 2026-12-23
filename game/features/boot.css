@@ -19,10 +19,12 @@
 #loading>.ld-door.l{background-position:right calc(-448*var(--u)) top 50%}
 #loading>.ld-door.l{left:0;box-shadow:inset calc(-1*var(--u)) 0 0 var(--ink),inset calc(-2*var(--u)) 0 0 #ffd769,inset calc(-3*var(--u)) 0 0 #b8741f,inset calc(-4*var(--u)) 0 0 var(--ink)}
 #loading>.ld-door.r{right:0;box-shadow:inset var(--u) 0 0 var(--ink),inset calc(2*var(--u)) 0 0 #ffd769,inset calc(3*var(--u)) 0 0 #b8741f,inset calc(4*var(--u)) 0 0 var(--ink)}
-/* the band across both, over their seam: the same picture again, plain where that ends */
+/* the band across both, over their seam: the same picture again */
 #loading>.ld-door::after{content:"";position:absolute;left:0;right:0;top:50%;height:calc(148*var(--u));margin-top:calc(-74*var(--u));
-  background:url(../assets/ui/kit/ld.png) left calc(-448*var(--u)) top calc(-166*var(--u))/calc(900*var(--u)) calc(480*var(--u)) no-repeat,linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#8c1c2c 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)}
-#loading>.ld-door.l::after{background-position:right calc(-448*var(--u)) top calc(-166*var(--u)),0 0}
+  background:url(../assets/ui/kit/ld.png) left calc(-448*var(--u)) top calc(-166*var(--u))/calc(900*var(--u)) calc(480*var(--u)) no-repeat}
+#loading>.ld-door.l::after{background-position:right calc(-448*var(--u)) top calc(-166*var(--u))}
+/* a window wider than the picture: its gold lines go on */
+@media (min-width:1700px){#loading>.ld-door::after{background-color:#8c1c2c;box-shadow:inset 0 var(--u) 0 var(--ink),inset 0 calc(2*var(--u)) 0 #ffd769,inset 0 calc(3*var(--u)) 0 #b8741f,inset 0 calc(4*var(--u)) 0 var(--ink),inset 0 calc(-1*var(--u)) 0 var(--ink),inset 0 calc(-2*var(--u)) 0 #b8741f,inset 0 calc(-3*var(--u)) 0 #ffd769,inset 0 calc(-4*var(--u)) 0 var(--ink)}}
 #loading .ld-mid{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;transition:opacity .18s linear,transform .3s var(--ease)}
 #loading .ld-mid>img{width:calc(28*var(--b));height:calc(28*var(--b));animation:whirl .9s linear infinite}
 @keyframes whirl{to{transform:rotate(360deg)}}
@@ -30,7 +32,7 @@
 #loading .loading-title b+b{color:#fff}
 #loading .ld-track{position:relative;width:min(220px,58vw);padding-top:28px}
 #loading .ld-bar{position:relative;height:calc(6*var(--u));background:#33101a;box-shadow:0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
-#loading .ld-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#fff0b0 0 var(--u),#ffc53d 0 calc(4*var(--u)),#d98419 0)}
+#loading .ld-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffc53d;box-shadow:inset 0 var(--u) 0 #fff0b0,inset 0 calc(-2*var(--u)) 0 #d98419}
 #loading .ld-run{position:absolute;z-index:1;top:-6px;left:-22px;width:calc(16*var(--u));height:calc(17*var(--u))}
 #loading .ld-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:min(220px,58vw);font-size:var(--t1);color:#f0cfc4}
 #loading .ld-pct{font-weight:700;color:#ffd769;font-variant-numeric:tabular-nums}

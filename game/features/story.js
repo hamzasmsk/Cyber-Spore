@@ -122,13 +122,18 @@
   function say(b, i, ms, wait) {
     const w = b && SAYS[b.key]; if (!w) return; hush();
     setTimeout(() => {
-      if (i === 0 && R.boss !== b) return; hush(); const e = SS.el(`<div class="bs-say"><p>${w[i]}</p></div>`); document.getElementById('ui').appendChild(e); bub = { e, b, t: performance.now() + ms, x: b.x, y: b.y }; SS.holdNotes(ms + 200); place(); requestAnimationFrame(() => e.classList.add('on')); SS.sfx('voice', 0, b.x, -14);
+      if (i === 0 && R.boss !== b) return; hush(); const e = SS.el(`<div class="bs-say"><p>${SS.t ? SS.t(w[i]) : w[i]}</p></div>`); document.getElementById('ui').appendChild(e); bub = { e, b, t: performance.now() + ms, x: b.x, y: b.y }; SS.holdNotes(ms + 200); place(); requestAnimationFrame(() => e.classList.add('on')); SS.sfx('voice', 0, b.x, -14);
     }, wait);
   }
   function hush() { if (!bub) return; const e = bub.e; bub = null; e.classList.remove('on'); setTimeout(() => e.remove(), 200); }
   function place() {
-    const { e, b } = bub; if (!b.dying) { bub.x = b.x; bub.y = b.y - SS.bossH(b); } if (!bub.w) { bub.w = e.offsetWidth; bub.h = e.offsetHeight; }   // measured once: it only moves
-    const w = bub.w, x = Math.max(6, Math.min(SS.W - w - 6, bub.x - w / 2)), top = Math.max(128, bub.y - bub.h - 14), to = `translate(${Math.round(x)}px,${Math.round(top)}px)`; if (bub.to === to) return; bub.to = to; e.style.transform = to; e.style.setProperty('--tail', Math.max(12, Math.min(w - 12, bub.x - x)) + 'px');
+    const { e, b } = bub, z = SS.uz || 1; if (!b.dying) { bub.x = b.x; bub.y = b.y - SS.bossH(b); }   // z: a large window's interface is enlarged as a whole, the boss's place is not
+    if (!bub.w) {   // measured once, then it only moves: between the buttons at the sides, never over them
+      let l = 6, r = SS.W / z - 6; const mid = SS.W / z / 2;
+      for (const s of document.querySelectorAll('#ui .side .sbtn,#ui .side .sbtn>span')) { if (!s.offsetWidth) continue; const q = SS.uiRect(s); if (q.left + q.width / 2 < mid) l = Math.max(l, q.left + q.width + 4); else r = Math.min(r, q.left - 4); }
+      e.style.maxWidth = Math.floor(r - l) + 'px'; bub.w = e.offsetWidth; bub.h = e.offsetHeight; bub.l = l; bub.r = r;
+    }
+    const w = bub.w, m = bub.x / z, x = Math.max(bub.l, Math.min(bub.r - w, m - w / 2)), top = Math.max(128, bub.y / z - bub.h - 14), to = `translate(${Math.round(x)}px,${Math.round(top)}px)`; if (bub.to === to) return; bub.to = to; e.style.transform = to; e.style.setProperty('--tail', Math.max(12, Math.min(w - 12, m - x)) + 'px');
   }
   SS.HOOKS.bossStart.push(() => { const b = R.boss; if (!b || b.ex) return; const n = ST.met || (ST.met = {}), first = !n[b.key]; n[b.key] = (n[b.key] || 0) + 1; if (first || Math.random() < 0.45) say(b, 0, 2600, 2700); });
   SS.HOOKS.bossFail.push(b => { if (b && !b.ex) say(b, 1, 1900, 500); });
