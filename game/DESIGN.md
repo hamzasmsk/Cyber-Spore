@@ -83,8 +83,14 @@ Sığmayan yazı ara boya küçültülmez, sırayla: bir alt tam boy, düğmenin
 ara boya iner (`features/polish.js`). Yükseltme kartlarında önce dört resim birlikte küçülür, sonra kalkar
 (`features/i18n.js`); kartın değeri bir boy iner (`putV`), afiş başlığı tek satıra sığan en büyük tam boyu alır (`fitTitle`).
 
+Bir satırdaki ad (`.row-card h4`) sütununa sığmazsa bir boy iner: "Reichtumstalisman" yandaki düğmenin altına giriyordu.
+Resmi geç yüklenen düğme yeniden ölçülür. Bunların hepsi `features/polish.js` içindedir, elle ayar gerekmez.
+
 Savaş alanına yazılan söz `SS.addText(x, y, 'ZAYIF NOKTA', 'word')` ile çizilir: çevrilir ve kendi yazı tipimizdedir. Bir
 cümleyi `<b>` ile bölme: parçalar sözlükte bulunmaz, öteki dillerde Türkçe kalır.
+
+Savaş alanındaki sayılar birbirini örtmez: `addText` boş bir yer arar, yoksa yan yana düşen altınları tek sayıda toplar.
+Para biriminin resmi sayının önünde durur (`TICO`). Uzun bir söz (öfke, ikinci aşama) yan düğmelerin altına iner (`banner2`).
 
 ## Piksel boyu
 
@@ -121,6 +127,9 @@ fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük al
 - Hazır olan bir şey ara sıra bir kez zıplar; sürekli dönen ya da sallanan bir şey yoktur.
 - Kaptanın imzası kesiktir: boss ikiye ayrılır, 50 seride kalabalık beş darbede biçilir (`features/motion.js`).
 - `prefers-reduced-motion` her zaman sayılır.
+- Merminin izi solarak biter, kesik çizgi ya da nokta dizisi olmaz (`rLine`, `residueFor`).
+- Menü açıkken savaş sürer: içindeki sayı, çubuk ve düğme onu izler (Maden, Kumbara, Festival, Ninja Yolu). Elmas fiyatı
+  olan düğmeye `data-gem="25"` yaz; elmas yetmeyince soluklaşmasını `features/shop.js` yapar.
 
 ## Yapma
 
@@ -139,7 +148,9 @@ fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük al
   desen.** Eski ekran kartlarında ve emülatörde çizimi çökertti. Işığı resim olarak koy (`lamp*`).
 - Türkçe metni genişliği sabit bir yere koyma: Almanca ve Rusça %40 uzar (`node tools/tests/cut.js`).
 - Numarayı uzun bir adın arkasına takma; ad kısalır, numara kalır (`#stgName`, `#stgNo`).
-- Yeni bir şeye mevcut bir simgeyi verme (`tools/tests/icons.js` yakalar).
+- Yeni bir şeye mevcut bir simgeyi verme (`tools/tests/icons.js` yakalar). Para birimi kendi resmini taşır: elmas, altın,
+  fener (`kit/lantern_s.png`, `ic_lantern`), Yıldız Taşı (`ic_starstone`), Boss Bileti.
+- Değer etiketini (`+%15`) yuvarlak fiyattan hesaplama: mağazadaki fiyattan hesapla, aşağı yuvarla (`monetize.config.js`).
 - Aynı `@keyframes` adını iki dosyada kullanma: sonuncusu ötekini ezer.
 - Yükselen Güneş ışınları, askerî arma ya da hanedan damgası süs olarak kullanılmaz.
 
