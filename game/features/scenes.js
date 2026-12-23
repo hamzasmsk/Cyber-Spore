@@ -131,6 +131,7 @@
     };
     const lamp = (X, Y, n) => { const hot = (n + X) % 29 > 1; for (const [q, a] of [[17, 0.05], [12, 0.08], [7, 0.12]]) { x.fillStyle = `rgba(255,176,84,${hot ? a : a * 0.6})`; x.beginPath(); x.arc(X, Y + 5, q, 0, 7); x.fill(); } x.fillStyle = '#2a1a12'; x.fillRect(X, Y - 6, 1, 6); x.fillStyle = '#6e7a96'; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X - 2, Y + 8, 5, 1); x.fillStyle = '#7a4a1c'; x.fillRect(X - 3, Y + 1, 7, 7); x.fillStyle = hot ? '#ffd36a' : '#f0a444'; x.fillRect(X - 2, Y + 1, 5, 7); x.fillStyle = '#fff6cf'; x.fillRect(X - 1, Y + 3, 3, 4); };
     Promise.all([ready(sh), ready(cave), ready(kart)]).then(() => {
+      if (!sh.naturalWidth || !cave.naturalWidth || !kart.naturalWidth) return;   // a picture did not arrive: the dark rock stays, nothing breaks
       let n0 = 0; const draw = n => {
         n0 = n; const { lv, fill } = st(), x0 = Math.round((w - cave.width) / 2), top = h - cave.height, c = n % 9;
         x.fillStyle = '#0b0e1c'; x.fillRect(0, 0, w, top + 1); x.drawImage(cave, x0, top); if (x0 > 0) for (const at of [x0, x0 + 2 * cave.width]) { x.save(); x.translate(at, top); x.scale(-1, 1); x.drawImage(cave, 0, 0); x.restore(); }   // a wide window: the cave goes on, mirrored
@@ -159,7 +160,7 @@
   // the festival: the village gate at night under strings of paper lanterns
   const fest = host => when(host, () => {
     const w = Math.ceil(host.clientWidth / unit()), h = 62, b = board(host, w, h), x = b.x, g = pic('village_ground'), L = []; for (const [y0, sag, n, o] of [[-4, 17, 7, 0], [4, 26, 6, 0.5]]) for (let i = 0; i < n; i++) { const t = (i + 0.5 + o * 0.2) / n; L.push([t * w, y0 + Math.sin(t * Math.PI) * sag, y0, sag, i]); }
-    ready(g).then(() => live(b, n => {
+    ready(g).then(() => g.naturalWidth && live(b, n => {
       x.drawImage(g, Math.round((w - g.width) / 2), -4); x.fillStyle = 'rgba(16,10,48,.66)'; x.fillRect(0, 0, w, h);
       for (const [y0, sag] of [[-4, 17], [4, 26]]) for (let i = 0; i < w; i++) { x.fillStyle = '#3a2420'; x.fillRect(i, Math.round(y0 + Math.sin(i / w * Math.PI) * sag), 1, 1); }
       for (const [X, Y, , , i] of L) { const s = Math.round(Math.sin(n * 0.16 + i * 1.3) * 1.2), a = Math.round(X) + s, c = Math.round(Y) + 2, hot = (n + i * 5) % 31 > 2; x.fillStyle = 'rgba(255,140,60,.10)'; x.beginPath(); x.arc(a, c + 4, 12, 0, 7); x.fill(); x.fillStyle = 'rgba(255,150,70,.16)'; x.beginPath(); x.arc(a, c + 4, 8, 0, 7); x.fill(); x.fillStyle = '#7a1f28'; x.fillRect(a - 3, c, 7, 8); x.fillStyle = i % 3 === 1 ? '#f6a03f' : '#dc3a42'; x.fillRect(a - 4, c + 1, 9, 6); x.fillStyle = hot ? '#ffd98a' : '#f2a25a'; x.fillRect(a - 2, c + 2, 4, 4); x.fillStyle = '#2a1a1c'; x.fillRect(a - 2, c - 1, 5, 1); x.fillRect(a - 2, c + 8, 5, 1); }
