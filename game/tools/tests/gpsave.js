@@ -70,6 +70,14 @@ const pg = p => p.evaluate(() => JSON.parse(localStorage.getItem('__pg')));
     if (panel === 'Bulut kaydı') fails.push('asked although this phone was ahead');
     return { writes: g.writes };
   }));
+  // 3b. started over on purpose on this phone: the old game in the cloud stays gone, the new one goes up
+  res.push(await run(b, 'started over', { local: mk({ stage: 1, best: 1, startOver: Date.now() - 1000, t: Date.now() - 1000 }), pg: { signedIn: true, cloud: cloudBig } }, async p => {
+    await p.waitForTimeout(6000);
+    const g = await pg(p), best = await p.evaluate(() => SS.save.best);
+    if (best > 3) fails.push('starting over was undone by the cloud save: ' + best);
+    if (!(g.writes >= 1) || JSON.parse(g.cloud).best > 3) fails.push('the new game did not go up after starting over');
+    return { best, writes: g.writes };
+  }));
   // 4. the cloud can not be read: nothing is ever written (a fresh save must not replace a good one)
   res.push(await run(b, 'failed read never writes', { pg: { signedIn: true, fail: true, cloud: cloudBig } }, async p => {
     await p.waitForTimeout(7000);

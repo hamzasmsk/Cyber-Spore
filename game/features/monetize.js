@@ -128,8 +128,10 @@
     async show() {
       const A = plug('AdMob'); if (!A || !this.ok) return false;
       if (!this.rv) {   // not loaded yet: wait a moment rather than fail at once
-        this.loadRv(); const t0 = Date.now();
+        this.loadRv(); const t0 = Date.now(), veil = SS.el('<div class="ad-wait" aria-hidden="true"><i></i></div>');
+        document.body.appendChild(veil);   // the game stands still meanwhile: a turning shuriken shows that something is coming
         while (!this.rv && Date.now() - t0 < 6000) await sleep(200);
+        veil.remove();
         if (!this.rv) { SS.toast('Reklam hazır değil · birazdan tekrar dene'); return false; }
       }
       this.rv = false;
@@ -268,7 +270,8 @@
     available(pl) { return this.remaining(pl) > 0; },
     busy: false,
     async show(pl, quiet) {
-      if (!this.available(pl) || this.busy) { if (quiet) return false; SS.sfx('no'); if (this.enabled) SS.toast('Bugünlük reklam hakkı doldu'); return false; }
+      if (this.busy) return false;   // one at a time: a second tap while the first ad is loading (it used to say the day's ads were used up)
+      if (!this.available(pl)) { if (quiet) return false; SS.sfx('no'); if (this.enabled) SS.toast('Bugünlük reklam hakkı doldu'); return false; }
       const label = ((C.ads.placements || {})[pl] || {}).label || 'Ödül';
       let ok;
       this.busy = true;

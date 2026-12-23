@@ -41,7 +41,7 @@
     const k = claimed(a); if (k >= reached(a)) return;
     const g = GEMS[Math.min(k, GEMS.length - 1)];
     save.ach[a.id] = k + 1; save.gems += g;
-    SS.sfx('bonus', 0); SS.toast(`${a.name} ${'I'.repeat(Math.min(3, k + 1))}${k >= 3 ? k + 1 : ''} · +${g} elmas · +%2 kalıcı hasar`);
+    SS.sfx('bonus', 0); SS.toast(`${SS.t ? SS.t(a.name) : a.name} ${['I', 'II', 'III', 'IV', 'V', 'VI'][k] || k + 1} · +${g} elmas · +%2 kalıcı hasar`);
     SS.persist(); SS.refreshUI(); paint(); open();
   }
   function open() {

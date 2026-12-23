@@ -1,6 +1,6 @@
 /* Shuriken Squad feature: Sıralama (stage ranking). The "Sıralama" tab of the Görev hub.
    - Rütbe: the best stage reached gives a ninja rank (Çırak → Efsane) with a bar to the next one.
-   - Rekorlar: best stage, best of this rebirth, Kule floor, Arena wave, rebirths, bosses, enemies, play time.
+   - Rekorlar: best stage, best of this rebirth, Kule floor, Arena record, rebirths, bosses, enemies, play time.
    - Dönemler: the peak stage of the last rebirth cycles as a small bar chart (is every run going further?).
    - Yolculuk: the date each 5-stage milestone was first reached.
    - Dünya sıralaması: in the Android app, the Google Play Games leaderboard "En iyi bölüm" (PlayGamesPlugin.java;
@@ -90,7 +90,7 @@
       const st = save.stats || {}, surv = save.surv || {}, tw = save.tower || {};
       const recs = [
         ['ic_explore', 'En iyi bölüm', b], ['ic_reborn', 'Bu Doğuşta en iyi', Math.max(K.life, save.stage || 1)],
-        ['ic_towerach', 'Kule katı', tw.best || 0], ['ic_wave', 'Arena dalgası', surv.best || 0],
+        ['ic_towerach', 'Kule katı', tw.best || 0], ['ic_wave', 'Arena rekoru', surv.best || 0],
         ['ic_rebirth', 'Doğuş', save.rebirths || 0], ['ic_bosshunt', 'Boss', SS.fmt(st.bosses || 0)],
         ['ic_reap', 'Düşman', SS.fmt(st.kills || 0)], ['ic_clock', 'Oyun süresi', dur(K.play)],
       ];

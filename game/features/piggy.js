@@ -1,7 +1,7 @@
 /* Shuriken Squad feature: "Kumbara" (piggy bank).
-   Paid mode (monetization on): every 70 kills drop a gem into the bank (up to 500); once it holds 100+ gems it can
+   Paid mode (monetization on): every 250 kills drop a gem into the bank (up to 500); once it holds 100+ gems it can
    be broken with a one-off purchase (SS.IAP 'ss_piggy') — the price is fixed, so the fuller it is, the better the deal.
-   Free mode (monetization off, e.g. a public web build): 1 gem per 25 kills, up to 50, breaks free when full or
+   Free mode (monetization off, e.g. a public web build): 1 gem per 180 kills, up to 50, breaks free when full or
    after a boss win. */
 (() => {
 'use strict';
@@ -66,10 +66,10 @@ function boot() {
       }
     }
     SS.persist(); SS.refreshUI(); refreshBtn();
-    setTimeout(() => { SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`, 'win'); if (done) done(); }, root ? 1100 : 0);
+    setTimeout(() => { if (root) SS.closePanel(); SS.banner('KUMBARA!', `+${n} elmas`, 'win'); if (done) done(); }, root ? 1100 : 0);
   }
   let openRoot = null;
-  function breakPaid() { smash(openRoot); }
+  function breakPaid() { smash(openRoot && openRoot.isConnected ? openRoot : null); }   // delivered later: the menu may be gone
 
   function open() {
     SS.openPanel('Kumbara', 'purple', body => {

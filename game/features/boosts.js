@@ -18,7 +18,8 @@
   const adOn = () => st().adEnd > now();
   const adCooling = () => !adOn() && st().adCd > now();
   const rateOn = () => st().rateEnd > now();
-  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const two = n => String(n).padStart(2, '0');
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600); return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${two(Math.floor(s / 60))}:${two(s % 60)}`; };
 
   SS.MODS.dmg.push(() => adOn() ? 2 : 1);
   SS.MODS.money.push(() => adOn() ? 2 : 1);
@@ -101,8 +102,10 @@
     }
   }
   const stateKey = () => [adOn(), adCooling(), rateOn(), (save.gems || 0) >= RATE_COST].join();
-  const adText = () => adOn() ? `Aktif · ${mmss(st().adEnd - now())} kaldı` : adCooling() ? `Bekleme · ${mmss(st().adCd - now())}` : 'Hasar ve altın x2 · 3 dakika';
-  const rateText = () => rateOn() ? `Aktif · ${mmss(st().rateEnd - now())} kaldı` : 'Atış hızı x1.5 · 2 dakika';
+  // the sentence is translated once with a stand-in for the time (h:mm:ss has one number more than mm:ss)
+  const withTime = (s, ms) => (SS.t ? SS.t(s) : s).replace('00:00', mmss(ms));
+  const adText = () => adOn() ? withTime('Aktif · 00:00 kaldı', st().adEnd - now()) : adCooling() ? withTime('Bekleme · 00:00', st().adCd - now()) : 'Hasar ve altın x2 · 3 dakika';
+  const rateText = () => rateOn() ? withTime('Aktif · 00:00 kaldı', st().rateEnd - now()) : 'Atış hızı x1.5 · 2 dakika';
 
   function open() {
     SS.openPanel('Güçlendirme', 'red', body => {

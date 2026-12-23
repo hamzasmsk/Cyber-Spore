@@ -57,6 +57,9 @@
 .mz-warn{font-size:var(--t1)!important;color:var(--akane-t)!important}.mz-ad>img{align-self:center;width:44px;height:44px}
 .dlg-ico{display:grid;place-items:center;height:56px}.dlg-ico img{max-width:54px;max-height:54px;width:auto;height:auto}
 .dlg .btnrow{margin-top:4px}
+/* an ad that is still loading: the field dims and a shuriken turns until it comes (features/monetize.js) */
+.ad-wait{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(16,17,28,.62);animation:veilin .2s linear .15s backwards}
+.ad-wait i{width:calc(32*var(--b));height:calc(32*var(--b));background:url(../assets/ui/shuriken.png) center/contain no-repeat;animation:whirl .9s linear infinite}
 /* ---------------- after a boss: pick a card. The rarity is the colour of its frame and head */
 .pk-ov,.ch-ov{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:12px 8px;pointer-events:auto;background:rgba(16,17,28,.8);animation:veilin .16s linear}
 .pk-box{width:min(396px,100%);display:flex;flex-direction:column;gap:12px}

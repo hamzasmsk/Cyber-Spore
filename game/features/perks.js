@@ -68,7 +68,7 @@
   // İnfaz: a hit that leaves an enemy under 10% (5% per extra card) finishes it
   SS.HOOKS.hit.push((q, c, isB) => {
     if (isB || !n('execute') || !c || c.dead || c.treasure) return;
-    if (c.hp > 0 && c.hp < c.maxHp * (0.05 + 0.05 * n('execute'))) { SS.damage(c, c.hp + 1, false, false); SS.addText && SS.addText(c.x, c.y - 14 * SS.P, 'İNFAZ', 'crit'); }
+    if (c.hp > 0 && c.hp < c.maxHp * (0.05 + 0.05 * n('execute'))) { SS.damage(c, c.hp + 1, false, false); SS.addText && SS.addText(c.x, c.y - 14 * SS.P, 'İNFAZ', 'word'); }
   });
   // Biçici: kills can burst and take the neighbours with them (one level of chain, so hordes melt)
   let reapT = 0;

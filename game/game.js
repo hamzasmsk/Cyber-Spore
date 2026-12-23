@@ -165,6 +165,24 @@ function btext(s, x, y, col = 'w', sc = 1) {
   for (let i = 0; i < s.length; i++) { const n = nm(pre, s.charCodeAt(i)), f = AF[n]; if (f) { spr(n, cx, y, sc, 0, 0.5); cx += (f[2] - 1) * P * sc; } else cx += 3 * P * sc; }
 }
 
+// words over the field (ZAYIF NOKTA, İNFAZ): the pack's font has plain Latin letters only (İNFAZ came out as NFAZ, and
+// every language read the Turkish word), so a word is set once in the game's own font, in the player's language, and
+// kept as a picture: one font pixel is one picture pixel, with an ink line around it
+const wordPics = new Map(), canvasT = s => window.SS && window.SS.t ? window.SS.t(s) : s;
+function wordPic(s) {
+  let c = wordPics.get(s); if (c) return c;
+  const font = '700 40px Shinobi, monospace', a = document.createElement('canvas'), g = a.getContext('2d', { willReadFrequently: true }); g.font = font;
+  const w = Math.ceil(g.measureText(s).width / 4) + 4, h = 16; a.width = w * 4; a.height = h * 4; g.font = font; g.fillText(s, 8, 48);
+  const d = g.getImageData(0, 0, a.width, a.height).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && d[((y * 4 + 2) * a.width + x * 4 + 2) * 4 + 3] > 127;
+  c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let col = on(x, y) ? (y < 7 ? '#ffe58c' : y < 10 ? '#ffc53d' : '#f28a2c') : '';
+    if (!col) for (let i = 0; i < 9 && !col; i++) if (on(x + i % 3 - 1, y + (i / 3 | 0) - 1)) col = INK;
+    if (col) { q.fillStyle = col; q.fillRect(x, y, 1, 1); }
+  }
+  if (!document.fonts || document.fonts.check(font)) wordPics.set(s, c); return c;
+}
+
 // ================================================================ data
 const BIOMES = [
   { name: 'Bambu Vadisi', ground: 'forest', base: '#37704c', tint: '#ffcb8d', edge: ['big_green', 'trio_light', 'trio_round', 'tree_light', 'tree_round', 'tree_light2'],
@@ -1161,7 +1179,8 @@ function spawnTreasure() {
 }
 // ex: a special fight (Kule floor) {key, hp, time, sub, rage, spd, sig} — does not touch stage progress
 function startBoss(ex) {
-  if (R.boss || R.reborn || (!ex && !save.bossReady) || (R.sq && R.sq.ko > 0)) return false;   // R.reborn: the rebirth ceremony is playing (features/rebirth.js)
+  // R.reborn: the rebirth ceremony is playing (features/rebirth.js); R.mode: an Arena run; 'wait': the last boss is just falling
+  if (R.boss || R.reborn || R.mode || (ex ? R.phase === 'wait' : !save.bossReady) || (R.sq && R.sq.ko > 0)) return false;
   const key = ex ? ex.key : bossKey(), bd = BOSSES[key];
   for (const e of R.en) { e.dead = true; puff(e.x, e.y, 1); }
   R.eb.length = 0; R.phase = 'fight'; R.toSpawn = 0;
@@ -1423,7 +1442,7 @@ function damage(target, dmg, crit, isBoss) {
   const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
   // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
   const tx = !crit && target.dmgT && target.dmgT.life > target.dmgT.max - 0.35 && R.txt.includes(target.dmgT) ? target.dmgT : null;
-  if (tx) { tx.v += dmg; tx.s = tx.d = fmt(tx.v); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
+  if (tx) { tx.v += dmg; tx.s = tx.d = num(fmt(tx.v)); tx.pop = 0.09; tx.life = tx.max; tx.x = target.x + tx.dx; tx.y = target.y - top - 2 * U; }
   else if (crit || isBoss || (R.hd || 0) < 14) { const t = addText(target.x + rand(-14, 14) * U, target.y - top - 2 * U + rand(-6, 6) * U, fmt(dmg), crit ? 'crit' : 'dmg'); if (t && !crit) { t.v = dmg; t.dx = t.x - target.x; target.dmgT = t; } }   // a dense fight shows only crits and boss hits
   if (target.hp <= 0) { if (isBoss) bossWin(); else kill(target); }
 }
@@ -1461,13 +1480,19 @@ function addMoney(v, x, y, n) {
   }
   sfx('coin');
 }
+const num = s => save.lang !== 'tr' && s.endsWith('Mr') ? canvasT(s) : s;   // milyar: each language's own letter
 function addText(x, y, s, kind) {
   if (R.noText) return null;   // store screenshots: stills without number pop-ups (tools/store_shots.js)
   if (kind === 'dmg' && R.txt.length > 10) return null;
   if (kind === 'money' && R.txt.length > 14) { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'money') c++; if (c > 8) return null; }   // a horde's kills: a few gold numbers, not a wall of them
   if (kind === 'crit') { let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'crit') c++; if (c > 2) return null; }
+  if (kind === 'word') {   // a word, not a number: translated, at most two at once, never cut by the screen's edge
+    let c = 0; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'word') c++; if (c > 1) return null;
+    s = canvasT(s) + '!'; const half = wordPic(s).width * P / 2 + 2 * P; x = clamp(x, half, Math.max(half, W - half));
+  }
   if (R.txt.length > 50) R.txt.shift();
-  const t = { x, y, s, d: kind === 'crit' ? s + '!' : kind === 'money' ? '+' + s : s, kind, life: kind === 'money' ? 1.0 : 0.7, max: kind === 'money' ? 1.0 : 0.7, pop: kind === 'crit' ? 0.14 : 0.09, v: 0, dx: 0 };   // d: the text as drawn
+  const life = kind === 'money' ? 1.0 : kind === 'word' ? 0.95 : 0.7;
+  const t = { x, y, s, d: kind === 'crit' ? num(s) + '!' : kind === 'money' ? '+' + num(s) : num(s), kind, life, max: life, pop: kind === 'crit' || kind === 'word' ? 0.14 : 0.09, v: 0, dx: 0 };   // d: the text as drawn
   R.txt.push(t); return t;
 }
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
@@ -2370,7 +2395,7 @@ function knockout() {
 function koCard() {
   const old = document.getElementById('koCard'); if (old) old.remove();
   if (R.psave) return;   // nobody is looking: the power-save screen keeps its calm summary
-  if (!$('panel').classList.contains('hidden')) closePanel();
+  if (panelOpen()) { toast(`Bir aşama geri: ${save.stage}-${save.sub}`); return; }   // reading or buying: the menu stays (it used to be shut by this card)
   const SSx = window.SS, can = k => !SSx || !SSx.unlocked || SSx.unlocked(k), gunIco = ($('gunIcoImg') || document.querySelector('.gunico') || {}).src || 'assets/ui/wi_Shuriken.png';
   const c = el(`<div id="koCard" class="ko-card"><b>YENİLDİN!</b><span>Bir aşama geri: ${save.stage}-${save.sub}</span>
     <small>Düşmanlar seni geçti. Biraz güçlen, sonra devam!</small>
@@ -2971,7 +2996,9 @@ function drawTexts() {
     if (tx.kind === 'gem') { spr('gem_icon', tx.x - 6 * P, tx.y, 0.5, 0.5, 0.5); }
     else if (tx.kind === 'fen') spr('m_LanternRed_d0', tx.x - 7 * P, tx.y + 4 * P, 0.5, 0.5, 1);
     // pop: born (or hit again) a size larger, snapping back in a few frames
-    const pk = Math.max(0, tx.pop || 0) / (big ? 0.14 : 0.09), base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
+    const pk = Math.max(0, tx.pop || 0) / (big || tx.kind === 'word' ? 0.14 : 0.09);
+    if (tx.kind === 'word') { const c = wordPic(tx.d), k = P * (1 + 0.35 * pk); ctx.drawImage(c, snap(tx.x - c.width * k / 2), snap(tx.y - c.height * k / 2), c.width * k, c.height * k); continue; }
+    const base = big ? 0.75 : tx.kind === 'gem' || tx.kind === 'fen' ? 1 : 0.5;
     btext(tx.d, tx.x, tx.y, tx.kind === 'money' ? 'y' : big ? 'o' : tx.kind === 'hurt' ? 'r' : 'w', base * (1 + (big ? 0.35 : 0.5) * pk));
   }
 }
@@ -3438,7 +3465,8 @@ cards.forEach(c => {
   if (bxBtn) { paintBX(); bxBtn.onclick = () => { audioInit(); sfx('click'); save.buyX = save.buyX === 10 ? 'max' : save.buyX === 'max' ? 1 : 10; paintBX(); uiKey = ''; persist(); }; } }
 $('bossBtn').onclick = () => {
     audioInit(); const J = window.SS && window.SS.journey;
-    if (save.bossReady && !R.boss) { closePanel(); startBoss(); }
+    if (R.mode) { sfx('no'); toast('Önce bu dövüşü bitir'); }   // an Arena run is on
+    else if (save.bossReady && !R.boss) { closePanel(); startBoss(); }
     else if (J && !R.boss) { sfx('click'); if ($('pTitle').dataset.k === 'Yolculuk' && !$('panel').classList.contains('hidden')) closePanel(); else J.openMap(); }   // nothing to fight yet: the road ahead
   };
 // kind 'win': a reward moment (gold title, turning light rays behind it); 'soul': the same in the rebirth's soul light
@@ -3467,12 +3495,15 @@ function toast(text) {
 // ---------------- panels (weapons, team, rebirth, offline)
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
 function openPanel(title, color, build) {
-  const same = $('pTitle').dataset.k === title && !$('panel').classList.contains('hidden');
+  const same = $('pTitle').dataset.k === title && !$('panel').classList.contains('hidden'), y0 = same ? $('pBody').scrollTop : 0;
   $('pTitle').textContent = title; $('pTitle').dataset.k = title; $('pTitle').className = 'ribbon ' + (color || ''); $('pTitle').parentNode.className = 'panel pop' + (color ? ' t-' + color : '');   // data-k keeps the untranslated title for features
-  const body = $('pBody'); body.innerHTML = ''; if (!same) body.scrollTop = 0; build(body);
+  const body = $('pBody'); body.innerHTML = ''; build(body);
   if ($('panel').classList.contains('hidden')) sfx('open', 0);
   $('panel').classList.remove('hidden');
-  if (!same) body.scrollTop = 0;   // a hidden box ignores scrollTop and gets its old offset back when shown: reset once visible
+  // a menu opened anew starts at its top (a hidden box ignores scrollTop and gets its old offset back when shown: set once
+  // visible); the same menu drawn again (a purchase, a switch) stays where it was. Sections that features add to it come a
+  // moment later: the place is taken again then, unless the menu went somewhere on purpose meanwhile
+  body.scrollTop = y0; { const y1 = body.scrollTop; if (y1 !== y0) requestAnimationFrame(() => { if (body.scrollTop === y1 && $('pTitle').dataset.k === title) body.scrollTop = y0; }); }
   const imgs = [...body.querySelectorAll('img')].filter(im => im.complete && im.naturalWidth && !im.dataset.px), rs = imgs.map(im => im.getBoundingClientRect());
   imgs.forEach((im, i) => { if (rs[i].width) { im.dataset.r = rs[i].width + ',' + rs[i].height; snapImg(im); } });
   runHooks('panelOpen', title, body);   // features/nav.js: the open menu's place in the bar, the way back, the tilt of the field
@@ -3636,7 +3667,6 @@ const PANELS = {
   }),
   team: () => openPanel('Takım', 'green', body => {
     if (fieldPick !== null && !(fieldPick < save.team)) fieldPick = null;
-    const sc = $('pBody').scrollTop;
     { const st = squadStage(performance.now() - teamCheer.t < 800 ? teamCheer.i : -1); if (st) body.appendChild(st); }   // one just hired, moved onto the field or levelled up celebrates
     body.appendChild(el(`<p class="big-note">Sahada 3 ninja savaşır: Kaptan ve seçtiğin 2 ninja. Yedekler de takımın hasarına katkı verir, ama bir ninjanın yeteneği yalnızca sahadayken çalışır. Bosslardan düşen <b>parşömenlerle</b> seviye atlarlar (Doğuşta sıfırlanmaz).</p>`));
     const fld = fieldIdx();
@@ -3666,7 +3696,8 @@ const PANELS = {
           toast(`${TEAM[fieldPick].name} sahada · ${h.name} yedekte`); teamCheer = { i: fieldPick, t: performance.now() }; fieldPick = null;
           setupHeroes(); sfx('accept', 0); persist(); uiKey = '';
         }
-        PANELS.team(); $('pBody').scrollTop = sc;
+        PANELS.team();
+        const sw = fieldPick !== null && $('pBody').querySelector('.fld.swap'); if (sw) sw.scrollIntoView({ block: 'nearest' });   // the seats to swap with may be further up the list
       };
       if (can) b.onclick = () => {
         if (save.money < cost) { sfx('no'); toast('Yeterli altın yok'); return; }
@@ -3674,8 +3705,7 @@ const PANELS = {
         sfx('buy', 0, undefined, PENTA[Math.min(lv, 10)]); sfx('skill', 0);
         const hh = R.heroes.find(x => x.i === i); if (hh) { vfx('ring', 'gold', hh.x, hh.y - 8 * P, 1, 0.45); vfx('burst', 'gold', hh.x, hh.y - 10 * P, 1, 0.4); fx('fx_aura', hh.x, hh.y, 1, 0.5, 1); }
         if (i === 0 && R.sq) R.sq.maxHp = sqMaxHp();
-        PANELS.team(); $('pBody').scrollTop = sc;
-        const sw = $('pBody').querySelector('.fld.swap'); if (sw && fieldPick !== null) sw.scrollIntoView({ block: 'center' });   // the seats to swap with are lower in the list
+        PANELS.team();
       };
       body.appendChild(row);
     });
@@ -3737,10 +3767,10 @@ function rebirthBanner(rg, souls) { banner('YENİDEN DOĞDUN!', `Bonus x${fmt(1 
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { audioInit(); sfx('click'); PANELS[b.dataset.open](); }));
 // AFK earnings: while the game is closed or in the background, the squad keeps earning at half its measured gold
 // rate, up to the cap (8 h + Ruh Ağacı "Derin Uyku"). Shown on start and when the app comes back after 2+ min.
-function offlineReward() {
+function offlineReward(owed) {
   if (!save.t || R.offOpen) return;
   // measured from the latest time the game has ever seen, so moving the device clock forward and back pays nothing extra
-  const from = lastSeen || Math.max(save.t, save.tMax || 0), away = (now() - from) / 1000; lastSeen = 0;
+  const away = owed || (now() - (lastSeen || Math.max(save.t, save.tMax || 0))) / 1000; lastSeen = 0;
   if (away < 60 || !save.rate) return;
   const capH = 8 + modAdd('offH'), capS = capH * 3600, used = Math.min(away, capS);
   const gain = used * save.rate * TUNE.offEff;
@@ -3768,12 +3798,18 @@ function offlineReward() {
     const watch = setInterval(() => { if (!body.isConnected || $('panel').classList.contains('hidden')) { clearInterval(watch); if (!row.dataset.busy) pay(1); } }, 300);
   });
 }
-// back from the background (phones pause the game when another app is in front): count that time too
-let hiddenAt = 0;
+// back from the background (phones pause the game when another app is in front): that time counts too. With a menu open, a
+// boss or an Arena run on, or the sleep screen up it is owed until the field is calm (it used to be lost)
+let hiddenAt = 0, owedS = 0;
+function payAway() {
+  if (!owedS) return;
+  if (document.hidden || panelOpen() || document.querySelector('.pk-ov,.ch-ov,.mz-ov') || R.boss || R.mode || R.psave || R.paused || R.reborn) { setTimeout(payAway, 1000); return; }
+  const s = owedS; owedS = 0; offlineReward(s);
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = now(); return; }
   const from = hiddenAt; hiddenAt = 0;
-  if (from) clock.resume().then(() => { if (now() - from > 120000 && $('panel').classList.contains('hidden') && !R.boss && !R.mode && !R.psave) setTimeout(offlineReward, 400); });
+  if (from) clock.resume().then(() => { const s = (now() - from) / 1000; if (s > 120) { if (!owedS) setTimeout(payAway, 400); owedS += s; } });
 });
 
 // ================================================================ loop

@@ -128,10 +128,8 @@
   new MutationObserver(() => {
     const t = document.getElementById('pTitle').dataset.k, body = document.getElementById('pBody');
     if (t !== 'Kostüm' || body.querySelector('.fx-sec')) return;
-    const trails = [...body.querySelectorAll('h3.fb-sec')].find(h => /Atış İzleri|Shot Trails/.test(h.textContent));
-    const sc = body.scrollTop;
-    reopen = () => { const s2 = body.scrollTop; if (SS.skins) SS.skins.open(); requestAnimationFrame(() => { body.scrollTop = s2; }); };
-    section(body, trails); body.scrollTop = sc;
+    reopen = () => { if (SS.skins) SS.skins.open(); };
+    section(body, body.querySelector('h3.tr-sec'));
   }).observe(document.getElementById('pBody'), { childList: true });
 
   // ---------------- purchases: skins and packs

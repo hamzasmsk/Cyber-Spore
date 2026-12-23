@@ -26,7 +26,7 @@ html.uiz #panel .panel{max-height:calc(var(--uih)*.64)}
 .pclose,.pback{position:absolute;top:calc(4*var(--u));z-index:5}
 .pclose{right:max(2px,var(--safe-r))}.pback{left:max(2px,var(--safe-l))}
 .pclose.rbtn,.pback.rbtn{width:calc(15*var(--u));height:calc(14*var(--u))}
-#pBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;padding:9px 0 14px;touch-action:pan-y;scrollbar-width:none}
+#pBody{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain;padding:9px 0 14px;touch-action:pan-y;scrollbar-width:none;overflow-anchor:none}
 #pBody::-webkit-scrollbar{display:none}
 /* more above or below: the page sinks into the dark at that edge */
 #panel .panel.pop::after,.rod::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .15s}

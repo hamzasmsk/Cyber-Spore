@@ -59,9 +59,10 @@
     if (!r) { phase = 'wait'; if (++tries < 8) setTimeout(start, 30000); return; }   // a failed read: try later, never write
     let cloud = null; try { cloud = r.data ? JSON.parse(r.data) : null; } catch (e) { cloud = null; }
     if (!valid(cloud)) cloud = null;   // an empty slot (or not a save of this game)
-    const local = SS.save, ahead = cloud && (score(cloud) > score(local) || (score(cloud) === score(local) && (cloud.t || 0) > (local.t || 0) + 60000));
+    // started over on purpose (Ayarlar > SIFIRLA): the older cloud copy is what the player wanted gone; this save goes up
+    const local = SS.save, over = cloud && (local.startOver || 0) > (cloud.t || 0), ahead = cloud && !over && (score(cloud) > score(local) || (score(cloud) === score(local) && (cloud.t || 0) > (local.t || 0) + 60000));
     if (ahead) {
-      const fresh = !(local.rebirths > 0) && (local.best || 1) <= 3;   // a new phone (or a new install) takes it at once
+      const fresh = !local.startOver && !(local.rebirths > 0) && (local.best || 1) <= 3;   // a new phone (or a new install) takes it at once
       if (fresh) return take(cloud);
       return ask(cloud);
     }

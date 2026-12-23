@@ -34,18 +34,20 @@
     const tier = Math.max(1, Math.min(4, 1 + Math.floor((save.stage - 1) / 15))), k = rnd();
     // no chest popup after bosses (the skill-card choice is already the boss reward moment): the charm is added
     // quietly with a short toast; the Takım button shows when a merge is possible
-    setTimeout(() => { const sl = SLOTS.find(s => s.k === k); give(k, tier); if (!(SS.loot && SS.loot(sl.icon, `${sl.name} ${tier}`))) SS.toast(`+${sl.name} ${tier}`); }, 950);
+    give(k, tier); setTimeout(() => { const sl = SLOTS.find(s => s.k === k); if (!(SS.loot && SS.loot(sl.icon, `${sl.name} ${tier}`))) SS.toast(`+${sl.name} ${tier}`); }, 950);
   });
   SS.HOOKS.tower && SS.HOOKS.tower.push(f => {
     const tier = Math.max(1, Math.min(6, 1 + Math.floor(f / 8))), k = rnd(), n = f % 10 === 0 ? 2 : 1;
     if (f % 5 !== 0) return;   // every 5th floor
-    setTimeout(() => chest([{ icon: SLOTS.find(s => s.k === k).icon, label: `${n} × ${SLOTS.find(s => s.k === k).name} ${tier}`, apply: () => give(k, tier, n) }], `Kule ${f}. kat sandığı`), 1200);
+    give(k, tier, n); setTimeout(() => chest([{ icon: SLOTS.find(s => s.k === k).icon, label: `${n} × ${SLOTS.find(s => s.k === k).name} ${tier}` }], `Kule ${f}. kat sandığı`), 1200);
   });
 
   // ---------------- chest moment (shared)
   let busy = false;
+  // what is inside is given and saved first; the show only tells it (closing the app during the show used to lose it)
   function chest(items, title = 'Sandık') {
-    if (busy) { items.forEach(i => i.apply && i.apply()); return; }
+    for (const i of items) if (i.apply) { try { i.apply(); } catch (e) { console.error(e); } }
+    SS.persist(); SS.refreshUI(); if (busy) return;
     busy = true; SS.R.paused = true;
     const ov = SS.el(`<div class="ch-ov"><div class="ch-box"><b class="ch-title">${title}</b><div class="ch-chest"><img src="assets/ui/chest.png" alt=""></div><div class="ch-items"></div><button class="btn green ch-ok">AL</button><small class="ch-hint">Dokun: aç</small></div></div>`);
     document.getElementById('ui').appendChild(ov);
@@ -58,7 +60,7 @@
         ch.classList.remove('shake'); ch.classList.add('burst'); img.src = 'assets/ui/chest_open.png'; SS.sfx('gold', 0); SS.sfx('bonus', 0);
         items.forEach((it, i) => setTimeout(() => {
           const row = SS.el(`<div class="ch-item"><img src="assets/ui/${it.icon}.png" alt=""><span>${it.label}</span></div>`);
-          list.appendChild(row); SS.sfx('accept', 0, undefined, i * 2); if (it.apply) it.apply();
+          list.appendChild(row); SS.sfx('accept', 0, undefined, i * 2);
           if (i === items.length - 1) okb.classList.add('show');
         }, 250 + i * 260));
       }, 620);

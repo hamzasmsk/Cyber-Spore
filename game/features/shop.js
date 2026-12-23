@@ -22,7 +22,9 @@ function boot() {
     { gems: 90, min: 360, name: 'Altın Hazinesi', img: 'chest_open.png', tag: '+%33' },
   ];
   const EXCH = [{ gems: 1, min: 15, img: 'gem.png' }, { gems: 5, min: 70, img: 'gem_big.png' }];
-  const dailyGems = () => 5 + Math.min(6, S.streak);
+  // the streak this gift will make: one more, or 1 after two days without it. The row shows the same number the tap gives
+  const streakNext = () => S.daily > 0 && SS.now() - S.daily < 2 * DAY ? S.streak + 1 : 1;
+  const dailyGems = () => 5 + Math.min(6, streakNext());
   const dailyMoney = () => income() * 15 * 60;
   const dailyReady = () => SS.clock.ok && SS.now() - S.daily >= DAY;
   const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
@@ -60,9 +62,8 @@ function boot() {
     root.appendChild(gift);
     gBtn.onclick = () => {
       if (!dailyReady()) { SS.sfx('no'); return; }
-      S.streak = (SS.now() - S.daily < 2 * DAY) ? S.streak + 1 : 1;
       const gm = dailyGems(), mo = dailyMoney();
-      S.daily = SS.now(); save.gems += gm; SS.addMoney(mo, SS.W / 2, SS.H / 2, 18);
+      S.streak = streakNext(); S.daily = SS.now(); save.gems += gm; SS.addMoney(mo, SS.W / 2, SS.H / 2, 18);
       SS.sfx('win'); SS.toast(`Hediye: +${gm} elmas · +${SS.fmt(mo)} altın`);
       SS.persist(); SS.refreshUI(); paints.forEach(f => f()); refreshBtn();
     };
@@ -70,7 +71,7 @@ function boot() {
       const r = dailyReady(); gift.classList.toggle('cur', r);
       gift.querySelector('.fb-gift-box img').src = 'assets/ui/' + (r ? 'chest.png' : 'chest_open.png');
       gBtn.className = 'btn ' + (r ? 'green' : 'grey off'); gBtn.textContent = r ? 'AL' : fmtT(S.daily + DAY - SS.now());
-      gift.querySelector('.fb-gift-p').innerHTML = `${dailyGems()} elmas + ${SS.fmt(dailyMoney())} altın${S.streak > 0 ? ` · seri ${S.streak}` : ''}`;
+      gift.querySelector('.fb-gift-p').innerHTML = `${dailyGems()} elmas + ${SS.fmt(dailyMoney())} altın${streakNext() > 1 ? ` · seri ${S.streak}` : ''}`;
     });
     if (!paid) return;
     if (mon.monthlyActive()) {

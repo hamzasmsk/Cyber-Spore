@@ -32,7 +32,7 @@
   document.getElementById('ui').appendChild(hud);
 
   function start() {
-    if (run || R.boss || R.mode || R.reborn) { SS.sfx('no'); SS.toast(R.boss ? 'Önce boss dövüşünü bitir' : 'Önce bu dövüşü bitir'); return; }
+    if (run || R.boss || R.mode || R.reborn || R.phase === 'wait') { SS.sfx('no'); SS.toast(R.boss ? 'Önce boss dövüşünü bitir' : 'Önce bu dövüşü bitir'); return; }
     if (!free()) { const inv = save.inv || {}; if (inv.ticket > 0) { inv.ticket--; SS.toast(`Boss Bileti kullanıldı · ${inv.ticket} kaldı`); } else { SS.sfx('no'); SS.toast('Bugünkü ücretsiz koşu kullanıldı · Boss Bileti gerekir'); return; } }
     else S.day = SS.clock.dayStr();
     SS.closePanel(); S.runs++;
@@ -80,7 +80,7 @@
   function levelUp() {
     R.paused = true; SS.sfx('bonus', 0);
     const pool = BOOSTS.filter(b => !(b.id === 'pierce' && lv('pierce') >= 2)).sort(() => Math.random() - 0.5).slice(0, 3);
-    const ov = SS.el(`<div class="pk-ov"><div class="pk-box"><div class="pk-title">SEVİYE ${run.lvl}<small>Bu koşu için bir güç seç</small></div><div class="pk-row"></div><div class="pk-t"><i></i></div></div></div>`);
+    const ov = SS.el(`<div class="pk-ov sv-up"><div class="pk-box"><div class="pk-title">SEVİYE ${run.lvl}<small>Bu koşu için bir güç seç</small></div><div class="pk-row"></div><div class="pk-t"><i></i></div></div></div>`);
     const row = ov.querySelector('.pk-row');
     let done = false;
     const pickB = (b, el) => {
@@ -98,7 +98,7 @@
   function end(survived) {
     if (!run || run.over) return;
     run.over = true;
-    const lvl = document.querySelector('#ui .pk-ov'); if (lvl && /SEVİYE|LEVEL/.test(lvl.textContent)) { lvl.remove(); R.paused = false; }   // no level-up card left behind
+    const lvl = document.querySelector('.pk-ov.sv-up'); if (lvl) { lvl.remove(); R.paused = false; }   // no level-up card left behind
     const k = run.kills, t = Math.min(RUN, run.t);
     for (const e of R.en) if (e.surv && !e.dead) { e.dead = true; SS.puff(e.x, e.y, 1); }
     R.eb.length = 0; hud.classList.add('hidden'); const gl = document.getElementById('goal'); if (gl) gl.classList.remove('sv-hide');
@@ -118,7 +118,7 @@
       const b = SS.el('<button class="btn green wide">DEVAM</button>'); b.onclick = () => { SS.closePanel(); }; body.appendChild(b);
     });
     finish();
-    if (survived && SS.chest) setTimeout(() => SS.chest([{ icon: 'ic_amulet', label: 'Rastgele Tılsım', apply: () => SS.charms && SS.charms.give(['atk', 'gold', 'guard'][Math.floor(Math.random() * 3)], Math.min(4, 1 + Math.floor((save.best || 1) / 20))) }], 'Hayatta Kalma sandığı'), 600);
+    if (survived && SS.chest) { if (SS.charms) SS.charms.give(['atk', 'gold', 'guard'][Math.floor(Math.random() * 3)], Math.min(4, 1 + Math.floor((save.best || 1) / 20))); setTimeout(() => SS.chest([{ icon: 'ic_amulet', label: 'Rastgele Tılsım' }], 'Hayatta Kalma sandığı'), 600); }
   }
 
   // Arena tab content

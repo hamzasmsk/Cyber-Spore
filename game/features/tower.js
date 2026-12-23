@@ -44,7 +44,7 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
     inTower = true;
     const ok = SS.startBoss({ key: keyOf(f), hp: hpOf(f), time: r.time || 30, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null,
       sub: `Kule ${f}. kat · ${r.name}`, done: (won) => done(f, won) });
-    if (!ok) { inTower = false; return; }
+    if (!ok) { inTower = false; SS.sfx('no'); SS.toast('Önce bu dövüşü bitir'); return; }
     if (ticket) { inv.ticket--; T.used--; SS.persist(); SS.toast(`Boss Bileti kullanıldı · ${inv.ticket} kaldı`); }   // only once the fight has really started
     SS.banner(`KULE · ${f}. KAT`, `${r.name}: ${r.txt}`);
   }

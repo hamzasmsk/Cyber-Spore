@@ -44,7 +44,7 @@
     SS.damage(b, dmg, true, true);
     SS.vfx('burst', 'gold', x, y, 1, 0.3); SS.vfx('ring', 'fire', x, y, 0.8, 0.3);
     R.shake = Math.max(R.shake, 6); R.stop = Math.max(R.stop || 0, 0.06); R.flash = Math.max(R.flash || 0, 0.12);
-    SS.addText(x, y - 14 * SS.P, streak > 1 ? `ZAYIF NOKTA x${streak}` : 'ZAYIF NOKTA', 'crit');
+    SS.addText(x, y - 14 * SS.P, streak > 1 ? `ZAYIF NOKTA x${streak}` : 'ZAYIF NOKTA', 'word');
     SS.sfx('elite', 0); SS.sfx('hit', 0);
     if (SS.vibrate) SS.vibrate(30);
     if (SS.analytics) SS.analytics.send('addDesignEvent', 'Boss:WeakSpot', streak);

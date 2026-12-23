@@ -237,7 +237,7 @@
         const cl = SS.el(`<button class="btn green ${claimable() - tasksReady() ? '' : 'off'}">Hepsini al (${claimable() - tasksReady()})</button>`);
         cl.onclick = () => { if (claimAll()) cheerAt = performance.now(); open(); };
         const sk = SS.el(`<button class="btn blue ${L < LEVELS && save.gems >= SKIP_GEMS ? '' : 'off'}">+1 sv · <img src="assets/ui/kit/gem_s.png" alt="">${SKIP_GEMS}</button>`);
-        sk.onclick = () => { if (L >= LEVELS || save.gems < SKIP_GEMS) return; save.gems -= SKIP_GEMS; s.xp = (L + 1) * XP_PER; cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open(); };
+        sk.onclick = () => { if (L >= LEVELS || save.gems < SKIP_GEMS) return; save.gems -= SKIP_GEMS; s.xp += XP_PER; cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open(); };
         row.appendChild(cl); row.appendChild(sk); body.appendChild(row);
         body.appendChild(SS.el(`<div class="np-cols"><b>Ücretsiz</b><span></span><b class="pp">Premium${s.premium ? '' : ' <img src="assets/ui/lock.png" alt="">'}</b></div>`));
         const path = SS.el('<div class="np-path"></div>');

@@ -87,7 +87,7 @@ function boot() {
       // shot trails (Ninja Yolu cosmetics): tint the ghost / speed-line trail and the glow of every projectile
       const T = SS.pass && SS.pass.TRAILS; if (!T) return;
       const cos = save.cos = save.cos || {}; cos.trails = cos.trails || {};
-      root.appendChild(SS.el('<h3 class="fb-sec"><img src="assets/ui/ic_magic.png" alt="">Atış İzleri</h3>'));
+      root.appendChild(SS.el('<h3 class="fb-sec tr-sec"><img src="assets/ui/ic_magic.png" alt="">Atış İzleri</h3>'));
       [['', { name: 'Standart İz', col: '#fce2ca' }]].concat(Object.entries(T)).forEach(([id, t]) => {
         const owned = !id || cos.trails[id], eq = (cos.trail || '') === id;
         const row = SS.el(`<div class="row-card ${eq ? 'cur' : ''}"><div class="ico"><img class="tr-ico" src="assets/ui/trail_${id || 'std'}.png" alt=""></div>
