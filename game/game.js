@@ -859,7 +859,8 @@ function gridStep(target, div) {
 // texture (impacts, explosions, voices); SYN[name] = [voice, sample level (0 = synth only)].
 // the key and the beat grid follow the zone's music (measured with tools/analyze_music.py): every melodic sound is in
 // the track's key, shots and kills land on its 16th / 32nd notes, so the fight plays along with the music
-const MUSIC = { forest: { bpm: 140, off: 0.354, root: 0 }, grass: { bpm: 109, off: 0.197, root: 0 }, sand: { bpm: 105.5, off: 0.215, root: 0 }, snow: { bpm: 102.67, off: 0.122, root: 5 }, ash: { bpm: 102, off: 0.226, root: 5 }, boss: { bpm: 87.5, off: 0.621, root: 5 } };
+const MUSIC = { forest: { bpm: 140, off: 0.354, root: 0 }, grass: { bpm: 109, off: 0.197, root: 0 }, sand: { bpm: 105.5, off: 0.215, root: 0 }, snow: { bpm: 102.67, off: 0.122, root: 5 }, ash: { bpm: 102, off: 0.226, root: 5 }, boss: { bpm: 87.5, off: 0.621, root: 5 },
+  blossom: { bpm: 98, off: 0, root: 5 }, coast: { bpm: 116, off: 0, root: 7 }, town: { bpm: 112, off: 0, root: 0 }, swamp: { bpm: 84, off: 0, root: -2 }, sky: { bpm: 128, off: 0, root: 2 } };   // written and played by tools/music.py
 let KEY = 587.33;   // set from the track (C5 / E5 / F5); D5 until music starts
 let QD = 0;          // start delay of the sound being made (beat quantizing)
 const PEN = [0, 2, 4, 7, 9];
@@ -966,7 +967,7 @@ function step(x) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
   s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t, Math.random()); s.stop(t + 0.1);
 }
-const AMB = { forest: [520, 0.022], grass: [620, 0.02], sand: [300, 0.026], snow: [1300, 0.024], ash: [180, 0.03] };
+const AMB = { forest: [520, 0.022], grass: [620, 0.02], sand: [300, 0.026], snow: [1300, 0.024], ash: [180, 0.03], blossom: [560, 0.02], coast: [420, 0.036], town: [260, 0.018], swamp: [360, 0.022], sky: [900, 0.03] };
 const tracks = {};
 let musicKey = null, muffled = null;
 function musicUpdate() {
