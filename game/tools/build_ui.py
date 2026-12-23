@@ -59,15 +59,18 @@ IVORY = [H('f3e3c0'), H('fffaf0'), H('b89a6c'), H('8a4a34')]
 strip('medal', GOLD, [H('ffe08a'), H('ff9a2e'), H('d9601c')], IVORY, [H('1c2030'), H('2c3248')])
 strip('medal_hot', GOLD, [H('fff0c0'), H('ff6a3c'), H('d9281f')], [H('ff8a55'), H('ffd9a0'), H('c02a24'), H('ffe9a0')], [H('3a1420'), H('5a1c28')])
 
-# ---- a red bead with an exclamation mark: something is waiting
-im = Image.new('RGBA', (11, 11), T); p = im.load()
-for y in range(11):
-    for x in range(11):
-        d = math.hypot(x - 5, y - 5)
-        if d < 5.6: p[x, y] = INK
-        if d < 4.6: p[x, y] = RED[1] if x + y < 7 else RED[2] if x + y < 13 else RED[3]
-for y in (2, 3, 4, 5, 7): p[5, y] = COT; p[4, y] = COT if y < 5 or y == 7 else p[4, y]
-save(im, 'badge')
+# ---- a red bead: with an exclamation mark something is waiting, with a play sign it is had for watching a film
+def bead(name, marks):
+    im = Image.new('RGBA', (11, 11), T); p = im.load()
+    for y in range(11):
+        for x in range(11):
+            d = math.hypot(x - 5, y - 5)
+            if d < 5.6: p[x, y] = INK
+            if d < 4.6: p[x, y] = RED[1] if x + y < 7 else RED[2] if x + y < 13 else RED[3]
+    for x, y in marks: p[x, y] = COT
+    save(im, name)
+bead('badge', [(5, y) for y in (2, 3, 4, 5, 7)] + [(4, y) for y in (2, 3, 4, 7)])
+bead('badge_play', [(4 + x, y) for y in range(2, 9) for x in range(4 - abs(y - 5))])
 
 # ---- drawn small, one art pixel per interface pixel: skull, coin, gem, gear
 PAL = {'#': COT, '+': H('c9b48a'), 'k': INK, 'y': GOLD[1], 'Y': GOLD[0], 'o': GOLD[2], 'O': GOLD[3], 'r': RED[2], 'c': H('7fe3ff'), 'C': H('e8fbff'), 'b': H('2fa9e6'), 'B': H('1b6fb8'), 'g': H('8f9cc4'), 'G': H('cfd8f0')}

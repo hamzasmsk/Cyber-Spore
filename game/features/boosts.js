@@ -73,7 +73,6 @@
   btn.classList.add('fa-boost-btn');
   const lbl = btn.querySelector('span');
   const badge = SS.el('<em class="fa-bbadge">x2</em>'); btn.appendChild(badge);
-  const lbar = SS.el('<i class="fa-btime"></i>'); btn.appendChild(lbar);
 
   let refs = null;
   function paint() {
@@ -85,14 +84,14 @@
     btn.classList.toggle('fa-rate', !a && r);
     // written only when the text or width changes: rewriting the same text a few times a second dirtied the page's
     // layout and styles during the fight for nothing
-    const put = (e, v) => { if (e.textContent !== v) e.textContent = v; }, wid = v => { if (lbar.style.width !== v) lbar.style.width = v; };
-    if (a) { put(lbl, mmss(b.adEnd - t)); wid(((b.adEnd - t) / AD_DUR * 100).toFixed(1) + '%'); }
-    else if (r) { put(lbl, mmss(b.rateEnd - t)); wid(((b.rateEnd - t) / RATE_DUR * 100).toFixed(1) + '%'); }
+    const put = (e, v) => { if (e.textContent !== v) e.textContent = v; }, wid = v => { if (lbl.style.getPropertyValue('--w') !== v) lbl.style.setProperty('--w', v); };   // the time burns down inside the label
+    if (a) { put(lbl, mmss(b.adEnd - t)); wid(((b.adEnd - t) / AD_DUR * 100).toFixed(0) + '%'); }
+    else if (r) { put(lbl, mmss(b.rateEnd - t)); wid(((b.rateEnd - t) / RATE_DUR * 100).toFixed(0) + '%'); }
     else if (cd) { put(lbl, mmss(b.adCd - t)); wid('0%'); }
     else { put(lbl, 'Boost'); wid('0%'); }
-    const free = SS.mon && SS.mon.adfree;   // a build without ads: no AD badge
+    const free = SS.mon && SS.mon.adfree;   // a build without ads: no play sign
     const bd = !btn.classList.contains('m-lock') && (a || (!cd && !free)) ? '' : 'none'; if (badge.style.display !== bd) badge.style.display = bd;   // a locked menu shows only its lock
-    put(badge, a ? 'x2' : 'AD');
+    put(badge, a ? 'x2' : ''); badge.classList.toggle('ad', !a);   // the play sign, the same mark in every language
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {
       if (refs.state !== stateKey()) open();
       else burn();

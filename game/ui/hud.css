@@ -171,7 +171,8 @@ html.bossing .side{--sd:40px}
 @keyframes hopp{0%,78%,100%{transform:none}84%{transform:translateY(calc(-3*var(--u)))}90%{transform:none}94%{transform:translateY(calc(-1*var(--u)))}}
 #boostBtn.on{--h:#d8ffb0;--r:#6cc63f;--l:#2a6e1d}#boostBtn.fa-cool{filter:saturate(.35) brightness(.86)}
 .fa-bbadge{position:absolute;right:calc(-4*var(--u));top:calc(-4*var(--u));z-index:2;padding:0 4px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.4;color:var(--ink);background:var(--ukon);box-shadow:0 0 0 var(--u) var(--ink)}
-.fa-btime{position:absolute;left:0;right:0;bottom:calc(5*var(--u));height:calc(2*var(--u));max-width:100%;background:var(--matcha)}
+.fa-bbadge.ad{right:-9px;top:-9px;width:calc(11*var(--u));height:calc(11*var(--u));padding:0;background:url(../assets/ui/kit/badge_play.png) center/100% no-repeat;box-shadow:none}
+#boostBtn span{background:linear-gradient(90deg,#2f7a20 var(--w,0%),var(--ink) 0)}
 #menus{display:none}
 /* sleep mode: a small moon between the cards and the bar */
 .psbtn{position:absolute;right:max(4px,var(--safe-r));bottom:calc(var(--nav) + var(--safe-b) + 4px);width:52px;height:22px;display:grid;place-items:center}
@@ -252,7 +253,7 @@ html.sheet .medal i.m-ring{background-position-y:100%}   /* no horns over the fo
 .sbtn.m-lock img{filter:grayscale(1) brightness(.5);opacity:.75}
 .nav .sbtn.m-lock span,.side .sbtn.m-lock span{color:#8d98b5}
 .sbtn.m-lock::before{content:attr(data-lv);position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:0 4px;font-weight:700;font-size:var(--t1);line-height:1.35;color:var(--cot);background:var(--ink);white-space:nowrap}
-.sbtn.m-lock::after,.sbtn.m-lock .dot,.sbtn.m-lock .fa-bbadge,.sbtn.m-lock .fa-btime,.sbtn.m-lock .fb-badge,.sbtn.m-lock .fb-pigmeter{display:none!important}
+.sbtn.m-lock::after,.sbtn.m-lock .dot,.sbtn.m-lock .fa-bbadge,.sbtn.m-lock .fb-badge,.sbtn.m-lock .fb-pigmeter{display:none!important}
 .side .sbtn.m-lock{--h:#5b678f;--r:#3b4462;--l:#272d44;animation:none!important}
 .sbtn.m-lock:not([data-lv])::before{display:none!important}.nav .sbtn.m-lock:not([data-lv]){opacity:.55}
 .rcard.m-lock{filter:saturate(.35) brightness(.78)}
