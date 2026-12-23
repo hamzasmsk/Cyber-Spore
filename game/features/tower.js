@@ -83,11 +83,17 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
           <button class="btn ${a > 0 || tk ? 'purple' : 'grey off'} ${busy ? 'off' : ''}">${busy ? 'Boss dövüşü sürüyor' : a > 0 ? 'SAVAŞ' : tk ? 'Bilet ile SAVAŞ' : 'Haklar yarın yenilenir'}</button></div></div></div>`);
       box.appendChild(room); room.querySelector('.btn').onclick = () => { if (!busy) fight(); };
       if (SS.sprites) { const me = SS.sprites.alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'path', u, 'hop'); me.className = 'tw-me'; room.appendChild(me); }
-      SS.scene.tower(box, f);
       requestAnimationFrame(() => {
+        // a low screen: fewer storeys ahead, so the tabs above and the button below are both in sight. Measured in the
+        // layout: on the screen the blocks are still sliding into place
+        const foot = e => { let y = e.offsetHeight; for (; e && e !== body && body.contains(e); e = e.offsetParent) y += e.offsetTop; return y - (e === body ? 0 : body.offsetTop); };
+        const btn = room.querySelector('.btn'), low = () => foot(btn) + 24 - body.clientHeight;
+        for (let n = 3; n > 1 && low() > 0; n--) box.querySelector('.tw-st').remove();
+        if (low() > 0) box.classList.add('tight');
+        SS.scene.tower(box, f);
         const big = room.querySelector('.tw-big'), fr = SS.AF[`b_${keyOf(f)}_0`], dpr = (window.devicePixelRatio || 1) * (fr && fr[2] === fr[3] ? 1.3 : 1);   // bosses are 40 to 132 pixels wide (the square frames have an empty edge): as large as the room allows, in whole device pixels
         if (SS.sprites && fr && big.clientWidth) big.appendChild(SS.sprites.alive('b:' + keyOf(f), 'wall', Math.min(u, Math.max(1, Math.floor(Math.min(big.clientWidth * 1.06 * dpr / fr[2], (big.clientHeight - 4) * dpr / fr[3]))) / (window.devicePixelRatio || 1))));
-        const b = body.getBoundingClientRect(), q = room.getBoundingClientRect(); if (q.bottom > b.bottom - 40) body.scrollTop += (q.bottom - b.bottom + 46) * (body.offsetWidth / b.width || 1);   // a low screen: the room and its button first
+        if (low() > 0) body.scrollTop = Math.max(low(), foot(box) - box.offsetHeight - 6);   // a very low window: past the tabs, never half of them
       });
       body.appendChild(SS.el('<p class="big-note">Galibiyet hak harcamaz. Kat zorluğu sabittir: silah, Doğuş ve Ruh Ağacı ile güçlendikçe daha yükseğe çıkarsın.</p>'));
     });

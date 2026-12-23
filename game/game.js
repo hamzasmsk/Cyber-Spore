@@ -2924,7 +2924,7 @@ function update(dt) {
       b.t -= dt;
       if (b.t <= 0) {
         const mon = window.SS && window.SS.mon;
-        if (!b.cont && !b.ex && !R.psave && mon && mon.canContinue() && b.hp < b.maxHp * 0.6) {   // never behind the power-save screen   // only offered when the win is in reach
+        if (!b.cont && !b.ex && !R.psave && $('panel').classList.contains('hidden') && mon && mon.canContinue() && b.hp < b.maxHp * 0.6) {   // only when the win is in reach; never behind the power-save screen, never in place of a page the player is reading
           b.cont = true; b.t = 0; R.paused = true;
           mon.offerContinue(ok => { R.paused = false; last = performance.now(); if (ok && R.boss === b) { b.t = 15; banner('+15 SN!', 'Bitir şunu!'); sfx('skill', 0); uiKey = ''; } else if (R.boss === b) bossFail(); });
         } else bossFail();
