@@ -60,7 +60,7 @@ function resize() {
   const dx = F.A.x - F.B.x, dy = F.A.y - F.B.y, Ln = Math.hypot(dx, dy);
   F.dir = { x: dx / Ln, y: dy / Ln }; F.perp = { x: -F.dir.y, y: F.dir.x }; F.len = Ln;
   F.pathW = Math.min(W * 0.66, 290 * U);
-  F.S = { x: lerp(F.B.x, F.A.x, 0.36), y: lerp(F.B.y, F.A.y, 0.36) };
+  F.S = { x: lerp(F.B.x, F.A.x, 0.36), y: lerp(F.B.y, F.A.y, 0.36) }; F.S.y0 = F.S.y; sideT = 0;
   const r = $('money').parentNode.getBoundingClientRect();
   F.wallet = { x: r.left - GX + 16, y: r.top + r.height / 2 };
   chunks.clear(); rimCache.clear(); rimN = 0;
@@ -70,20 +70,28 @@ window.addEventListener('resize', resize);
 const along = (p, a, b) => ({ x: p.x + F.dir.x * a + F.perp.x * b, y: p.y + F.dir.y * a + F.perp.y * b });
 // the play boxes depend on the screen only: built once per size and shared (they were rebuilt for every enemy, every
 // frame: a large share of the garbage the phone had to sweep up). Frozen: nobody may change a shared box.
-const BOX = { W: -1, H: -1, U: -1, hero: null, enemy: null, follow: null };
+const BOX = { W: -1, H: -1, U: -1, D: -1, hero: null, enemy: null, follow: null };
 function boxes() {
-  if (BOX.W === W && BOX.H === H && BOX.U === U) return BOX;
-  BOX.W = W; BOX.H = H; BOX.U = U;
-  const y0 = 140 + 92 * U, y1 = Math.max(y0 + 60, H - 165);
+  if (BOX.W === W && BOX.H === H && BOX.U === U && BOX.D === dockY) return BOX;
+  BOX.W = W; BOX.H = H; BOX.U = U; BOX.D = dockY;
+  const y0 = 140 + 92 * U, dk = dockY || H, y1 = Math.max(y0 + 60, Math.min(H - 165, dk - 23 * U));   // the leader's feet; the others stand up to 23 steps lower
   BOX.hero = Object.freeze({ x0: 34 * U, x1: W - 34 * U, y0, y1 });
-  BOX.enemy = Object.freeze({ x0: 74 * U, x1: W - 74 * U, y0: 150 + 40 * U, y1: Math.max(300, H - 190) });
-  BOX.follow = Object.freeze({ x0: 22 * U, x1: W - 22 * U, y0: y0 - 24 * U, y1: y1 + 30 * U });
+  BOX.enemy = Object.freeze({ x0: 74 * U, x1: W - 74 * U, y0: 150 + 40 * U, y1: Math.max(300, Math.min(H - 190, dk - 12 * U)) });
+  BOX.follow = Object.freeze({ x0: 22 * U, x1: W - 22 * U, y0: y0 - 24 * U, y1: Math.max(y1, Math.min(y1 + 30 * U, dk - 2)) });
   return BOX;
 }
 function heroBox() { return boxes().hero; }
 function enemyBox() { return boxes().enemy; }
 const hyp = (dx, dy) => Math.sqrt(dx * dx + dy * dy);   // Math.hypot is several times slower in hot loops
 let sideRects = [], sideT = 0;
+// What the interface leaves of the road, measured (a camera hole and a gesture bar move both edges): lid, the lower edge of
+// the top bar, and dockY, the upper edge of the upgrade cards as they rest. Nobody fights behind either; the squad's home
+// stays above the cards as well.
+let lid = 0, dockY = 0;
+const lidNow = () => {
+  const z = uiZoom(), c = document.querySelector('.cards'); let y = 0; for (let e = c; e && e.id !== 'ui'; e = e.offsetParent) y += e.offsetTop;
+  dockY = c && c.offsetHeight ? y * z : H; F.S.y = Math.min(F.S.y0, dockY - 36 * U); return lid = uiRect(document.querySelector('.top')).bottom * z;
+};
 function avoidSides(p, half) {
   for (const r of sideRects) {
     if (p.y < r.top || p.y - 60 * U > r.bottom) continue;
@@ -1022,7 +1030,7 @@ const hpBase = () => 100 + 12 * (save.stage - 1);
 function slotPos(i, p) { const s = SLOTS[i]; return along(p, s[1] * 84 * U, s[0] * F.pathW * 0.46); }
 function setupHeroes() {
   const hb = heroBox();
-  if (!R.sq) { const mh = sqMaxHp(); R.sq = { x: F.S.x, y: F.S.y, vx: 0, vy: 0, hp: mh, maxHp: mh, lag: mh, ko: 0, inv: 0, hit: 0, calm: 9 }; }
+  if (!R.sq) { lidNow(); const mh = sqMaxHp(); R.sq = { x: F.S.x, y: F.S.y, vx: 0, vy: 0, hp: mh, maxHp: mh, lag: mh, ko: 0, inv: 0, hit: 0, calm: 9 }; }
   const p = clampBox(R.sq, hb); R.sq.x = p.x; R.sq.y = p.y;
   const old = R.heroes;
   // i: the ninja (TEAM index: look, skill, level); slot: its place in the formation
@@ -1256,6 +1264,16 @@ function endSpecial(b, won) {
   setTimeout(() => { if (!R.boss) startAdvance(160 * U, 110 * U); }, won ? 1100 : 600);
 }
 const bossH = b => frameH(`b_${b.key}_0`);
+// Where a boss stands: 352 steps down the road, or lower when its head would be behind the top bar. A camera hole pushes that
+// bar down, and in December 2026 most phones hid the faces of the tall ones (Raiden, Orochi, the dragon) behind it.
+// BOSS_AIR: rows of the picture that are empty over the head while it stands (tools/tests/bossroom.js compares them)
+const BOSS_AIR = { TenguRed: 25, GiantSlime2: 23, TenguBlue: 18, DemonCyclop: 10, Kyubi: 8, GiantFrog: 7, GiantBamboo: 5, GiantRacoon: 4, GiantRacoonGold: 4, GiantSpirit: 3, GiantFlam: 3, Heike: 2, Daruma: 2, Ryu: 2, Lotus: 1 };
+const bossTall = b => bossH(b) - (BOSS_AIR[b.key] || 0) * P, uiZoom = () => (window.SS && window.SS.uz) || 1;
+const bossFoot = b => { if (b.sink === undefined) b.sink = Math.max(0, lidNow() + 6 * P + bossTall(b) - F.A.y - 352 * U); return F.A.y + 352 * U + b.sink; };
+// Words of a boss fight stand at its feet, not over its face, one at a time: the boss's own (features/story.js), the news,
+// the big calls (rage, a weapon's special move), which send the other two aside
+// feet(h, foot): where a text of height h begins; on a short screen it moves up a little, clear of the squad's health bar
+const feet = (h, foot = bossFoot(R.boss)) => { const z = uiZoom(), L0 = R.heroes[0]; return Math.round(Math.max(foot / z + 5, Math.min(foot / z + 14, (L0 ? L0.y - 34 * P : H) / z - h))); };
 // the beaten boss does not just vanish: it blinks white and shudders through the hit-stop, then swells, bleaches
 // and fades upward while the explosions go off (drawn by render, timed in game seconds)
 function bossDie(b) { if (b) R.bossDie = { key: b.key, x: b.x, y: b.y - (b.z || 0), anim: b.anim || 0, t: 0 }; }
@@ -1437,14 +1455,16 @@ function regionCardSoon(n = 0) { if (document.querySelector('.pk-ov') && n < 60)
 let loot = null, lootTm = 0;
 function lootOpen() {
   const box = $('loot'); if (!box) return; box.innerHTML = ''; box.className = 'show'; loot = box;
-  clearTimeout(lootTm); lootTm = setTimeout(() => { box.className = 'out'; loot = null; }, 3400);
+  clearTimeout(lootTm); lootTm = setTimeout(() => { box.classList.replace('show', 'out'); loot = null; }, 3400);
 }
 function lootAdd(icon, text, id) {
   if (!loot) return false;
   let c = id && loot.querySelector(`[data-id="${id}"]`);
   if (c) { c.querySelector('span').textContent = text; c.classList.remove('up'); void c.offsetWidth; c.classList.add('up'); return true; }
   c = el(`<div class="lt"><img src="assets/ui/${icon}.png" alt=""><span></span></div>`); c.querySelector('span').textContent = text;
-  if (id) c.dataset.id = id; c.style.animationDelay = (loot.children.length * 0.09) + 's'; loot.appendChild(c); return true;
+  if (id) c.dataset.id = id; c.style.animationDelay = (loot.children.length * 0.09) + 's'; loot.appendChild(c);
+  requestAnimationFrame(() => { if (loot && loot.offsetTop + loot.offsetHeight > dockY / uiZoom() - 3) loot.classList.add('sm'); });   // a long list on a short screen: smaller plates, so that it ends above the cards
+  return true;
 }
 function regionCard() {
   const b = biome(), n = regionNo(), a = save.stage, z = a + REGION - 1;
@@ -1493,7 +1513,7 @@ function damage(target, dmg, crit, isBoss) {
   if (crit) target.sqT = 0.1;
   if (isBoss) target.wob = Math.min(1, (target.wob || 0) + (crit ? 0.45 : 0.08));
   if (!isBoss && target.y > enemyBox().y0 + 50 * U) { const dx = target.x - R.sq.x, dy = target.y - R.sq.y, d = Math.hypot(dx, dy) || 1; target.kx = dx / d; target.ky = dy / d; target.knock = Math.max(target.knock || 0, (crit ? 7 : 2) * U); }
-  const top = isBoss ? bossH(target) : 18 * P * (target.sc || 1);
+  const top = isBoss ? Math.min(bossTall(target), target.y - lid - 23 * U - 5 * P) : 18 * P * (target.sc || 1);   // a boss: over its head, but never so high that the number would rise behind the top bar
   // one number per target that adds up and pops, instead of a pile of separate numbers; crits stay their own
   const tx = !crit && target.dmgT && target.dmgT.life > target.dmgT.max - 0.35 && R.txt.includes(target.dmgT) ? target.dmgT : null;
   if (tx) { tx.v += dmg; tx.s = tx.d = num(fmt(tx.v)); tx.w = textW(tx.d, 0.5); tx.pop = 0.09; tx.life = tx.max; const x = target.x + tx.dx, y = target.y - top - 2 * U; if (!crowded(tx, x, y)) { tx.x = x; tx.y = y; } }
@@ -1539,20 +1559,21 @@ const num = s => save.lang !== 'tr' && s.endsWith('Mr') ? canvasT(s) : s;   // m
 // and heights), free for as long as both are seen: each rises quickly at first and slowly later, so one born right under
 // another would run into it (`rise`: how far a number still goes in the next s seconds). Without a free place a plain hit
 // is not written at all; a crit, gold, gems and the squad's own wounds take the first place and the plain hits there go.
-const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], TSC = { crit: 0.75, gem: 1, fen: 0.75 }, TICO = { gem: ['gem_icon', 1], fen: ['lantern_icon', 1] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
+const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], SPOTS_LOW = SPOTS.map(([a, b]) => [a, -b]), TSC = { crit: 0.75, gem: 1, fen: 0.75 }, TICO = { gem: ['gem_icon', 1], fen: ['lantern_icon', 1] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
 function rise(t, s) { const k = t.life / t.max, e = Math.max(0, k - s / t.max); return t.sp * (0.4 * s + 0.6 * t.max * (k * k * k - e * e * e)); }
 function near(t, n, x, y) {   // does t come in the way of n standing at x, y?
   if (t === n || !(t.life > 0) || Math.abs(x - t.x) >= (n.w + t.w) / 2) return false;
   const hh = (n.h + t.h) / 2, s = Math.min(t.life, n.life), d0 = y - t.y, d1 = d0 - rise(n, s) + rise(t, s);
   return Math.min(d0, d1) < hh && Math.max(d0, d1) > -hh;
 }
-// what is drawn over the numbers and stands still: the streak counter, the squad's health, the buttons at the two sides
-const STILL = [0, 0, 0, 0].map(() => ({ x: 0, y: 0, w: 0, h: 0, sp: 0, life: 0, max: 9 })), stand = (i, on, x, y, w, h) => { const b = STILL[i]; b.life = on ? 9 : 0; b.x = x; b.y = y; b.w = w; b.h = h; };
+// what is drawn over the numbers and stands still: the streak counter, the squad's health, the buttons at the two sides, the top bar
+const STILL = [0, 0, 0, 0, 0].map(() => ({ x: 0, y: 0, w: 0, h: 0, sp: 0, life: 0, max: 9 })), stand = (i, on, x, y, w, h) => { const b = STILL[i]; b.life = on ? 9 : 0; b.x = x; b.y = y; b.w = w; b.h = h; };
 function standing() {
   const L0 = R.heroes[0], m = 35.5 * P;
   stand(0, R.combo >= 3 && R.comboT > 0, W - 52, comboY(), textW('x' + (R.combo + 1), 1.5), 14 * P);
   stand(1, L0 && (R.sq.showT > 0 || R.sq.hp < R.sq.maxHp), L0 ? clamp(L0.x, m / 2 + 3 * P, W - m / 2 - 3 * P) : 0, L0 ? L0.y - 29.5 * P : 0, m, 7 * P);
   for (let i = 0; i < 2; i++) { const r = sideRects[i]; if (r) stand(2 + i, 1, (r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width, r.height); else STILL[2 + i].life = 0; }
+  stand(4, lid > 0, W / 2, lid / 2, W * 2, lid);
 }
 function crowded(n, x, y) {
   if (x - n.w / 2 < 0 || x + n.w / 2 > W) return true;
@@ -1581,12 +1602,14 @@ function addText(x, y, s, kind) {
   const life = kind === 'money' ? 1.0 : kind === 'word' ? 0.95 : 0.7;
   const d = kind === 'crit' ? num(s) + '!' : kind === 'money' ? '+' + num(s) : num(s), sc = TSC[kind] || 0.5, ic = TICO[kind], f = ic && AF[ic[0]], iw = f ? (f[2] * ic[1] + 1) * P : 0,   // d: the text as drawn; iw: the room its picture takes
     w = kind === 'word' ? wordPic(s).width * P : textW(d, sc) + iw, h = kind === 'word' ? wordPic(s).height * P : Math.max(9 * sc, f ? f[3] * ic[1] : 0) * P;
-  const t = { x, y, s, d, kind, w, h, iw, life, max: life, sp: (kind === 'money' ? 40 : 30) * U, born: R.t, pop: kind === 'crit' || kind === 'word' ? 0.14 : 0.09, v: 0, dx: 0 };
+  const t = { x, y, s, d, kind, w, h, iw, life, max: life, sp: (kind === 'money' ? 40 : 30) * U, born: R.t, pop: kind === 'crit' || kind === 'word' ? 0.14 : 0.09, v: 0, dx: 0, min: 0 };
   x = t.x = clamp(x, w / 2 + 2 * P, Math.max(w / 2 + 2 * P, W - w / 2 - 2 * P)); standing();   // never cut by the screen's edge
   const n = kind === 'dmg' ? 8 : SPOTS.length;   // the wider places are for what must be seen
-  let at = 0; while (at < n && crowded(t, x + SPOTS[at][0] * w, y + SPOTS[at][1] * h)) at++;
-  if (at < n) { t.x += SPOTS[at][0] * w; t.y += SPOTS[at][1] * h; }
+  const S = y - lid < 40 * U ? SPOTS_LOW : SPOTS;   // close under the top bar there is no room above: beside and below instead
+  let at = 0; while (at < n && crowded(t, x + S[at][0] * w, y + S[at][1] * h)) at++;
+  if (at < n) { t.x += S[at][0] * w; t.y += S[at][1] * h; }
   else { if (kind === 'dmg') return null; for (let i = 0; i < R.txt.length; i++) if (R.txt[i].kind === 'dmg' && near(R.txt[i], t, x, y)) R.txt[i].life = 0; }
+  t.min = t.y - h / 2 > lid ? lid + h / 2 + 1 : -1e9;   // it never rises behind the top bar
   R.txt.push(t); return t;
 }
 // particles: anim = pack fx sheet played once; bit = physical chip with gravity; float = drifting trail mote
@@ -2223,16 +2246,23 @@ function castSpecial() {
   }
   return true;
 }
-const hushCall = () => { const b = $('evoTag'); if (b) b.classList.remove('show'); };   // the fight is over: a call from it (phase two, rage) does not stand on what comes next
+let callNo = 0;
+const hushCall = () => { callNo++; const b = $('evoTag'); if (b) b.classList.remove('show'); };   // the fight is over: a call from it (phase two, rage) does not stand on what comes next
 function banner2(name, cls = '') {
-  const b = $('evoTag'); if (!b) return; b.style.top = ''; b.innerHTML = '<span></span>'; b.firstChild.textContent = name; b.className = cls; void b.offsetWidth; b.classList.add('show');
-  requestAnimationFrame(() => {   // measured once translated: a line so long that it would run over the buttons at one side stands below them
-    const w = b.firstChild ? b.firstChild.offsetWidth : 0, l = (b.offsetWidth - w) / 2, y0 = b.offsetTop, y1 = y0 + b.offsetHeight; let low = 0;
+  const b = $('evoTag'), no = ++callNo; if (!b) return; b.style.top = ''; if (R.boss && !panelOpen()) { holdNotes(1900); noteAside(); if (SS.story) SS.story.hush(); }
+  b.innerHTML = '<span></span>'; b.firstChild.textContent = name; b.className = cls;
+  requestAnimationFrame(() => {   // measured once translated, and only then shown (unless the fight ended meanwhile): a line so long that it would run over the buttons at one side stands below them
+    if (no !== callNo) return;
+    const low0 = R.boss && !panelOpen(); if (low0) { b.classList.add('feet'); if (b.offsetHeight > parseFloat(getComputedStyle(b).fontSize) * 1.6) b.classList.add('sm'); b.style.top = feet(b.offsetHeight) + 'px'; }   // in a boss fight at its feet, in one line if smaller letters do it; it grows and leaves downwards there
+    const W0 = b.offsetWidth, w = b.firstChild ? b.firstChild.offsetWidth : 0, l = (W0 - w) / 2, y0 = b.offsetTop, y1 = y0 + b.offsetHeight, up = low0 ? 0 : Math.max(8, (y1 - y0) * 0.35), dn = (y1 - y0) * (low0 ? 0.7 : 0.35); let low = 0, half = W0 / 2 - 4;
     for (const s of document.querySelectorAll('#ui .side')) {
       const q = [...s.querySelectorAll('.sbtn,.sbtn>span')].filter(e => e.offsetWidth).map(uiRect);
-      if (q.some(r => l < r.left + r.width && l + w > r.left && y0 < r.bottom && y1 > r.top)) low = Math.max(low, ...q.map(r => r.bottom));
+      if (q.some(r => l < r.left + r.width && l + w > r.left && y0 - Math.min(up, 8) < r.bottom && y1 > r.top)) low = Math.max(low, ...q.map(r => r.bottom));
+      else for (const r of q) if (y0 - up < r.bottom && y1 + dn > r.top) half = Math.min(half, r.left < W0 / 2 ? W0 / 2 - r.left - r.width : r.left - W0 / 2);
     }
+    b.style.setProperty('--pop', Math.max(1, Math.min(1.6, 2 * half / (w || 1))).toFixed(2));   // it lands from above: no wider than the screen, nor over a button
     if (low) b.style.top = low + 6 + 'px';
+    void b.offsetWidth; b.classList.add('show');
   });
 }
 // a stage step: the progress bar flashes and its label pops (it used to be a note in the middle of the screen)
@@ -2431,7 +2461,7 @@ function moveInput() {
 const AI_DODGE = 0.5, STEER = { x: 0, y: 0 };
 function aiSteer() {
   const sq = R.sq, b = R.boss;
-  let tx = F.S.x + Math.sin(R.t * 0.45) * 36 * U, ty = F.S.y;
+  let tx = F.S.x + Math.sin(R.t * 0.45) * 36 * U, ty = F.S.y + (b && b.sink ? Math.min(b.sink * 0.5, Math.max(0, dockY - 36 * U - F.S.y)) : 0);   // a boss that stands lower: the squad gives way, but not behind the cards
   if (R.phase === 'fight' && R.en.length) { let cx = 0; for (const e of R.en) cx += e.x; tx = lerp(tx, cx / R.en.length, 0.35); }
   // rings: the gap nearest to the squad, in the next ring that has not passed it yet
   let gaps = b && b.tele > 0 && b.teleK === 'slam' ? b.gaps : null, wr = -1e9;
@@ -2556,7 +2586,7 @@ function updateSquad(dt) {
   if (Math.abs(sq.vx) < 2 && !inp.x) sq.vx = 0; if (Math.abs(sq.vy) < 2 && !inp.y) sq.vy = 0;
   const hb = heroBox();
   sideT -= dt;
-  if (sideT <= 0) { sideT = 0.5; sideRects = Array.from(document.querySelectorAll('#ui .side')).map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => ({ left: r.left - GX, right: r.right - GX, top: r.top, bottom: r.bottom, width: r.width, height: r.height })); }
+  if (sideT <= 0) { sideT = 0.5; lidNow(); sideRects = Array.from(document.querySelectorAll('#ui .side')).map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0).map(r => ({ left: r.left - GX, right: r.right - GX, top: r.top, bottom: r.bottom, width: r.width, height: r.height })); }
   sq.x = clamp(sq.x + sq.vx * dt, hb.x0, hb.x1); sq.y = clamp(sq.y + sq.vy * dt, hb.y0, hb.y1);
   avoidSides(sq, 24 * U);
   const b = R.boss;
@@ -2877,7 +2907,7 @@ function updateFx(dt) {
       else { p.x = e.x + p.ox; p.y = e.y + p.oy; }
     }
   }
-  for (let _i6 = 0; _i6 < R.txt.length; _i6++) { const t = R.txt[_i6]; t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y -= t.sp * dt * (0.4 + 1.8 * k * k); }
+  for (let _i6 = 0; _i6 < R.txt.length; _i6++) { const t = R.txt[_i6]; t.life -= dt; t.pop -= dt; const k = t.life / t.max; t.y = Math.max(t.min, t.y - t.sp * dt * (0.4 + 1.8 * k * k)); }
   for (let _i7 = 0; _i7 < R.coins.length; _i7++) { const m = R.coins[_i7];
     m.t += dt;
     if (m.t < 0.4) { m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 600 * U * dt; }
@@ -2919,7 +2949,7 @@ function update(dt) {
   const b = R.boss;
   if (b) {
     b.anim += dt; if (b.flash > 0) b.flash -= dt; if (b.flashCd > 0) b.flashCd -= dt; bossActs(b, dt);
-    if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40, -352, b.arrive) * U, 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); b.act = { k: 'intro', t: 0, dur: 2.1 }; b.land = 0.3; emote(b, 'star'); } }
+    if (b.arrive < 1) { b.arrive = Math.min(1, b.arrive + dt / 1.4); const p = along(F.A, lerp(40 * U, F.A.y - bossFoot(b), b.arrive), 0); b.x = p.x; b.y = p.y; if (b.arrive >= 1) { R.shake = 5; puff(b.x - 30 * U, b.y, 2); puff(b.x + 30 * U, b.y, 2); b.act = { k: 'intro', t: 0, dur: 2.1 }; b.land = 0.3; emote(b, 'star'); } }
     else {
       b.t -= dt;
       if (b.t <= 0) {
@@ -3629,10 +3659,11 @@ function toastShow(text) {
   toastNow = text;
   const t = $('toast'); t.textContent = dots(canvasT(text)); t.classList.remove('show');
   t.classList.toggle('nt', !panelOpen() && !!document.querySelector('.side .sbtn.is-new'));   // the "new" tag sticks out of its button
-  t.classList.remove('sm'); t.style.paddingLeft = t.style.paddingRight = '';
+  t.classList.remove('sm'); t.style.paddingLeft = t.style.paddingRight = ''; t.classList.toggle('wide', !!R.boss && !panelOpen());   // at a boss's feet there are no buttons beside it: longer lines, fewer of them
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
   t.style.top = ''; let low = 0;
   for (const sel of ['.top', '#goal', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
+  if (R.boss && !panelOpen()) low = Math.max(low, feet(t.offsetHeight));
   if (low > t.offsetTop) t.style.top = low + 'px';
   if (panelOpen()) { const b = document.querySelector('#panel .panel').offsetTop - t.offsetHeight - 4; if (t.offsetTop > b) t.style.top = Math.max(b, 60) + 'px'; }   // a page is open on a low screen: above its edge, not behind it
   // a long note may reach down to the labels of the side buttons, which are wider than the buttons: smaller letters first,
@@ -3641,6 +3672,8 @@ function toastShow(text) {
   if (!panelOpen() && labels()) { t.classList.add('sm'); const p = labels(); if (p) t.style.paddingLeft = t.style.paddingRight = p + 4 + 'px'; }
   void t.offsetWidth; t.classList.add('show'); toastAt = performance.now();
 }
+// something more urgent needs the place of a note: it steps aside and comes back afterwards, unless it was nearly over
+const noteAside = () => { const t = $('toast'), on = t.classList.contains('show'), dt = performance.now() - toastAt; t.classList.remove('show'); if (on && dt < 1200) { toastQ.unshift(toastNow); toastAt = -9e9; if (!toastTm) toastTm = setTimeout(toastNext, toastWait()); } };
 const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now()), holdNotes = ms => { cardUntil = Math.max(cardUntil, performance.now() + ms); };   // a boss that speaks holds them too (features/story.js)
 function toastNext() { toastTm = 0; if (!toastQ.length) return; const w = toastWait(); if (w > 0) { toastTm = setTimeout(toastNext, w); return; } toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
 function toast(text) {
@@ -4111,9 +4144,9 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  refitCards, resnapAll, holdNotes, uiRect, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
+  refitCards, resnapAll, holdNotes, noteAside, uiRect, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, bossTall, bossFoot, feet, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

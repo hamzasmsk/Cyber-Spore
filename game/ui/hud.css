@@ -286,7 +286,7 @@ html.short .goal,.goal.two{max-width:min(262px,calc(var(--uiw,100vw) - 137px))}.
    pixels with their frames; nt: of a "new" tag that sticks out of one, too) */
 #toast{--pad:calc(max(9px,var(--safe-l)) + 28*var(--u) + 3px);position:absolute;left:0;right:0;top:calc(94px + var(--safe-t));z-index:14;padding:5px var(--pad) 6px;font-size:var(--t2);line-height:1.2;text-align:center;text-wrap:balance;color:var(--cot);text-shadow:0 .1em 0 var(--ink);opacity:0;pointer-events:none;
   background:url(../assets/ui/kit/fade_line.png) 0 0/100% var(--u) no-repeat,url(../assets/ui/kit/fade_line.png) 0 100%/100% var(--u) no-repeat,url(../assets/ui/kit/fade_note.png) 0 0/100% 100% no-repeat}
-#toast.nt{--pad:calc(max(9px,var(--safe-l)) + 27*var(--u) + 11px)}#toast.sm{font-size:var(--t1)}#toast.show{animation:toast 1.7s linear forwards}
+#toast.nt{--pad:calc(max(9px,var(--safe-l)) + 27*var(--u) + 11px)}#toast.wide{--pad:12%;background-size:136% var(--u),136% var(--u),136% 100%;background-position:50% 0,50% 100%,50% 0}#toast.sm{font-size:var(--t1)}#toast.show{animation:toast 1.7s linear forwards}
 @keyframes toast{0%{opacity:0;transform:translateY(-6px)}7%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 /* first steps */
 #tut{position:absolute;z-index:6;transform:translateY(-100%);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;animation:bob .9s var(--ease) infinite alternate}

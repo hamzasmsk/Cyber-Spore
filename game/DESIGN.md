@@ -70,6 +70,17 @@ Hikâye ahşap bir resimli tiyatroda anlatılır (`features/story.js`, parçalar
 "Geç" kapatır, dokunmayan için kendi yürür. Savaş o sırada durur. Bosslar kısa bir söz söyler (`SAYS`: gelirken, kaçarken,
 düşerken); o sırada bilgi notları bekler (`SS.holdNotes`).
 
+## Bossun yeri
+
+Boss başı üst çubuğun altında kalacak şekilde durur (`bossFoot`, `game.js`). Kamera deliği çubuğu aşağı iter; yer sabit
+sayı olunca uzun boylu bossların yüzü çubuğun arkasında kalmıştı. Takım, kartların arkasına girmeden biraz geri çekilir.
+Alanın iki kenarı da ölçülür (`lidNow`): üstte çubuk, altta yükseltme kartları. Parmakla aşağı çekilen takım kartların
+üstünde kalır; sabit `H - 165` payı alt çubuklu telefonlarda ninjaları tamamen gizliyordu.
+Savaşın yazıları bossun yüzüne değil ayak ucuna gelir (`feet`) ve tek tek görünür: bossun sözü, haber satırı, öfke ve
+özel güç yazısı. Üstte yer varsa söz başının üstünde durur; yenilen bossun son sözü hep üsttedir, çünkü ödüller aşağıda
+sıralanır. Hasar sayıları üst çubuğun arkasına çıkmaz. Yeni bir boss eklersen başının üstündeki boş satırları `BOSS_AIR`
+listesine yaz; hepsini `node tools/tests/bossroom.js` altı ekran boyunda ölçer.
+
 ## Pano, diyorama, tezgâh
 
 Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredir (`ui/pages.css`).

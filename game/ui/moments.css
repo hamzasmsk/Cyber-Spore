@@ -23,14 +23,15 @@
 #banner.region small{display:table;margin:8px auto 0;padding:1px 10px 2px;font-weight:700;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
 /* small callouts in the fight */
 #evoTag{position:absolute;left:0;right:0;top:calc(150px + var(--safe-t));z-index:4;padding:0 14px;text-align:center;font-weight:700;font-size:var(--t4);line-height:1.15;color:var(--ukon-t);text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
-#evoTag.hot{font-size:var(--t3);color:var(--akane-t)}html.bossing #evoTag{top:calc(226px + var(--safe-t))}   /* under a note, which in a boss fight stands right below the boss's health */
+#evoTag.hot{font-size:var(--t3);color:var(--akane-t)}#evoTag.sm{font-size:var(--t2)}#evoTag.feet{--exit:6px;transform-origin:50% 0}html.bossing #evoTag{top:calc(226px + var(--safe-t))}   /* under a note, which in a boss fight stands right below the boss's health */
 #evoTag.show{animation:callout 1.5s linear forwards}#evoTag.hot.show{animation-duration:1.9s}
-@keyframes callout{0%{opacity:1;transform:scale(1.6)}9%{transform:scale(.96)}14%{transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes callout{0%{opacity:1;transform:scale(var(--pop,1))}9%{transform:scale(.96)}14%{transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(var(--exit,-8px))}}
 /* what a beaten boss leaves: plates under the band, one after another */
 #loot{position:absolute;left:14px;right:14px;top:calc(31% + 104px);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;opacity:0;pointer-events:none}
 #loot.show{opacity:1}#loot.out{opacity:0;transition:opacity .3s}
 #loot .lt{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px 1px 5px;font-weight:700;font-size:var(--t2);line-height:1;white-space:nowrap;animation:sew .36s var(--ease) both}
 #loot .lt img{width:20px;height:20px}#loot .lt.up{animation:catch .4s var(--ease)}
+#loot.sm{gap:4px}#loot.sm .lt{gap:4px;height:25px;padding:0 7px 1px 4px;font-size:var(--t1)}#loot.sm .lt img{width:16px;height:16px}
 @keyframes sew{0%{opacity:0;transform:translateY(16px) rotate(-7deg) scale(.7)}100%{opacity:1;transform:none}}
 
 /* ---------------- a boss: two red lacquer doors close over the field, its face and name on them, then they part */
@@ -157,6 +158,6 @@ body.ps-on #ui,body.ps-on #bar,body.ps-on #c{visibility:hidden}
 /* ---------------- a boss says a word: paper with a tail towards its head */
 .bs-say{position:absolute;left:0;top:0;z-index:12;max-width:min(230px,64vw);pointer-events:none;opacity:0;transition:opacity .16s steps(3)}.bs-say.on{opacity:1}
 .bs-say p{margin:0;padding:1px 3px 2px;border:calc(4*var(--u)) solid transparent;border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;font-weight:700;font-size:var(--t2);line-height:1.2;color:#2c1608;text-align:center;text-wrap:balance}
-.bs-say::after{content:"";position:absolute;left:var(--tail,50%);top:calc(100% - 4*var(--u));width:calc(13*var(--u));height:calc(10*var(--u));margin-left:calc(-6*var(--u));background:url(../assets/ui/kit/ks_tail_d.png) center/100% no-repeat}
+.bs-say::after{content:"";position:absolute;left:var(--tail,50%);top:calc(100% - 4*var(--u));width:calc(13*var(--u));height:calc(10*var(--u));margin-left:calc(-6*var(--u));background:url(../assets/ui/kit/ks_tail_d.png) center/100% no-repeat}.bs-say.low::after{top:auto;bottom:calc(100% - 4*var(--u));transform:scaleY(-1)}
 
 @media (prefers-reduced-motion:reduce){#banner.show::before,#banner.win::after,#banner.soul::after,#evoTag.show,#loot .lt,.pk-card,.ch-chest.shake,.ch-chest.burst img,.ch-item,.un-card,.mz-card,.ko-card,.ps-hero,.ps-zz{animation-duration:.01s!important}#evoTag.show{animation-duration:1.5s!important}#bossCard.show *{animation:none!important}.p-fly{display:none!important}}
