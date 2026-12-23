@@ -17,6 +17,11 @@
     Lizard: 'Kertenkele', Mole: 'Köstebek', Reptile2: 'Sürüngen', YellowsBat: 'Sarı Yarasa', Skull: 'Kafatası',
     Slime: 'Buz Balçığı', AxolotBlue: 'Aksolotl', Octopus2: 'Buz Ahtapotu', Eye: 'Göz', SkullBlue: 'Mavi Kafatası',
     Flam: 'Alev', Spirit2: 'Kor Ruhu', Cyclope: 'Tepegöz', Beast2: 'Kara Canavar', LanternRed: 'Fener Ruhu',
+    Cicek: 'Çiçek Perisi', Daru: 'Minik Daruma', Kitsu: 'Tilki Yavrusu', Kasa: 'Şemsiye Hortlağı', Koi: 'Uçan Koi',
+    Yengec: 'Kızıl Yengeç', Yildiz: 'Deniz Yıldızı', Balon: 'Balon Balığı', Denizana: 'Denizanası', Kaplumba: 'Kaplumbağa',
+    Kedi: 'Kara Kedi', Fare: 'Hırsız Fare', Kagit: 'Kâğıt Ruhu', Cayd: 'Canlı Çaydanlık', Karga: 'Gece Kargası',
+    Zehirk: 'Zehir Kurbağası', Sinek: 'Dev Sinek', Isirgan: 'Isırgan Çiçek', Camur: 'Çamur Canavarı', Salya: 'Salyangoz',
+    Bulutcuk: 'Fırtına Bulutu', Gelin: 'Rüzgâr Gelinciği', Can: 'Rüzgâr Çanı', Turna: 'Ak Turna', Aslan: 'Taş Aslan Yavrusu',
     GoldRacoon: 'Altın Rakun',
   };
   const M_STEPS = [20, 500, 5000], B_STEPS = [1, 5, 20];   // ~9000 kills an hour: monster stars over days, not hours

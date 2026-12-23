@@ -19,6 +19,11 @@
     sand: [0.05, '60,20,40', true, ['dust']],
     snow: [0.06, '20,40,84', true, ['snow']],
     ash: [0.24, '16,6,16', false, ['ash']],
+    blossom: [0.05, '60,20,56', true, ['petals', 'petals', 'fireflies']],
+    coast: [0.04, '10,40,76', true, ['wind', 'rain']],
+    town: [0.3, '12,10,46', false, ['lamps', 'rain']],
+    swamp: [0.2, '6,22,26', true, ['spores', 'rain', 'fireflies']],
+    sky: [0.03, '40,52,120', true, ['wind', 'petals']],
   };
   const LIGHT_COL = { fire: '#ff9554', magic: '#d3a2c0', ice: '#8feff1', gold: '#ffe18d', leaf: '#adbc3a', ink: '#8d977f' };
   const lc = document.createElement('canvas'), lx = lc.getContext('2d');
@@ -35,7 +40,7 @@
     const ds = R.fx ? DS * 2 : DS, w = Math.ceil(W / ds), h = Math.ceil(H / ds);
     if (lc.width !== w || lc.height !== h) { lc.width = w; lc.height = h; }
     lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, w, h);
-    const night = weather && (weather.k === 'fireflies' || weather.k === 'rain') ? 0.12 * weather.fade : weather && weather.k === 'snow' ? 0.06 * weather.fade : 0;
+    const night = weather && (weather.k === 'fireflies' || weather.k === 'rain' || weather.k === 'spores') ? 0.12 * weather.fade : weather && weather.k === 'snow' ? 0.06 * weather.fade : 0;
     lx.fillStyle = `rgba(${look[1]},${look[0] + night})`; lx.fillRect(0, 0, w, h);
     // cloud shadows: soft dark blobs drifting down and sideways
     if (look[2] && !R.fx) {
@@ -54,12 +59,15 @@
     for (const q of R.bul) { if (n++ > 24) break; if (q.pg || q.g.glow === 'fire' || q.g.glow === 'magic' || q.g.glow === 'ice' || q.special) hole(q.x, q.y, 38 * U, 0.75); }
     for (const p of R.eb) if (p.k === 'orb' || (p.k === 'lob' && p.spr === 'Fireball')) hole(p.x || p.tx, p.y || p.ty, 34 * U, 0.6);
     if (R.boss) hole(R.boss.x, R.boss.y - SS.bossH(R.boss) * 0.5, 120 * U, 0.55);
+    for (const p of R.eb) if (p.lit && p.x) hole(p.x, p.y, p.lit, 0.75);
+    const lamp = look[0] > 0.1; if (lamp) SS.eachLamp((x, y, r) => hole(x, y, r * (1 + 0.04 * Math.sin(R.t * 7 + x)), 0.95));   // stalls, lanterns, windows
     for (const e of R.en) if (e.treasure || e.type === 'LanternRed' || e.type === 'Flam') hole(e.x, e.y - 8 * P, 55 * U, 0.8);
     for (const f of R.flashes) hole(f.x, f.y, f.r * U * (0.6 + 0.4 * f.life / f.max), f.life / f.max);
     lx.globalCompositeOperation = 'source-over';
     // the light map is drawn smoothed: soft light reads better than 4-px blocks over the pixel art
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
     const k = ctx.canvas.width / W; ctx.drawImage(lc, 0, 0, w * ds * k, h * ds * k); ctx.restore();
+    if (lamp && !R.fx) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const col = b.ground === 'swamp' ? 'vx_glow40_leaf' : 'vx_glow40_fire'; SS.eachLamp((x, y, r) => { ctx.globalAlpha = 0.2 + 0.05 * Math.sin(R.t * 6 + x * 0.3) + 0.04 * Math.sin(R.t * 13 + y); SS.spr(col, x, y, Math.max(1, Math.round(r / 22 / P * 2) / 2), 0.5, 0.5); }); ctx.restore(); }   // ...and give their own warm light
     // a warm additive tint where fire lights the ash land
     if (b.ground === 'ash') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07; for (const h of R.heroes.slice(0, 1)) SS.spr('vx_glow40_fire', h.x, h.y - 8 * P, 2, 0.5, 0.5); ctx.restore(); }
   }
@@ -67,7 +75,7 @@
   // ---------------- the air: a see-through tile per region (assets/world/<region>_air.png) sliding over the field; shafts
   // of light stand on the ground, mist and dust drift on their own. [sideways, down (art pixels a second), how much it
   // follows the ground, strength]
-  const AIR = { forest: [1.2, 0, 1, 0.9], grass: [5, 1, 1.12, 1], sand: [26, 2, 1.06, 0.9], snow: [-9, 5, 1.1, 0.9], ash: [3, -7, 1.05, 0.9] };
+  const AIR = { forest: [1.2, 0, 1, 0.9], grass: [5, 1, 1.12, 1], sand: [26, 2, 1.06, 0.9], snow: [-9, 5, 1.1, 0.9], ash: [3, -7, 1.05, 0.9], blossom: [4, 5, 1.04, 0.9], coast: [7, 1, 1.05, 0.9], town: [2, -3, 1.05, 0.9], swamp: [4, 0, 1.1, 1], sky: [-15, 2, 1.18, 0.9] };
   let airPat = null, airOf = null;
   function airPass(ctx) {
     const g = SS.biome().ground, w = SS.world(g), a = AIR[g]; if (save.eco || R.fx || !w || !w.air || !a) return;
@@ -84,7 +92,7 @@
   function weatherPass(ctx) {
     if (!weather || save.eco || R.fx) return;
     const W = SS.W, H = SS.H, P = SS.P, U = SS.U, f = weather.fade, k = weather.k;
-    const want = { rain: 70, snow: 60, ash: 40, fireflies: 14, dust: 30 }[k] * f;
+    const want = { rain: 70, snow: 60, ash: 40, fireflies: 14, dust: 30, petals: 46, wind: 12, lamps: 16, spores: 34 }[k] * f;
     while (drops.length < want) drops.push({ x: Math.random() * W, y: Math.random() * H, s: 0.6 + Math.random() * 0.6, ph: Math.random() * 6 });
     if (drops.length > want + 2) drops.length = Math.max(0, Math.floor(want));
     ctx.save();
@@ -93,6 +101,10 @@
       else if (k === 'snow') { ctx.globalAlpha = 0.85 * f; SS.prect(d.x, d.y, P * (d.s > 0.9 ? 1 : 0.5), P * (d.s > 0.9 ? 1 : 0.5), '#ffffff'); }
       else if (k === 'ash') { ctx.globalAlpha = 0.7 * f; SS.prect(d.x, d.y, P / 2, P / 2, d.s > 1 ? '#ff9554' : '#8e7c73'); }
       else if (k === 'dust') { ctx.globalAlpha = 0.35 * f; SS.prect(d.x, d.y, P, P / 2, '#e9c99a'); }
+      else if (k === 'petals') { const fl = Math.sin(R.t * 5 + d.ph * 3) > 0; ctx.globalAlpha = 0.9 * f; SS.prect(d.x, d.y, fl ? P : P / 2, P / 2, d.s > 0.9 ? '#ffd2e0' : '#ff9fc0'); if (d.s > 0.9) SS.prect(d.x + P / 2, d.y + P / 2, P / 2, P / 2, '#e0709c'); }
+      else if (k === 'wind') { ctx.globalAlpha = 0.42 * f * Math.min(1, Math.sin(R.t * 1.3 + d.ph) + 0.8); const n = Math.round(9 + d.s * 9); for (let i = 0; i < n; i++) SS.prect(d.x - i * P * 2.5, d.y + Math.round(Math.sin(i * 0.32 + d.ph) * 2) * P * 0.5, P * 2.5, P / 2, '#ffffff'); }
+      else if (k === 'lamps') { ctx.globalAlpha = 0.95 * f; const big = d.s > 0.9; if (big) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 * f; SS.spr('vx_glow24_fire', d.x, d.y, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.95 * f; } SS.spr('q_Lamp_' + Math.floor(R.t * 3 + d.ph) % 2, d.x, d.y, 1, 0.5, 0.5); }
+      else if (k === 'spores') { ctx.globalAlpha = (0.55 + 0.4 * Math.sin(R.t * 2 + d.ph)) * f; SS.prect(d.x, d.y, d.s > 0.95 ? P : P / 2, d.s > 0.95 ? P : P / 2, d.s > 0.8 ? '#e6ff8a' : '#86d048'); }
       else if (k === 'fireflies') { const on = Math.sin(R.t * 3 + d.ph) > 0.2; ctx.globalAlpha = (on ? 0.95 : 0.25) * f; SS.prect(d.x, d.y, P / 2, P / 2, '#ffe18d'); if (on) { ctx.globalAlpha = 0.25 * f; SS.prect(d.x - P / 2, d.y - P / 2, P * 1.5, P * 1.5, '#ffe18d'); } }
     }
     ctx.restore();
@@ -109,6 +121,10 @@
       else if (weather.k === 'snow') { d.y += 70 * U * dt * d.s; d.x += Math.sin(R.t * 1.4 + d.ph) * 25 * U * dt - 30 * U * dt; }
       else if (weather.k === 'ash') { d.y -= 30 * U * dt * d.s; d.x += Math.sin(R.t + d.ph) * 18 * U * dt; }
       else if (weather.k === 'dust') { d.x += 160 * U * dt * d.s; d.y += Math.sin(R.t * 2 + d.ph) * 10 * U * dt; }
+      else if (weather.k === 'petals') { d.y += 58 * U * dt * d.s; d.x += (34 + Math.sin(R.t * 1.1 + d.ph) * 40) * U * dt * d.s; }
+      else if (weather.k === 'wind') { d.x += 420 * U * dt * d.s; d.y += Math.sin(R.t + d.ph) * 12 * U * dt; if (d.x > W + 90 * U) { d.x = -10; d.y = Math.random() * H; } continue; }
+      else if (weather.k === 'lamps') { d.y -= 26 * U * dt * d.s; d.x += Math.sin(R.t * 0.5 + d.ph) * 10 * U * dt; }
+      else if (weather.k === 'spores') { d.y -= 20 * U * dt * d.s; d.x += Math.sin(R.t * 0.9 + d.ph) * 16 * U * dt; }
       else if (weather.k === 'fireflies') { d.x += Math.sin(R.t * 0.8 + d.ph) * 22 * U * dt; d.y += Math.cos(R.t * 0.6 + d.ph * 1.3) * 18 * U * dt; }
       if (d.x < -20) d.x = W + 10; if (d.x > W + 20) d.x = -10; if (d.y < -20) d.y = H + 10; if (d.y > H + 20) d.y = -10;
     }

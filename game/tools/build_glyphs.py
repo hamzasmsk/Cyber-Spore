@@ -39,4 +39,5 @@ for c, tones in COL.items():
     y0 += rowh
 atlas['glyphTop'] = top
 out.save(PNG, optimize=True); open(JS, 'w', encoding='utf8', newline='').write(head + json.dumps(atlas, separators=(',', ':')) + tail)
+import build_creatures; build_creatures.main()   # the later regions' creatures stand below the numbers
 print('glyphs', len(glyphs), 'x', len(COL), '| atlas', out.size)

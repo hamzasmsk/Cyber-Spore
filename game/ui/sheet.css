@@ -358,7 +358,7 @@ html[lang=en] .dex-card.new::after{content:"NEW"}html[lang=es] .dex-card.new::af
 .jm-node.cur .jm-tag{color:#3a2204;background:var(--ukon)}.jm-node.cur .jm-tag small{color:#5b3f0c}.jm-node.done .jm-tag{opacity:.85}
 .jm-me{position:absolute;top:-34px}.jm-node.lt .jm-me{left:-74px}.jm-node.rt .jm-me{left:26px}
 .jm-sign{position:absolute;left:50%;z-index:2;transform:translate(-50%,-50%);padding:3px 16px 5px;font-weight:700;font-size:var(--t2);line-height:1.1;white-space:nowrap;color:var(--ink);background:var(--matcha);box-shadow:inset 0 calc(-1.5*var(--u)) 0 rgba(16,17,28,.28);clip-path:var(--cut)}
-.jm-sign.g-grass{color:var(--cot);background:#2f6a62}.jm-sign.g-sand{background:var(--kaki)}.jm-sign.g-snow{background:#bfe0ea}.jm-sign.g-ash{color:var(--cot);background:#8e2f36}
+.jm-sign.g-grass{color:var(--cot);background:#2f6a62}.jm-sign.g-sand{background:var(--kaki)}.jm-sign.g-snow{background:#bfe0ea}.jm-sign.g-ash{color:var(--cot);background:#8e2f36}.jm-sign.g-blossom{background:#ffaecb}.jm-sign.g-coast{background:#6fd0d8}.jm-sign.g-town{color:var(--cot);background:#4d4480}.jm-sign.g-swamp{background:#a8cf4e}.jm-sign.g-sky{background:#ffe08a}
 .jm-card{display:block;width:100%;max-width:300px;margin:0 auto}
 
 /* ---------------- Ayarlar, test panel */

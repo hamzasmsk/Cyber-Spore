@@ -186,22 +186,19 @@ function wordPic(s) {
 }
 
 // ================================================================ data
+// ground = the region's pictures (assets/world/<ground>*.png, tools/build_world.py); base = its colour before they are loaded;
+// amb = the motes in its air; bits = what flies off a hit; orb = its bosses' shot
 const BIOMES = [
-  { name: 'Bambu Vadisi', ground: 'forest', base: '#37704c', tint: '#ffcb8d', edge: ['big_green', 'trio_light', 'trio_round', 'tree_light', 'tree_round', 'tree_light2'],
-    small: ['bush0', 'bush1', 'bush2', 'bush3', 'flower_sun', 'flower_white', 'flower_red', 'clover', 'stump_small', 'rock_brown_s'],
-    pool: ['Slime3', 'Mushroom', 'Snake2', 'Butterfly'], bosses: ['GiantSlime2', 'GiantFrog'], amb: 'q_Leaf', bits: 'q_Grass', orb: 'EnergyBall' },
-  { name: 'Kara Orman', ground: 'grass', base: '#284a47', tint: '#b8dce5', edge: ['trio_pine', 'tree_pine', 'tree_dark', 'tree_pine', 'trio_dead'],
-    small: ['bush4', 'bush5', 'bush6', 'bush7', 'leafy', 'leafy2', 'stump_dark', 'clover', 'bush8'],
-    pool: ['Bamboo', 'KappaGreen', 'Racoon', 'SpiderRed', 'BlueBat'], bosses: ['GiantBamboo', 'GiantRacoon'], amb: 'q_Leaf', bits: 'q_Leaf', orb: 'PlantSpike' },
-  { name: 'Kızıl Kanyon', ground: 'sand', base: '#b8603a', tint: '#ffbc75', edge: ['palm', 'palm2', 'rocks_brown', 'rock_brown', 'big_orange'],
-    small: ['drybush', 'rock_brown_s', 'crystal_o', 'bush9', 'stump_small'],
-    pool: ['Lizard', 'Mole', 'Reptile2', 'YellowsBat', 'Skull'], bosses: ['DemonCyclop', 'GiantRacoonGold'], amb: null, bits: 'q_Rock', orb: 'Fireball' },
-  { name: 'Buz Geçidi', ground: 'snow', base: '#c3d4e4', tint: '#79b8ce', edge: ['trio_snowpine', 'trio_snow', 'tree_snowpine', 'tree_snowpine2', 'tree_snowround', 'big_white'],
-    small: ['snowrock', 'snowball', 'icespike', 'crystal_t', 'tealrock', 'boulder_snow'],
-    pool: ['Slime', 'AxolotBlue', 'Octopus2', 'Eye', 'SkullBlue'], bosses: ['GiantSpirit', 'TenguBlue'], amb: 'q_Snow', bits: 'q_Snow', orb: 'IceSpike' },
-  { name: 'Kül Diyarı', ground: 'ash', base: '#3a3238', tint: '#a5608b', edge: ['trio_dead', 'tree_dead', 'rocks_grey', 'rock_grey', 'big_pink'],
-    small: ['rock_grey_s', 'tealspike', 'crystal_p', 'stump_dark', 'drybush'],
-    pool: ['Flam', 'Spirit2', 'Cyclope', 'Beast2', 'LanternRed'], bosses: ['GiantFlam', 'TenguRed'], amb: 'q_Fire', bits: 'q_RockGray', orb: 'Fireball' },
+  { name: 'Bambu Vadisi', ground: 'forest', base: '#37704c', tint: '#ffcb8d', pool: ['Slime3', 'Mushroom', 'Snake2', 'Butterfly'], bosses: ['GiantSlime2', 'GiantFrog'], amb: 'q_Leaf', bits: 'q_Grass', orb: 'EnergyBall' },
+  { name: 'Kiraz Bahçesi', ground: 'blossom', base: '#6f9a5a', tint: '#ffc4d8', pool: ['Cicek', 'Daru', 'Kitsu', 'Kasa', 'Koi'], bosses: ['Daruma', 'Kyubi'], amb: 'q_LeafPink', bits: 'q_LeafPink', orb: 'Petal' },
+  { name: 'Kara Orman', ground: 'grass', base: '#284a47', tint: '#b8dce5', pool: ['Bamboo', 'KappaGreen', 'Racoon', 'SpiderRed', 'BlueBat'], bosses: ['GiantBamboo', 'GiantRacoon'], amb: 'q_Leaf', bits: 'q_Leaf', orb: 'PlantSpike' },
+  { name: 'Mercan Kıyısı', ground: 'coast', base: '#dcb878', tint: '#ffe0b0', pool: ['Yengec', 'Yildiz', 'Balon', 'Denizana', 'Kaplumba'], bosses: ['Heike', 'Kraken'], amb: 'q_Feather', bits: 'q_Rock', orb: 'Bubble' },
+  { name: 'Kızıl Kanyon', ground: 'sand', base: '#b8603a', tint: '#ffbc75', pool: ['Lizard', 'Mole', 'Reptile2', 'YellowsBat', 'Skull'], bosses: ['DemonCyclop', 'GiantRacoonGold'], amb: null, bits: 'q_Rock', orb: 'Fireball' },
+  { name: 'Fener Şehri', ground: 'town', base: '#4a4662', tint: '#ffb070', pool: ['Kedi', 'Fare', 'Kagit', 'Cayd', 'Karga'], bosses: ['Nekomata', 'Hortlak'], amb: 'q_Lamp', bits: 'q_Wood', orb: 'Lamp' },
+  { name: 'Buz Geçidi', ground: 'snow', base: '#c3d4e4', tint: '#79b8ce', pool: ['Slime', 'AxolotBlue', 'Octopus2', 'Eye', 'SkullBlue'], bosses: ['GiantSpirit', 'TenguBlue'], amb: 'q_Snow', bits: 'q_Snow', orb: 'IceSpike' },
+  { name: 'Zehirli Bataklık', ground: 'swamp', base: '#2c4a40', tint: '#c8e890', pool: ['Zehirk', 'Sinek', 'Isirgan', 'Camur', 'Salya'], bosses: ['Orochi', 'Lotus'], amb: 'q_Spore', bits: 'q_Grass', orb: 'Spore' },
+  { name: 'Kül Diyarı', ground: 'ash', base: '#3a3238', tint: '#a5608b', pool: ['Flam', 'Spirit2', 'Cyclope', 'Beast2', 'LanternRed'], bosses: ['GiantFlam', 'TenguRed'], amb: 'q_Fire', bits: 'q_RockGray', orb: 'Fireball' },
+  { name: 'Bulut Tapınağı', ground: 'sky', base: '#8fb4e0', tint: '#fff0c8', pool: ['Bulutcuk', 'Gelin', 'Can', 'Turna', 'Aslan'], bosses: ['Ryu', 'Raiden'], amb: 'q_Feather', bits: 'q_Snow', orb: 'Volt' },
 ];
 const BOSSES = {
   GiantSlime2: { name: 'Dev Balçık', col: '#74a334' }, GiantFrog: { name: 'Bataklık Kralı', col: '#74a334' },
@@ -209,13 +206,23 @@ const BOSSES = {
   DemonCyclop: { name: 'Tek Göz', col: '#e0394c' }, GiantRacoonGold: { name: 'Altın Ayı', col: '#d78b4a' },
   GiantSpirit: { name: 'Buz Ruhu', col: '#79b8ce' }, TenguBlue: { name: 'Mavi Tengu', col: '#548789' },
   GiantFlam: { name: 'Alev Devi', col: '#ef914f' }, TenguRed: { name: 'Kızıl Tengu', col: '#e0394c' },
+  Daruma: { name: 'Dev Daruma', col: '#e0394c' }, Kyubi: { name: 'Dokuz Kuyruk', col: '#ef914f' },
+  Heike: { name: 'Yengeç Şogun', col: '#d14b34' }, Kraken: { name: 'Ahtapot Kral', col: '#a855d8' },
+  Nekomata: { name: 'Gece Kedisi', col: '#7a70b4' }, Hortlak: { name: 'Fener Hortlağı', col: '#ffa640' },
+  Orochi: { name: 'Üç Başlı Yılan', col: '#74a334' }, Lotus: { name: 'Zehir Lotusu', col: '#c45ac8' },
+  Ryu: { name: 'Gök Ejderi', col: '#4fc09a' }, Raiden: { name: 'Fırtına Efendisi', col: '#79b8ce' },
 };
 // every boss mixes the shared patterns (fan, ring, slam) with two signature moves of its own
 const BOSS_SIG = {
   GiantSlime2: ['summon', 'leap'], GiantFrog: ['leap', 'rain'], GiantBamboo: ['rain', 'summon'], GiantRacoon: ['charge', 'leap'],
   DemonCyclop: ['beam', 'charge'], GiantRacoonGold: ['rain', 'charge'], GiantSpirit: ['beam', 'summon'], TenguBlue: ['charge', 'rain'],
   GiantFlam: ['rain', 'beam'], TenguRed: ['charge', 'beam'],
+  Daruma: ['bounce', 'summon'], Kyubi: ['foxfire', 'leap'], Heike: ['sweep', 'bubbles'], Kraken: ['tentacle', 'ink'], Nekomata: ['slash', 'foxfire'],
+  Hortlak: ['lanterns', 'breath'], Orochi: ['venom', 'bite'], Lotus: ['thorns', 'spores'], Ryu: ['breathe', 'pearls'], Raiden: ['thunder', 'drums'],
 };
+const MOVES = {};   // the moves of the later regions' bosses live in features/bossmoves.js
+const SUMMON = { Daruma: ['Daru'] };   // who comes when a boss calls (else: the region's monsters)
+const LAND_COL = { Fireball: 'fire', PlantSpike: 'leaf', EnergyBall: 'ice', Petal: 'sakura', FoxFire: 'ice', Bubble: 'ice', Venom: 'leaf', Spore: 'leaf', Volt: 'gold' };   // the burst where a thrown thing lands
 const RAIN_SPR = { GiantFrog: 'EnergyBall', GiantBamboo: 'PlantSpike', GiantRacoonGold: 'CanonBall', TenguBlue: 'EnergyBall', GiantFlam: 'Fireball' };
 const EDEF = {
   Slime3: { spd: 0.9 }, Mushroom: {}, Snake2: { spd: 1.2, ranged: 1 }, Butterfly: { fly: 1, spd: 1.3, hp: 0.8, ranged: 1 },
@@ -223,6 +230,12 @@ const EDEF = {
   Lizard: { spd: 1.2 }, Mole: { hp: 1.4, spd: 0.8 }, Reptile2: { ranged: 1 }, YellowsBat: { fly: 1, spd: 1.4, hp: 0.7, ranged: 1 }, Skull: { ranged: 1 },
   Slime: {}, AxolotBlue: { spd: 1.2 }, Octopus2: { ranged: 1 }, Eye: { fly: 1, ranged: 1, hp: 0.8 }, SkullBlue: { hp: 1.5, spd: 0.8 },
   Flam: { ranged: 1, spd: 1.2 }, Spirit2: { fly: 1, hp: 0.8, ranged: 1 }, Cyclope: { hp: 1.3 }, Beast2: { hp: 2, spd: 0.7 }, LanternRed: { ranged: 1 },
+  // shot = what it throws (a stone when nothing is named)
+  Cicek: { ranged: 1, shot: 'Petal' }, Daru: { hp: 1.3, spd: 0.9 }, Kitsu: { spd: 1.3, hp: 0.8, ranged: 1, shot: 'FoxFire' }, Kasa: { spd: 1.1 }, Koi: { fly: 1, spd: 1.3, hp: 0.8 },
+  Yengec: { spd: 1.2 }, Yildiz: { spd: 1.4, hp: 0.7 }, Balon: { ranged: 1, shot: 'Bubble' }, Denizana: { fly: 1, hp: 0.9, ranged: 1, shot: 'Bubble' }, Kaplumba: { hp: 2, spd: 0.65 },
+  Kedi: { spd: 1.4, hp: 0.75 }, Fare: { spd: 1.3, hp: 0.8 }, Kagit: { fly: 1, hp: 0.8 }, Cayd: { hp: 1.2, ranged: 1, shot: 'Fireball' }, Karga: { fly: 1, spd: 1.4, hp: 0.7, ranged: 1 },
+  Zehirk: { ranged: 1, shot: 'Venom' }, Sinek: { fly: 1, spd: 1.5, hp: 0.6 }, Isirgan: { hp: 1.3, ranged: 1, shot: 'Spore' }, Camur: { hp: 1.5, spd: 0.8 }, Salya: { hp: 2, spd: 0.6 },
+  Bulutcuk: { fly: 1, ranged: 1, shot: 'Volt' }, Gelin: { spd: 1.5, hp: 0.7 }, Can: { fly: 1, hp: 0.9 }, Turna: { fly: 1, spd: 1.2, hp: 0.8, ranged: 1 }, Aslan: { hp: 1.7, spd: 0.85 },
 };
 // thrown weapons: ori = direction the art points; trail / hit choose the effects; sc = art scale (0.5 steps)
 // thrown weapons. Every tier has its own behaviour and look:
@@ -1032,13 +1045,17 @@ function world(bi) {
   w.done = new Promise(r => { let n = 2; const one = () => { if (--n) return; w.ready = w.ground.naturalWidth > 0 && w.sheet.naturalWidth > 0; for (const [c, ch] of chunks) if (BIOMES[ch.bi].ground === g) chunks.delete(c); r(); later('air'); if (w.d && w.d.glow) later('glow'); }; for (const [k, f] of [['sheet', ''], ['ground', '_ground']]) { w[k].onload = w[k].onerror = one; w[k].src = `assets/world/${g}${f}.png?f=${WM.v || 0}`; } });
   return w;
 }
+const strip0 = c => { const rows = CH * 16, n = WM.h / rows; return ((c % n) + n) % n * rows; };   // where in the repeating strip a chunk begins
 const chunkBio = c => (c < R.bioEdge || R.oldBio === null) ? bioIdx() : R.oldBio;
 // what stands beside the road in one chunk, from the back to the front, always the same for the same chunk. Groves overlap;
 // landmarks stand a step nearer the road, in a clearing of their own
 function things(c) {
   const bi = chunkBio(c), w = world(bi), out = []; if (!w.ready) return out;
   const D = w.d, rows = CH * 16, half = W / P / 2, rnd = mulberry32(c * 7919 + bi * 104729 + 71), rr = (a, z) => a + rnd() * (z - a), rp = a => a[Math.floor(rnd() * a.length)];
-  const put = (n, ax, y, flip, live) => { const f = D.frames[n]; if (f) out.push({ n, f, w, x: W / 2 + ax * P, y: y * P, flip, live: live && !!D.sway, lean: !!D.sway && D.sway.includes(n) }); };
+  const sy = strip0(c), put = (n, ax, y, flip, live) => {
+    const f = D.frames[n]; if (!f) return; if (D.wet) for (const [a, z] of D.wet) { const r = (sy + y) % WM.h; if (r > a && r < z) { if (!live) return; y += z - r; } }   // nothing stands in the brook
+    out.push({ n, f, w, x: W / 2 + ax * P, y: y * P, flip, live: live && (!!D.sway || !!D.drift), lean: !!D.sway && D.sway.includes(n), drift: !!D.drift && live });
+  };
   for (const side of [-1, 1]) {
     let y = rr(4, 40), k = Math.floor(rnd() * 9), last = false;
     while (y < rows) {
@@ -1054,7 +1071,7 @@ function makeChunk(c) {
   const rnd = mulberry32(c * 7919 + bi * 104729 + 17);
   const g = document.createElement('canvas'); g.width = BW; g.height = HP; const x2 = g.getContext('2d'); x2.imageSmoothingEnabled = false;
   if (!w.ready) { x2.fillStyle = b.base; x2.fillRect(0, 0, BW, HP); return { cv: g, deco: [], bi }; }
-  const rows = CH * 16, sy = ((c % (WM.h / rows)) + WM.h / rows) % (WM.h / rows) * rows, x0 = Math.round(BW / 2) - WM.cx * 2;
+  const rows = CH * 16, sy = strip0(c), x0 = Math.round(BW / 2) - WM.cx * 2;
   const strip = (img, y, dy, h) => { for (let k = -Math.ceil(Math.max(0, x0) / (WM.w * 2)); x0 + k * WM.w * 2 < BW; k++) { x2.save(); x2.translate(x0 + k * WM.w * 2, 0); if (k % 2) { x2.translate(WM.w * 2, 0); x2.scale(-1, 1); } x2.drawImage(img, 0, y, WM.w, h, 0, dy * 2, WM.w * 2, h * 2); x2.restore(); } };
   strip(w.ground, sy, 0, rows);
   // where a region ends, the one below reaches into it with a ragged edge
@@ -1068,9 +1085,12 @@ function makeChunk(c) {
   // what does not move is painted into the ground once: this chunk's own things, then the tops of the next chunk's that
   // reach up into it. What sways in the wind is drawn every frame
   const own = things(c); for (const [list, dy] of [[own, 0], [things(c + 1), hgt]]) for (const d of list) if (!d.live) { const f = d.f; x2.save(); x2.translate(Math.round(d.x / P) * 2, Math.round((d.y + dy) / P) * 2 - f[5] * 2); if (d.flip) x2.scale(-1, 1); x2.drawImage(d.w.sheet, f[0], f[1], f[2], f[3], -f[4] * 2, 0, f[2] * 2, f[3] * 2); x2.restore(); }
-  const deco = own.filter(d => d.live);
-  return { cv: g, deco, bi, glow };
+  const deco = own.filter(d => d.live), lamps = [];   // lamps: [x, y, radius] of what gives light here (features/visuals.js)
+  if (w.d.lights) for (const d of own) for (const [lx, lh, lr] of w.d.lights[d.n] || []) lamps.push([d.x + (d.flip ? -lx : lx) * P, d.y - lh * P, lr * P]);
+  return { cv: g, deco, bi, glow, lamps };
 }
+// every lamp on the screen: fn(x, y, radius)
+function eachLamp(fn) { const CHT = CH * 16 * P; for (const [c, ch] of chunks) { if (!ch.lamps || !ch.lamps.length) continue; const y0 = c * CHT + R.cam; for (const l of ch.lamps) { const y = y0 + l[1]; if (y > -l[2] && y < H + l[2]) fn(l[0], y, l[2]); } } }
 // a window onto a region's ground for menus and pictures: (x, y, w, h) in the target's units, s units to an art pixel. The
 // road's middle falls on cx (left out: a stretch of open ground beside the road)
 function paintGround(c2, bi, x, y, w, h, s, cx) {
@@ -1088,7 +1108,7 @@ function leant(d, k) {
 }
 function drawThing(d, y) {
   const f = d.f, gust = Math.sin(R.t * 0.7) * 0.6 + Math.sin(R.t * 0.23 + 1.7) * 0.5, k = d.lean && !save.eco && !R.fx ? clamp(Math.round((Math.sin(R.t * 1.3 + d.x * 0.013 + d.y * 0.007) * 0.8 + gust) * 1.1), -2, 2) : 0;
-  const c = leant(d, d.flip ? -k : k), w = c.width * P, h = f[3] * P, ax = (f[4] + 2) * P, x = snap(d.x), yy = snap(y - f[5] * P);
+  const c = leant(d, d.flip ? -k : k), w = c.width * P, h = f[3] * P, ax = (f[4] + 2) * P, x = snap(d.x), yy = snap(y - f[5] * P + (d.drift && !save.eco ? Math.sin(R.t * 0.9 + d.x * 0.05 + d.y * 0.03) * 2.4 * P : 0));   // islands bob in the air
   if (!d.flip) { ctx.drawImage(c, x - snap(ax), yy, w, h); return; }
   ctx.save(); ctx.translate(x * 2, 0); ctx.scale(-1, 1); ctx.drawImage(c, x - snap(ax), yy, w, h); ctx.restore();
 }
@@ -1203,7 +1223,7 @@ function endSpecial(b, won) {
   R.boss = null; R.eb.length = 0; bossUi(false); toastQ.length = 0; hushCall();
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   if (won) { bossDie(b); for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110); R.stop = 0.15; R.cheerT = 2; sfx('win', 0); }
-  else { b.dash = b.leap = null; b.z = 0; b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.leavingBoss = b; sfx('fail', 0); }
+  else { b.dash = b.leap = b.mv = null; b.z = b.veil = 0; b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.leavingBoss = b; sfx('fail', 0); }
   R.phase = 'wait'; uiKey = '';
   try { b.ex.done(won, b); } catch (e) { console.error(e); }
   setTimeout(() => { if (!R.boss) startAdvance(160 * U, 110 * U); }, won ? 1100 : 600);
@@ -1220,7 +1240,8 @@ function bossDie(b) { if (b) R.bossDie = { key: b.key, x: b.x, y: b.y - (b.z || 
 // it dances a victory dance before it leaves. Each boss has its own dance (DANCE); the pose is a transform around its
 // feet, worked out per frame from the beat (beatNow) and the boss's state.
 const DANCE = { GiantSlime2: 'jelly', GiantFrog: 'hop', GiantBamboo: 'sway', GiantRacoon: 'stomp', DemonCyclop: 'spin',
-  GiantRacoonGold: 'strut', GiantSpirit: 'float', TenguBlue: 'glide', GiantFlam: 'flame', TenguRed: 'headbang' };
+  GiantRacoonGold: 'strut', GiantSpirit: 'float', TenguBlue: 'glide', GiantFlam: 'flame', TenguRed: 'headbang',
+  Daruma: 'rock', Kyubi: 'sway', Heike: 'strut', Kraken: 'jelly', Nekomata: 'glide', Hortlak: 'swing', Orochi: 'sway', Lotus: 'jelly', Ryu: 'float', Raiden: 'stomp' };
 // choreography for a dance break (one step per beat, then again from the top): 'sig' = the boss's own move,
 // L / R = a side step leaning that way, spin = a full turn, hop = a big jump, pose = the finishing freeze
 const ROUTINE = {
@@ -1228,6 +1249,8 @@ const ROUTINE = {
   GiantRacoon: ['sig', 'sig', 'sig', 'pose'], DemonCyclop: ['hop', 'spin', 'hop', 'pose'], GiantRacoonGold: ['L', 'R', 'spin', 'pose'],
   GiantSpirit: ['sig', 'spin', 'sig', 'pose'], TenguBlue: ['sig', 'sig', 'spin', 'pose'], GiantFlam: ['sig', 'hop', 'sig', 'pose'],
   TenguRed: ['sig', 'sig', 'spin', 'pose'],
+  Daruma: ['sig', 'sig', 'hop', 'pose'], Kyubi: ['L', 'R', 'hop', 'pose'], Heike: ['L', 'L', 'R', 'pose'], Kraken: ['sig', 'L', 'R', 'pose'], Nekomata: ['sig', 'sig', 'spin', 'pose'],
+  Hortlak: ['sig', 'spin', 'sig', 'pose'], Orochi: ['sig', 'L', 'R', 'pose'], Lotus: ['sig', 'sig', 'hop', 'pose'], Ryu: ['sig', 'L', 'R', 'pose'], Raiden: ['sig', 'sig', 'sig', 'pose'],
 };
 function beatNow() {
   const c = beatClock(); let spb = c.spb; if (c.bpm > 125) spb *= 2;   // fast songs: one dance step every other beat
@@ -1248,6 +1271,8 @@ function dancePose(style, p, n, A) {
     case 'float': { const w = s(PI * (n + p) / 2); o.dy = -7 * P * A * (0.5 + 0.5 * w); o.rot = 0.05 * A * s(PI * (n + p)); o.sx = o.sy = 1 + 0.04 * A * w; o.wave = v => 3.2 * A * s(T * 5 + v * 6) * v * v; break; }   // the ghost's tail waves
     case 'glide': { const w = s(PI * (n + p) / 2), v0 = Math.cos(PI * (n + p) / 2); o.dx = 12 * P * A * w; o.dy = -2 * P * A * bump; if (A >= 0.9) o.sx = v0 > 0 ? -1 : 1; o.wave = v => 1.4 * A * s(T * 7 + v * 4); break; }   // moonwalk: faces away from the slide
     case 'flame': { const f = Math.abs(s(2 * PI * p)); o.sy = 1 + 0.16 * A * f; o.sx = 1 - 0.08 * A * f; o.dy = -2 * P * A * bump; o.wave = v => (1 + 2.4 * A) * s(T * 13 + v * 9) * (1 - v); break; }   // flames lick at the top
+    case 'rock': { const w = s(PI * (n + p)); o.rot = 0.24 * A * w; o.dx = 6 * P * A * w; o.dy = -1.5 * P * A * bump; break; }   // a doll that cannot fall over
+    case 'swing': { const w = s(PI * (n + p)); o.dy = -3 * P * A * bump; o.wave = v => 7 * A * w * v * v; break; }   // hangs from its cord: the foot swings
     case 'headbang': { const k = (1 - p) * (1 - p); o.rot = 0.18 * A * k; o.dy = 4 * P * A * k; o.sx = 1 + 0.1 * A * k; o.sy = 1 - 0.08 * A * k; break; }
   }
   return o;
@@ -1269,7 +1294,7 @@ function bossPose(b) {
   let A = 0.22;   // a light groove all fight long
   if (b.arrive < 1) A = 0.5;   // marching in
   if (dancing(b)) A = act.k === 'party' ? 1.5 : act.k === 'break' ? 1.35 : 1.15;   // the real dance: big moves
-  if (b.tele > 0 || b.dash || b.leap || save.eco) A = save.eco ? 0 : A * 0.2;
+  if (b.tele > 0 || b.dash || b.leap || b.mv || save.eco) A = save.eco ? 0 : A * 0.2;
   let o;
   if (dancing(b) && !save.eco) {   // follow the routine: one step per beat from where the dance began
     if (act.n0 === undefined) act.n0 = bt.n;
@@ -1328,9 +1353,9 @@ function bossActs(b, dt) {
   }
   // afterimages: while spinning, rushing or leaping, leave a fading silhouette every few hundredths of a second
   b.ghosts = (b.ghosts || []).filter(g => (g.life -= dt) > 0);
-  if (!save.eco && (b.dash || b.leap || step === 'spin' || (b.act && b.act.k === 'turn')) && (b.ghT = (b.ghT || 0) - dt) <= 0 && b.pose) {
+  if (!save.eco && (b.dash || b.leap || b.mv || step === 'spin' || (b.act && b.act.k === 'turn')) && (b.ghT = (b.ghT || 0) - dt) <= 0 && b.pose) {
     b.ghT = 0.05; const ps = b.pose;
-    b.ghosts.push({ name: `b_${b.key}_${Math.floor(b.anim * 7) % (AN['b_' + b.key] || 1)}`, x: b.x + ps.dx, y: b.y - (b.z || 0) + ps.dy, sx: ps.sx, sy: ps.sy, life: 0.26, col: b.rage ? '#ff9aa0' : '#fce2ca' });
+    b.ghosts.push({ name: bossPic(b), x: b.x + ps.dx, y: b.y - (b.z || 0) + ps.dy, sx: ps.sx, sy: ps.sy, life: 0.26, col: b.rage ? '#ff9aa0' : '#fce2ca' });
     if (b.ghosts.length > 6) b.ghosts.shift();
   }
   if (b.hp < b.maxHp * 0.25 && !b.party && !b.leaving) { b.sweatT = (b.sweatT || 0) - dt; if (b.sweatT <= 0) { b.sweatT = 1.3; emote(b, 'sweat'); } }
@@ -1402,7 +1427,7 @@ function bossFail() {
   const b = R.boss; if (!b) return;
   if (b.ex) return endSpecial(b, false);
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
-  b.dash = b.leap = null; b.z = 0;
+  b.dash = b.leap = b.mv = null; b.z = b.veil = 0;
   b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0; hushCall();
   bossUi(false);
   const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
@@ -2376,15 +2401,18 @@ function moveInput() {
 // autopilot: drift to a calm spot under the enemies, step out of lob landing zones, sidestep incoming orbs,
 // keep clear of the boss body and walk into the safe gap of a boss shockwave. It is a decent dodger, not a perfect
 // one (it reacts late and only half-heartedly), so some hits land and steering by hand pays off.
-const AI_DODGE = 0.5;
+const AI_DODGE = 0.5, STEER = { x: 0, y: 0 };
 function aiSteer() {
   const sq = R.sq, b = R.boss;
   let tx = F.S.x + Math.sin(R.t * 0.45) * 36 * U, ty = F.S.y;
   if (R.phase === 'fight' && R.en.length) { let cx = 0; for (const e of R.en) cx += e.x; tx = lerp(tx, cx / R.en.length, 0.35); }
-  if (b && b.arrive >= 1 && b.gaps && ((b.tele > 0 && b.teleK === 'slam') || R.eb.some(p => p.k === 'wave'))) {
+  // rings: the gap nearest to the squad, in the next ring that has not passed it yet
+  let gaps = b && b.tele > 0 && b.teleK === 'slam' ? b.gaps : null, wr = -1e9;
+  if (b && b.arrive >= 1) { const d0 = Math.hypot(sq.x - b.x, (sq.y - b.y) / 0.6); for (const p of R.eb) if (p.k === 'wave' && !p.dead && p.r < d0 + 16 * U) { const at = p.r - (p.wait || 0) * p.sp; if (at > wr) { wr = at; gaps = p.gaps; } } }
+  if (b && b.arrive >= 1 && gaps) {
     const a = Math.atan2((sq.y - b.y) / 0.6, sq.x - b.x), d = Math.max(170 * U, Math.hypot(sq.x - b.x, (sq.y - b.y) / 0.6));
-    let best = b.gaps[0], bd = 9;
-    for (const g of b.gaps) { let dd = Math.abs(((g - a) % TAU + TAU + Math.PI) % TAU - Math.PI); if (dd < bd) { bd = dd; best = g; } }
+    let best = gaps[0], bd = 9;
+    for (const g of gaps) { let dd = Math.abs(((g - a) % TAU + TAU + Math.PI) % TAU - Math.PI); if (dd < bd) { bd = dd; best = g; } }
     tx = b.x + Math.cos(best) * d; ty = b.y + Math.sin(best) * d * 0.6;
   }
   let vx = tx - sq.x, vy = ty - sq.y; const dd = Math.hypot(vx, vy), k = 1 / Math.max(dd, 70 * U);
@@ -2394,7 +2422,8 @@ function aiSteer() {
     if (p.k === 'lob') {
       const dx = sq.x - p.tx, dy = sq.y - p.ty, d = Math.hypot(dx, dy) || 1, r0 = 80 * U;
       if (d < r0 && p.t > p.T * 0.45) { const w = (1 - d / r0) * 3.2 * AI_DODGE; vx += dx / d * w; vy += dy / d * w; }
-    } else if (p.k === 'orb') {
+    } else if (p.k !== 'orb' && MOVES[p.k] && MOVES[p.k].steer) { STEER.x = STEER.y = 0; MOVES[p.k].steer(p, sq, STEER); vx += STEER.x * AI_DODGE; vy += STEER.y * AI_DODGE; }
+    else if (p.k === 'orb' || p.vx) {
       const rx = sq.x - p.x, ry = sq.y - 8 * P - p.y, v2 = p.vx * p.vx + p.vy * p.vy || 1;
       const tc = clamp((rx * p.vx + ry * p.vy) / v2, 0, 0.9), cx = rx - p.vx * tc, cy = ry - p.vy * tc, cd = Math.hypot(cx, cy) || 1, r0 = 52 * U;
       if (cd < r0) { const w = (1 - cd / r0) * 2.6 * AI_DODGE; vx += cx / cd * w; vy += cy / cd * w; }
@@ -2493,7 +2522,8 @@ function updateSquad(dt) {
     else if (R.ctrlT > 0) R.ctrlT -= dt;
     else { if (R.manual) { R.manual = false; ctrlBadge(); } inp = aiSteer(); }
   }
-  const SPD = 210 * U, k = Math.min(1, dt * (R.manual ? 12 : 6));
+  if (sq.mire > 0) sq.mire -= dt;
+  const SPD = 210 * U * (sq.mire > 0 ? 0.5 : 1), k = Math.min(1, dt * (R.manual ? 12 : 6));
   sq.vx = lerp(sq.vx, inp.x * SPD, k); sq.vy = lerp(sq.vy, inp.y * SPD, k);
   if (Math.abs(sq.vx) < 2 && !inp.x) sq.vx = 0; if (Math.abs(sq.vy) < 2 && !inp.y) sq.vy = 0;
   const hb = heroBox();
@@ -2502,7 +2532,7 @@ function updateSquad(dt) {
   sq.x = clamp(sq.x + sq.vx * dt, hb.x0, hb.x1); sq.y = clamp(sq.y + sq.vy * dt, hb.y0, hb.y1);
   avoidSides(sq, 24 * U);
   const b = R.boss;
-  if (b && b.arrive >= 1 && sq.ko <= 0) {
+  if (b && b.arrive >= 1 && sq.ko <= 0 && !b.mv) {
     const dx = sq.x - b.x, dy = (sq.y - b.y) / 0.6, d = Math.hypot(dx, dy), rr = 100 * U;
     if (d < rr) { const n = d || 1; sq.x = clamp(b.x + dx / n * rr, hb.x0, hb.x1); sq.y = clamp(b.y + dy / n * rr * 0.6, hb.y0, hb.y1); hurtSquad(hpBase() * 0.12, sq.x, sq.y - 8 * P); }
   }
@@ -2536,13 +2566,14 @@ function updateSquad(dt) {
 function lob(e) {
   const L0 = R.heroes[0]; if (!L0) return;
   const tx = L0.x + rand(-14, 14) * U + R.sq.vx * 0.25, ty = L0.y + rand(-8, 8) * U + R.sq.vy * 0.25;
-  R.eb.push({ k: 'lob', sx: e.x, sy: e.y - 10 * P, tx, ty, t: 0, T: 1.3, r: 6 * P, dmg: hpBase() * 0.09 });
+  R.eb.push({ k: 'lob', sx: e.x, sy: e.y - 10 * P, tx, ty, t: 0, T: 1.3, r: 6 * P, dmg: hpBase() * 0.09, spr: e.d.shot });
   sfx('lob');
 }
-function orb(x, y, a, sp, dmg, r = 5) { R.eb.push({ k: 'orb', x, y, a, vx: Math.cos(a) * sp * U, vy: Math.sin(a) * sp * U, r: r * P, dmg, life: 7, age: rand(0, 1), spr: biome().orb }); }
-function bossAttack(b, kind) {
+function orb(x, y, a, sp, dmg, r = 5, sprite) { R.eb.push({ k: 'orb', x, y, a, vx: Math.cos(a) * sp * U, vy: Math.sin(a) * sp * U, r: r * P, dmg, life: 7, age: rand(0, 1), spr: sprite || biome().orb }); }
+function bossAttack(b, kind, q) {
   const L0 = R.heroes[0]; if (!L0) return;
   const cx = b.x, cy = b.y - bossH(b) * 0.5, dmg = hpBase() * 0.1, rage = b.rage || b.hp < b.maxHp * 0.5;
+  if (MOVES[kind]) { MOVES[kind].start(b, { cx, cy, dmg, rage }, q); return; }
   if (kind === 'fan') {
     const a0 = Math.atan2(L0.y - 8 * P - cy, L0.x - cx), n = rage ? 7 : 5;
     for (let i = 0; i < n; i++) orb(cx, cy, a0 + (i - (n - 1) / 2) * 0.2, 230, dmg);
@@ -2560,7 +2591,7 @@ function bossAttack(b, kind) {
   } else if (kind === 'ring2') {
     const n = 18; for (let i = 0; i < n; i++) orb(cx, cy, b.burstOff + i / n * TAU, 150, dmg);
   } else if (kind === 'summon') {
-    const n = rage ? 4 : 3, pool = biome().pool;
+    const n = rage ? 4 : 3, pool = SUMMON[b.key] || biome().pool;
     for (let i = 0; i < n; i++) {
       const type = pick(pool), d = EDEF[type], x = clamp(b.x + (i - (n - 1) / 2) * 50 * U, 70 * U, W - 70 * U), y = b.y + rand(10, 40) * U, hp = enemyHp() * 1.5;
       R.en.push(mkEnemy({ id: R.nextId++, type, d, x, y, lane: (x - W / 2) / F.pathW, hp, maxHp: hp, sp: 90 * U, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: !!d.ranged, stopped: false, atk: rand(1.5, 2.5), wind: 0, dir: 'd', sc: 1, gold: 0.5, summoned: true }));
@@ -2590,6 +2621,8 @@ function bossAttack(b, kind) {
 }
 const angIn = (a, c, w) => { let d = a - c; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return Math.abs(d) < w; };
 function updateBossMoves(b, dt) {
+  if (b.veil > 0) b.veil -= dt;
+  if (b.mv) { if (!MOVES[b.mv.k].move(b, dt)) { b.mv = null; b.z = 0; } return true; }
   if (b.dash) {   // charge: rush down the marked column and back
     const d = b.dash; d.t += dt;
     const k = d.t < 0.35 ? d.t / 0.35 : d.t < 0.55 ? 1 : Math.max(0, 1 - (d.t - 0.55) / 0.45);
@@ -2622,7 +2655,7 @@ function updateBossAI(b, dt) {
   if (!b.rage && b.hp < b.maxHp * 0.5) { b.rage = true; b.act = { k: 'angry', t: 0, dur: 0.9 }; emote(b, 'anger'); banner2('ÖFKE! ' + b.name + ' hızlandı', 'hot'); sfx('elite', 0); R.shake = 7; R.flash = 0.2; vfx('ring', 'fire', b.x, b.y - bossH(b) * 0.5, 2, 0.5); }
   if (b.act && (b.act.k === 'intro' || b.act.k === 'break')) return;   // roaring / dancing: no attacks meanwhile
   if (updateBossMoves(b, dt)) return;
-  for (const q of b.burst) { q.t -= dt; if (q.t <= 0) { if (q.k === 'ring2') b.burstOff = q.off; bossAttack(b, q.k); } }
+  for (const q of b.burst) { q.t -= dt; if (q.t <= 0) { if (q.k === 'ring2') b.burstOff = q.off; bossAttack(b, q.k, q); } }
   b.burst = b.burst.filter(q => q.t > 0);
   if (b.tele > 0) { b.tele -= dt; if (b.tele <= 0) { b.rel = 0.25; bossAttack(b, b.teleK); } return; }
   b.atkT -= dt;
@@ -2633,7 +2666,7 @@ function updateBossAI(b, dt) {
     const rage = b.rage || b.hp < b.maxHp * 0.5, sig = (b.ex && b.ex.sig) || BOSS_SIG[b.key] || ['slam', 'ring'];
     const seq = ['fan', sig[0], 'ring', sig[1], 'slam', sig[0]];
     const k = seq[b.seq++ % seq.length];
-    b.teleK = k; b.tele = { slam: 0.9, beam: 0.95, charge: 0.85, leap: 0.6, rain: 0.5, summon: 0.6 }[k] || 0.45; b.teleMax = b.tele;
+    b.teleK = k; b.tele = { slam: 0.9, beam: 0.95, charge: 0.85, leap: 0.6, rain: 0.5, summon: 0.6 }[k] || (MOVES[k] && MOVES[k].tele) || 0.45; b.teleMax = b.tele;
     const L0 = R.heroes[0]; if (L0) b.lineX = clamp(L0.x, 40 * U, W - 40 * U);
     if (k === 'slam') { const L0 = R.heroes[0], a = L0 ? Math.atan2((L0.y - b.y) / 0.6, L0.x - b.x) : 2.4; b.gaps = [a + rand(0.6, 1.0) * (Math.random() < 0.5 ? -1 : 1), a + Math.PI * rand(0.8, 1.2)]; }
     b.atkT = ((rage ? 1.7 : 2.3) + b.tele) / (b.spd || 1);
@@ -2645,7 +2678,8 @@ function updateEnemyShots(dt) {
     if (p.k === 'lob') {
       p.t += dt;
       if (p.t >= p.T) {
-        p.dead = true; puff(p.tx, p.ty, 1); bits(p.tx, p.ty - 2 * P, p.spr === 'Fireball' ? 'q_Fire' : 'q_Rock', 3); if (p.spr) { vfx('burst', p.spr === 'Fireball' ? 'fire' : p.spr === 'PlantSpike' ? 'leaf' : p.spr === 'EnergyBall' ? 'ice' : 'ink', p.tx, p.ty - 3 * P, 0.5, 0.25); sfx('hit', 0.05, p.tx); }
+        p.dead = true; puff(p.tx, p.ty, 1); bits(p.tx, p.ty - 2 * P, p.spr === 'Fireball' ? 'q_Fire' : 'q_Rock', 3); if (p.spr) { vfx('burst', LAND_COL[p.spr] || 'ink', p.tx, p.ty - 3 * P, 0.5, 0.25); sfx('hit', 0.05, p.tx); }
+        if (p.pud && SS.puddle) SS.puddle(p.pud, p.tx, p.ty, p.dmg);
         for (const h of hs) { const dx = h.x - p.tx, dy = (h.y - p.ty) / 0.6; if (Math.hypot(dx, dy) < 36 * U) { hurtSquad(p.dmg, p.tx, p.ty - 8 * P); break; } }
       }
     } else if (p.k === 'orb') {
@@ -2655,7 +2689,9 @@ function updateEnemyShots(dt) {
     } else if (p.k === 'beam') {
       p.t += dt; if (p.t >= p.T) p.dead = true;
       if (!p.hit) for (const h of hs) if (Math.abs(h.x - p.x) < p.w / 2 + 6 * U && h.y > p.y0) { p.hit = true; hurtSquad(p.dmg, h.x, h.y - 8 * P); break; }
-    } else if (p.k === 'wave') {
+    } else if (MOVES[p.k]) MOVES[p.k].step(p, dt, sq, hs);
+    else if (p.k === 'wave') {
+      if (p.wait > 0) { p.wait -= dt; if (p.wait <= 0) { sfx('boom', 0); R.shake = Math.max(R.shake, 5); } continue; }   // a drum roll: this beat has not come yet
       p.r += p.sp * dt; if (p.r > p.max) p.dead = true;
       if (!p.hit) for (const h of hs) {
         const dx = h.x - p.x, dy = (h.y - p.y) / 0.6, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
@@ -2914,6 +2950,8 @@ function update(dt) {
 
 // ================================================================ drawing (all in CSS px; the canvas transform maps to low-res pixels)
 // render()'s hot loops, each in its own function (see updateEnemies)
+// a boss's picture now: its breathing, and while it winds up for a blow (and just after) the two of the later bosses' blow
+const bossPic = o => { const k = pj('b_', o.key), w = (o.tele > 0 && !o.leaving) || o.rel > 0 || o.mv; return w && AF[pj(k, '_t0')] ? nm(pj(k, '_t'), Math.floor(o.anim * 9) % 2) : nm(pj(k, '_'), Math.floor(o.anim * (o.rage ? 11 : 7)) % (AN[k] || 1)); };
 const NOPOSE = Object.freeze({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0 });
 function drawEntities(list, t) {
   for (let _i9 = 0; _i9 < list.length; _i9++) { const o = list[_i9];
@@ -2936,7 +2974,7 @@ function drawEntities(list, t) {
       if (o.lw > 0) btext('!', o.x, o.y - lift - (16 * es + 10) * P + (Math.floor(t * 12) % 2) * P, 'r', 1.2);
       if (o.elite || o.treasure || (o.hp < o.maxHp && (GRID.n < 40 || R.t - o.hitAt < 1.2))) { const fh = o.hp / o.maxHp; o.hl = Math.max(fh, (o.hl === undefined ? 1 : o.hl) - 0.025); drawBar(o.x, o.y - lift - (16 * es + 3) * P, o.elite ? 20 : o.treasure ? 16 : 12, fh, o.elite || o.treasure ? '#f1c471' : '#e0394c', o.hl, o.elite || o.treasure ? 4 : 3); }   // ordinary enemies: a slimmer bar, so a crowd is not a wall of red
     } else if (o._rk === 1) {
-      const n = AN[pj('b_', o.key)] || 1, name = nm(pj(pj('b_', o.key), '_'), Math.floor(o.anim * (o.rage ? 11 : 7)) % n), by = o.y - (o.z || 0);
+      const name = bossPic(o), by = o.y - (o.z || 0);
       const ps = o.pose || NOPOSE;   // the dance / acting transform, around the feet
       if (dancing(o) && !save.eco) {
         const bt = beatNow(), col = ['magic', 'gold', 'ice', 'sakura'][((bt.n % 4) + 4) % 4];
@@ -2950,7 +2988,7 @@ function drawEntities(list, t) {
       }
       const low = R.fx >= 2, fh = AF[name] ? AF[name][3] : 40, lean = low ? 0 : Math.tan(ps.rot || 0) * fh, wv = low ? null : ps.wave;   // lean: art pixels the top row slides (slow phones: whole-sprite moves only)
       ctx.save(); ctx.translate(o.x + ps.dx, by + ps.dy); ctx.scale(ps.sx, ps.sy); ctx.translate(-o.x, -by);
-      ctx.globalAlpha = o.leaving && !(o.party > 0) ? Math.max(0, 1 - o.leaving / 2) : 1;
+      ctx.globalAlpha = o.leaving && !(o.party > 0) ? Math.max(0, 1 - o.leaving / 2) : o.veil > 0 ? 0.35 : 1;
       if (ps.posed) outlineBend(name, o.x, by, Math.floor(t * 12) % 2 ? '#ffffff' : '#ffe18d', 1, lean, wv);   // the finishing pose shines
       else if (o.p2 && !o.leaving) outlineBend(name, o.x, by, Math.floor(t * 8) % 2 ? '#d3a2c0' : '#a5608b', 1, lean, wv);
       else if (o.rage && !o.leaving) outlineBend(name, o.x, by, Math.floor(t * 6) % 2 ? '#e0394c' : '#8f3e56', 0.85, lean, wv);
@@ -3239,7 +3277,7 @@ function drawBar(cx, y, w, f, col = '#e0394c', lag = 0, th = 4) {
 }
 function drawAmbient(t) {
   const b = biome(); if (!b.amb || save.eco) return;
-  const n = AN[b.amb] || 1, upward = b.amb === 'q_Fire';
+  const n = AN[b.amb] || 1, upward = b.amb === 'q_Fire' || b.amb === 'q_Lamp' || b.amb === 'q_Spore';
   while (R.amb.length < 10) R.amb.push({ x: Math.random() * W, y: Math.random() * H, s: rand(0.5, 1), ph: rand(0, 6), f: Math.floor(Math.random() * n) });
   ctx.globalAlpha = 0.75;
   for (const m of R.amb) {
@@ -3261,13 +3299,14 @@ function drawGround(t) {
       const u = Math.max(0, p.t / p.T);
       ctx.fillStyle = `rgba(224,57,76,${0.1 + 0.18 * u})`; ellipse(p.tx, p.ty, 13 * P, 6 * P); ctx.fill();
       ctx.lineWidth = P; ctx.strokeStyle = `rgba(224,57,76,${0.6 + 0.4 * (Math.floor(t * 10) % 2)})`; ellipse(p.tx, p.ty, 13 * P * (0.5 + 0.5 * u), 6 * P * (0.5 + 0.5 * u)); ctx.stroke();
-    } else if (p.k === 'wave') {
+    } else if (p.k === 'wave' && !(p.wait > 0)) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.6); ctx.lineCap = 'butt';
       ctx.globalAlpha = Math.max(0, 1 - p.r / p.max) * 0.6 + 0.4;
       for (const [lw, col] of [[p.w + 2 * P, INK], [p.w, p.col], [P, '#fce2ca']]) { ctx.lineWidth = lw; ctx.strokeStyle = col; arcsWithGaps(p.r, p.gaps, 0.4); ctx.stroke(); }
       ctx.restore(); ctx.globalAlpha = 1;
     }
   }
+  for (const p of R.eb) if (MOVES[p.k] && MOVES[p.k].ground) MOVES[p.k].ground(p, t, ctx);
   for (const p of R.eb) if (p.k === 'beam') {   // the beam: a pixel column from the boss down the screen
     const a = 1 - p.t / p.T, w = p.w * (0.6 + 0.4 * a);
     ctx.globalAlpha = 0.5 * a + 0.3; prect(p.x - w / 2 - P, p.y0, w + 2 * P, H - p.y0, INK);
@@ -3303,10 +3342,11 @@ function arcsWithGaps(r, gaps, gw) {
 }
 function drawShots(t) {
   for (const p of R.eb) {
-    if (p.k === 'lob') {
+    if (MOVES[p.k]) { if (MOVES[p.k].draw) MOVES[p.k].draw(p, t, ctx); }
+    else if (p.k === 'lob') {
       if (p.t < 0) continue;
       const u = p.t / p.T, x = lerp(p.sx, p.tx, u), y = lerp(p.sy, p.ty - 4 * P, u) - Math.sin(Math.PI * u) * 110 * U, sp = p.spr || 'SpriteSheetRock';
-      if (p.spr === 'Fireball' || p.spr === 'EnergyBall') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; spr(`vx_glow24_${p.spr === 'Fireball' ? 'fire' : 'ice'}`, x, y, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+      if (p.spr === 'Fireball' || p.spr === 'EnergyBall' || p.spr === 'FoxFire') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; spr(`vx_glow24_${p.spr === 'Fireball' ? 'fire' : 'ice'}`, x, y, 1, 0.5, 0.5); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
       spr(`p_${sp}_${Math.floor(p.t * 10) % (AN['p_' + sp] || 1)}`, x, y, 1, 0.5, 0.5, false, ORI[sp] !== undefined && p.t > 0 ? Math.round((Math.atan2(p.ty - y, p.tx - x) - ORI[sp]) / (Math.PI / 8)) * (Math.PI / 8) : 0);
     } else if (p.k === 'orb') {
       const n = AN['p_' + p.spr] || 1, o = ORI[p.spr];
@@ -3995,7 +4035,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 window.SS = {
   refitCards, resnapAll, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  MOVES, eachLamp, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

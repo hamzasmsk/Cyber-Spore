@@ -11,3 +11,8 @@ Yeni ya da eksik Türkçe metinler. `features/i18n.js` (EN) ve `features/lang/*.
 7. "Usta" (kostüm ve rütbe) ile "Genel" (ses) İngilizcede aynı kelimeye ("Master") bağlı; öteki dillerde kostümün adı "Gesamt / General / Общая…" oluyor.
    "Genel" için ayrı bir İngilizce anahtar ("Overall") gerekir, "Usta": Meister, Maestro, Maître, Mestre, Ahli, Мастер.
 8. Yardım: `Her bölüm 4 aşama ve bir bosstur. …` → oyunda 5 aşama var: "Her bölüm 5 aşama ve bir bosstur. …" (Türkçe metin de, bütün dillerdeki karşılığı da değişecek)
+
+## Ten regions (names shown on the field, in Koleksiyon, on Yolculuk)
+- Regions: `Kiraz Bahçesi` · `Mercan Kıyısı` · `Fener Şehri` · `Zehirli Bataklık` · `Bulut Tapınağı`
+- Monsters: `Çiçek Perisi` `Minik Daruma` `Tilki Yavrusu` `Şemsiye Hortlağı` `Uçan Koi` · `Kızıl Yengeç` `Deniz Yıldızı` `Balon Balığı` `Denizanası` `Kaplumbağa` · `Kara Kedi` `Hırsız Fare` `Kâğıt Ruhu` `Canlı Çaydanlık` `Gece Kargası` · `Zehir Kurbağası` `Dev Sinek` `Isırgan Çiçek` `Çamur Canavarı` `Salyangoz` · `Fırtına Bulutu` `Rüzgâr Gelinciği` `Rüzgâr Çanı` `Ak Turna` `Taş Aslan Yavrusu`
+- Bosses: `Dev Daruma` `Dokuz Kuyruk` `Yengeç Şogun` `Ahtapot Kral` `Gece Kedisi` `Fener Hortlağı` `Üç Başlı Yılan` `Zehir Lotusu` `Gök Ejderi` `Fırtına Efendisi`

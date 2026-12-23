@@ -23,6 +23,8 @@
   const fade = (x, w, h, a, b, c = '16,17,28') => { const n = 12; for (let i = 0; i < n; i++) { const y0 = Math.floor(h * i / n), y1 = Math.floor(h * (i + 1) / n); x.fillStyle = `rgba(${c},${a + (b - a) * i / (n - 1)})`; x.fillRect(0, y0, w, y1 - y0); } };
   // a page is put together before it is on the screen and has a width: the painting waits for that
   const when = (host, fn) => { let n = 0; const go = () => { if (host.clientWidth > 20) fn(); else if (n++ < 40) requestAnimationFrame(go); }; go(); };
+  // a long list: its pictures are painted as they come near the screen
+  const near = (e, fn) => { if (!window.IntersectionObserver) return fn(); const io = new IntersectionObserver(l => { if (l.some(q => q.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '300px' }); io.observe(e); };
   // a picture cut from the village sheet as an element
   const cut = (n, cls = '') => { const f = F[n]; return SS.el(`<i class="w-spr ${cls}" style="width:calc(${f[2]}*var(--u));height:calc(${f[3]}*var(--u));background-position:calc(-${f[0]}*var(--u)) calc(-${f[1]}*var(--u))"></i>`); };
 
@@ -147,5 +149,5 @@
   SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit };
   // stages of other pages get their region as soon as they are on the page
   const RULES = [['.tm-stage', { top: 0.55 }], ['.sk-hero', { road: -78, rareX: 0, rare: false, top: 0.6, low: 0.4 }], ['.np-hero', { rare: false, top: 0.6, low: 0.62 }], ['.rb-hero', { rare: false, tint: 'rgba(58,40,124,.7)', top: 0.42, low: 0.3 }]];
-  SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); if (k === 'Koleksiyon') [...body.querySelectorAll('.dex-region')].slice(0, 5).forEach((e, i) => { e.classList.add('land'); region(e, { bi: i, rare: false, top: 0.3, low: 0.12 }); }); body.querySelectorAll('.np-path').forEach(path); }); });
+  SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); if (k === 'Koleksiyon') [...body.querySelectorAll('.dex-region')].slice(0, SS.BIOMES.length).forEach((e, i) => { e.classList.add('land'); near(e, () => region(e, { bi: i, rare: false, top: 0.3, low: 0.12 })); }); body.querySelectorAll('.np-path').forEach(path); }); });
 })();

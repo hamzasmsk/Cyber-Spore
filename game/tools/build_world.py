@@ -631,6 +631,11 @@ def air(name):
     if name == 'grass': return steps((v - .47) * 3.4, '9fd0d8', .17, 5)
     if name == 'sand': v = tnoise(r, w, h, 2, 16) * .6 + tnoise(r, w, h, 5, 30) * .4; return steps((v - .56) * 3.6, 'ffd9a0', .16, 4)
     if name == 'snow': return steps((v - .5) * 3.4, 'ffffff', .24, 5)
+    if name == 'blossom': return steps((v - .53) * 3.4, 'ffd3e2', .2, 4)
+    if name == 'coast': v = tnoise(r, w, h, 2, 9) * .6 + tnoise(r, w, h, 6, 20) * .4; return steps((v - .58) * 3.6, 'f2fffa', .16, 4)
+    if name == 'town': return steps((v - .5) * 3.2, '8c8fe0', .17, 5)
+    if name == 'swamp': return steps((v - .48) * 3.2, '9fd86a', .18, 5)
+    if name == 'sky': v = tnoise(r, w, h, 2, 7) * .6 + tnoise(r, w, h, 5, 14) * .4; return steps((v - .54) * 3.6, 'ffffff', .3, 5)
     return steps((v - .5) * 3.2, '7a6470', .2, 5)
 
 
@@ -648,6 +653,7 @@ def pack(S):   # shelves, tallest first
 
 def main():
     args = sys.argv[1:]; prev = None
+    import world_new; REGIONS.update(world_new.REGIONS)   # the later regions, in a file of their own
     if '--preview' in args: i = args.index('--preview'); prev = args[i + 1]; del args[i:i + 2]
     js = os.path.join(G, 'assets', 'world.js'); data = {}
     if os.path.exists(js): data = json.loads(open(js, encoding='utf8').read()[len('window.WORLD='):].rstrip().rstrip(';'))
@@ -660,6 +666,7 @@ def main():
             soft = np.asarray(big.filter(ImageFilter.GaussianBlur(5)), float)[HGT:2 * HGT] / 255 * 2.6; core = np.asarray(hot, float) / 255; al = np.clip(np.floor(np.clip(soft, 0, 1) * 6) / 6 * .8 + core * .5, 0, 1)
             gl = np.zeros((HGT, W, 4), np.uint8); gl[..., 0] = 255; gl[..., 1] = (110 + 90 * core).astype(np.uint8); gl[..., 2] = (30 + 60 * core).astype(np.uint8); gl[..., 3] = (al * 200).astype(np.uint8)
             Image.fromarray(gl, 'RGBA').save(os.path.join(OUT, name + '_glow.png'), optimize=True); sets['glow'] = 1
+        if hasattr(g, 'shine'): Image.fromarray(g.shine, 'RGBA').save(os.path.join(OUT, name + '_glow.png'), optimize=True); sets['glow'] = 1   # light on water, pools of lamplight
         air(name).save(os.path.join(OUT, name + '_air.png'), optimize=True)
         data[name] = dict(frames=fr, **sets); print(name, 'sheet', sheet.size, os.path.getsize(os.path.join(OUT, name + '.png')), 'ground', os.path.getsize(os.path.join(OUT, name + '_ground.png')))
         if prev: g.image().save(os.path.join(prev, name + '_g.png')); sheet.save(os.path.join(prev, name + '_s.png'))

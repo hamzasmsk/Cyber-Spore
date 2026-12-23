@@ -56,7 +56,7 @@
       ['+20 parşömen', () => { SS.giveScroll(20); SS.persist(); }],
     ]],
     ['Oyun anları', [
-      ['Hava: yağmur / kar / kül …', () => { const ks = ['rain', 'snow', 'ash', 'fireflies', 'dust'], i = (ks.indexOf(SS.visuals && SS.visuals.current) + 1) % ks.length; SS.visuals && SS.visuals.weather(ks[i]); ok('Hava: ' + ks[i]); }],
+      ['Hava: yağmur / kar / kül …', () => { const ks = ['rain', 'snow', 'ash', 'fireflies', 'dust', 'petals', 'wind', 'lamps', 'spores'], i = (ks.indexOf(SS.visuals && SS.visuals.current) + 1) % ks.length; SS.visuals && SS.visuals.weather(ks[i]); ok('Hava: ' + ks[i]); }],
       ['Yeni düşman türleri', closeAnd(() => { R.phase = 'fight'; for (const v of Object.keys(SS.VAR)) for (let i = 0; i < 2; i++) SS.spawnEnemy(v); })],
       ['Boss 2. aşama', closeAnd(() => { if (!R.boss) { save.sub = SS.SUBS; save.bossReady = true; SS.startBoss(); } setTimeout(() => { if (R.boss) R.boss.hp = R.boss.maxHp * 0.31; }, 1700); })],
       ['Hayatta Kal (ücretsiz)', closeAnd(() => { save.surv.day = ''; SS.survival.start(); })],
