@@ -101,11 +101,12 @@
   }
   setInterval(tickGoals, 600); setTimeout(tickGoals, 0);
   chip.style.visibility = 'visible';
+  // hidden while a boss fight is on: the boss's name and health stand there. The next boss can come before the pause after
+  // the last one is over (Kule, floor after floor)
+  const back = () => { if (!R.boss) chip.classList.remove('hide'); }, later = () => setTimeout(back, 1500);
   SS.HOOKS.bossStart.push(() => chip.classList.add('hide'));
-  SS.HOOKS.bossWin.push(() => setTimeout(() => chip.classList.remove('hide'), 1500));
-  SS.HOOKS.bossFail.push(() => setTimeout(() => chip.classList.remove('hide'), 1500));
-  SS.HOOKS.tower && SS.HOOKS.tower.push(() => chip.classList.remove('hide'));
-  setInterval(() => { if (!R.boss) chip.classList.remove('hide'); }, 2000);
+  SS.HOOKS.bossWin.push(later); SS.HOOKS.bossFail.push(later); if (SS.HOOKS.tower) SS.HOOKS.tower.push(back);
+  setInterval(back, 2000);
 
   // generic card used by the flow (tips): one at a time, through the queue
   function card(icon, title, text, btn, onBtn) {

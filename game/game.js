@@ -1190,11 +1190,11 @@ function startBoss(ex) {
   R.boss = { x: p.x, y: p.y, hp, maxHp: hp, t: ex ? ex.time : bossTime(), flash: 0, anim: 0, key, name: bd.name, col: bd.col, arrive: 0, leaving: 0, atkT: 1.6, seq: 0, tele: 0, teleK: '', burst: [], ex: ex || null, spd: ex && ex.spd || 1 };
   if (ex && ex.rage) R.boss.rage = true;
   $('bossImg').src = `assets/ui/boss_${key}.png`;
-  bossUi(true);
+  bossUi(true); hushCall();   // SÜRÜ! of the wave that just began does not stand on the boss's card
   putT($('bossName'), bd.name); putW($('bossFuse'), '100%');
   const card = $('bossCard'); if (card) { card.querySelector('img').src = `assets/ui/boss_${key}.png`; card.querySelector('b').textContent = bd.name; card.querySelector('span').textContent = ex ? ex.sub : `${guardian() ? 'Bölge Muhafızı' : biome().name} · ${Math.round(bossTime())} saniye`; card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); cardUntil = performance.now() + 2300; requestAnimationFrame(() => fitTitle(card.querySelector('b'))); }
   sfx('boss', 0); R.shake = 5; uiKey = '';
-  if (!ex && guardian()) { R.boss.guard = true; setTimeout(() => { if (R.boss && R.boss.guard) banner2('BÖLGE MUHAFIZI · ' + bd.name, 'hot'); }, 1500); }   // the region's last boss: stronger, more time, more gems
+  if (!ex && guardian()) R.boss.guard = true;   // the region's last boss: stronger, more time, more gems (its card says so)
   runHooks('bossStart', R.boss);
   return true;
 }
@@ -1403,7 +1403,7 @@ function bossFail() {
   if (b.ex) return endSpecial(b, false);
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   b.dash = b.leap = null; b.z = 0;
-  b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0;
+  b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.boss = null; R.leavingBoss = b; R.eb.length = 0; toastQ.length = 0; hushCall();
   bossUi(false);
   const left = Math.max(1, Math.round(b.hp / b.maxHp * 100));
   ddaAfterBoss(false, 0); R.lastLeft = 0;
@@ -2171,8 +2171,18 @@ function castSpecial() {
   }
   return true;
 }
-const hushCall = () => { const b = $('evoTag'); if (b) b.classList.remove('show'); };   // the fight is over: a call from it (phase two, rage) does not stand on the victory
-function banner2(name, cls = '') { const b = $('evoTag'); if (!b) return; b.textContent = name; b.className = cls; void b.offsetWidth; b.classList.add('show'); }
+const hushCall = () => { const b = $('evoTag'); if (b) b.classList.remove('show'); };   // the fight is over: a call from it (phase two, rage) does not stand on what comes next
+function banner2(name, cls = '') {
+  const b = $('evoTag'); if (!b) return; b.style.top = ''; b.innerHTML = '<span></span>'; b.firstChild.textContent = name; b.className = cls; void b.offsetWidth; b.classList.add('show');
+  requestAnimationFrame(() => {   // measured once translated: a line so long that it would run over the buttons at one side stands below them
+    const w = b.firstChild ? b.firstChild.offsetWidth : 0, l = (b.offsetWidth - w) / 2, y0 = b.offsetTop, y1 = y0 + b.offsetHeight; let low = 0;
+    for (const s of document.querySelectorAll('#ui .side')) {
+      const q = [...s.querySelectorAll('.sbtn,.sbtn>span')].filter(e => e.offsetWidth).map(uiRect);
+      if (q.some(r => l < r.left + r.width && l + w > r.left && y0 < r.bottom && y1 > r.top)) low = Math.max(low, ...q.map(r => r.bottom));
+    }
+    if (low) b.style.top = low + 6 + 'px';
+  });
+}
 // a stage step: the progress bar flashes and its label pops (it used to be a note in the middle of the screen)
 function stepFlash() { uiKey = ''; }   // the knot of the finished step is tied in updateUI
 function updateSpecs(dt) {
@@ -3487,7 +3497,8 @@ function updateUI(dt) {
   let tgt = null, txt = '';
   if (!save.tut.power && save.lv.power >= 3) save.tut.power = true;   // restored or older saves
   if (!save.tut.power && save.money >= COST.power(save.lv.power)) { tgt = document.querySelector('.ucard[data-up="power"]'); txt = 'Dokun: Güç al'; }
-  if (tgt) { const r = uiRect(tgt); tp.style.left = Math.max(72, r.left + r.width / 2) + 'px'; tp.style.top = (r.top - 8) + 'px'; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); }
+  // the bubble begins where its card begins (the first one: centred on it, a long sentence ran out of the screen) and its point is over the card's middle
+  if (tgt) { const b = tp.lastElementChild; tp.querySelector('span').textContent = txt; tp.classList.remove('hidden'); tp.style.left = tgt.offsetLeft + 3 + 'px'; tp.style.top = tgt.offsetTop - 8 + 'px'; b.style.marginLeft = tgt.offsetWidth / 2 - 3 - b.offsetWidth / 2 + 'px'; }
   else tp.classList.add('hidden');
 }
 function buy(k, quiet) {
