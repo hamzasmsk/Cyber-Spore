@@ -1,12 +1,12 @@
 /* Shuriken Squad — motion in the fight.
    1. The cut: a beaten enemy comes apart along one clean line (game.js drawCorpses). A boss gets the great cut: the
       picture stops, a white line crosses the whole screen, then its two halves slide off each other.
-   2. The thread: a bought upgrade sends a line of light from its card to the captain.
+   2. The sparks: a bought upgrade sends five sparks of its card's colour to the captain.
    3. The punch: the camera leans in for a blow that matters (a boss landing, the great cut, a knockout).
    4. The flurry: a streak of fifty lets the captain step into the shadows and cross the crowd in five cuts, each for
       what one throw does. At most every 18 seconds, never against a boss.
    (The ninjas wore swinging scarves for a few days in December 2026: the owner found them ugly, they are gone for good.)
-   Drawn on the game canvas in art pixels. Low graphics: no thread; reduced motion: no camera punch. */
+   Drawn on the game canvas in art pixels. Low graphics: no sparks; reduced motion: no camera punch. */
 'use strict';
 (() => {
   const SS = window.SS; if (!SS) return;
@@ -33,7 +33,7 @@
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  // ---------------- 2. the thread of an upgrade
+  // ---------------- 2. the sparks of an upgrade
   const COL = { power: '#ffa566', speed: '#92dcea', money: '#ffd36b' }, threads = [];
   let lastBuy = 0;
   SS.HOOKS.buy.push(k => {
@@ -45,13 +45,15 @@
   function drawThreads(ctx) {
     const L = SS.leader, P = SS.P; if (!L) return;
     for (const h of threads) {
-      const head = Math.min(1, h.t / 0.26), tail = Math.max(0, (h.t - 0.12) / 0.26), tx = L.x, ty = L.y - 8 * P, cx = (h.x + tx) / 2 + h.bow, cy = (h.y + ty) / 2;
-      const at = k => { const u = 1 - k; return [u * u * h.x + 2 * u * k * cx + k * k * tx, u * u * h.y + 2 * u * k * cy + k * k * ty]; };
-      ctx.fillStyle = '#10111c'; ctx.beginPath(); const pts = [];
-      for (let i = 0; i < 44; i++) { const k = i / 44; if (k < tail || k > head) continue; const [x, y] = at(k); pts.push(x, y); ctx.rect(SS.snap(x) - P, SS.snap(y) - P, 4 * P, 4 * P); }
-      ctx.fill(); ctx.fillStyle = h.c; ctx.beginPath(); for (let i = 0; i < pts.length; i += 2) ctx.rect(SS.snap(pts[i]), SS.snap(pts[i + 1]), 2 * P, 2 * P); ctx.fill();
-      if (head < 1) { const [x, y] = at(head); ctx.fillStyle = '#ffffff'; ctx.fillRect(SS.snap(x) - P, SS.snap(y) - P, 2 * P, 2 * P); }
+      const tx = L.x, ty = L.y - 8 * P, cx = (h.x + tx) / 2 + h.bow, cy = (h.y + ty) / 2;
+      // five sparks, one after another, each a little smaller than the one before
+      for (let i = 4; i >= 0; i--) {
+        const k = h.t / 0.26 - i * 0.11; if (k < 0 || k > 1) continue;
+        const u = 1 - k, x = u * u * h.x + 2 * u * k * cx + k * k * tx, y = u * u * h.y + 2 * u * k * cy + k * k * ty, q = (i < 2 ? 3 : i < 4 ? 2 : 1) * P;
+        ctx.globalAlpha = i ? 0.85 - i * 0.14 : 1; ctx.fillStyle = i ? h.c : '#ffffff'; ctx.fillRect(SS.snap(x) - q / 2, SS.snap(y) - q / 2, q, q);
+      }
     }
+    ctx.globalAlpha = 1;
   }
   SS.HOOKS.update.push(dt => {
     if (cut) { cut.t += dt; if (cut.t > 0.6) cut = null; }

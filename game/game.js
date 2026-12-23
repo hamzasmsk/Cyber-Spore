@@ -1200,7 +1200,7 @@ function startBoss(ex) {
 }
 // shared clean-up when a special fight ends (win or lose): back to the normal march
 function endSpecial(b, won) {
-  R.boss = null; R.eb.length = 0; bossUi(false); toastQ.length = 0;
+  R.boss = null; R.eb.length = 0; bossUi(false); toastQ.length = 0; hushCall();
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
   if (won) { bossDie(b); for (let i = 0; i < 6; i++) setTimeout(() => boom(b.x + rand(-50, 50) * U, b.y - rand(10, bossH(b) * 0.8), 1), i * 110); R.stop = 0.15; R.cheerT = 2; sfx('win', 0); }
   else { b.dash = b.leap = null; b.z = 0; b.leaving = 0.01; b.party = 2.2; b.act = { k: 'party', t: 0, dur: 2.2 }; b.tele = 0; R.leavingBoss = b; sfx('fail', 0); }
@@ -1360,7 +1360,7 @@ function bossWin() {
   const left = R.boss ? clamp(R.boss.t / bossTime(), 0, 1) : 0; ddaAfterBoss(true, left); R.lastLeft = left;
   const b = R.boss; R.boss = null; R.eb.length = 0; bossDie(b); toastQ.length = 0;   // tips queued during the fight are stale now
   for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
-  lootOpen();
+  hushCall(); lootOpen();
   runHooks('bossWin', b);
   for (let i = 0; i < 5; i++) setTimeout(() => boom(b.x + (i % 2 ? 1 : -1) * rand(14, 60) * U, b.y - rand(10, bossH(b) * 0.8), 1), 420 + i * 100);   // after the cut has been seen
   // gems only for a stage beaten for the first time (replaying after a rebirth pays gold, not gems)
@@ -1612,7 +1612,7 @@ const K_ALIVE = o => !o.dead, K_LIFE = o => o.life > 0, CUT_T = 0.36, K_CORPSE =
 const K_BUL = q => { if (!q.dead) return true; freeTrail(q.trail); q.trail = null; return false; };
 // ---------------- flight trails
 // Every weapon family leaves its own trail, drawn in hard pixels on the art grid: a tapered ribbon (dark edge under a
-// bright head, cooling to a dashed tail) plus the family's touch - wind lines beside a steel blade, a flickering
+// bright head, cooling to a dashed tail) plus the family's touch - short wind streaks beside a steel blade, a flickering
 // flame with embers, twinkling frost, a double helix of magic, a neon beam, forking lightning, a dark void core with
 // violet edges, gold glitter, a soul wisp. All the trails of a frame are queued as rectangles in buckets (one per
 // colour, blend and opacity) and filled together, so a screen full of throws costs a few dozen fills instead of a
@@ -1682,8 +1682,8 @@ function drawTrail(q, S, rp, tier, lenK, spr = q.g.spr) {
   // ---- the family's touch (full tier only)
   for (let i = 0; i < ns; i++) {
     const o = i * 5, t = TS[o], x = TS[o + 1], y = TS[o + 2], nx = TS[o + 3], ny = TS[o + 4], gi = g0 - i;
-    if (st === 'blade') {   // wind lines either side of the cut
-      if (t > 0.04 && t < 0.7 && (gi & 1)) { const s = (w0 / 2 + 2 + t * 3) * P, a = t < 0.35 ? 0 : t < 0.55 ? 1 : 2; tbRect(x + nx * s, y + ny * s, 1, rp[1], a, false); tbRect(x - nx * s, y - ny * s, 1, rp[1], a, false); }
+    if (st === 'blade') {   // a few short streaks of torn air, now on one side, now on the other (two dotted lines all along looked like a seam)
+      if (t > 0.06 && t < 0.62) { const m = ((gi % 26) + 26) % 26, side = m < 7 ? 1 : m >= 13 && m < 18 ? -1 : 0; if (side) { const s = (w0 / 2 + 2.5 + t * 3) * P * side; tbRect(x + nx * s, y + ny * s, 1, rp[1], t < 0.3 ? 1 : t < 0.46 ? 2 : 3, false); } }
     } else if (flame) {   // a warm halo and embers peeling off upward
       if (t < 0.5) tbRect(x, y, w0 + 2, rp[2], 3, false);
       if (gi % 4 === 0 && t > 0.12 && t < 0.95) { const s = (hash(gi) - 0.5) * 8 * P * t, up = t * 7 * P; tbRect(x + nx * s, y + ny * s - up, 1, t < 0.45 ? rp[1] : rp[2], t < 0.6 ? 0 : 1, t < 0.45); }
@@ -2129,6 +2129,7 @@ function castSpecial() {
   }
   return true;
 }
+const hushCall = () => { const b = $('evoTag'); if (b) b.classList.remove('show'); };   // the fight is over: a call from it (phase two, rage) does not stand on the victory
 function banner2(name, cls = '') { const b = $('evoTag'); if (!b) return; b.textContent = name; b.className = cls; void b.offsetWidth; b.classList.add('show'); }
 // a stage step: the progress bar flashes and its label pops (it used to be a note in the middle of the screen)
 function stepFlash() { uiKey = ''; }   // the knot of the finished step is tied in updateUI
@@ -3383,6 +3384,7 @@ const putV = (e, v) => {
   if (!e) return; const k = v.replace(/\d/g, '0') + innerWidth; putT(e, v); if (e._k === k || !e.offsetWidth) return;
   e._k = k; requestAnimationFrame(() => { e.classList.remove('sm'); e.classList.toggle('sm', e.scrollWidth > e.clientWidth); });   // after the translator (Mr -> b)
 };
+const refitCards = () => { document.querySelectorAll('.val').forEach(e => { e._k = ''; }); uiKey = ''; if (window.SS && window.SS.fitLabels) window.SS.fitLabels(); };
 const putW = (e, v) => { if (e && e.style.width !== v) e.style.width = v; };
 const putSrc = (e, v) => { if (e && e.getAttribute('src') !== v) e.src = v; };
 // where a part of the HUD is, in the HUD's own px: on wide windows it sits in the middle column and is enlarged as a whole
@@ -3488,8 +3490,13 @@ function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML 
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
 // small news does not flicker over the fight
 const toastQ = []; let toastAt = 0, toastTm = 0, cardUntil = 0;   // notes wait while the boss name card is on screen
+// a line never begins with the dot between two parts: the space before it does not break (features/i18n.js knows it)
+const dots = s => s.replace(/ · /g, '\u00a0· ');
+const dotsIn = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.data.includes(' · ')) n.data = dots(n.data); };
+let toastNow = '';
 function toastShow(text) {
-  const t = $('toast'); t.textContent = text; t.classList.remove('show');
+  toastNow = text;
+  const t = $('toast'); t.textContent = dots(canvasT(text)); t.classList.remove('show');
   // never over the HUD: while the boss bar is up the top block is taller, so the note moves down below it
   t.style.top = ''; let low = 0;
   for (const sel of ['.top', '#goal', '.ko-card']) { const e = document.querySelector(sel); if (e && e.offsetParent !== null) low = Math.max(low, uiRect(e).bottom + 6); }   // below the HUD and a knockout card
@@ -3500,7 +3507,7 @@ const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUn
 function toastNext() { toastTm = 0; if (!toastQ.length) return; const w = toastWait(); if (w > 0) { toastTm = setTimeout(toastNext, w); return; } toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
 function toast(text) {
   if (!toastWait() && !toastQ.length) { toastShow(text); return; }
-  if (($('toast').textContent === text && performance.now() - toastAt < 1400) || toastQ.includes(text)) return;
+  if ((toastNow === text && performance.now() - toastAt < 1400) || toastQ.includes(text)) return;
   toastQ.push(text); if (toastQ.length > 3) toastQ.shift();
   if (!toastTm) toastTm = setTimeout(toastNext, toastWait());
 }
@@ -3510,7 +3517,7 @@ function el(html) { const t = document.createElement('template'); t.innerHTML = 
 function openPanel(title, color, build) {
   const same = $('pTitle').dataset.k === title && !$('panel').classList.contains('hidden'), y0 = same ? $('pBody').scrollTop : 0;
   $('pTitle').textContent = title; $('pTitle').dataset.k = title; $('pTitle').className = 'ribbon ' + (color || ''); $('pTitle').parentNode.className = 'panel pop' + (color ? ' t-' + color : '');   // data-k keeps the untranslated title for features
-  const body = $('pBody'); body.innerHTML = ''; build(body);
+  const body = $('pBody'); body.innerHTML = ''; build(body); dotsIn(body);
   if ($('panel').classList.contains('hidden')) sfx('open', 0);
   $('panel').classList.remove('hidden');
   // a menu opened anew starts at its top (a hidden box ignores scrollTop and gets its old offset back when shown: set once
@@ -3934,7 +3941,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  resnapAll, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
+  refitCards, resnapAll, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
   spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,

@@ -263,7 +263,12 @@
     if (nums.length && EN[key] !== undefined) return agree(EN[key].replace(/\{(\d)\}/g, (_, i) => nums[+i] !== undefined ? num(nums[+i]) : ''));
     return null;
   }
+  // ' · ' with a space that does not break before the dot (game.js dots) is looked up like the plain one
   function tr(text) {
+    if (ON && text && text.includes('\u00a0·')) return tr1(text.replace(/\u00a0·/g, ' ·')).replace(/ · /g, '\u00a0· ');
+    return tr1(text);
+  }
+  function tr1(text) {
     if (ON && text && /^\s*[+\-]?%\d+(?:[.,]\d+)?\s*$/.test(text)) return text.replace(/([+\-]?)%(\d+(?:[.,]\d+)?)/g, '$1$2%');   // Turkish "%14" → "14%"
     if (!ON || !text || !/[A-Za-zçğıöşüÇĞİÖŞÜ]{2}/.test(text)) return text;
     if (cache.has(text)) return cache.get(text);
@@ -309,6 +314,7 @@
   const LABEL = '.side,#bar,.cards', isLabel = m => { const t = m.target.nodeType === 3 ? m.target.parentElement : m.target; return !!t && !!t.closest && (m.type === 'characterData' || m.addedNodes.length) && !!t.closest('.sbtn,.lbl,.side,#bar') && !!t.closest(LABEL); };
   const mo = new MutationObserver(ms => { let f = false; for (const m of ms) { if (m.type === 'characterData') walk(m.target); else for (const a of m.addedNodes) walk(a); if (!f && isLabel(m)) f = true; } if (f) fit(); });
   addEventListener('resize', () => { document.querySelectorAll('.side .sbtn > span').forEach(e => { e._fit = ''; }); fit(); });
+  SS.fitLabels = fit;
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   if (ON) { walk(document.body); document.documentElement.lang = save.lang; document.title = 'Shuriken Squad'; fit(); if (document.fonts) document.fonts.ready.then(fit); }
 

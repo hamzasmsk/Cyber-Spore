@@ -38,16 +38,16 @@
   function paint() {
     const best = save.best || 1;
     // only the next menu(s) to open are shown locked (a column of padlocks made the start feel closed)
-    const nextLv = Math.min(...STEPS.filter(([k]) => !on(k)).map(([, lv]) => lv));
+    const nextLv = Math.min(...STEPS.filter(([k]) => !on(k)).map(([, lv]) => lv)); let moved = false;
     for (const [k, lv] of STEPS) {
       const b = el(k); if (!b) continue;
       const bar = !!b.closest('#bar'), vis = on(k) || lv === nextLv || bar;   // the five places of the bottom bar never move: a menu to come stands there dim
-      b.style.display = vis ? '' : 'none';
+      if (b.style.display !== (vis ? '' : 'none')) { b.style.display = vis ? '' : 'none'; moved = true; }
       if (vis && !seen.has(k)) { if (paint.ran) { b.classList.add('un-pop'); setTimeout(() => b.classList.remove('un-pop'), 900); } seen.add(k); }
       b.classList.toggle('m-lock', !on(k)); b.classList.toggle('is-new', U[k] === 1);
       if (!on(k) && lv === nextLv) b.dataset.lv = SS.t ? SS.t('Bölüm ' + lv) : 'Bölüm ' + lv; else delete b.dataset.lv;
     }
-    paint.ran = true;
+    paint.ran = true; if (moved && SS.refitCards) SS.refitCards();   // the fourth card makes the other three narrower: their words are measured again
   }
   // a tap on a locked menu explains when it opens instead of opening it
   document.addEventListener('click', e => {

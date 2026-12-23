@@ -48,7 +48,7 @@ const MENUS = [['weapon', "SS.nav.go('guns')", '.btn.eq'], ['weapon star', "SS.n
       S.ach.kills = 3; S.stats.kills = 60000; SS.ach.open(); await wait(60); [...document.querySelectorAll('.ac-row')].find(x => /Avcı /.test(x.textContent)).querySelector('.btn').click(); for (let i = 0; i < 60 && !/Avcı/.test(notes); i++) await wait(100); o.rank = notes;
       return o; });
     ok(r.xp === 11 * 450 + 440, 'a bought pass level ate the XP on the way: ' + r.xp); ok(r.first[0] === r.first[1] && r.next[0] === r.next[1] && r.next[2] === 4 && r.lapsed[0] === r.lapsed[1] && r.lapsed[2] === 1, 'the gift gives another amount than its row says ' + JSON.stringify([r.first, r.next, r.lapsed]));
-    ok(r.chest === 40, 'the chest is not saved before it opens: ' + r.chest); ok(/^1:59:5[89]$/.test(r.boost), 'boost time ' + r.boost); ok(/Avcı IV /.test(r.rank), 'award tier: ' + r.rank);
+    ok(r.chest === 40, 'the chest is not saved before it opens: ' + r.chest); ok(/^1:59:5[89]$/.test(r.boost), 'boost time ' + r.boost); ok(/Avcı IV\s/.test(r.rank), 'award tier: ' + r.rank);
     await p.evaluate(() => { SS.save.gfx = 'high'; SS.save.hitSnd = 'soft'; SS.save.pass.premium = true; SS.settings.open(); [...document.querySelectorAll('.fa-reset')][0].click(); document.querySelector('.fa-confirm .btn.red').click(); });
     await p.waitForTimeout(900); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0 && SS.pass && SS.settings); const k = await p.evaluate(() => ({ g: SS.save.gfx, h: SS.save.hitSnd, p: SS.save.pass.premium, x: SS.pass.level(), st: SS.save.stage, m: SS.save.gems }));
     ok(k.g === 'high' && k.h === 'soft' && k.p === true && k.x === 0 && k.st === 1 && k.m < 50, 'starting over ' + JSON.stringify(k)); await p.context().close(); };
