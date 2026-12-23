@@ -31,6 +31,7 @@ boynuzlu bir madalyadır, bossun gelişi kapanan iki kırmızı kapıdır, açı
 
 Önceki dil (çivit kumaş, sashiko dikişi, omamori kesesi) Aralık 2026'da oyunun sahibinin isteğiyle bırakıldı: her yer aynı
 maviydi, her kartta kesik dikiş, parça resimli çerçevelerde ince siyah çizgiler vardı. Dikiş, kese, ip geri gelmez.
+Ninjaların sallanan atkıları da kalktı (sahibi: "kötü duruyor baya"): karakterin arkasından sarkan bir şey çizilmez.
 
 ## Dünya
 
@@ -72,9 +73,18 @@ Dört yükseltme kartının kendi rengi vardır: Güç kızıl, Hız mavi, Altı
 
 ## Yazı
 
-Shinobi, bu oyunun kendi piksel yazı tipi: 289 karakter, sekiz dil (`tools/font/glyphs-*.txt`). Boyutlar yalnızca
+Shinobi, bu oyunun kendi piksel yazı tipi: 291 karakter, sekiz dil (`tools/font/glyphs-*.txt`). Boyutlar yalnızca
 `--t1 … --t5`; `features/nav.js` bunları ekrana göre öyle seçer ki çizilen her harf pikseli tam sayıda cihaz pikseli
-olur. Elle `px` yazma: harfler dişlenir. Renkli düğme ve savaş alanı üstünde yazı beyazdır, `--o` konturu taşır.
+olur. Elle `px` ya da `vw` yazma: harfler dişlenir (`node tools/tests/desktop.js` bütün menülerde ölçer). Renkli düğme ve
+savaş alanı üstünde yazı beyazdır, `--o` konturu taşır: kontur harfin kendi bir pikselidir (`.1em`), daha kalını harfle
+arasında boşluk bırakır.
+
+Sığmayan yazı ara boya küçültülmez, sırayla: bir alt tam boy, düğmenin yan boşluğu, iki satır; yalnızca tek uzun kelime
+ara boya iner (`features/polish.js`). Yükseltme kartlarında önce dört resim birlikte küçülür, sonra kalkar
+(`features/i18n.js`); kartın değeri bir boy iner (`putV`), afiş başlığı tek satıra sığan en büyük tam boyu alır (`fitTitle`).
+
+Savaş alanına yazılan söz `SS.addText(x, y, 'ZAYIF NOKTA', 'word')` ile çizilir: çevrilir ve kendi yazı tipimizdedir. Bir
+cümleyi `<b>` ile bölme: parçalar sözlükte bulunmaz, öteki dillerde Türkçe kalır.
 
 ## Piksel boyu
 
@@ -114,6 +124,11 @@ fiyat ve ödül için `kit/coin_s.png`, `kit/gem_s.png` kullanılır, büyük al
 
 ## Yapma
 
+- **Ölçüyü pencereden almak.** PC'de oyun ortada bir sütundur: genişlik `var(--uiw)`, `100vw` değil. `getBoundingClientRect`
+  büyütülmüş, `offsetTop`/`scrollTop` büyütülmemiş ölçüdür; ikisini toplarken `--uiz`'e böl.
+- **Izgara sütununu içindekine bırakmak.** `grid-template-columns:minmax(0,1fr)` yaz: uzun iki düğme yazısı yetenek
+  kartlarını beş dilde ekrandan taşırmıştı (`node tools/tests/cut.js`).
+- **Ödülü gösterinin sonunda vermek.** Önce kayda yazılır, sandık ve bant yalnızca gösterir.
 - **Çerçeveyi parça resimden (`border-image`) ya da `clip-path` ile kesmek.** İlki ölçekli ekranda parça aralarında ince
   çizgi bırakır, ikincisi kenarı yumuşatır.
 - **Arayüzü `transform: scale` ile büyütmek.** Geniş pencerede `zoom: var(--uiz)` kullanılır (`html.uiz`).
