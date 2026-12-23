@@ -168,49 +168,50 @@ Play Console'da yeni sürüme yükle. İstersen `PLAY_SERVICE_ACCOUNT_JSON` sır
 
 **Kısa açıklama (en fazla 80):** Ninja takımını kur, dev sürüleri biç, bossları devir! Idle aksiyon RPG.
 
-**Tam açıklama (Türkçe)** — 1.0.51 ile güncel; arama için anahtar kelimeler (idle, ninja, aksiyon RPG, boss,
-piksel, çevrimdışı) doğal cümlelerin içinde (Testers Community raporu, 8 Ara 2026):
+**Tam açıklama (Türkçe)** — 1.1.0 ile güncel, mağazaya henüz girilmedi (bkz. `YAPILACAKLAR.md`); arama için anahtar
+kelimeler (idle, ninja, aksiyon RPG, boss, piksel) doğal cümlelerin içinde:
 
-> Shuriken Squad, ninja takımının canavar sürülerine kendi kendine shuriken, kunai, ok ve büyü fırlattığı bir
-> idle aksiyon RPG oyunu. Sen takımını güçlendir, silahlarını evrimleştir, dev bossları devir!
->
-> ⚔️ OTOMATİK SAVAŞ — Takım kendi savaşır; istediğin an parmağınla yönlendir.
-> 🌀 DEV SÜRÜLER — Her bölümde düşman sayısı aşama aşama artar; kalabalığı biç, kombo yap, altın topla.
-> 👹 EPİK BOSS SAVAŞLARI — Zıplama, ışın, hücum, yağmur: her bossun kendi saldırısı, her bölgenin muhafızı var.
-> 🗡️ 21 SİLAH VE EVRİM — Shuriken'den Ejder ve Boşluk silahlarına; her silah evrimleşir, uyanır, kendi izini bırakır.
-> 💪 GÜCÜNE GÖRE ZORLUK — Bölümler oyuncunun gücüne uyum sağlar: güçlendikçe düşmanlar da güçlenir, daha çok altın verir.
-> 🃏 YETENEK KARTLARI — Her boss sonrası 3 karttan birini seç: delen, seken, donduran, yakan atışlar.
-> 🌳 DOĞUŞ VE RUH AĞACI — Yeniden doğ, ruh topla, kalıcı güçler aç.
-> 🏯 KULE VE ARENA — Her katta yeni kural, arenada hayatta kalma rekoru.
-> 🧑‍🤝‍🧑 5 NİNJALIK TAKIM — Tılsımlar, yoldaşlar, kostümler.
-> 🎁 GÜNLÜK ÖDÜLLER — 7 günlük giriş takvimi, günlük görevler, hafta sonu festivali.
-> 💤 ÇEVRİMDIŞI KAZANÇ — Sen yokken de takımın altın toplar, maden elmas çıkarır.
->
-> Piksel sanat, tek elle dikey oyun, internetsiz oynanır. Rastgele ücretli sandık yok; reklamlar ödül için
-> isteğe bağlıdır, Reklamsız paketiyle tamamen kapanır.
+```
+Shuriken Squad, ninja takımının canavar sürülerine kendi kendine shuriken, kunai, ok ve büyü fırlattığı bir idle aksiyon RPG oyunu. Sen takımını güçlendir, silahlarını evrimleştir, dev bossları devir!
+
+⚔️ OTOMATİK SAVAŞ — Takım kendi savaşır; istediğin an parmağınla yönlendir.
+🌀 DEV SÜRÜLER — Her bölümde düşman sayısı aşama aşama artar; kalabalığı biç, kombo yap, altın topla.
+🏮 ON DİYAR, BİR HİKÂYE — Kırılan Şafak Feneri'nin on parçasını topla; her diyarın manzarası, canavarları ve müziği ayrı.
+👹 20 BOSS — Zıplama, ışın, hücum, yağmur: her bossun kendi saldırısı ve kendi yadigârı var.
+🗡️ 21 SİLAH VE EVRİM — Shuriken'den Ejder ve Boşluk silahlarına; her silah evrimleşir, uyanır, kendi izini bırakır.
+💪 GÜCÜNE GÖRE ZORLUK — Bölümler oyuncunun gücüne uyum sağlar: güçlendikçe düşmanlar da güçlenir, daha çok altın verir.
+🃏 YETENEK KARTLARI — Her boss sonrası 3 karttan birini seç: delen, seken, donduran, yakan atışlar.
+🌳 DOĞUŞ VE RUH AĞACI — Yeniden doğ, ruh topla, kalıcı güçler aç.
+🏯 KULE VE ARENA — Her katta yeni kural, arenada hayatta kalma rekoru.
+🧑‍🤝‍🧑 8 NİNJA, 3'Ü SAHADA — Her ninjanın kendi yeteneği var; tılsımlar, yoldaşlar, kostümler.
+🎁 GÜNLÜK ÖDÜLLER — 7 günlük giriş takvimi, günlük görevler, hafta sonu festivali.
+💤 ÇEVRİMDIŞI KAZANÇ — Sen yokken de takımın altın toplar, maden elmas çıkarır.
+
+Piksel sanat, tek elle dikey oyun, internetsiz oynanır. Rastgele ücretli sandık yok. Ödüllü reklamlar isteğe bağlıdır; oyunun ilerisinde savaşların arasında ara sıra kısa bir reklam çıkabilir. Reklamsız paketi hepsini kaldırır.
+```
 
 **English — short (max 80):** Build your ninja squad, mow down hordes, topple giant bosses! Idle action RPG.
 
 **English — full description:**
 
-> Shuriken Squad is an idle action RPG where your ninja squad throws shuriken, kunai, arrows and spells at
-> monster hordes all by itself. Power up your squad, evolve your weapons and take down giant bosses!
->
-> ⚔️ AUTO BATTLE — The squad fights on its own; steer it with your finger any time.
-> 🌀 HUGE HORDES — Enemy counts grow step by step in every stage; mow down crowds, chain combos, earn gold.
-> 👹 EPIC BOSS FIGHTS — Leaps, beams, charges, rain: every boss has its own attacks, every region a guardian.
-> 🗡️ 21 WEAPONS AND EVOLUTIONS — From shuriken to dragon and void weapons; every weapon evolves, awakens and
->    leaves its own trail.
-> 💪 DIFFICULTY THAT FOLLOWS YOUR POWER — Stages adapt as you grow: tougher enemies, bigger gold.
-> 🃏 SKILL CARDS — After every boss pick 1 of 3: piercing, bouncing, freezing, burning throws.
-> 🌳 REBIRTH AND SOUL TREE — Be reborn, collect souls, unlock permanent powers.
-> 🏯 TOWER AND ARENA — A new rule on every floor, and a survival record to beat.
-> 🧑‍🤝‍🧑 A SQUAD OF 5 NINJAS — Charms, companions and costumes.
-> 🎁 DAILY REWARDS — A 7-day login calendar, daily missions and a weekend festival.
-> 💤 OFFLINE EARNINGS — Your squad keeps collecting gold and the mine keeps digging gems while you are away.
->
-> Pixel art, one-handed portrait play, works offline. No paid random loot boxes; ads are optional rewards and
-> the No Ads pack turns them off completely.
+```
+Shuriken Squad is an idle action RPG where your ninja squad throws shuriken, kunai, arrows and spells at monster hordes all by itself. Power up your squad, evolve your weapons and take down giant bosses!
+
+⚔️ AUTO BATTLE — The squad fights on its own; steer it with your finger any time.
+🌀 HUGE HORDES — Enemy counts grow step by step in every stage; mow down crowds, chain combos, earn gold.
+🏮 TEN LANDS, ONE STORY — Gather the ten pieces of the broken Dawn Lantern; every land has its own scenery, monsters and music.
+👹 20 BOSSES — Leaps, beams, charges, rain: every boss has its own attacks and its own relic.
+🗡️ 21 WEAPONS AND EVOLUTIONS — From shuriken to dragon and void weapons; every weapon evolves, awakens and leaves its own trail.
+💪 DIFFICULTY THAT FOLLOWS YOUR POWER — Stages adapt as you grow: tougher enemies, bigger gold.
+🃏 SKILL CARDS — After every boss pick 1 of 3: piercing, bouncing, freezing, burning throws.
+🌳 REBIRTH AND SOUL TREE — Be reborn, collect souls, unlock permanent powers.
+🏯 TOWER AND ARENA — A new rule on every floor, and a survival record to beat.
+🧑‍🤝‍🧑 8 NINJAS, 3 ON THE FIELD — Every ninja has a skill of its own; charms, companions and outfits.
+🎁 DAILY REWARDS — A 7-day login calendar, daily missions and a weekend festival.
+💤 OFFLINE EARNINGS — Your squad keeps collecting gold and the mine keeps digging gems while you are away.
+
+Pixel art, one-handed portrait play, works offline. No paid random loot boxes. Reward ads are optional; later in the game a short ad may now and then appear between fights. The No Ads pack removes them all.
+```
 
 Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasızdır; o sürüm için "Reklam içeriyor: Hayır".
 
