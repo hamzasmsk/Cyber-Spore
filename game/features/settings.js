@@ -66,8 +66,8 @@
   function picture(box, what) {
     const u = SS.scene ? SS.scene.unit() : 2, A = SS.sprites, k = what.slice(0, 2), add = (e, x) => { e.style.left = `calc(50% + ${x}*var(--u))`; box.appendChild(e); };
     if (!A || k[1] !== ':') return box.appendChild(SS.el(`<img class="${what.startsWith('gd_') ? 'big' : ''}" src="assets/ui/${what}.png" alt="">`));
-    if (k === 'n:') { add(A.alive('m:' + SS.biome().pool[0], 'wall', u), 11); add(A.alive(SS.heroId(0), 'path', u, 'throw'), -9); }
-    else if (k === 'b:') add(A.alive(what, 'wall', u * 0.75), 0);
+    if (k === 'n:') add(A.duel(SS.heroId(0), 'm:' + SS.biome().pool[0], u), 0);
+    else if (k === 'b:') add(A.alive(what, 'wall', u), 0);
     else if (k === 't:') [2, 1, 0].forEach((i, n) => add(A.alive(SS.heroId(i), 'wall', u), [13, -13, 0][n]));
     else if (k === 'w:' && SS.wild) SS.wild.LIST.slice(0, 2).forEach((id, i) => add(SS.wild.alive(id, false, u, 20), i ? 9 : -10));
     else if (k === 'c:') { const c = Object.assign(document.createElement('canvas'), { width: 46, height: 42, className: 'cart' }), x = c.getContext('2d'), im = new Image(); box.appendChild(c); im.onload = () => { [6, 5, 3, 1].forEach((m, r) => { for (let i = 0; i < m; i++) SS.scene.gem(x, 23 + (i - (m - 1) / 2) * 6, 16 - r * 4, (i + r) % 3 ? 0 : 1); }); x.drawImage(im, 0, 12); }; im.src = 'assets/ui/kit/cart.png'; }

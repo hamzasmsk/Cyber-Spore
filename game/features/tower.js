@@ -90,8 +90,8 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
         const btn = room.querySelector('.btn'), low = () => foot(btn) + 22 - body.clientHeight;
         for (let n = 3; low() > 0; n--) { box.classList.add('tight'); if (n < 2 || low() <= 0) break; box.classList.remove('tight'); box.querySelector('.tw-st').remove(); }
         SS.scene.tower(box, f);
-        const big = room.querySelector('.tw-big'), fr = SS.AF[`b_${keyOf(f)}_0`], d1 = SS.dpr ? SS.dpr() : 1, dpr = d1 * (fr && fr[2] === fr[3] ? 1.3 : 1);   // bosses are 40 to 132 pixels wide (the square frames have an empty edge): as large as the room allows, in whole device pixels
-        if (SS.sprites && fr && big.clientWidth) big.appendChild(SS.sprites.alive('b:' + keyOf(f), 'wall', Math.min(u, Math.max(1, Math.floor(Math.min(big.clientWidth * 1.06 * dpr / fr[2], (big.clientHeight - 4) * dpr / fr[3]))) / d1)));
+        const big = room.querySelector('.tw-big'), fr = SS.sprites && SS.sprites.box(keyOf(f)), dpr = SS.dpr ? SS.dpr() : 1;   // bosses are 34 to 132 pixels wide: as large as the room allows, in whole device pixels
+        if (fr && big.clientWidth) big.appendChild(SS.sprites.alive('b:' + keyOf(f), 'wall', Math.min(u, Math.max(1, Math.floor(Math.min(big.clientWidth * 1.06 * dpr / fr[2], (big.clientHeight - 4) * dpr / fr[3]))) / dpr)));
         if (low() > 0) body.scrollTop = Math.max(low(), foot(box) - box.offsetHeight - 6);   // a very low window: past the tabs, never half of them
       });
       body.appendChild(SS.el('<p class="big-note">Galibiyet hak harcamaz. Kat zorluğu sabittir: silah, Doğuş ve Ruh Ağacı ile güçlendikçe daha yükseğe çıkarsın.</p>'));

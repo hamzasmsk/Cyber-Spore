@@ -277,7 +277,8 @@
           const at = path.querySelector(L ? `.np-row[data-l="${Math.min(L, LEVELS)}"]` : '.np-start'), node = at && at.querySelector('.np-node'); if (!node) return;
           const cy = at.offsetTop + node.offsetTop + node.offsetHeight / 2;
           path.style.setProperty('--walk', Math.max(0, cy - 16) + 'px');   // the walked part of the road is lit
-          me.style.top = Math.round(cy - node.offsetHeight / 2 + 8 + me.offsetHeight / 26 * 2 - me.offsetHeight) + 'px';   // feet on the stone's top edge, its number still readable
+          const tall = me.offsetHeight + (parseFloat(me.style.marginTop) || 0);   // without the air over its head
+          me.style.top = Math.round(cy - node.offsetHeight / 2 + 8 + tall / 26 * 2 - tall) + 'px';   // feet on the stone's top edge, its number still readable
           // opened anew: when your stone is below the fold, bring it to the middle (low levels keep the season card in view)
           // (measured in the layout: on the screen the rows are still sliding in), and past the season card as a whole
           if (fresh) { const y = path.offsetTop + at.offsetTop, tabs = [...body.children].find(e => e.classList.contains('dex-tabs'));

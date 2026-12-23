@@ -175,6 +175,8 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 |---|---|---|
 | Yükleme kapıları | `features/boot.css`, `tools/doors.py` | Lake üstüne altın tek resim, ortası ekranın ortası; telefon içteki 200 sütunu, PC hepsini görür. Ölçüleri kendinindir (`#loading`), oyun yüklenirken değişmez |
 | Olay karesi | `.side .sbtn` | Resim çerçeveyi doldurur, adı alt kenarda koyu plakada. Kenarda en fazla iki-üç tane |
+| Boncuk | `badge.png`, `badge_play.png` | Kırmızı ünlem: bekleyen bir şey var. Kırmızı oynat: reklam izleyince alınır; yerine sözcük ("AD") yazılmaz. Süre, adın plakasında eriyen yeşildir |
+| Yaşayan figür | `SS.sprites.alive`, `SS.wild.alive` | Kendi tuvalinde zıplar, atar, yürür; hiçbir karede tuvalin kenarına değmez (kesilir), boss gölgesine basar. `tools/tests/figures.js` denetler |
 | Yükseltme kartı | `.ucard`, `.rcard` | Simge, ad, seviye, değer; fiyat kartın düğmesidir |
 | Alt çubuk | `.nav` | Dört yer ve ortada madalya. Seçili yer çubuğun **içinde** aydınlanır, dışına taşmaz. Yeni özellik **Köy**'e eklenir |
 | Boss madalyası | `.medal`, `medal.png` | 18 ışık bölümün ilerlemesi; menü açıkken boynuzsuz çizilir |
