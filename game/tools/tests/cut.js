@@ -1,6 +1,7 @@
 // Words that do not fit: opens every menu and tab in every language on a small phone (360 wide) with big numbers and lists
 // the texts that end in "…" or run out of their box. A name may give way to a number beside it, but no word of ours should
-// be cut on a common phone. Four languages again in a low PC window, where the letters are a size larger.
+// be cut on a common phone. Four languages again in a low PC window, where the letters are a size larger. Nothing may stand
+// outside the screen either: in December 2026 two long button labels pushed the third skill card off it in five languages.
 //   node tools/tests/cut.js [lang | pc-lang ...]
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -14,8 +15,13 @@ async function scan(b, key) {
   await page.waitForTimeout(900);
   const look = async tag => {
     const r = await page.evaluate(() => {
-      const out = [];
-      for (const e of document.querySelectorAll('#ui *, #bar *, #pTitle, #pBody *, .dlg-ov *, .pk-ov *')) {
+      const out = [], U = document.getElementById('ui').getBoundingClientRect();
+      for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.s-tile,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs')) {
+        if (e.closest('.hidden,.dv-grid') || getComputedStyle(e).visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (r.width < 2) continue;
+        const tall = e.matches('.ko-card,.mz-box,.ch-box') && (r.top < -1 || r.bottom > innerHeight + 1);
+        if (r.left < U.left - 5 || r.right > U.right + 5 || tall) out.push(`${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}  (outside the screen: ${Math.round(r.left - U.left)}..${Math.round(r.right - U.left)} of ${Math.round(U.width)}${tall ? `, ${Math.round(r.top)}..${Math.round(r.bottom)} of ${innerHeight} high` : ''}, .${[...e.classList].join('.')})`);
+      }
+      for (const e of document.querySelectorAll('#ui *, #bar *, #pTitle, #pBody *, .dlg-ov *, .pk-ov *, .ko-card *, .mz-ov *')) {
         if (e.closest('.hidden,#toast,#banner,#bossCard,#evoTag,#stgName,#goal.mini,.dv-grid')) continue;
         const own = [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()); if (!own) continue;
         const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if (cs.visibility === 'hidden' || cs.display === 'none' || r.width < 2) continue;
@@ -46,7 +52,16 @@ async function scan(b, key) {
   await go('festival', () => { SS.closePanel(); SS.events && SS.events.open(); });
   await go('ask', () => { SS.closePanel(); SS.ask({ title: 'Oyundan çıkılsın mı?', text: 'Takımın sen yokken de savaşmaya devam eder.', ok: 'ÇIK', color: 'red', icon: 'ic_team' }); });
   await page.evaluate(() => { const d = document.querySelector('.dlg-ov'); if (d) d.shut(); });
-  await go('cards', () => { SS.perks && SS.perks.offer && SS.perks.offer(); });
+  await page.evaluate(() => { SS.perks && SS.perks.offer && SS.perks.offer(); }); await page.waitForTimeout(800); await look('cards');   // once they have been dealt
+  // what comes by itself: knocked out, the clock ran out, welcome back, an offer, too few gems, a chest
+  await go('knocked out', () => { document.querySelectorAll('.pk-ov').forEach(x => x.remove()); SS.R.slowmo = false; SS.R.boss = null; SS.closePanel(); SS.save.sub = 3; SS.R.sq.ko = 0; SS.knockout(); });
+  await go('time is up', () => { document.querySelectorAll('.ko-card').forEach(x => x.remove()); SS.R.sq.ko = 0; SS.save.inv = { star: 1, ticket: 3 }; SS.mon.offerContinue(() => {}); });
+  await go('welcome back', () => { SS.closePanel(); SS.save.rate = 1e6; SS.save.mine.stored = 12; SS.offlineReward(14 * 3600); });
+  await go('offer', () => { SS.closePanel(); SS.mon.offerOpen('ss_rebirth_pack', { title: 'Doğuş Paketi', img: 'ic_rebirth.png' }); });
+  await go('few gems', () => { SS.closePanel(); SS.shop.need(1240); });
+  await page.evaluate(() => { const d = document.querySelector('.dlg-ov'); if (d) d.shut(); });
+  await go('chest', () => { SS.chest([{ icon: 'gem', label: '40 elmas' }, { icon: 'ic_amulet', label: 'Tılsım Sv.2' }, { icon: 'ic_scroll', label: '4 parşömen' }], 'Haftalık sandık'); document.querySelector('.ch-chest').click(); });
+  await page.waitForTimeout(1800); await look('chest open');
   await ctx.close(); return found;
 }
 (async () => {

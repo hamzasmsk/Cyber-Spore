@@ -99,6 +99,7 @@
     if (open) { segments(); notes(); cards(); }
     const list = [];
     document.querySelectorAll(BTNS).forEach(b => { if (!b.parentElement.classList.contains('hub-tabs')) list.push([b, 8.5]); });
+    document.querySelectorAll('.pk-card > b').forEach(b => list.push([b, 8.5]));   // a card's name: one long word (Flammenberührung) steps down a size
     if (open) { body.querySelectorAll('.hub-tabs .btn > span,.fb-shop .fb-tag').forEach(s => list.push([s, 8])); list.push([title, 14]); }
     const dirty = new Set();
     for (const [e, min] of list) {

@@ -64,18 +64,18 @@
     { id: 'tower', txt: 'Kule\'de 3. katı geç', ok: () => ((save.tower && save.tower.best) || 0) >= 3, gems: 6, when: () => (save.best || 1) >= 12, act: () => SS.tower && SS.tower.open() },
   ];
   const current = () => GOALS.find(g => !G.done[g.id] && (!g.when || g.when()));
-  const chip = SS.el('<button id="goal" class="goal"><img src="assets/ui/kit/flag_s.png" alt=""><span></span><b></b></button>');
+  const chip = SS.el('<button id="goal" class="goal"><img src="assets/ui/kit/flag_s.png" alt=""><span></span><b hidden><img src="assets/ui/kit/gem_s.png" alt=""><em></em></b></button>');
   document.getElementById('ui').appendChild(chip);
   let shown = null, lastTxt = '', lastGems = -1;
-  // the chip's text and gem count are written only when they change: rebuilding the gem <img> twice a second made
-  // the page measure its layout again every time (interface image snapping) during the fight
+  // the chip's text and gem count are written only when they change, and the gem's picture stays the same one: a new
+  // picture gets its size a moment later, after the words were measured
   // words that do not fit on one line take two (measured once translated: the longest goals are twice the Turkish ones)
   const fold = () => { const s = chip.querySelector('span'), r = document.createRange(); chip.classList.remove('two'); r.selectNodeContents(s); if (r.getBoundingClientRect().width > s.getBoundingClientRect().width + 0.6) chip.classList.add('two'); };
   addEventListener('resize', () => requestAnimationFrame(fold));
   { let once = false; SS.HOOKS.update.push(() => { if (once) return; once = true; requestAnimationFrame(fold); }); }   // the first frame of the game: the letters' size (features/nav.js) and the font are there now
   const setChip = (txt, gems) => {
     if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; requestAnimationFrame(fold); }
-    if (gems !== lastGems) { lastGems = gems; chip.querySelector('b').innerHTML = gems > 0 ? `<img src="assets/ui/kit/gem_s.png" alt="">${gems}` : ''; }
+    if (gems !== lastGems) { lastGems = gems; const b = chip.querySelector('b'); b.hidden = !(gems > 0); b.lastChild.textContent = gems; requestAnimationFrame(fold); }
   };
   // the words always stay: folded to its icon and a number the strip said nothing (until December 2026 it folded after 6 s)
   function tickGoals() {

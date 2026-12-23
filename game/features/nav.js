@@ -36,6 +36,7 @@
     // finer and coarser pixels of the pictures: --s small icons (the small letters' pixel), --e in between, --b big pictures
     st.setProperty('--s', dev(1.1 * d)); st.setProperty('--e', dev(1.5 * d)); st.setProperty('--b', dev(3 * d));
     [1.1, 1.4, 1.9, 2.6, 3.8].forEach((k, i) => st.setProperty('--t' + (i + 1), (whole(k) * 10).toFixed(3) + 'px'));
+    st.setProperty('--tv', (Math.max(1, Math.round(whole(1.9) * d) - 1) * 10 / d).toFixed(3) + 'px');   // one step below --t3: wide values on the cards
     // the pictures' own pixels, whole device pixels too: a portrait (38) and a weapon (32) in a 24-pixel frame, and the face
     // that has to fill the medal's window
     const U = whole(2) * d; st.setProperty('--sf', dev(24 * U / 38)); st.setProperty('--sw', dev(24 * U / 32)); st.setProperty('--sm', dev(Math.ceil(23 * U / 38 - 0.08)));

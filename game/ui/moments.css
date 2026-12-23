@@ -63,9 +63,9 @@
 .ad-wait{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(16,17,28,.62);animation:veilin .2s linear .15s backwards}
 .ad-wait i{width:calc(32*var(--b));height:calc(32*var(--b));background:url(../assets/ui/shuriken.png) center/contain no-repeat;animation:whirl .9s linear infinite}
 /* ---------------- after a boss: pick a card. The rarity is the colour of its frame and head */
-.pk-ov,.ch-ov{position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:12px 8px;pointer-events:auto;background:rgba(16,17,28,.8);animation:veilin .16s linear}
+.pk-ov,.ch-ov{position:absolute;inset:0;z-index:25;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:12px 8px;pointer-events:auto;background:rgba(16,17,28,.8);animation:veilin .16s linear}
 .pk-box{width:min(396px,100%);display:flex;flex-direction:column;gap:12px}
-.pk-title,.ch-title{text-align:center;font-weight:700;font-size:var(--t4);line-height:1.1;color:#ffd769;text-shadow:var(--o)}.pk-title small{display:block;margin-top:5px;font-weight:400;font-size:var(--t1);color:var(--fg2);text-shadow:none}
+.pk-title,.ch-title{text-align:center;font-weight:700;font-size:var(--t4);line-height:1.1;color:#ffd769;text-shadow:var(--o);text-wrap:balance}.pk-title small{display:block;margin-top:5px;font-weight:400;font-size:var(--t1);color:var(--fg2);text-shadow:none}
 .pk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-top:10px}
 .pk-card{--f:#2f3850;--h:#b4c1e2;--r:#6a78a4;--l:#3b4566;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 5px 11px;text-align:center;color:var(--cot);animation:deal .5s var(--ease) both;transform-origin:50% -40px}
 @keyframes deal{0%{transform:translateY(-120px) rotate(-12deg);opacity:0}60%{transform:rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
@@ -74,9 +74,11 @@
 .pk-card.chosen{animation:taken .38s var(--ease) forwards}@keyframes taken{40%{transform:scale(1.1);filter:brightness(1.35)}100%{transform:translateY(-60px) scale(.7);opacity:0}}
 .pk-rar{align-self:stretch;margin:0 -5px 3px;padding:3px 0 4px;font-weight:700;font-size:var(--t1);line-height:1.1;color:#fff;text-shadow:var(--o);background:var(--r);box-shadow:inset 0 calc(-1*var(--u)) 0 var(--l)}
 .pk-ico{--f:#171a27;--h:var(--r);--r:var(--r);width:calc(24*var(--b));height:calc(24*var(--b));margin:0;display:grid;place-items:center;overflow:hidden}.pk-ico img{width:calc(24*var(--b));height:calc(24*var(--b))}
-.pk-card b{min-height:2.2em;display:flex;align-items:center;font-size:var(--t2);line-height:1.08}.pk-card p{margin:0;min-height:4.2em;font-size:var(--t1);line-height:1.35;color:#dbe2f3}
+.pk-card b{max-width:100%;min-height:2.2em;display:flex;align-items:center;font-size:var(--t2);line-height:1.08}.pk-card p{margin:0;min-height:4.2em;font-size:var(--t1);line-height:1.35;color:#dbe2f3}
 .pk-lv{display:flex;gap:3px;min-height:9px;font-size:var(--t1)}.pk-lv i{width:calc(5*var(--u));height:calc(4*var(--u));background:rgba(16,17,28,.6)}.pk-lv i.on{background:#fff}.pk-lv i.new{background:var(--ukon);animation:blinkk .7s steps(2) infinite}@keyframes blinkk{50%{opacity:.35}}
-.pk-foot{display:flex;justify-content:center;gap:8px}.pk-foot .btn{min-height:40px}
+/* the column is as wide as the screen, never as its longest words: these two buttons pushed the third card off a phone
+   in five languages */
+.pk-foot{display:flex;justify-content:center;gap:8px}.pk-foot .btn{min-width:0;min-height:40px}
 .pk-t{height:calc(3*var(--u));margin:0 calc(2*var(--u));background:rgba(253,243,220,.16)}.pk-t i{display:block;height:100%;width:100%;background:linear-gradient(#ffe58c 0 var(--u),#ffb02e 0)}
 /* ---------------- a chest */
 .ch-ov{z-index:26}.ch-ov.out{animation:fadeaway .22s linear forwards}@keyframes fadeaway{100%{opacity:0}}

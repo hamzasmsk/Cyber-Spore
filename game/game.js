@@ -3381,6 +3381,11 @@ function ctrlBadge() {   // the Otomatik badge was removed: the squad just follo
 // HUD writes only when a value changes: rewriting the same text, width or image several times a second dirtied the
 // page's styles and layout for nothing (and an <img> given its src again may decode and fire load once more)
 const putT = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
+// a card's value: measured only when its shape changes (1.23K -> 12.3K), so a wide one takes the smaller size
+const putV = (e, v) => {
+  if (!e) return; const k = v.replace(/\d/g, '0') + innerWidth; putT(e, v); if (e._k === k || !e.offsetWidth) return;
+  e._k = k; requestAnimationFrame(() => { e.classList.remove('sm'); e.classList.toggle('sm', e.scrollWidth > e.clientWidth); });   // after the translator (Mr -> b)
+};
 const putW = (e, v) => { if (e && e.style.width !== v) e.style.width = v; };
 const putSrc = (e, v) => { if (e && e.getAttribute('src') !== v) e.src = v; };
 // where a part of the HUD is, in the HUD's own px: on wide windows it sits in the middle column and is enlarged as a whole
@@ -3407,12 +3412,12 @@ function updateUI(dt) {
   // the same way round the boss medal: 18 lights for the whole stage (a strip of 19 pictures, ui/hud.css)
   { const n = save.bossReady ? 18 : Math.floor((save.sub - 1 + part) / SUBS * 18), bb = $('bossBtn'); if (bb._n !== n) { const up = n > bb._n; bb._n = n; bb.style.setProperty('--n', n); if (up && !save.eco) { bb.classList.remove('lit'); void bb.offsetWidth; bb.classList.add('lit'); } } }   // one more light: the ring flashes once
   putSrc($('meFace'), `assets/ui/face_${heroId(0)}.png`);
-  { const g = rebirthGain(); putT($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? '+' + fmt(g) : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
+  { const g = rebirthGain(); putV($('rbVal'), 'x' + fmt(1 + (save.rp + g) * 0.3)); putT($('rbTxt'), g ? '+' + fmt(g) : `Bölüm ${REBIRTH_MIN}`); document.querySelector('.rcard').classList.toggle('go', g > 0); }
   for (const c of cards) {
     const k = c.dataset.up, lv = save.lv[k], plan = buyPlan(k), cost = plan.cost, maxed = k === 'speed' && stat.speed(lv) >= SPEED_CAP;
     const bx = c.querySelector('.bx'); if (bx) putT(bx, !maxed && (save.buyX || 1) !== 1 ? '+' + plan.n : '');
     putT(c.querySelector('.lv'), String(lv));
-    putT(c.querySelector('.val'), k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) : 'x' + fmt(moneyMul()));
+    putV(c.querySelector('.val'), k === 'power' ? fmt(dmgPerShot()) : k === 'speed' ? fireRate().toFixed(2) : 'x' + fmt(moneyMul()));
     putT(c.querySelector('.cost b'), maxed ? 'MAKS' : fmt(cost));
     { const cant = maxed || save.money < cost, was = c.classList.contains('cant');
       if (cant && !was) c._cantAt = R.t;
