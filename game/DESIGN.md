@@ -217,8 +217,13 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 - **Yuvarlak pencereye küçük kare resim koymak.** Yüz pencereyi doldurur, halka üstüne biner.
 - **Büyük yüzeye küçük desen.** Bulanık görünür. Desen isteyen yere sahne koy.
 - **`image-rendering: pixelated`'ı yalnızca `<img>`'e vermek.** Kural `html` üzerindedir, orada kalmalı.
+- **Üç ya da daha çok basamaklı renk geçişi** (`linear-gradient(A 0 1px, B 0 2px, C 0)`, `transparent, A 14% 86%,
+  transparent`, iki ucu da içeride başlayan geçiş). Emülatörün ekran kartı ilkinde donar: oyunsuz, boş bir sayfada bile
+  oldu; iki basamaklılar sorunsuz. Keskin şeritleri her biri iki basamaklı katmanlarla kur (`linear-gradient(A 0 1px,
+  transparent 0), linear-gradient(B 0 2px, C 0)`), ortada başlayan solmayı resim yap (`kit/fade_*`, `tools/build_ui.py`).
+  `node tools/tests/styles.js` yakalar.
 - **`background-blend-mode`, `mix-blend-mode`, kaydırılan alanda `mask`, saydam `radial-gradient`, büyük yüzeyde üst üste
-  desen.** Eski ekran kartlarında ve emülatörde çizimi çökertti. Işığı resim olarak koy (`lamp*`).
+  desen.** Eski ekran kartlarını yorar. Işığı resim olarak koy (`lamp*`).
 - Türkçe metni genişliği sabit bir yere koyma: Almanca ve Rusça %40 uzar (`node tools/tests/cut.js`).
 - Numarayı uzun bir adın arkasına takma; ad kısalır, numara kalır (`#stgName`, `#stgNo`).
 - Yeni bir şeye mevcut bir simgeyi verme (`tools/tests/icons.js` yakalar). Para birimi kendi resmini taşır: elmas, altın,

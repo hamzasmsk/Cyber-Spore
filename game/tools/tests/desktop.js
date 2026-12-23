@@ -53,6 +53,23 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
     }
     ok(!bad.size, `${w}x${h}@${d}: ${bad.size} pictures or letters not on whole pixels: ${[...bad].slice(0, 8).join(', ')}`); await ctx.close();
   }));
+  // what a boss says stands between the side buttons and inside the column, its point at the boss (on a PC it was placed without
+  // the enlargement, and in the other languages measured before its sentence was translated: it lay over the Boost button)
+  await Promise.all([[2552, 1263, 1, 'tr-TR'], [390, 664, 3, 'de-DE'], [360, 640, 2, 'ru-RU']].map(async ([w, h, d, locale]) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d, locale }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(`${w}x${h}: ${e.message}`));
+    await p.goto(URL); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0 && SS.story);
+    const bad = await p.evaluate(async () => {
+      SS.save.login.last = SS.clock.dayStr(); Object.assign(SS.save, { stage: 17, best: 17, team: 3 }); SS.setupHeroes(); SS.unlock.all(); SS.closePanel(); SS.save.sub = SS.SUBS; SS.save.bossReady = true; SS.startBoss(); SS.R.paused = true;
+      const wait = ms => new Promise(r => setTimeout(r, ms)), q = e => e.getBoundingClientRect(), out = [], B = SS.R.boss, y = B.y; await wait(900);
+      for (const key of Object.keys(SS.story.SAYS)) for (const dx of [-60, 0, 60]) {
+        const s = { key, x: SS.W / 2 + dx * SS.U, y: y - 120, dying: true }; SS.R.boss = s; SS.story.say(s, 0, 9000, 0); await wait(16); await new Promise(r => requestAnimationFrame(r)); SS.R.boss = B;
+        const e = [...document.querySelectorAll('.bs-say')].pop(); if (!e) { out.push(key + ' silent'); continue; } const z = q(e), c = q(document.getElementById('c'));
+        if (z.left < c.left || z.right > c.right) out.push(key + ' out of the column');
+        if ([...document.querySelectorAll('.side .sbtn,.side .sbtn>span')].some(x => { const t = q(x); return t.width && z.left < t.right && z.right > t.left && z.top < t.bottom && z.bottom > t.top; })) out.push(key + ' over a button');
+      }
+      return out; });
+    ok(!bad.length, `${w}x${h} ${locale}: a boss's words: ${bad.length} (${bad.slice(0, 4).join(', ')})`); await ctx.close();
+  }));
   console.log(fail.length ? 'FAIL ' + fail.join(' | ') : 'all checks passed');
   console.log(errs.length || fail.length ? 'errors ' + [...fail, ...errs].join(' ; ') : 'errors none');
   await b.close();

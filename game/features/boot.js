@@ -9,6 +9,12 @@
   const el = document.getElementById('loading'); if (!el) return;
   const t0 = performance.now(), auto = !!navigator.webdriver;
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // the word on the band in the player's language from the start (the dictionaries come much later): the one in the save,
+  // otherwise the phone's, as features/lang/load.js picks it. tools/tests/langs.js holds these against the dictionaries
+  const SAY = { tr: 'Yükleniyor…', en: 'Loading…', es: 'Cargando…', pt: 'Carregando…', de: 'Lädt…', fr: 'Chargement…', id: 'Memuat…', ru: 'Загрузка…' };
+  let lg = ''; try { lg = (/"lang":"([a-z]{2})"/.exec(localStorage.getItem('swarmsquad_idle_v1') || '') || [])[1]; } catch (e) { /* storage blocked */ }
+  if (!SAY[lg]) { lg = String(navigator.language || '').slice(0, 2).toLowerCase(); if (lg === 'in') lg = 'id'; if (!SAY[lg]) lg = 'en'; }
+  const word = el.querySelector('.loading-txt'); if (word) word.textContent = SAY[lg];
   const fill = document.getElementById('ldFill'), cv = document.getElementById('ldRun'), pc = document.getElementById('ldPct');
   let target = 12, shown = 0, done = null, leaving = false, raf = 0, was = 0;
   const up = v => { target = Math.max(target, v); };

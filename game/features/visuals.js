@@ -77,7 +77,7 @@
   // follows the ground, strength]
   const AIR = { forest: [1.2, 0, 1, 0.9], grass: [5, 1, 1.12, 1], sand: [26, 2, 1.06, 0.9], snow: [-9, 5, 1.1, 0.9], ash: [3, -7, 1.05, 0.9], blossom: [4, 5, 1.04, 0.9], coast: [7, 1, 1.05, 0.9], town: [2, -3, 1.05, 0.9], swamp: [4, 0, 1.1, 1], sky: [-15, 2, 1.18, 0.9] };
   // the tile stands at twice its size and is laid side by side: a repeating see-through pattern, filled anew for every
-  // frame, is what an old graphics chip (and the CI's emulator) breaks down on
+  // frame, is much harder on an old graphics chip
   let airPic = null, airOf = null;
   function airPass(ctx) {
     const g = SS.biome().ground, w = SS.world(g), a = AIR[g]; if (save.eco || R.fx || !w || !w.air || !a) return;

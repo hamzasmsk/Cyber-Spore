@@ -1,8 +1,8 @@
 /* Shuriken Squad — the loading screen: two lacquer doors stand closed over the game, painted in gold (one picture for
    both, its middle on their seam: tools/doors.py). On the band across them the spinning shuriken, the name, and a groove
    filling with light as the game loads, the captain running at its head; then the doors are drawn apart onto the field
-   (features/boot.js) and the red gate with them. The picture is opaque: an old software renderer (the CI emulator's) broke
-   down on stacked see-through patterns here. */
+   (features/boot.js) and the red gate with them. No colour gradients here: the CI emulator's graphics froze on the band's
+   and the groove's (more than two steps in one: DESIGN.md, tools/tests/styles.js). */
 #loading{--u:2px;--b:3px;--t1:15px;--t5:40px;position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--cot)}
 /* its own sizes, whole device pixels from the first frame on; the game works out the others when it runs (features/nav.js) */
 @media (max-resolution:1.1dppx){#loading{--t1:20px}}

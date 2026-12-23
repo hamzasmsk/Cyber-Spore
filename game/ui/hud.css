@@ -114,7 +114,7 @@ body:has(.pk-ov,.ch-ov,.ks-ov) #bar{transform:translateY(130%)}
 .road{position:relative;display:flex;align-items:center;height:26px;margin-top:2px;padding-left:var(--u)}
 .seg{position:relative;flex:1;min-width:0;height:calc(4*var(--u));background:#3a4361;box-shadow:0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink)}
 .seg:first-child{box-shadow:0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
-.seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0 calc(3*var(--u)),#d98419 0);transition:width .22s linear}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#ffe58c 0 var(--u),transparent 0),linear-gradient(#ffc53d 0 calc(3*var(--u)),#d98419 0);background-repeat:no-repeat;transition:width .22s linear}
 .knot{--f:#58648a;--h:#8391ba;position:relative;z-index:1;flex:none;width:calc(5*var(--u));height:calc(5*var(--u));margin:0}
 .knot.done{--f:#ffc53d;--h:#fff0b0}
 .knot.cur{--f:#fdf3dc;--h:#fff}
@@ -144,8 +144,8 @@ body:has(.pk-ov,.ch-ov,.ks-ov) #bar{transform:translateY(130%)}
 .bossbar{--f:#33141f;--h:#1f0c14;position:relative;height:calc(8*var(--u));margin:0 var(--u)}
 .bossbar i,.bossbar b{position:absolute;left:0;top:0;bottom:0;width:100%}
 .bossbar b{background:var(--cot);transition:width .5s .35s var(--ease)}
-.bossbar i{background:linear-gradient(#ffb09c 0 var(--u),#f04a48 0 calc(4*var(--u)),#c62a38 0 calc(7*var(--u)),#8c1c2c 0);transition:width .12s linear}
-#bossHud.p2 .bossbar i{background:linear-gradient(#ffe0a0 0 var(--u),#ff8f34 0 calc(4*var(--u)),#e0601c 0 calc(7*var(--u)),#9c3a10 0)}
+.bossbar i{background:linear-gradient(#ffb09c 0 var(--u),transparent 0),linear-gradient(#f04a48 0 calc(4*var(--u)),transparent 0),linear-gradient(#c62a38 0 calc(7*var(--u)),#8c1c2c 0);background-repeat:no-repeat;transition:width .12s linear}
+#bossHud.p2 .bossbar i{background:linear-gradient(#ffe0a0 0 var(--u),transparent 0),linear-gradient(#ff8f34 0 calc(4*var(--u)),transparent 0),linear-gradient(#e0601c 0 calc(7*var(--u)),#9c3a10 0);background-repeat:no-repeat}
 .bossbar em{position:absolute;left:30%;top:0;bottom:0;width:var(--u);background:var(--cot);opacity:.7}
 #bossHud.p2 .bossbar em{display:none}
 .bossbar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:var(--t1);color:#fff;text-shadow:var(--o);font-variant-numeric:tabular-nums}
@@ -217,8 +217,8 @@ html.bossing .side{--sd:40px}
 .ucard.bought::after{content:"";position:absolute;inset:calc(-1*var(--u));pointer-events:none;box-shadow:inset 0 0 0 var(--u) #ffe58c;animation:lit .4s linear forwards}
 @keyframes lit{0%{opacity:1}100%{opacity:0}}
 .ucard.bought .lvl{animation:catch .3s var(--ease);transform-origin:0 50%}
-.ucard.glint .cost::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,250,220,.8) 50%,transparent 62%) no-repeat;background-size:260% 100%;animation:sheen .6s linear forwards}
-@keyframes sheen{0%{background-position:130% 0}100%{background-position:-130% 0}}
+.ucard.glint .cost::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent,rgba(255,250,220,.8),transparent) no-repeat;background-size:62.4% 100%;animation:sheen .6s linear forwards}
+@keyframes sheen{0%{background-position:-290% 0}100%{background-position:816% 0}}
 
 /* the bar: a lacquer shelf with a gold edge; the open menu's place on it is lit */
 .nav{position:relative;display:grid;grid-template:var(--nav)/1fr 1fr calc(40*var(--u)) 1fr 1fr;align-items:end;height:calc(var(--nav) + var(--safe-b));padding:0 max(4px,var(--safe-r)) var(--safe-b) max(4px,var(--safe-l));pointer-events:auto;z-index:12;
@@ -284,7 +284,7 @@ html.short .goal,.goal.two{max-width:min(262px,calc(var(--uiw,100vw) - 137px))}.
 @keyframes drop{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
 /* news of the fight: one line on a dark band that fades out at both ends */
 #toast{position:absolute;left:0;right:0;top:calc(94px + var(--safe-t));z-index:14;padding:5px 64px 6px;font-size:var(--t2);line-height:1.2;text-align:center;text-wrap:balance;color:var(--cot);text-shadow:0 .1em 0 var(--ink);opacity:0;pointer-events:none;
-  background:linear-gradient(90deg,transparent 17%,rgba(224,154,42,.95) 36% 64%,transparent 83%) 0 0/100% var(--u) no-repeat,linear-gradient(90deg,transparent 17%,rgba(224,154,42,.95) 36% 64%,transparent 83%) 0 100%/100% var(--u) no-repeat,linear-gradient(90deg,transparent 15%,rgba(16,17,28,.86) 28% 72%,transparent 85%)}
+  background:url(../assets/ui/kit/fade_line.png) 0 0/100% var(--u) no-repeat,url(../assets/ui/kit/fade_line.png) 0 100%/100% var(--u) no-repeat,url(../assets/ui/kit/fade_note.png) 0 0/100% 100% no-repeat}
 #toast.show{animation:toast 1.7s linear forwards}
 @keyframes toast{0%{opacity:0;transform:translateY(-6px)}7%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 /* first steps */

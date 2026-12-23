@@ -754,11 +754,12 @@
   }
   SS.t = tr;
 
-  // translate the DOM as it changes (text nodes only; skips the test panel)
+  // translate the DOM as it changes (text nodes only; skips the test panel, and the loading screen: the game's name stays
+  // as it is, Russian made a "Сюрикен Squad" of it, and features/boot.js has its own word there)
   const done = new WeakMap();
   function walk(n) {
     if (!ON) return;
-    if (n.nodeType === 3) { if (done.get(n) === n.data) return; const p = n.parentNode; if (p && (p.closest && p.closest('script,style,.dv-grid,.dv-h'))) return; const v = tr(n.data); if (v !== n.data) n.data = v; done.set(n, n.data); return; }
+    if (n.nodeType === 3) { if (done.get(n) === n.data) return; const p = n.parentNode; if (p && (p.closest && p.closest('script,style,#loading,.dv-grid,.dv-h'))) return; const v = tr(n.data); if (v !== n.data) n.data = v; done.set(n, n.data); return; }
     if (n.nodeType === 1) { if (/^(SCRIPT|STYLE|INPUT|TEXTAREA)$/.test(n.tagName)) return; for (const c of n.childNodes) walk(c); }
   }
   // long words (Velocidade, Перерождение) must not spill out of the side buttons and upgrade cards. The cards first give

@@ -31,5 +31,8 @@ for (const c of codes) {
   if (miss > 5) errs.push(`${c}: ${miss} texts missing in total`);
   if (bad > 5) errs.push(`${c}: ${bad} texts with other slots or numbers in total`);
 }
+// the loading screen stands before the dictionaries and has its own table: the same word in every language
+const boot = fs.readFileSync(path.join(G, 'features/boot.js'), 'utf8'), say = eval('(' + (boot.match(/const SAY = (\{[^}]*\})/) || [, '{}'])[1] + ')'), tr = 'Yükleniyor…';
+for (const c of ['tr', 'en', ...codes]) { const w = c === 'tr' ? tr : c === 'en' ? EN[tr] : window.SS_LANG[c].t[EN[tr]]; if (say[c] !== w) errs.push(`${c}: features/boot.js says «${say[c]}» while loading, the dictionary «${w}»`); }
 console.log(errs.length ? 'errors ' + errs.join(' ; ') : 'errors none');
 process.exitCode = errs.length ? 1 : 0;

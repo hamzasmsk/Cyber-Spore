@@ -3,8 +3,8 @@
 
 /* ---------------- announcements: the band opens from the middle, the words are on it */
 #banner{position:absolute;left:0;right:0;top:31%;z-index:5;padding:14px 14px 16px;text-align:center;font-weight:700;font-size:var(--t5);line-height:1.08;color:#fff;text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
-#banner::before{content:"";position:absolute;inset:0;z-index:-1;--c:rgba(16,17,28,.93);
-  background:linear-gradient(90deg,transparent,#ffd769 14% 86%,transparent) 0 0/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#b8741f 14% 86%,transparent) 0 var(--u)/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#ffd769 14% 86%,transparent) 0 calc(100% - var(--u))/100% var(--u) no-repeat,linear-gradient(90deg,transparent,#b8741f 14% 86%,transparent) 0 100%/100% var(--u) no-repeat,linear-gradient(90deg,transparent,var(--c) 16% 84%,transparent)}
+#banner::before{content:"";position:absolute;inset:0;z-index:-1;--c:url(../assets/ui/kit/fade_ink.png);
+  background:url(../assets/ui/kit/fade_gold.png) 0 0/100% var(--u) no-repeat,url(../assets/ui/kit/fade_dark.png) 0 var(--u)/100% var(--u) no-repeat,url(../assets/ui/kit/fade_gold.png) 0 calc(100% - var(--u))/100% var(--u) no-repeat,url(../assets/ui/kit/fade_dark.png) 0 100%/100% var(--u) no-repeat,var(--c) 0 0/100% 100% no-repeat}
 #banner .bt{display:block;white-space:nowrap}
 #banner small{display:block;margin-top:6px;font-weight:400;font-size:var(--t2);line-height:1.3;color:var(--fg2);text-shadow:none;text-wrap:balance}
 #banner.show{animation:say 2.3s linear forwards}
@@ -15,10 +15,10 @@
 #banner .bimg{display:block;width:72px;height:72px;margin:-52px auto 4px}
 #banner.warn{color:var(--ukon-t)}
 /* won: red and gold, sparks flying outward behind it */
-#banner.win{color:#ffd769}#banner.win small{color:#ffe9c4}#banner.win::before{--c:#8c1c2c}
+#banner.win{color:#ffd769}#banner.win small{color:#ffe9c4}#banner.win::before{--c:url(../assets/ui/kit/fade_red.png)}
 #banner.win::after,#banner.soul::after{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:calc(168*2.4*var(--u));height:calc(168*2.4*var(--u));margin:calc(-84*2.4*var(--u)) 0 0 calc(-84*2.4*var(--u));background:url(../assets/ui/kit/burst.png) center/100% no-repeat;animation:burstout 2.3s linear forwards}
 @keyframes burstout{0%{transform:scale(.2);opacity:0}8%{opacity:1}22%{transform:scale(1)}70%{opacity:1}100%{transform:scale(1.14);opacity:0}}
-#banner.soul{color:#fff}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:#4a3389}
+#banner.soul{color:#fff}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:url(../assets/ui/kit/fade_soul.png)}
 /* a new region: its name on the band, what it is on a plate under it */
 #banner.region small{display:table;margin:8px auto 0;padding:1px 10px 2px;font-weight:700;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
 /* small callouts in the fight */
@@ -35,7 +35,7 @@
 
 /* ---------------- a boss: two red lacquer doors close over the field, its face and name on them, then they part */
 #bossCard{position:absolute;left:0;right:0;top:27%;height:min(190px,24vh);z-index:7;overflow:hidden;pointer-events:none;visibility:hidden}
-#bossCard .bc-l,#bossCard .bc-r{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(var(--ink) 0 var(--u),#ffd769 0 calc(2*var(--u)),#b8741f 0 calc(3*var(--u)),var(--ink) 0 calc(4*var(--u)),#c23a44 0 calc(5*var(--u)),#8c1c2c 0 calc(100% - 7*var(--u)),#5c1220 0 calc(100% - 4*var(--u)),var(--ink) 0 calc(100% - 3*var(--u)),#ffd769 0 calc(100% - 2*var(--u)),#b8741f 0 calc(100% - var(--u)),var(--ink) 0)}
+#bossCard .bc-l,#bossCard .bc-r{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(var(--ink) 0 var(--u),transparent 0),linear-gradient(#ffd769 0 calc(2*var(--u)),transparent 0),linear-gradient(#b8741f 0 calc(3*var(--u)),transparent 0),linear-gradient(var(--ink) 0 calc(4*var(--u)),transparent 0),linear-gradient(#c23a44 0 calc(5*var(--u)),transparent 0),linear-gradient(0deg,var(--ink) 0 var(--u),transparent 0),linear-gradient(0deg,#b8741f 0 calc(2*var(--u)),transparent 0),linear-gradient(0deg,#ffd769 0 calc(3*var(--u)),transparent 0),linear-gradient(0deg,var(--ink) 0 calc(4*var(--u)),transparent 0),linear-gradient(0deg,#5c1220 0 calc(7*var(--u)),#8c1c2c 0);background-repeat:no-repeat}
 #bossCard .bc-l{left:0}#bossCard .bc-r{right:0}
 #bossCard .bc-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px}
 #bossCard img{flex:none;width:calc(38*var(--b));height:calc(38*var(--b));box-shadow:0 0 0 var(--u) var(--ink),0 0 0 calc(2*var(--u)) #ffd769,0 0 0 calc(3*var(--u)) #b8741f,0 0 0 calc(4*var(--u)) var(--ink)}

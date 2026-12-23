@@ -180,6 +180,19 @@ while len(placed) < 62:
             if 0 <= q[0] < 168 and 0 <= q[1] < 168: p[q] = c if abs(d) < k else mix(c, GOLD[2], .5)
     if k > 1: p[x, y] = H('ffffff')
 save(im, 'burst')
+# ---- one row of a band behind a word on the field: it fades out at both ends (stretched across: 256 wide; a, b: where it begins
+# and is whole, in parts of the width); left: a shade over a room instead, that thin at its left and whole to the right of b.
+# A picture and not a gradient: one of more than two steps froze the CI emulator (DESIGN.md, tools/tests/styles.js)
+def fade(name, c, alpha, a, b, left=None):
+    im = Image.new('RGBA', (256, 1), T); p = im.load()
+    for x in range(256):
+        t = (x + .5) / 256; k = max(0, min(1, ((min(t, 1 - t) if left is None else t) - a) / (b - a)))
+        p[x, 0] = c[:3] + (round(255 * ((left or 0) + (alpha - (left or 0)) * k)),)
+    save(im, 'fade_' + name)
+fade('gold', H('ffd769'), 1, 0, .14); fade('dark', H('b8741f'), 1, 0, .14)
+fade('ink', INK, .93, 0, .16); fade('red', H('8c1c2c'), 1, 0, .16); fade('soul', H('4a3389'), 1, 0, .16)
+fade('line', H('e09a2a'), .95, .17, .36); fade('note', INK, .86, .15, .28)
+fade('room', (16, 14, 26, 255), .9, .26, .56, .2); fade('rank', (13, 15, 26, 255), .78, .34, .58, 0)
 # ---- rings: a round window for a face (the road map): 28 across, the window 22
 def ringpic(name, metal):
     n = 28; im = Image.new('RGBA', (n, n), T); p = im.load(); c = n / 2
