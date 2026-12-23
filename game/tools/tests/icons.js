@@ -3,7 +3,7 @@
 // price, a weapon's own icon in its row and on the Silah button) are allowed through ALLOW.
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
-const ALLOW = /\/(gem|gem_s|gem_big|coin|coin_s|lock|play|key|x|heart|lantern_s|ic_lantern|face_[A-Za-z]+|w[ib]_[A-Za-z]+|rl_[A-Za-z0-9]+|cm_[a-z]+|fxi_[a-z]+|trail_[a-z]+|mon_[A-Za-z0-9]+|boss_[A-Za-z0-9]+|chest|chest_open|cup|ic_neo|ic_rebirth|ic_starstone|ic_ticket|ic_rapid|ic_boost|ic_scroll|ic_amulet|ic_missions|ic_death|ic_towerach|ic_explore|ic_reap|ic_bosshunt)\.png$/;
+const ALLOW = /\/(gem|gem_s|gem_big|coin|coin_s|lock_i|play|key|x|heart|lantern_s|ic_lantern|face_[A-Za-z]+|w[ib]_[A-Za-z]+|rl_[A-Za-z0-9]+|cm_[a-z]+|fxi_[a-z]+|trail_[a-z]+|mon_[A-Za-z0-9]+|boss_[A-Za-z0-9]+|chest|chest_open|cup|ic_neo|ic_rebirth|ic_starstone|ic_ticket|ic_rapid|ic_boost|ic_scroll|ic_amulet|ic_missions|ic_death|ic_towerach|ic_explore|ic_reap|ic_bosshunt)\.png$/;
 (async () => {
   const b = await chromium.launch(), use = new Map();
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' })).newPage();
@@ -46,7 +46,7 @@ const ALLOW = /\/(gem|gem_s|gem_big|coin|coin_s|lock|play|key|x|heart|lantern_s|
   const same = [...byHash.values()].filter(v => v.length > 1 && v.filter(used).length > 1);
   for (const v of same) console.log('same picture, different names:', v.filter(used).join(' = '));
   const icons = new Map();
-  for (const m of src.matchAll(/name: '([^']+)'[^}\n]*?(?:icon|img): '([a-zA-Z_]+)'/g)) { const [_, name, ic] = m; if (/^(gem|gem_big|face_|mon_)/.test(ic)) continue; (icons.get(ic) || icons.set(ic, new Set()).get(ic)).add(name); }
+  for (const m of src.matchAll(/name: '([^']+)'[^}\n]*?(?:icon|img): '([a-zA-Z_]+)'/g)) { const [_, name, ic] = m; if (/^(gem|gem_big|face_|mon_)/.test(ic)) continue; (icons.get(ic) || icons.set(ic, new Set()).get(ic)).add(name.replace(/^\d+ dk /, '')); }   // half an hour of a boost is that boost
   const listDup = [...icons].filter(([ic, n]) => n.size > 1);
   for (const [ic, n] of listDup) console.log(ic, '→ list entries', [...n].join(' | '));
   const dup = [...use].filter(([src, m]) => m.size > 1 && !ALLOW.test(src));

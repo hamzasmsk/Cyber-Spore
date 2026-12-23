@@ -3708,7 +3708,8 @@ function startPreview(canvas, gi) {
   // (px). The field's own pixel (P) grows with the window: measured with it, the floor was cut off on a PC and on wide phones.
   // A coarse screen shows a little less of the wall above, never less of the floor
   const run = ++prevRun, g = GUNS[gi], D = (window.devicePixelRatio || 1) * ((window.SS && SS.uz) || 1), px = 2 * Math.max(1, Math.round(D)) / D, WS = P / 2;   // WS: speeds were set for P = 2
-  const aw = Math.round(Math.max(260, Math.min(540, (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 22)) / px), ah = Math.min(58, Math.floor(142 / px)), CW = aw * P, CH = ah * P, GY = (ah - 6) * P, TX = CW - 25 * P;   // TX: the training dummy
+  const room = canvas.parentElement.clientWidth - 8 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2);   // between the two uprights of its cabinet
+  const aw = Math.max(110, Math.floor((room > 0 ? room : (parseFloat(document.documentElement.style.getPropertyValue('--uiw')) || W) - 32) / px)), ah = Math.min(58, Math.floor(142 / px)), CW = aw * P, CH = ah * P, GY = (ah - 6) * P, TX = CW - 25 * P;   // TX: the training dummy
   canvas.width = aw * 2; canvas.height = ah * 2; canvas.style.width = aw * px + 'px'; canvas.style.height = ah * px + 'px';
   const pc = canvas.getContext('2d'); pc.imageSmoothingEnabled = false;
   const mon = biome().pool[0], hero = { x: 23 * P, y: GY, dir: 'r', atk: 0, wind: 0, recoil: 0, ang: 0, id: heroId(0), i: 0 }, PS = pstyle(g);
@@ -3767,7 +3768,7 @@ function gunTag(i, own, next) {
   if (own) return `<span class="cab-pips">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= star(i) ? 'on' : ''}"></i>`).join('')}</span>`;
   if (next) return `<img src="assets/ui/kit/gem_s.png" alt="">${fmt(g.cost)}`;
   if (g.excl) return IAPx() && IAPx().product(g.excl) ? IAPx().price(g.excl) : 'Mağaza';
-  return '<img src="assets/ui/lock.png" alt="">';
+  return '<img src="assets/ui/kit/lock_i.png" alt="">';
 }
 // the chosen weapon: what it is, what it does, and the one thing to do with it; under it the live throw with its blades
 function gunStage(i) {
@@ -3846,10 +3847,10 @@ const PANELS = {
     const draw = () => { const n = gunStage(show); if (stage) stage.replaceWith(n); else root.appendChild(n); stage = n; startPreview(n.querySelector('canvas'), show); };
     draw();
     const pick = i => { i = +i; if (i === show) return; show = i; sfx('tick', 0); draw(); CB.mark(root, i); if (stage.offsetTop < $('pBody').scrollTop) $('pBody').scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); };
-    const head = { neo: '<h3 class="fb-sec neo-sec"><img src="assets/ui/ic_neo.png" alt="">NEO NİNJA</h3>', leg: '<h3 class="fb-sec leg-sec"><img src="assets/ui/wi_Dragon.png" alt="">EFSANE SERİSİ</h3>', excl: '<h3 class="fb-sec excl-sec"><img src="assets/ui/wi_Ryujin.png" alt="">MAĞAZAYA ÖZEL</h3>' };
+    const head = { neo: 'NEO NİNJA', leg: 'EFSANE SERİSİ', excl: 'MAĞAZAYA ÖZEL' };
     for (const k of ['', 'neo', 'leg', 'excl']) {
-      const L = GUNS.map((g, i) => [g, i]).filter(([g]) => (g.neo ? 'neo' : g.leg ? 'leg' : g.excl ? 'excl' : '') === k); if (head[k]) root.appendChild(el(head[k]));
-      CB.rows(root, L.map(([g, i]) => { const own = gunOwned(i), next = !g.excl && i === save.wbest + 1; return { id: i, name: g.name, img: 'wb_' + g.spr, light: own || next || g.excl ? GUN_LIGHT[g.rar] : 'dim', cls: `r-${g.rar}${own ? ' own' : next || g.excl ? '' : ' far'}`, tag: gunTag(i, own, next), mark: awakened(i) ? '<img src="assets/ui/ic_awake.png" alt="">' : evolved(i) ? '<img src="assets/ui/kit/star_evo.png" alt="">' : '' }; }), pick, k === '' ? 4 : k === 'excl' ? 3 : 5);
+      const L = GUNS.map((g, i) => [g, i]).filter(([g]) => (g.neo ? 'neo' : g.leg ? 'leg' : g.excl ? 'excl' : '') === k);
+      CB.rows(root, L.map(([g, i]) => { const own = gunOwned(i), next = !g.excl && i === save.wbest + 1; return { id: i, name: g.name, img: 'wb_' + g.spr, light: own || next || g.excl ? GUN_LIGHT[g.rar] : 'dim', cls: `r-${g.rar}${own ? ' own' : next || g.excl ? '' : ' far'}`, tag: gunTag(i, own, next), mark: awakened(i) ? '<img src="assets/ui/ic_awake.png" alt="">' : evolved(i) ? '<img src="assets/ui/kit/star_evo.png" alt="">' : '' }; }), pick, k === '' ? 4 : k === 'excl' ? 3 : 5, { title: head[k], cls: k + '-sec', note: `${L.filter(([, i]) => gunOwned(i)).length} / ${L.length}` });
     }
     CB.mark(root, show);
   }),

@@ -111,9 +111,9 @@
   function open() {
     SS.openPanel('Güçlendirme', 'red', body => {
       const wrap = SS.el('<div class="fa-mwrap"></div>'), free = SS.mon && SS.mon.adfree, a = adOn(), cd = adCooling(), r = rateOn(), canBuy = (save.gems || 0) >= RATE_COST;
-      const card = (on, light, icon, x, name, btn) => `<div class="bo-card fa-boostrow ${on ? 'fa-active' : ''}"><div class="cab-n l-${on ? light : 'slate'}"><span class="cab-p"><img src="assets/ui/${icon}.png" alt=""></span><span class="cab-t"><em>${x}</em></span></div>
-        <b>${name}</b><p></p><div class="fa-bar"><i></i></div>${btn}</div>`;
-      const row = SS.el(`<div class="bo-row"><i class="cab-b"></i>${card(a, 'red', 'ic_boost', 'x2', 'Süper Güç', a ? '<button class="btn grey off">AKTİF</button>' : cd ? '<button class="btn grey off">BEKLE</button>' : `<button class="btn green">${free ? 'AL' : '<img src="assets/ui/play.png" alt="">İZLE'}</button>`)}${card(r, 'blue', 'ic_rapid', 'x1.5', 'Hızlı Ateş', r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/kit/gem_s.png" alt="">${RATE_COST}</button>`)}</div>`);
+      const card = (on, name, btn) => `<div class="bo-card fa-boostrow ${on ? 'fa-active' : ''}"><b>${name}</b><p></p><div class="fa-bar"><i></i></div>${btn}</div>`;
+      SS.cabinet.rows(wrap, [{ id: 0, name: 'Süper Güç', img: 'ic_boost', light: a ? 'red' : 'slate', tag: a ? '<em class="dl-now">x2</em>' : 'x2' }, { id: 1, name: 'Hızlı Ateş', img: 'ic_rapid', light: r ? 'blue' : 'slate', tag: r ? '<em class="dl-now">x1.5</em>' : 'x1.5' }], i => { const q = row.querySelectorAll('.btn')[i]; if (q) q.click(); }, 2);
+      const row = SS.el(`<div class="bo-row">${card(a, 'Süper Güç', a ? '<button class="btn grey off">AKTİF</button>' : cd ? '<button class="btn grey off">BEKLE</button>' : `<button class="btn green">${free ? 'AL' : '<img src="assets/ui/play.png" alt="">İZLE'}</button>`)}${card(r, 'Hızlı Ateş', r ? '<button class="btn grey off">AKTİF</button>' : `<button class="btn yellow ${canBuy ? '' : 'fa-poor'}"><img src="assets/ui/kit/gem_s.png" alt="">${RATE_COST}</button>`)}</div>`);
       const [ad, rate] = row.querySelectorAll('.bo-card');
       if (!a && !cd) ad.querySelector('.btn').onclick = startAd;
       if (!r) rate.querySelector('.btn').onclick = buyRate;

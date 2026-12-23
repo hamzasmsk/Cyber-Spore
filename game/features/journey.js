@@ -65,7 +65,7 @@
   const PLIGHT = ['slate', 'slate', 'green', 'green', 'blue', 'blue', 'violet', 'violet', 'gold', 'red'];
   if (SS.skins && SS.skins.addTab) SS.skins.addTab({
     k: 'p', label: 'Yoldaş', first: () => (pet() || PETS[0]).id,
-    groups: () => [['', PETS.map((p, i) => { const got = p.ok(); return { id: p.id, name: p.name, light: got ? PLIGHT[i] : 'slate', cls: 'pt-n' + (got ? ' own' : ' no'), tag: PT.on === p.id && got ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : got ? '<img class="cab-ok" src="assets/ui/kit/i_check.png" alt="">' : `%${Math.min(99, Math.floor(p.at()[0] / p.at()[1] * 100))}`, put: box => { const cv = SS.sprites && SS.sprites.alive('m:' + p.id, 'pet', 3); if (cv) box.appendChild(cv); } }; })]],
+    groups: () => [['', PETS.map((p, i) => { const got = p.ok(); return { id: p.id, name: p.name, light: got ? PLIGHT[i] : 'slate', cls: 'pt-n' + (got ? ' own' : ' no'), tag: PT.on === p.id && got ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : got ? '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">' : `%${Math.min(99, Math.floor(p.at()[0] / p.at()[1] * 100))}`, put: box => { const cv = SS.sprites && SS.sprites.alive('m:' + p.id, 'pet', 3); if (cv) box.appendChild(cv); } }; })]],
     view: (id, cheer) => {
       const i = PETS.findIndex(p => p.id === id), p = PETS[i], got = p.ok(), on = PT.on === id && got, [v, n] = p.at();
       const e = SS.el(`<div class="cab-stage l-${got ? PLIGHT[i] : 'slate'} ${got ? '' : 'no'}"><div class="cab-big"></div><div class="cab-info"><b>${got ? p.name : '???'}</b><div class="cab-gives"><span><img src="assets/ui/${p.gives}.png" alt="">${p.txt}</span></div><p>${got ? 'Yanında yürür, her 3 saniyede bir saldırır.' : p.need}</p>

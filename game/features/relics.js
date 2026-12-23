@@ -108,13 +108,13 @@
     const pick = (k, el) => { look = k; el.classList.remove('new'); SS.sfx('tick', 0); const v = view(k); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, k); const pb = document.getElementById('pBody'); if (stage.offsetTop < pb.scrollTop) pb.scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); };
     root.appendChild(SS.el(`<div class="rl-sum"><span><b>${n}</b> / ${ALL.length} yadigâr</span><span>Dolu raf: <b>${S.full}</b> / ${SHELF.length}</span></div>`));
     for (const s of SHELF) {
-      const have = s.set.filter(k => lv(k)).length, done = have === s.set.length, sk = SS.skins && SS.skins.byId(s.skin), box = SS.el(`<div class="rl-shelf ${done ? 'done' : ''}"><h3 class="fb-sec">${s.name}<small>${have} / ${s.set.length}</small></h3></div>`); root.appendChild(box);
-      SS.cabinet.rows(box, s.set.map(k => ({ id: k, name: lv(k) ? nameOf(k) : '???', img: 'rl_' + k, light: lv(k) ? 'violet' : 'slate', cls: (lv(k) ? '' : 'no') + (fresh.has(k) ? ' new' : ''), tag: pips(lv(k)) })), pick);
-      box.appendChild(SS.el(`<div class="rl-prize"><span class="rl-face"><img src="assets/ui/face_${s.skin}.png" alt=""></span><p><b>${sk ? sk.name : ''}</b>${done ? 'Raf dolu: +%10 hasar ve altın' : 'Raf dolunca kostüm ve +%10 hasar, altın'}</p>${done ? '<button class="btn green">Giy</button>' : ''}</div>`));
+      const have = s.set.filter(k => lv(k)).length, done = have === s.set.length, sk = SS.skins && SS.skins.byId(s.skin), box = SS.el('<div></div>'); root.appendChild(box);
+      SS.cabinet.rows(box, s.set.map(k => ({ id: k, name: lv(k) ? nameOf(k) : '???', img: 'rl_' + k, light: lv(k) ? 'violet' : 'slate', cls: (lv(k) ? '' : 'no') + (fresh.has(k) ? ' new' : ''), tag: pips(lv(k)) })), pick, 4, { title: s.name, note: `${have} / ${s.set.length}` });
+      box.appendChild(SS.el(`<div class="rl-prize ${done ? 'done' : ''}"><span class="rl-face"><img src="assets/ui/face_${s.skin}.png" alt=""></span><p><b>${sk ? sk.name : ''}</b>${done ? 'Raf dolu: +%10 hasar ve altın' : 'Raf dolunca kostüm ve +%10 hasar, altın'}</p>${done ? '<button class="btn green">Giy</button>' : '<i class="rl-key"></i>'}</div>`));
       const w = box.querySelector('.btn'); if (w) w.onclick = () => { SS.sfx('click'); SS.skins.show(s.skin); };
     }
     const all = n === ALL.length, cs = SS.skins && SS.skins.byId(CROWN);
-    root.appendChild(SS.el(`<div class="rl-prize crown ${all ? 'done' : ''}"><span class="rl-face"><img src="assets/ui/face_${CROWN}.png" alt=""></span><p><b>${cs ? cs.name : ''}</b>${all ? 'Bütün yadigârlar burada, kostüm senin.' : 'Yirmi yadigârın hepsini toplayana verilir'}</p></div>`));
+    root.appendChild(SS.el(`<div class="rl-prize crown ${all ? 'done' : ''}"><span class="rl-face"><img src="assets/ui/face_${CROWN}.png" alt=""></span><p><b>${cs ? cs.name : ''}</b>${all ? 'Bütün yadigârlar burada, kostüm senin.' : 'Yirmi yadigârın hepsini toplayana verilir'}</p>${all ? '' : '<i class="rl-key"></i>'}</div>`));
     SS.cabinet.mark(root, sel); SS.persist();
   }
   function open() { if (SS.collection) SS.collection.open('r'); }

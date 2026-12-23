@@ -82,7 +82,7 @@
       if (SS.hub) SS.hub.tabs(body, 'rank');
       const b = save.best || 1, ti = tierOf(b), tier = TIERS[ti], next = TIERS[ti + 1];
       const pct = next ? (b - tier.at) / (next.at - tier.at) : 1;
-      const hero = SS.el(`<div class="rk-stage" style="--rc:${tier.col}"><div class="rk-land"></div><b class="ks-sign rk-sign">${tier.name}</b>
+      const hero = SS.el(`<div class="rk-stage" style="--rc:${tier.col}"><div class="rk-land"></div><i class="cab-h bare"></i><b class="ks-sign rk-sign">${tier.name}</b>
         <div class="rk-me"><i></i></div><div class="rk-info"><small>En iyi bölüm</small><b>${b}</b><div class="fa-bar rk-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i><span>${next ? `${b} / ${next.at} · ${T(next.name)}` : T('En yüksek rütbe!')}</span></div></div><i class="cab-b"></i></div>`);
       body.appendChild(hero); if (SS.scene) SS.scene.region(hero.querySelector('.rk-land'), { bi: SS.BIOMES.indexOf(SS.biome()), top: 0.1, low: 0, road: 0.25 });
       if (SS.sprites) hero.querySelector('.rk-me').prepend(SS.sprites.alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'dress', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 3, 'cheer'));
@@ -94,8 +94,8 @@
         ['ic_rebirth', 'Doğuş', save.rebirths || 0], ['ic_bosshunt', 'Boss', SS.fmt(st.bosses || 0)],
         ['ic_reap', 'Düşman', SS.fmt(st.kills || 0)], ...(SS.wild ? [['ic_dost', 'Hayvan dostu', `${SS.wild.found()} / ${SS.wild.LIST.length}`]] : []), ['ic_clock', 'Oyun süresi', dur(K.play)],
       ];
-      body.appendChild(SS.el(`<h3 class="rk-h">Rekorlar</h3>`));
-      body.appendChild(SS.el(`<div class="rk-paper">${recs.map(([ic, l, v]) => `<div><img src="assets/ui/${ic}.png" alt=""><span>${l}</span><i></i><b>${v}</b></div>`).join('')}</div>`));
+      const hang = (o, e) => { const box = SS.el('<div class="cab rk-box"></div>'); box.appendChild(SS.cabinet.head(o)); box.appendChild(e); body.appendChild(box); };   // a paper that hangs from a beam with its name
+      hang({ title: 'Rekorlar' }, SS.el(`<div class="rk-paper">${recs.map(([ic, l, v]) => `<div><img src="assets/ui/${ic}.png" alt=""><span>${l}</span><i></i><b>${v}</b></div>`).join('')}</div>`));
 
       // world leaderboard
       const wl = SS.el(`<div class="rk-world"><div class="rk-wh"><img src="assets/ui/ic_rank.png" alt=""><div><b>Dünya sıralaması</b><span class="rk-ws"></span></div><button class="btn grey off rk-wb">…</button></div><ol class="rk-list"></ol></div>`);
@@ -104,13 +104,12 @@
 
       if (K.lives.length) {
         const mx = Math.max(...K.lives.map(l => l.best), 1);
-        body.appendChild(SS.el(`<h3 class="rk-h">Dönemler <small>Her Doğuşta ulaşılan en iyi bölüm</small></h3>`));
-        body.appendChild(SS.el(`<div class="rk-lives">${K.lives.slice(-8).map(l => `<div class="${l.best === mx ? 'peak' : ''}"><b>${l.best}</b><i style="--h:${(0.12 + l.best / mx * 0.88).toFixed(3)}"></i><small>${l.n}</small></div>`).join('')}</div>`));
+        hang({ title: 'Dönemler' }, SS.el(`<div class="rk-lives">${K.lives.slice(-8).map(l => `<div class="${l.best === mx ? 'peak' : ''}"><b>${l.best}</b><i style="--h:${(0.12 + l.best / mx * 0.88).toFixed(3)}"></i><small>${l.n}</small></div>`).join('')}</div>`));
+        body.appendChild(SS.el('<p class="big-note">Her Doğuşta ulaşılan en iyi bölüm</p>'));
       }
       const hist = K.hist.slice().sort((x, y) => y.s - x.s).slice(0, 12);
       if (hist.length) {
-        body.appendChild(SS.el(`<h3 class="rk-h">Yolculuk</h3>`));
-        body.appendChild(SS.el(`<div class="rk-hist">${hist.map(h => `<div class="${TIERS.some(t => t.at > 1 && t.at <= h.s && t.at > h.s - 5) ? 'tier' : ''}"><b>${T('Bölüm')} ${h.s}</b><span>${ago(h.t)}</span></div>`).join('')}</div>`));
+        hang({ title: 'Yolculuk' }, SS.el(`<div class="rk-hist">${hist.map(h => `<div class="${TIERS.some(t => t.at > 1 && t.at <= h.s && t.at > h.s - 5) ? 'tier' : ''}"><b>${T('Bölüm')} ${h.s}</b><span>${ago(h.t)}</span></div>`).join('')}</div>`));
       }
     });
   }

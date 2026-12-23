@@ -47,7 +47,7 @@ function boot() {
     accrue();
     SS.openPanel('Elmas Madeni', 'blue', body => {
       const wrap = SS.el(`<div class="fb-mine">
-        <div class="mn-box"><div class="fb-mine-scene"><div class="fb-lv ks-sign">Sv.<b></b></div></div><i class="cab-b"></i></div>
+        <div class="cab cab-win"><i class="cab-h bare"></i><div class="fb-mine-scene"><div class="fb-lv ks-sign">Sv.<b></b></div></div><i class="cab-b"></i></div>
         <div class="mn-take"><div class="fb-store"><img src="assets/ui/gem.png" alt=""><b class="fb-stored">0</b><small class="fb-cap">/ 0</small></div></div>
         <div class="fb-bar"><i></i><span class="fb-next"></span></div>
         <div class="fb-stats"><div><small>Üretim</small><b class="fb-rate"></b></div><div><small>Depo</small><b class="fb-capv"></b></div><div><small>Doluluk</small><b class="fb-full"></b></div></div>

@@ -65,7 +65,7 @@
     const lockTxt = n.full ? 'Üç dalın son düğümü MAKS olunca' : n.cap ? 'Üç dalın son düğümü açılınca' : 'Üstteki düğüm açılınca';
     const d = SS.el(`<div class="tr-detail ${BR[n.b].col}"><div class="ico tile"><img src="assets/ui/${n.icon}.png" alt=""></div><div class="info">
       <h4>${n.name} <small>${l}/${n.max}</small></h4><p>${l ? 'Şu an: ' + n.fx(l) : 'Henüz açılmadı'}${mx ? '' : `<br>Sonraki: <b>${n.fx(l + 1)}</b>`}</p></div>
-      ${mx ? '<button class="btn grey off">MAKS</button>' : !op ? `<button class="btn grey off"><img src="assets/ui/lock.png" alt=""></button>` : `<button class="btn purple ${points() >= c ? '' : 'off'}">${c} ruh</button>`}</div>`);
+      ${mx ? '<button class="btn grey off">MAKS</button>' : !op ? `<button class="btn grey off"><img src="assets/ui/kit/lock_i.png" alt=""></button>` : `<button class="btn purple ${points() >= c ? '' : 'off'}">${c} ruh</button>`}</div>`);
     if (!op && !mx) d.querySelector('p').insertAdjacentHTML('beforeend', `<br><em>${lockTxt}</em>`);
     const bt = d.querySelector('.btn.purple');
     if (bt) bt.onclick = () => {
@@ -101,7 +101,7 @@
   function node(o) {
     const l = lv(o.id), op = open(o), afford = op && l < o.max && cost(o) <= points();
     const t = SS.el(`<button class="tr-node ${op ? '' : 'lock'} ${l ? 'has' : ''} ${l >= o.max ? 'max' : ''} ${afford ? 'can' : ''} ${o.id === sel ? 'sel' : ''}" data-id="${o.id}">
-      <img src="assets/ui/${op ? o.icon : 'lock'}.png" alt=""><span>${l}/${o.max}</span></button>`);
+      <img src="assets/ui/${op ? o.icon : 'kit/lock_i'}.png" alt=""><span>${l}/${o.max}</span></button>`);
     t.onclick = () => { sel = o.id; SS.sfx('tick', 0); SS.PANELS.rebirth('t'); };
     return t;
   }

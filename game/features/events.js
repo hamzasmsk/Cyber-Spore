@@ -68,7 +68,7 @@
     sync();
     const pb = document.getElementById('pBody'), sc = document.getElementById('pTitle').dataset.k === 'Fener Festivali' ? pb.scrollTop : 0;
     SS.openPanel('Fener Festivali', 'red', body => {
-      const sky = SS.el('<div class="fs-scene"></div>'), root = SS.el('<div class="ev-stall"></div>'); body.appendChild(sky); SS.scene.fest(sky);
+      const win = SS.el('<div class="cab cab-win"><i class="cab-h bare"></i><div class="fs-scene"></div><i class="cab-b"></i></div>'), sky = win.querySelector('.fs-scene'), root = SS.el('<div class="ev-stall"></div>'); body.appendChild(win); SS.scene.fest(sky);
       const head = SS.el(`<div class="ev-head"><img src="${ICON}" alt=""><div><b>${E.fen} fener</b><span>${about()}</span></div></div>`); body.appendChild(head); body.appendChild(root);
       const view = it => {
         const out = sold(it), can = !out && E.fen >= it.cost, v = SS.el(`<div class="cab-stage ev-row l-${it.light}"><div class="cab-big">${it.id === 'skin' ? '' : `<img src="assets/ui/${it.img}.png" alt="">`}</div><div class="cab-info"><b>${it.name}</b>${it.txt ? `<p>${it.txt}</p>` : ''}<p>${out ? 'Tükendi' : `Kalan ${it.stock - (E.bought[it.id] || 0)}`}</p><button class="btn ${can ? 'red' : 'grey off'}"><img src="${COIN}" alt="">${it.cost}</button></div></div>`);
@@ -78,7 +78,7 @@
       const of = id => ITEMS.find(q => q.id === id) || ITEMS[0]; let stage = view(of(look)); root.appendChild(stage);
       const pick = id => { look = id; SS.sfx('tick', 0); const v = view(of(id)); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, id); if (stage.offsetTop < pb.scrollTop) pb.scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); };
       const place = it => ({ id: it.id, name: it.name, img: it.id === 'skin' ? '' : it.img, put: it.id === 'skin' && SS.sprites ? b => b.appendChild(SS.sprites.alive('Princess', 'wall', 3)) : null, light: it.light, cls: sold(it) ? 'far' : '', tag: sold(it) ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : `<img src="${COIN}" alt="">${it.cost}` });
-      SS.cabinet.rows(root, ITEMS.slice(0, 3).map(place), pick, 3); SS.cabinet.rows(root, ITEMS.slice(3).map(place), pick, 4); SS.cabinet.mark(root, look);
+      SS.cabinet.rows(root, ITEMS.map(place), pick, [3, ITEMS.length - 3]); SS.cabinet.mark(root, look);
       root.appendChild(SS.el('<p class="big-note">Her hafta sonu (Cuma–Pazar) gelir. Fenerler kaybolmaz; mağaza stokları her festivalde yenilenir.</p>'));
     });
     if (sc) pb.scrollTop = sc;

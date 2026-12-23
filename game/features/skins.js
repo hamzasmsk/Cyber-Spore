@@ -68,10 +68,10 @@ function boot() {
   function tagOf(it) {
     const own = K.owned[it.id];
     if (cur().id === it.id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>';
-    if (own) return '<img class="cab-ok" src="assets/ui/kit/i_check.png" alt="">';
+    if (own) return '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">';
     if (it.relic) return parts(it);
     if (it.event) return '<img src="assets/ui/kit/lantern_s.png" alt="">';
-    if (it.pass) return seasonNow(it) ? 'Sezonda' : '<img src="assets/ui/lock.png" alt="">';
+    if (it.pass) return seasonNow(it) ? 'Sezonda' : '<img src="assets/ui/kit/lock_i.png" alt="">';
     return `<img src="assets/ui/kit/gem_s.png" alt="">${it.cost}`;
   }
   const costumes = {
@@ -103,7 +103,7 @@ function boot() {
     k: 't', label: 'İz', first: () => (save.cos && save.cos.trail) || '-',
     groups: () => { const c = save.cos = save.cos || {}; c.trails = c.trails || {}; return [['', [['-', { name: 'Standart İz' }]].concat(Object.entries(trailsOf())).map(([id, t]) => {
       const own = id === '-' || c.trails[id], eq = (c.trail || '-') === id, now = SS.pass.theme().trails.includes(id);
-      return { id, name: t.name, light: id === '-' ? 'slate' : own ? 'blue' : 'red', cls: 'tr-n' + (own ? ' own' : ''), img: `trail_${id === '-' ? 'std' : id}`, tag: eq ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : own ? '<img class="cab-ok" src="assets/ui/kit/i_check.png" alt="">' : now ? 'Sezonda' : '<img src="assets/ui/lock.png" alt="">' };
+      return { id, name: t.name, light: id === '-' ? 'slate' : own ? 'blue' : 'red', cls: 'tr-n' + (own ? ' own' : ''), img: `trail_${id === '-' ? 'std' : id}`, tag: eq ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : own ? '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">' : now ? 'Sezonda' : '<img src="assets/ui/kit/lock_i.png" alt="">' };
     })]]; },
     view: id => {
       const c = save.cos, t = id === '-' ? { name: 'Standart İz' } : trailsOf()[id], own = id === '-' || c.trails[id], eq = (c.trail || '-') === id, now = id !== '-' && SS.pass.theme().trails.includes(id);
@@ -126,8 +126,7 @@ function boot() {
       if (T.note) root.appendChild(SS.el(`<p class="big-note">${T.note}</p>`));
       for (const [title, items] of T.groups()) {
         if (!items.length) continue;
-        if (title) root.appendChild(SS.el(`<h3 class="fb-sec">${title}</h3>`));
-        SS.cabinet.rows(root, items, (k, el) => { if (el.classList.contains('sel')) return; look[T.k] = k; SS.sfx('tick', 0); show(k); SS.cabinet.mark(root, k); const pb = document.getElementById('pBody'); if (stage.offsetTop < pb.scrollTop) pb.scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); });
+        SS.cabinet.rows(root, items, (k, el) => { if (el.classList.contains('sel')) return; look[T.k] = k; SS.sfx('tick', 0); show(k); SS.cabinet.mark(root, k); const pb = document.getElementById('pBody'); if (stage.offsetTop < pb.scrollTop) pb.scrollTo({ top: Math.max(0, stage.offsetTop - 6), behavior: 'smooth' }); }, 4, { title });
       }
       SS.cabinet.mark(root, id);
     });

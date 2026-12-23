@@ -44,16 +44,23 @@ Savaş alanı ve menülerdeki sahneler bu oyun için çizildi: `tools/build_worl
   yolun renginden Lab'de en az 30 uzak olur (kedi 15'ti, sokakta görünmüyordu). Kenar ışığı eklenmez; kenar rengi çeşit canavarların dilidir.
 - Bir menünün başı bir sahnedir: takım bulunduğu bölgede durur, köyde binalara dokunulur, yolculuk gerçek bir yoldur.
 
-## Raf
+## Dolap
 
-Sahip olunan ve kazanılan her şey ışıklı bir rafta durur (`features/cabinet.js`, `ui/pages.css`): silahlar, takım, kostümler,
-yoldaşlar, izler, yadigârlar, tılsımlar, başarımlar, paketlerin içi, sandıktan çıkanlar.
+Sahip olunan, kazanılan ve satılan her şey gül ağacından, pirinç köşeli bir dolapta durur (`features/cabinet.js`,
+`ui/pages.css`, resimleri `tools/cabinet.py`): silahlar, takım, kostümler, yoldaşlar, izler, yadigârlar, tılsımlar,
+başarımlar, güçlendirmeler, paketler, günlük ödül, sandıktan çıkanlar.
 
-- `SS.cabinet.rows(host, items, pick, per)` bir tahtaya dört şey dizer: resim nişte, fiyatı ya da seviyesi tahtanın üstünde.
-- Işığın rengi değeri söyler: gri sıradan, mavi nadir, mor destansı, altın efsane, kızıl özel, sönük = henüz yok.
-- Seçilen şey üstteki sahnede büyük durur (`.cab-stage`), düğmeleri yanındadır; satır satır düğme olmaz.
-- Takılı olan tahtada yeşil mühür taşır (`.cab-on`): resimdir, her dilde aynı boydadır. Yazı koyma: Almancası taşıyordu.
-- Bulunmamış yadigâr karanlıkta siluet durur (`.far`): ne aradığını görürsün.
+- `SS.cabinet.rows(host, items, pick, per, o)` dolabı kurar. Üstte **kiriş** (`o.title`, `o.note`: adı ve kaçı sende; başlık
+  sayfada ayrı durmaz, kirişe yazılır), dikmelerin arasında oymalı kemeriyle bir **göz**, altta **tahta**. Bir göz boş kalmaz:
+  on şey 4 + 3 + 3 dizilir.
+- Her şey lake bir **ayaklığa** basar, hiçbiri tahtaya ya da kemere değmez. 24'lük simge plaket olur, pirinç çerçeve alır.
+- Arkasındaki yuvarlak **ışık** değeri söyler: gri sıradan, mavi nadir, mor destansı, altın efsane, kızıl özel, sönük = henüz
+  yok. Kademelidir, bulanık ya da çizgili desen konmaz.
+- **Etiket** tahtaya asılır (`SS.cabinet.label`): kâğıt = fiyat ya da seviye, yeşil = takılı, sarı = şu an, kırmızı = dolu.
+  Henüz açılmayanda etiket yoktur, demir **kilit** (`kit/lock_i.png`) asılıdır. Büyük resim tahtanın üstüne konmaz.
+- Seçilen şey üstteki tek gözlük dolapta büyük durur (`.cab-stage`), düğmeleri yanındadır; rafta altın çerçeveyle belli olur.
+- Bulunmamış yadigâr karanlıkta siluet (`.no`), henüz alınmayan ay ışığında (`.far`) durur: ne aradığını görürsün.
+- Bir sahne de aynı dolapta asılıdır: kiriş, sahne, tahta (`.cab-win`: Maden, Kumbara, Festival, teklif, Sıralama).
 
 ## Tiyatro
 
@@ -70,11 +77,11 @@ Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredi
   (`.ms-note`), yanında onu isteyen (`ASK`: portre ve tek cümle), bitende kızıl mühür.
 - **Diyorama** (Koleksiyon): her diyar kendi zemininden bir sahne (`SS.scene.region`), orada yaşayanlar tahtanın üstünde canlı
   durur; görülmeyen karanlık gölgedir. Dokununca altında kâğıt açılır (`.dx-note`): adı, bir cümle, ilerleme.
-- **Tezgâh** (Mağaza): çizgili tente, malların durduğu raf, her malın fiyatı tahtanın altındaki düğmede (`.sh-shelf`); tek
-  başına satılan şey geniş nişte (`.sh-good`). Her paketin resmi adının söylediği şeydir (`tools/goods.py`).
+- **Tezgâh** (Mağaza): çizgili tente, altında malların dolabı, her malın fiyatı tahtanın altındaki düğmede (`.sh-shelf`); tek
+  başına satılanlar üst üste tek dolapta durur (`.sh-good`), vitrindeki paket de onun bir gözüdür (`.mz-show`). Her paketin resmi adının söylediği şeydir (`tools/goods.py`).
 - **Kule** (`features/tower.js`): sayfa kulenin kendisidir. Üstteki üç katın her birinde çatı (`kit/tw_eave.png`; muhafız katında
   altın çatı), pencerede o katın boss'u, altta sıradaki oda ve savaş düğmesi. Boss odaya tam cihaz pikseliyle sığdırılır.
-- **Dojo duvarı** (Sıralama): rekorlar kâğıtta, oyuncular ahşap isimlikte (`kit/plate.png`; ilk üç altın, gümüş, bronz; kendin
+- **Dojo duvarı** (Sıralama): kirişe asılı kâğıtta rekorlar, oyuncular ahşap isimlikte (`kit/plate.png`; ilk üç altın, gümüş, bronz; kendin
   kırmızı), her Doğuş bir bambu, en uzunu altın.
 - **Maden ve Kumbara**: sayı resmin içinde de görünür. Araba depo doldukça elmasla, kedinin yanı kumbara doldukça koban'la dolar;
   maden seviyeyle değişir (3 seviyede bir fener, 4. seviyede ikinci madenci).
@@ -161,7 +168,7 @@ ve `U` ölçüsü menüde kullanılmaz, pencere büyüyünce o da büyür (atı�
 
 ## Bakılacak ekranlar
 
-Bir sayfa şu ölçülerde bitmiş sayılır: 390×844 (telefon), 390×664 (tarayıcı çubukları arasındaki iPhone), 360×640 (küçük
+Bir sayfa şu ölçülerde bitmiş sayılır: 440×760 yoğunluk 3 (oyunun sahibinin telefonu), 390×844 (telefon), 390×664 (tarayıcı çubukları arasındaki iPhone), 360×640 (küçük
 telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 
 - 740'ın altında üstteki savaş şeridi yerini sayfaya bırakır (`--low`, `ui/sheet.css`); 720'nin altında `html.low` sayfanın
@@ -231,7 +238,8 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 ## Nereden değişir
 
 `tools/build_world.py`, `tools/build_village.py` (dünya) · `tools/build_ui.py` (madalya, halka, küçük çizimler) ·
-`tools/tailor.py`, `tools/build_creatures.py` (ninjalar, canavarlar, bosslar) · `tools/relics.py` (yadigârlar, keseler, dojo) ·
+`tools/tailor.py`, `tools/build_creatures.py` (ninjalar, canavarlar, bosslar) · `tools/cabinet.py` (dolap,
+ışıkları, kilit) · `tools/relics.py` (yadigârlar, keseler, dojo) ·
 `tools/theatre.py` (tiyatro, Şafak Feneri, pano, tente) · `tools/goods.py` (mağaza paketleri) · `tools/wildlife.py` (hayvanlar) · `tools/music.py` (yeni bölgelerin şarkıları) ·
 `tools/kit_icons.txt` (çubuk ve kart simgeleri) · `tools/font/` (harfler) · `ui/hud.css`, `ui/sheet.css`, `ui/moments.css`,
 `ui/pages.css`, `features/boot.css` (çerçeve, renk, yerleşim) · `features/nav.js` (yerler, ölçüler) · `features/journey.js` (paylaşım kartı) ·

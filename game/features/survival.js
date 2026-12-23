@@ -113,12 +113,12 @@
     };
     SS.sfx(survived ? 'win' : 'fail', 0); if (SS.missions) SS.missions.bump('arena', 1);
     SS.openPanel(survived ? 'Hayatta Kaldın!' : 'Koşu Bitti', survived ? 'green' : 'red', body => {
-      const end = SS.el(`<div class="rk-stage sv-end"><div class="rk-land"></div>${rec ? '<b class="ks-sign rk-sign">Yeni rekor!</b>' : ''}<div class="rk-me"><i></i></div>
+      const end = SS.el(`<div class="rk-stage sv-end"><div class="rk-land"></div><i class="cab-h bare"></i>${rec ? '<b class="ks-sign rk-sign">Yeni rekor!</b>' : ''}<div class="rk-me"><i></i></div>
         <div class="rk-info"><small>Düşman</small><b>${k}</b><div class="sv-two"><span><small>Süre</small><b>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</b></span><span><small>Seviye</small><b>${run.lvl}</b></span></div></div><i class="cab-b"></i></div>`);
       body.appendChild(end); if (SS.scene) SS.scene.region(end.querySelector('.rk-land'), { bi: SS.BIOMES.indexOf(SS.biome()), top: 0.1, low: 0, road: 0.25 });
       if (SS.sprites) end.querySelector('.rk-me').prepend(SS.sprites.alive(SS.heroId(0), 'dress', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 3, survived ? 'cheer' : 'look'));
       const won = [['gem_big', gems, 'elmas', 'blue'], ['ic_scroll', scrolls, 'parşömen', 'amber'], ['ic_soul', souls, 'ruh', 'violet']].filter(q => q[1] > 0);
-      if (won.length) body.appendChild(SS.el(`<div class="cab sv-won" style="max-width:calc(${won.length * 60}*var(--u))"><div class="cab-row">${won.map(q => `<span class="cab-n l-${q[3]}"><span class="cab-p"><img src="assets/ui/${q[0]}.png" alt=""></span></span>`).join('')}</div><i class="cab-b"></i><div class="ch-say">${won.map(q => `<span class="ch-item">${q[1]} ${q[2]}</span>`).join('')}</div></div>`));
+      if (won.length) body.appendChild(SS.el(`<div class="cab sv-won" style="max-width:calc(${won.length * 60}*var(--u))"><i class="cab-h bare"></i><div class="cab-row">${won.map(q => `<span class="cab-n l-${q[3]}"><span class="cab-p"><img src="assets/ui/${q[0]}.png" alt=""></span></span>`).join('')}</div><i class="cab-b"></i><div class="ch-say">${won.map(q => `<span class="ch-item">${q[1]} ${q[2]}</span>`).join('')}</div></div>`));
       const b = SS.el('<button class="btn green wide">DEVAM</button>'); b.onclick = () => { SS.closePanel(); }; body.appendChild(b);
     });
     finish();

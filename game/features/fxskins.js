@@ -118,7 +118,7 @@
     return r;
   }
   const LIGHT = { sakura: 'red', moon: 'violet', dragon: 'amber', lotus: 'blue', neon: 'green' };
-  const priceTag = id => { const s = SK[id]; if (X.on === id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>'; if (X.owned[id]) return '<img class="cab-ok" src="assets/ui/kit/i_check.png" alt="">'; if (s.how === 'event') return '<img src="assets/ui/kit/lantern_s.png" alt="">'; if (s.how === 'gems' || freeBuild()) return `<img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}`; return s.how === 'pack' ? 'Neo Paketi' : IAP() && IAP().enabled ? IAP().price(s.sku) : ''; };
+  const priceTag = id => { const s = SK[id]; if (X.on === id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>'; if (X.owned[id]) return '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">'; if (s.how === 'event') return '<img src="assets/ui/kit/lantern_s.png" alt="">'; if (s.how === 'gems' || freeBuild()) return `<img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}`; return s.how === 'pack' ? 'Neo Paketi' : IAP() && IAP().enabled ? IAP().price(s.sku) : ''; };
   if (SS.skins && SS.skins.addTab) SS.skins.addTab({
     k: 'f', label: 'Efekt', first: () => X.on || ORDER[0], view,
     note: 'Her silahta çalışır: atış parlaması, iz, isabet ve yok etme efekti değişir.',

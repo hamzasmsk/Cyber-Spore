@@ -65,7 +65,7 @@
       if (can && SS.Ads && SS.Ads.offer('daily')) { const b = SS.el(`<button class="btn yellow wide lg-x2"><img src="assets/ui/play.png" alt="">${SS.Ads.noads() ? 'x2 AL' : 'İZLE · x2 AL'}</button>`); b.onclick = claimX2; row.appendChild(b); }
       const pick = i => { i = +i; SS.sfx('tick', 0); const v = view(i); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, i); };
       const items = DAYS.map((d, i) => ({ id: i, name: `${i + 1}. gün`, img: pic(i), light: light(i), cls: (i < L.day ? 'far' : '') + (d.chest ? ' big' : ''), tag: i < L.day ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : i === L.day && can ? '<em class="dl-now">Bugün</em>' : `${i + 1}. gün` }));
-      SS.cabinet.rows(root, items.slice(0, 4), pick, 4); SS.cabinet.rows(root, items.slice(4), pick, 3); SS.cabinet.mark(root, sel);
+      SS.cabinet.rows(root, items, pick, [4, 3]); SS.cabinet.mark(root, sel);
       root.appendChild(SS.el(`<p class="big-note">Her gün gir, ödülün büyüsün. Kaçırdığın gün sıfırlamaz, seni bekler.${L.week ? ` · <b>${L.week + 1}. hafta: elmaslar x${wk().toFixed(1).replace('.0', '')}</b>` : ''}</p>`));
       if (Notif.native) {
         const t = SS.el(`<button class="toggle ${save.notify ? 'on' : ''}"><img src="assets/ui/ic_bell.png" alt=""><span>Hatırlatıcılar<small>Ödül hazır, maden dolu… (günde en fazla 2)</small></span><em>${save.notify ? 'AÇIK' : 'KAPALI'}</em><b></b></button>`);

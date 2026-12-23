@@ -60,7 +60,7 @@
     // the shelf waits in the dark; a light goes on over every prize as it comes out
     const per = items.length < 5 ? items.length : 3, places = [], says = [];
     for (let i = 0; i < items.length; i += per) {
-      const n = Math.min(per, items.length - i), c = SS.el(`<div class="cab"><div class="cab-row">${'<span class="cab-n l-dim"><span class="cab-p"></span></span>'.repeat(n)}</div><i class="cab-b"></i><div class="ch-say">${'<span class="ch-item"></span>'.repeat(n)}</div></div>`);
+      const n = Math.min(per, items.length - i), c = SS.el(`<div class="cab"><i class="cab-h bare"></i><div class="cab-row">${'<span class="cab-n l-dim"><span class="cab-p"></span></span>'.repeat(n)}</div><i class="cab-b"></i><div class="ch-say">${'<span class="ch-item"></span>'.repeat(n)}</div></div>`);
       if (per < 3) c.style.maxWidth = `calc(${per * 58}*var(--u))`; list.appendChild(c); places.push(...c.querySelectorAll('.cab-n')); says.push(...c.querySelectorAll('.ch-item'));
     }
     let opened = false;
@@ -105,7 +105,7 @@
     SS.openPanel('Tılsımlar', 'purple', body => {
       const k0 = look || (SLOTS.find(s => mergeAt(s.k) > 0) || SLOTS.find(s => best(s.k)) || SLOTS[0]).k, root = SS.el('<div class="team-page"></div>'); body.appendChild(root); look = null;
       let stage = view(k0); root.appendChild(stage);
-      SS.cabinet.rows(root, SLOTS.map(s => ({ id: s.k, name: s.name, img: 'cm_' + s.k, light: best(s.k) ? LIGHT[s.k] : 'dim', cls: best(s.k) ? 'own' : 'far', tag: best(s.k) ? 'Sv.' + best(s.k) : '–', mark: mergeAt(s.k) > 0 ? '<i class="cab-up"></i>' : '' })), (k, el) => { if (el.classList.contains('sel')) return; SS.sfx('tick', 0); const v = view(k); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, k); }, 3);
+      SS.cabinet.rows(root, SLOTS.map(s => ({ id: s.k, name: s.name, img: 'cm_' + s.k, light: best(s.k) ? LIGHT[s.k] : 'dim', cls: best(s.k) ? 'own' : 'far', tag: best(s.k) ? 'Sv.' + best(s.k) : '', mark: mergeAt(s.k) > 0 ? '<i class="cab-up"></i>' : '' })), (k, el) => { if (el.classList.contains('sel')) return; SS.sfx('tick', 0); const v = view(k); stage.replaceWith(v); stage = v; SS.cabinet.mark(root, k); }, 3);
       SS.cabinet.mark(root, k0);
       root.appendChild(SS.el('<p class="big-note">Aynı seviyeden <b>3 tılsım</b> birleşip bir üst seviyeye çıkar. Her keseden en iyisi kendiliğinden takılır. Bosslardan ilk geçişte ve Kule\'nin her 5. katında düşer.</p>'));
     });

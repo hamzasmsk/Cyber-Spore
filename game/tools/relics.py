@@ -1,5 +1,5 @@
 # Yadigârlar: what every boss leaves behind, drawn with tools/figure.py on 28 x 28 art pixels, shown four times as large
-# (assets/ui/rl_<boss>.png), the cabinet they stand in (assets/ui/kit/niche_*.png, plank.png), and the skill cards and the tab
+# (assets/ui/rl_<boss>.png; the cabinet they stand in: tools/cabinet.py), and the skill cards and the tab
 # that came with the ten regions, on the pack's icon plates.
 #   py tools/relics.py [--preview out.png]
 import math, os, sys
@@ -113,30 +113,7 @@ def fener(F): F.plate([(9, 2), (15, 2), (15, 5), (9, 5)], GOLD, 2); F.ball(12, 1
 PLATES = {'ic_fener': ('2c2c5c 44448a 6464b0 8484cc', fener), 'ic_soul': ('3a2466 5a3c94 7a5cb8 9c84d4', soul), 'ic_petals': ('8a2a5a c04a80 e07aa4 f0a0c0', petals), 'ic_bubble': ('1c4a7a 2a72a8 4a9ccc 74c0e4', bubble), 'ic_venom': ('5a2a6a 8244a0 a468c4 c08cdc', venom), 'ic_storm': ('2c2c5c 44448a 6464b0 8484cc', storm), 'ic_echo': ('1c5a5a 2a8480 4aaca0 74ccb8', echo), 'ic_maneki': ('8a2030 bc3440 dc5a58 ee8478', maneki), 'ic_relic': ('4a3a7a 6a54a4 8c74c8 ac98e0', shelf)}
 
 
-# ---------------- the cabinet they stand in (assets/ui/kit, one picture pixel per art pixel)
 def px(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-# the light says what stands there: violet relics, and for weapons and costumes how rare they are. The first colour is the wall
-LIGHT = {'violet': '1d1630 271d40 33264f 443262 5a4279 745791', 'slate': '1a1e2e 232a3e 2e3850 3d4a66 526283 7386a8', 'blue': '12203a 182b4d 1f3b69 2a5089 3a6fb0 5b9ad6', 'green': '14261f 1b352b 24493a 32624a 478560 6cb081',
-         'gold': '2a1d12 3c2a17 553b1d 765225 a07332 cfa04c', 'red': '2a1220 3e1a2b 582438 7a3047 a34457 cf6b70', 'amber': '2b1812 402318 5c321e 804626 ab6333 d88d4c', 'dim': '181b28 1c2030 212638 283044 303a50 3a465e'}
-def niche(light):   # a lit recess, 46 x 46: steps of light under an arch, no soft edges
-    wall, *steps = LIGHT[light].split(); im = Image.new('RGBA', (46, 46), px(wall)); p = im.load()
-    for c, x0, top in zip(steps, (2, 5, 9, 14, 19), (3, 7, 12, 19, 28)):
-        w = 46 - 2 * x0; r = w / 2
-        for y in range(top, 46):
-            for x in range(x0, 46 - x0):
-                dx, dy = x + .5 - 23, min(0, y + .5 - (top + r * .62))
-                if (dx / r) ** 2 + (dy / (r * .62)) ** 2 <= 1: p[x, y] = px(c)
-    if light == 'dim': return im
-    for x in range(20, 26): p[x, 0] = px('b8741f'); p[x, 1] = px('ffd769' if 20 < x < 25 else 'b8741f')   # the little brass lamp above
-    for x in range(21, 25): p[x, 2] = px('fff6d0')
-    return im
-def plank():   # 64 x 10, runs on sideways
-    rows = ['f0bf7c', 'd99a56', 'c4844a', 'c4844a', 'b5753f', 'b5753f', '9c6034', '6f4024', '4a2a1a', '10111c']; im = Image.new('RGBA', (64, 10)); p = im.load()
-    for y, c in enumerate(rows):
-        for x in range(64): p[x, y] = px(c)
-    for x0, y, n, c in ((4, 2, 13, 'b5753f'), (22, 4, 17, 'a4683a'), (44, 3, 9, 'b5753f'), (52, 5, 8, 'a4683a'), (9, 5, 8, 'a4683a'), (33, 2, 6, 'b5753f'), (58, 2, 6, 'b5753f')):
-        for x in range(x0, x0 + n): p[x % 64, y] = px(c)
-    return im
 
 
 def dojo():   # the practice hall behind the live throw in Silahlar, 288 x 58: paper windows, a hanging scroll, a plank floor
@@ -164,8 +141,7 @@ def dojo():   # the practice hall behind the live throw in Silahlar, 288 x 58: p
 
 def main():
     ims = {}
-    for n in LIGHT: im = ims['niche_' + n] = niche(n); im.save(os.path.join(UI, 'kit', f'niche_{n}.png'), optimize=True)
-    im = ims['plank'] = plank(); im.save(os.path.join(UI, 'kit', 'plank.png'), optimize=True); im = ims['dojo'] = dojo(); im.save(os.path.join(UI, 'kit', 'dojo.png'), optimize=True)
+    im = ims['dojo'] = dojo(); im.save(os.path.join(UI, 'kit', 'dojo.png'), optimize=True)
     for f in RELICS: F = Fig(28, 28); f(F); im = ims['rl_' + f.__name__] = F.image(); im.resize((112, 112), 0).save(os.path.join(UI, f'rl_{f.__name__}.png'), optimize=True)
     for f in CHARMS: F = Fig(28, 28); f(F); im = ims[f.__name__] = F.image(); im.resize((112, 112), 0).save(os.path.join(UI, f'{f.__name__}.png'), optimize=True)
     for n, (c, d) in PLATES.items(): im = ims[n] = plate(c, d); im.resize((96, 96), 0).save(os.path.join(UI, n + '.png'), optimize=True)
@@ -175,6 +151,6 @@ def main():
 if __name__ == '__main__':
     I = main(); print(len(I), 'pictures')
     if '--preview' in sys.argv:
-        K = 5; I = {k: v for k, v in I.items() if k[:5] != 'niche' and k not in ('plank', 'dojo')}; W = Image.new('RGBA', (9 * 30 * K, 3 * 30 * K), (62, 72, 98, 255))
+        K = 5; I = {k: v for k, v in I.items() if k != 'dojo'}; W = Image.new('RGBA', (9 * 30 * K, 3 * 30 * K), (62, 72, 98, 255))
         for i, im in enumerate(I.values()): W.alpha_composite(im.resize((im.width * K, im.height * K), 0), ((i % 9) * 30 * K + K, (i // 9) * 30 * K + K))
         W.convert('RGB').save(sys.argv[sys.argv.index('--preview') + 1])

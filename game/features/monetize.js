@@ -451,7 +451,7 @@
     const p = P[id]; if (!p || !IAP.enabled) return;
     SS.openPanel(opts.title || p.title || 'Özel Teklif', 'red', body => {
       const until = M.offers[id] && M.offers[id].until, live = until > now(), L = inside(p);
-      const w = SS.el(`<div class="of-win"><div class="of-hero"><i class="of-light"></i>${TAG[id] ? `<em class="of-tag">${TAG[id]}</em>` : ''}${live ? `<p class="mz-timer of-time"><img src="assets/ui/ic_time.png" alt=""><b data-until="${until}">${fmtT(until - now())}</b></p>` : ''}</div>
+      const w = SS.el(`<div class="of-win"><div class="cab cab-win of-top"><i class="cab-h bare"></i><div class="of-hero"><i class="of-light"></i>${TAG[id] ? `<em class="of-tag">${TAG[id]}</em>` : ''}${live ? `<p class="mz-timer of-time"><img src="assets/ui/ic_time.png" alt=""><b data-until="${until}">${fmtT(until - now())}</b></p>` : ''}</div></div>
         <p class="of-say">${p.desc || ''}</p><button class="btn yellow wide of-buy">${IAP.price(id)}</button><button class="of-later">Belki sonra</button></div>`), hero = w.querySelector('.of-hero');
       if (SS.sprites) hero.appendChild(SS.sprites.alive(p.skin || SS.heroId(0), 'stage', document.documentElement.classList.contains('low') ? 4 : 6, 'cheer'));   // it jumps for joy: a low stage needs a smaller ninja
       const shelf = SS.el('<div class="of-shelf"></div>'); w.insertBefore(shelf, w.querySelector('.of-say'));

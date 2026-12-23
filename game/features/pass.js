@@ -208,7 +208,7 @@
   function rewardCell(r, side, got, locked, ready) {
     const d = describe(r);
     return `<div class="np-cell ${side} ${d.rarity} ${r.chest ? 'chest' : ''} ${got ? 'got' : ''} ${locked ? 'locked' : ''} ${ready ? 'ready' : ''}">
-      <span class="np-ico"><img src="assets/ui/${d.icon}" alt=""></span><span class="np-txt">${d.label}</span>${ready ? '<em class="np-get"></em>' : ''}${got ? '<i class="np-ok"></i>' : ''}${locked ? '<img class="np-lock" src="assets/ui/lock.png" alt="">' : ''}</div>`;
+      <span class="np-ico"><img src="assets/ui/${d.icon}" alt=""></span><span class="np-txt">${d.label}</span>${ready ? '<em class="np-get"></em>' : ''}${got ? '<i class="np-ok"></i>' : ''}${locked ? '<img class="np-lock" src="assets/ui/kit/lock_i.png" alt="">' : ''}</div>`;
   }
   // the bar of the level (past the last one: of the next bonus chest), and today's share of XP from play
   const xpBar = () => { const x = st().xp, L = level(), o = (x - LEVELS * XP_PER) % BONUS_XP, i = x - L * XP_PER; return L >= LEVELS ? [Math.round(o / BONUS_XP * 100), `Bonus sandık: ${o} / ${BONUS_XP} XP`] : [Math.round(i / XP_PER * 100), `${i} / ${XP_PER} XP`]; };
@@ -254,7 +254,7 @@
         const sk = SS.el(`<button class="btn blue ${L >= LEVELS ? 'off' : save.gems < SKIP_GEMS ? 'cant' : ''}" ${L < LEVELS ? `data-gem="${SKIP_GEMS}"` : ''}>+1 sv · <img src="assets/ui/kit/gem_s.png" alt="">${SKIP_GEMS}</button>`);
         sk.onclick = () => { if (L >= LEVELS) return; if (save.gems < SKIP_GEMS) { SS.shop.need(SKIP_GEMS - save.gems); return; } save.gems -= SKIP_GEMS; s.xp += XP_PER; cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open(); };
         row.appendChild(cl); row.appendChild(sk); body.appendChild(row);
-        body.appendChild(SS.el(`<div class="np-cols"><b>Ücretsiz</b><span></span><b class="pp">Premium${s.premium ? '' : ' <img src="assets/ui/lock.png" alt="">'}</b></div>`));
+        body.appendChild(SS.el(`<div class="np-cols"><b>Ücretsiz</b><span></span><b class="pp">Premium${s.premium ? '' : ' <img src="assets/ui/kit/lock_i.png" alt="">'}</b></div>`));
         const path = SS.el('<div class="np-path"></div>');
         path.appendChild(SS.el('<div class="np-row np-start done"><span></span><div class="np-node"><img src="assets/ui/ic_pass.png" alt=""></div><span></span></div>'));
         for (let l = 1; l <= LEVELS; l++) {

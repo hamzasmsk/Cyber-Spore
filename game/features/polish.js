@@ -60,18 +60,6 @@
     });
   }
 
-  // a shop row whose description runs past three lines in the narrow middle column becomes a card: name and price on
-  // the first line, the description under them at full width (the offers and store weapons always are, by CSS)
-  function cards() {
-    body.querySelectorAll('.fb-shop > .row-card:not(.p-seen)').forEach(r => {
-      const info = r.querySelector(':scope > .info'), h = info && info.querySelector('h4'), p = info && info.querySelector('p');
-      if (!info || !h || !p || !r.querySelector(':scope > .btn') || !info.offsetHeight) return;
-      r.classList.add('p-seen');
-      const lh = parseFloat(getComputedStyle(p).lineHeight) || 16;
-      if (info.offsetHeight - h.offsetHeight > lh * 3.5) r.classList.add('p-card');
-    });
-  }
-
   // the stepped fade at an edge with more to scroll
   const edge = (e, host) => {
     host.classList.toggle('p-up', e.scrollTop > 2);
@@ -105,7 +93,7 @@
   function pass() {
     raf = 0;
     const open = !document.getElementById('panel').classList.contains('hidden');
-    if (open) { segments(); notes(); cards(); }
+    if (open) { segments(); notes(); }
     const list = [];
     document.querySelectorAll(BTNS).forEach(b => { if (!b.parentElement.classList.contains('hub-tabs')) list.push([b, 8.5]); });
     document.querySelectorAll('.pk-card > b').forEach(b => list.push([b, 8.5]));   // a card's name: one long word (Flammenberührung) steps down a size
