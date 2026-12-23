@@ -57,7 +57,7 @@
   SS.HOOKS.hit.push((q, c, isB) => {
     if (q.special) return;
     const x = q.x, y = q.y;
-    if (!isB && n('frost') && Math.random() < 0.2 * Math.min(1.5, 0.5 + n('frost') * 0.5)) { c.slow = 2.5; SS.fx('fx_ice', c.x, SS.aimY(c), 0.5, 0.4); }
+    if (!isB && n('frost') && Math.random() < 0.1 + 0.1 * n('frost')) { c.slow = 2.5; SS.fx('fx_ice', c.x, SS.aimY(c), 0.5, 0.4); }
     if (!isB && n('flame')) { c.burn = 2; c.burnD = Math.max(c.burnD || 0, q.dmg * 0.1 * n('flame')); c.burnT = c.burnT || 0.4; }
     if (n('chain') && Math.random() < 0.12) SS.chainBolt(c, q.dmg * (0.4 + 0.2 * n('chain')), 1 + n('chain'));
     if (n('blast') && Math.random() < 0.12) {
@@ -152,10 +152,11 @@
     };
     document.getElementById('ui').appendChild(ov);
     SS.sfx('bonus', 0);
-    const bar = ov.querySelector('.pk-t i'), t0 = performance.now();
+    const bar = ov.querySelector('.pk-t i'); let gone = 0, last = performance.now();
     clearInterval(timer);
     timer = setInterval(() => {
-      const k = (performance.now() - t0) / (AUTO_S * 1000);
+      const t = performance.now(); gone += Math.min(250, t - last); last = t;   // time away from the game does not count: nobody comes back to a card they did not choose
+      const k = gone / (AUTO_S * 1000);
       if (bar) bar.style.width = Math.max(0, 100 - k * 100) + '%';
       if (k >= 1) pick(cards[0], row.children[0]);
     }, 100);

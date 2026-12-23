@@ -1,7 +1,7 @@
 /* Shuriken Squad feature: Fener Festivali — a weekend event (Friday 00:00 → Monday 00:00, local time).
    While it runs, enemies drop lanterns (Fener): a few % of kills, every elite, treasure monsters and bosses.
    Lanterns buy limited items in the festival shop, including the festival-only costume. Lanterns never expire,
-   item stocks refill each festival. Opened from its own pouch at the right of the field (features/nav.js). */
+   item stocks refill each festival. Opened from its own button at the right of the field (features/nav.js). */
 'use strict';
 (() => {
   const SS = window.SS;
@@ -67,7 +67,7 @@
     });
     if (sc) document.getElementById('pBody').scrollTop = sc;
   }
-  // while a festival runs, its pouch hangs at the right (a red knot: a lantern item is in reach); one banner when it starts
+  // while a festival runs, its button stands at the right (a red mark: a lantern item is in reach); one banner when it starts
   const btn = SS.addSideButton({ side: 'right', label: 'Festival', icon: ICON, id: 'festBtn', onClick: () => open() }); btn.classList.add('hidden');
   const inReach = () => ITEMS.some(it => E.fen >= it.cost && (E.bought[it.id] || 0) < it.stock && !(it.id === 'skin' && save.skins && save.skins.owned && save.skins.owned.Princess) && !(it.id === 'moon' && SS.fxskins && SS.fxskins.owned('moon')));
   function paint() { btn.classList.toggle('hidden', !(active() && (!SS.unlocked || SS.unlocked('dailyBtn')))); btn.classList.toggle('notify', inReach()); }

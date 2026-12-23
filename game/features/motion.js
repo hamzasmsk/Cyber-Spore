@@ -34,17 +34,17 @@
   }
 
   // ---------------- 2. the sparks of an upgrade
-  const COL = { power: '#ffa566', speed: '#92dcea', money: '#ffd36b' }, threads = [];
+  const COL = { power: '#ffa566', speed: '#92dcea', money: '#ffd36b' }, sparks = [];
   let lastBuy = 0;
   SS.HOOKS.buy.push(k => {
-    const now = performance.now(), L = SS.leader; if (low() || !L || now - lastBuy < 140 || threads.length > 5) return; lastBuy = now;
+    const now = performance.now(), L = SS.leader; if (low() || !L || now - lastBuy < 140 || sparks.length > 5) return; lastBuy = now;
     const card = document.querySelector(`.ucard[data-up="${k}"]`), cv = document.getElementById('c'); if (!card || !cv) return;
     const r = card.getBoundingClientRect(), q = cv.getBoundingClientRect(); if (!r.width || !q.width) return;
-    threads.push({ x: (r.left + r.width / 2 - q.left) * SS.W / q.width, y: (r.top - q.top) * SS.H / q.height, t: 0, c: COL[k] || '#fdf3dc', bow: (Math.random() - 0.5) * 90 });
+    sparks.push({ x: (r.left + r.width / 2 - q.left) * SS.W / q.width, y: (r.top - q.top) * SS.H / q.height, t: 0, c: COL[k] || '#fdf3dc', bow: (Math.random() - 0.5) * 90 });
   });
-  function drawThreads(ctx) {
+  function drawSparks(ctx) {
     const L = SS.leader, P = SS.P; if (!L) return;
-    for (const h of threads) {
+    for (const h of sparks) {
       const tx = L.x, ty = L.y - 8 * P, cx = (h.x + tx) / 2 + h.bow, cy = (h.y + ty) / 2;
       // five sparks, one after another, each a little smaller than the one before
       for (let i = 4; i >= 0; i--) {
@@ -57,14 +57,14 @@
   }
   SS.HOOKS.update.push(dt => {
     if (cut) { cut.t += dt; if (cut.t > 0.6) cut = null; }
-    for (const h of threads) { const was = h.t; h.t += dt; if (was < 0.26 && h.t >= 0.26 && SS.leader) SS.vfx('ring', h.c === '#92dcea' ? 'ice' : h.c === '#ffd36b' ? 'gold' : 'fire', SS.leader.x, SS.leader.y - 8 * SS.P, 0.6, 0.25); }
-    while (threads.length && threads[0].t > 0.42) threads.shift();
+    for (const h of sparks) { const was = h.t; h.t += dt; if (was < 0.26 && h.t >= 0.26 && SS.leader) SS.vfx('ring', h.c === '#92dcea' ? 'ice' : h.c === '#ffd36b' ? 'gold' : 'fire', SS.leader.x, SS.leader.y - 8 * SS.P, 0.6, 0.25); }
+    while (sparks.length && sparks[0].t > 0.42) sparks.shift();
   });
   // the kill blow freezes the game's clock (R.stop): the line keeps its own time
   let lastT = 0;
   SS.HOOKS.render.push(ctx => {
     const now = performance.now(); if (cut && R.stop > 0) cut.t += Math.min(0.05, (now - lastT) / 1000); lastT = now;
-    if (threads.length) drawThreads(ctx); if (cut) drawCut(ctx);
+    if (sparks.length) drawSparks(ctx); if (cut) drawCut(ctx);
   });
 
   // ---------------- 3. the punch: a scale of the canvas element, so it costs one compositor step
@@ -111,5 +111,5 @@
   }
   SS.HOOKS.light.push(ctx => { if (fl) drawFlurry(ctx); });
 
-  SS.motion = { flurry, punch, threads: () => threads.length };
+  SS.motion = { flurry, punch, sparks: () => sparks.length };
 })();

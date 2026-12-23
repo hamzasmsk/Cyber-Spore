@@ -17,7 +17,7 @@
     { id: 'rate', name: 'Çeviklik', txt: '+%30 atış hızı', icon: 'ic_agile' },
     { id: 'heal', name: 'Nefes', txt: 'Takımı tamamen iyileştir', icon: 'ic_heal' },
     { id: 'nova', name: 'Şok Dalgası', txt: 'Her 6 sn çevreye patlama', icon: 'ic_wave' },
-    { id: 'pierce', name: 'Delici Uç', txt: 'Atışlar +1 deler', icon: 'ic_fork' },
+    { id: 'pierce', name: 'Delici Uç', txt: 'Atışlar +1 düşmanı deler', icon: 'ic_fork' },
     { id: 'slow', name: 'Ağır Hava', txt: 'Düşmanlar %25 yavaş', icon: 'ic_rain' },
   ];
   let run = null;
@@ -51,7 +51,7 @@
     const k = Math.pow(1.13, run.t / 10) * (0.9 + Math.random() * 0.2), tough = Math.random() < Math.min(0.25, run.t / 400);
     e.hp = e.maxHp = run.base * k * (tough ? 4 : 1); e.sc = tough ? 1.5 : 1; e.elite = tough; e.vr = null;
     e.rush = true; e.ranged = false; e.gold = 0.25; e.dmg = (100 + 12 * (save.stage - 1)) * 0.06 * (tough ? 2 : 1);
-    e.sp = 70 * U * (1 + run.t / 220) * (lv('slow') ? 0.75 : 1) * (e.d && e.d.spd || 1);
+    e.sp = 70 * U * (1 + run.t / 220) * Math.pow(0.75, lv('slow')) * (e.d && e.d.spd || 1);
     if (side < 0.5) { e.x = Math.random() * W; e.y = 110; } else { e.x = side < 0.75 ? -10 : W + 10; e.y = 200 + Math.random() * (H - 420); }
     e.surv = true;
   }
@@ -62,7 +62,7 @@
     run.spawnT -= dt;
     const cap = 10 + Math.floor(run.t / 12) * 2;
     if (run.spawnT <= 0 && R.en.length < cap) { const burst = 1 + Math.floor(run.t / 45); for (let i = 0; i < burst; i++) spawnOne(); run.spawnT = Math.max(0.2, 0.8 - run.t / 220); }
-    if (lv('nova')) { run.novaT -= dt; if (run.novaT <= 0) { run.novaT = 6; const L = SS.leader; if (L) { SS.boom(L.x, L.y - 8 * SS.P, 1.5); SS.areaHit(L.x, L.y - 8 * SS.P, 120 * SS.U, run.base * 3 * Math.pow(1.13, run.t / 10)); } } }
+    if (lv('nova')) { run.novaT -= dt; if (run.novaT <= 0) { run.novaT = 6; const L = SS.leader; if (L) { SS.boom(L.x, L.y - 8 * SS.P, 1.5); SS.areaHit(L.x, L.y - 8 * SS.P, (105 + 15 * lv('nova')) * SS.U, run.base * 3 * lv('nova') * Math.pow(1.13, run.t / 10)); } } }
     const left = Math.max(0, RUN - run.t), m = Math.floor(left / 60), s = Math.floor(left % 60);
     hud.querySelector('.sv-t').textContent = `${m}:${String(s).padStart(2, '0')}`;
     hud.querySelector('.sv-k').textContent = `${run.kills} düşman`;
@@ -79,7 +79,8 @@
 
   function levelUp() {
     R.paused = true; SS.sfx('bonus', 0);
-    const pool = BOOSTS.filter(b => !(b.id === 'pierce' && lv('pierce') >= 2)).sort(() => Math.random() - 0.5).slice(0, 3);
+    // never a card that would do nothing: healing a squad in full health, a third Delici Uç or Ağır Hava
+    const pool = BOOSTS.filter(b => b.id === 'heal' ? R.sq && R.sq.hp < R.sq.maxHp * 0.95 : !((b.id === 'pierce' || b.id === 'slow') && lv(b.id) >= 2)).sort(() => Math.random() - 0.5).slice(0, 3);
     const ov = SS.el(`<div class="pk-ov sv-up"><div class="pk-box"><div class="pk-title">SEVİYE ${run.lvl}<small>Bu koşu için bir güç seç</small></div><div class="pk-row"></div><div class="pk-t"><i></i></div></div></div>`);
     const row = ov.querySelector('.pk-row');
     let done = false;
@@ -91,8 +92,8 @@
     };
     pool.forEach((b, i) => { const c = SS.el(`<button class="pk-card r" style="animation-delay:${i * 0.06}s"><span class="pk-rar">Koşu</span><div class="pk-ico"><img src="assets/ui/${b.icon}.png" alt=""></div><b>${b.name}</b><p>${b.txt}</p><span class="pk-lv">${lv(b.id) ? '×' + (lv(b.id) + 1) : ''}</span></button>`); c.onclick = () => pickB(b, c); row.appendChild(c); });
     document.getElementById('ui').appendChild(ov);
-    const t0 = performance.now(), bar = ov.querySelector('.pk-t i');
-    const tm = setInterval(() => { const k = (performance.now() - t0) / 8000; bar.style.width = Math.max(0, 100 - k * 100) + '%'; if (k >= 1) pickB(pool[0], row.children[0]); }, 100);
+    const bar = ov.querySelector('.pk-t i'); let gone = 0, last = performance.now();
+    const tm = setInterval(() => { const t = performance.now(); gone += Math.min(250, t - last); last = t; const k = gone / 8000; bar.style.width = Math.max(0, 100 - k * 100) + '%'; if (k >= 1) pickB(pool[0], row.children[0]); }, 100);
   }
 
   function end(survived) {

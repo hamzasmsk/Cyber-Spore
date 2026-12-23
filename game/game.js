@@ -42,7 +42,7 @@ const F = {};
 // tablets and foldables, desktop browsers are wide too); GX = the column's left edge in CSS px
 let GX = 0;
 function colBox() { const w = window.innerWidth, h = window.innerHeight, cw = w > h * 0.8 ? Math.round(Math.min(w, h * 0.62)) : w; return { w: cw, h, x: Math.round((w - cw) / 2) }; }
-// the streak counter hangs under the event pouches at the right, wherever a notch pushes them
+// the streak counter stands under the event buttons at the right, wherever a notch pushes them
 let cbY = 0, cbT = -9;
 function comboY() { const n = performance.now(); if (n - cbT > 1500) { cbT = n; const r = document.querySelector('.side.right').getBoundingClientRect(); cbY = Math.max(170, (r.bottom || 0) + 40); } return cbY; }
 function resize() {
@@ -1107,7 +1107,7 @@ function drawGroundTiles() {
   }
 }
 
-// the boss's bar at the top; the side pouches move down and hang from its fuse (html.bossing, ui/hud.css)
+// the boss's bar at the top; the side buttons move down below its fuse (html.bossing, ui/hud.css)
 const bossUi = on => { if (on) $('toast').classList.remove('show'); $('bossHud').classList.toggle('hidden', !on); document.documentElement.classList.toggle('bossing', on); };
 // ================================================================ waves: advance (scroll) → fight → advance ...
 function startAdvance(dist, spd) { R.phase = 'advance'; R.advLeft = dist; R.advSpd = spd; }
@@ -3439,13 +3439,13 @@ function updateUI(dt) {
   if (gShown > (R.gemsShown ?? gShown) && !(R.gemsHold > 0)) { const ch = $('gems').parentNode; ch.classList.remove('gpop'); void ch.offsetWidth; ch.classList.add('gpop'); }   // a gem came in: the chip pops (flying gems pop it as they land)
   R.gemsShown = gShown; putT($('gems'), fmt(gShown));
   putT($('stgName'), biome().name); putT($('stgNo'), `· ${save.stage}-${save.sub}`);   // apart, so a long region name gives way to the number
-  // the stage is sewn: one stretch of thread per step with a knot at its end, the boss at the end of the last
+  // the road through the stage: one stretch per step with a mark at its end, the boss at the end of the last
   const part = save.bossReady ? 1 : Math.min(1, save.kills / killsNeed()), road = $('nodes');
   if (!road.children.length) for (let i = 1; i <= SUBS; i++) road.append(el('<div class="seg"><i></i></div>'), el(i === SUBS ? '<div class="knot boss"><img src="assets/ui/kit/i_skull.png" alt=""></div>' : '<div class="knot"></div>'));
   for (let i = 1; i <= SUBS; i++) {
     const sg = road.children[i * 2 - 2], kn = road.children[i * 2 - 1], done = i < save.sub, now = i === save.sub;
     putW(sg.firstChild, done ? '100%' : now ? (part * 100).toFixed(1) + '%' : '0%'); sg.classList.toggle('now', now && part < 1);
-    if (done && !kn.classList.contains('done') && R.t > 2) { kn.classList.remove('npop'); void kn.offsetWidth; kn.classList.add('npop'); }   // a step just done: its knot is tied
+    if (done && !kn.classList.contains('done') && R.t > 2) { kn.classList.remove('npop'); void kn.offsetWidth; kn.classList.add('npop'); }   // a step just done: its mark pops
     kn.classList.toggle('done', done); kn.classList.toggle('cur', now && i < SUBS);
   }
   road.classList.toggle('hot', save.bossReady);

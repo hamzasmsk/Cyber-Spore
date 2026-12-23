@@ -10,3 +10,4 @@ Yeni ya da eksik Türkçe metinler. `features/i18n.js` (EN) ve `features/lang/*.
 6. Yardım: `… Kartların altındaki x1 / x10 / MAKS ile toplu al.` (düğme artık kartların altında; Türkçe metin de değişecek)
 7. "Usta" (kostüm ve rütbe) ile "Genel" (ses) İngilizcede aynı kelimeye ("Master") bağlı; öteki dillerde kostümün adı "Gesamt / General / Общая…" oluyor.
    "Genel" için ayrı bir İngilizce anahtar ("Overall") gerekir, "Usta": Meister, Maestro, Maître, Mestre, Ahli, Мастер.
+8. Yardım: `Her bölüm 4 aşama ve bir bosstur. …` → oyunda 5 aşama var: "Her bölüm 5 aşama ve bir bosstur. …" (Türkçe metin de, bütün dillerdeki karşılığı da değişecek)

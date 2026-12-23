@@ -1,8 +1,8 @@
 /* Shuriken Squad — the menus' places (replaces the two columns of twelve buttons).
-   - Five menus along the bottom: Silah, Takım, the boss medal, Köy, Mağaza. Doğuş is the fourth upgrade patch.
+   - Five menus along the bottom: Silah, Takım, the boss medal, Köy, Mağaza. Doğuş is the fourth upgrade card.
    - Köy (the village) is a page of places: quests, arena, tower, mine, piggy bank, collection, awards, ranking, map.
      What is opened from it has a way back.
-   - Events hang at the sides as omamori pouches: Ninja Yolu and the daily reward on the left, the x2 boost, a running
+   - Events stand at the sides as lacquer buttons: Ninja Yolu and the daily reward on the left, the x2 boost, a running
      festival and a timed offer on the right.
    - An open menu is a sheet over the lower part of the screen: its menu stays marked in the bar (a second tap closes
      it), and the camera tilts up so the squad keeps fighting in sight above it.

@@ -75,7 +75,7 @@
       });
       const list = []; for (const q of runs) { const W0 = SS.worldOf(q.bi), D = W0.d; if (!D) continue; let k = q.bi; for (let y = q.y0 + 46; y < q.y1 + 8; y += 30 + r() * 10) for (const side of [0, 1]) { const rare = r() < 0.16; list.push([W0.sheet, D.frames[rare ? D.rare[k++ % D.rare.length] : D.edge[k++ % D.edge.length]], side ? w + 6 - (rare ? 26 : r() * 10) : -6 + (rare ? 26 : r() * 10), y + r() * 12, side]); } }
       list.sort((a, c) => a[3] - c[3]).forEach(a => put(x, ...a));
-      // the way still ahead lies in the dark, the way behind is sewn along the road
+      // the way still ahead lies in the dark, the way behind is marked along the road
       const line = yOf(Math.max(save.stage, best)) - 26; if (line > 0) { const st = 9; for (let i = 0; i < st; i++) { x.fillStyle = 'rgba(16,17,28,.075)'; x.fillRect(0, 0, w, Math.max(0, line - i * 9)); } } x.fillStyle = 'rgba(16,17,28,.16)'; x.fillRect(0, 0, w, h);
       for (let s = from; s < to; s++) { const x0 = xOf(s), y0 = yOf(s), x1 = xOf(s + 1), y1 = yOf(s + 1), L = Math.hypot(x1 - x0, y1 - y0); for (let t = 17; t < L - 17; t += 5) for (let i = 0; i < 3; i++) { const p = (t + i) / L, X = Math.round(x0 + (x1 - x0) * p), Y = Math.round(y0 + (y1 - y0) * p); x.fillStyle = '#10111c'; x.fillRect(X, Y + 1, 2, 1); x.fillStyle = s < save.stage ? '#f2702c' : 'rgba(247,240,221,.75)'; x.fillRect(X, Y, 2, 1); } }
     };
