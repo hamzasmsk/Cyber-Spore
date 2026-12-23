@@ -106,7 +106,7 @@
 
   // the arena: the captain in the ring, the horde closing in from every side
   function drawArena(host) {
-    const w = Math.ceil(host.clientWidth / unit()), h = 70, b = board(host, w, h), sh = pic('village'), x = b.x, bi = bio(save.stage), W0 = SS.worldOf(bi), pool = SS.BIOMES[bi].pool, r = seeded(9), cx = Math.round(w / 2), cy = 40;
+    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), sh = pic('village'), x = b.x, bi = bio(save.stage), W0 = SS.worldOf(bi), pool = SS.BIOMES[bi].pool, r = seeded(9), cx = Math.round(w / 2), cy = h - 33;
     const M = [...Array(11)].map((_, i) => ({ a: i / 11 * 6.283 + r() * 0.4, d: 0.3 + r() * 0.7, v: 0.006 + r() * 0.006, k: pool[Math.floor(r() * pool.length)], hit: 0 })); let shot = null;
     Promise.all([ready(sh), W0.done]).then(() => live(b, n => {
       SS.paintGround(x, bi, 0, 0, w, h, 1); fade(x, w, h, 0.5, 0.2); put(x, sh, F.arena, cx, cy + 14); const act = [{ y: cy, f: () => { actor(x, `h_${SS.heroId(0)}_${shot ? shot.dir + 'a' : 'd0'}`, cx, cy + 4); } }];

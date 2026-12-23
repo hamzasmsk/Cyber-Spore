@@ -113,9 +113,12 @@
     };
     SS.sfx(survived ? 'win' : 'fail', 0); if (SS.missions) SS.missions.bump('arena', 1);
     SS.openPanel(survived ? 'Hayatta Kaldın!' : 'Koşu Bitti', survived ? 'green' : 'red', body => {
-      body.appendChild(SS.el(`<div class="sv-res"><div><small>Düşman</small><b>${k}</b></div><div><small>Süre</small><b>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</b></div><div><small>Seviye</small><b>${run.lvl}</b></div></div>`));
-      if (rec) body.appendChild(SS.el('<p class="big-note"><b>Yeni rekor!</b></p>'));
-      body.appendChild(SS.el(`<div class="row-card"><div class="ico tile"><img src="assets/ui/gem.png" alt=""></div><div class="info"><h4>Ödüller</h4><p>+${gems} elmas${scrolls ? ` · +${scrolls} parşömen` : ''}${souls ? ` · +${souls} ruh` : ''}</p></div></div>`));
+      const end = SS.el(`<div class="rk-stage sv-end"><div class="rk-land"></div>${rec ? '<b class="ks-sign rk-sign">Yeni rekor!</b>' : ''}<div class="rk-me"><i></i></div>
+        <div class="rk-info"><small>Düşman</small><b>${k}</b><div class="sv-two"><span><small>Süre</small><b>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</b></span><span><small>Seviye</small><b>${run.lvl}</b></span></div></div><i class="cab-b"></i></div>`);
+      body.appendChild(end); if (SS.scene) SS.scene.region(end.querySelector('.rk-land'), { bi: SS.BIOMES.indexOf(SS.biome()), top: 0.1, low: 0, road: 0.25 });
+      if (SS.sprites) end.querySelector('.rk-me').prepend(SS.sprites.alive(SS.heroId(0), 'dress', parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 3, survived ? 'cheer' : 'look'));
+      const won = [['gem_big', gems, 'elmas', 'blue'], ['ic_scroll', scrolls, 'parşömen', 'amber'], ['ic_soul', souls, 'ruh', 'violet']].filter(q => q[1] > 0);
+      if (won.length) body.appendChild(SS.el(`<div class="cab sv-won" style="max-width:calc(${won.length * 60}*var(--u))"><div class="cab-row">${won.map(q => `<span class="cab-n l-${q[3]}"><span class="cab-p"><img src="assets/ui/${q[0]}.png" alt=""></span></span>`).join('')}</div><i class="cab-b"></i><div class="ch-say">${won.map(q => `<span class="ch-item">${q[1]} ${q[2]}</span>`).join('')}</div></div>`));
       const b = SS.el('<button class="btn green wide">DEVAM</button>'); b.onclick = () => { SS.closePanel(); }; body.appendChild(b);
     });
     finish();
@@ -126,13 +129,13 @@
   function open() {
     SS.openPanel('Arena', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'surv');
-      const ring = SS.el('<div class="ar-scene"></div>'); body.appendChild(ring); SS.scene.arena(ring);
-      body.appendChild(SS.el(`<div class="tw-head"><div><small>Rekor</small><b>${S.best}</b></div><div><small>Bugün</small><b>${free() ? 'Ücretsiz' : 'Bilet'}</b></div><div><small>Bilet</small><b>${(save.inv && save.inv.ticket) || 0}</b></div></div>`));
-      body.appendChild(SS.el('<div class="row-card"><div class="ico tile"><img src="assets/ui/ic_death.png" alt=""></div><div class="info"><h4>Hayatta Kal</h4><p>150 saniye boyunca her yönden gelen sürülere dayan. Düşman yendikçe seviye atla ve koşu güçleri seç. Parmağınla kaçabilirsin.</p></div></div>'));
-      body.appendChild(SS.el('<p class="big-note">Ödül: her 8 düşmana 1 elmas, parşömen ve (Doğuştan sonra) ruh. Sonuna kadar dayanırsan tılsım sandığı.</p>'));
-      const can = free() || ((save.inv && save.inv.ticket) || 0) > 0;
-      const b = SS.el(`<button class="btn ${can ? 'purple' : 'grey off'} wide">${free() ? 'BAŞLA' : can ? 'Bilet ile BAŞLA' : 'Yarın tekrar'}</button>`);
-      b.onclick = () => { if (can) start(); }; body.appendChild(b);
+      const ring = SS.el(`<div class="ar-scene"><div class="tw-head"><div><small>Rekor</small><b>${S.best}</b></div><div><small>Bugün</small><b>${free() ? 'Ücretsiz' : 'Bilet'}</b></div><div><small>Bilet</small><b>${(save.inv && save.inv.ticket) || 0}</b></div></div></div>`); body.appendChild(ring); SS.scene.arena(ring);
+      const wall = SS.el('<div class="ms-board ar-wall"></div>'), can = free() || ((save.inv && save.inv.ticket) || 0) > 0; body.appendChild(wall);
+      const run1 = SS.el(`<div class="ms-note ar-post"><div class="hp-win"></div><div class="ms-txt"><h4>Hayatta Kal</h4><p>150 saniye boyunca her yönden gelen sürülere dayan. Düşman yendikçe seviye atla ve koşu güçleri seç. Parmağınla kaçabilirsin.</p></div>
+        <p class="ar-get">Ödül: her 8 düşmana 1 elmas, parşömen ve (Doğuştan sonra) ruh. Sonuna kadar dayanırsan tılsım sandığı.</p></div>`), win = run1.firstChild, u = SS.scene ? SS.scene.unit() : 2;
+      if (SS.sprites) SS.biome().pool.slice(0, 3).forEach((m, i) => { const c = SS.sprites.alive('m:' + m, 'wall', u); c.style.left = `calc(50% + ${[-13, 13, 0][i]}*var(--u))`; if (i === 2) c.style.zIndex = 1; win.appendChild(c); });
+      const b = SS.el(`<button class="btn ${can ? 'purple' : 'grey off'}">${free() ? 'BAŞLA' : can ? 'Bilet ile BAŞLA' : 'Yarın tekrar'}</button>`); run1.appendChild(b); wall.appendChild(run1);
+      b.onclick = () => { if (can) start(); }; if (SS.journey && SS.journey.poster) wall.appendChild(SS.journey.poster());
     });
   }
   SS.survival = { open, start, get running() { return !!run; }, free };

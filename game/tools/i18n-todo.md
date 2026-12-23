@@ -10,7 +10,7 @@ Yeni ya da eksik Türkçe metinler. `features/i18n.js` (EN) ve `features/lang/*.
 6. Yardım: `… Kartların altındaki x1 / x10 / MAKS ile toplu al.` (düğme artık kartların altında; Türkçe metin de değişecek)
 7. "Usta" (kostüm ve rütbe) ile "Genel" (ses) İngilizcede aynı kelimeye ("Master") bağlı; öteki dillerde kostümün adı "Gesamt / General / Общая…" oluyor.
    "Genel" için ayrı bir İngilizce anahtar ("Overall") gerekir, "Usta": Meister, Maestro, Maître, Mestre, Ahli, Мастер.
-8. Yardım: `Her bölüm 4 aşama ve bir bosstur. …` → oyunda 5 aşama var: "Her bölüm 5 aşama ve bir bosstur. …" (Türkçe metin de, bütün dillerdeki karşılığı da değişecek)
+8. Yardım: Türkçesi düzeldi ("Her bölüm 5 aşama ve bir bosstur. …", eskiden yanlışlıkla 4 yazıyordu); cümle yeni anahtarla `features/i18n.js` ve bütün dillere girecek, eski anahtar silinecek
 
 ## Ten regions (names shown on the field, in Koleksiyon, on Yolculuk)
 - Regions: `Kiraz Bahçesi` · `Mercan Kıyısı` · `Fener Şehri` · `Zehirli Bataklık` · `Bulut Tapınağı`

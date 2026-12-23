@@ -231,11 +231,9 @@ button.row-card:active{transform:translateY(var(--u))}
 .fa-timer{display:flex;align-items:center;gap:5px;font-weight:700;font-size:var(--t2);font-variant-numeric:tabular-nums}.fa-timer img{width:calc(24*var(--s));height:calc(24*var(--s))}
 .fa-rew{display:flex;gap:8px;margin-top:2px}.fa-rew span{display:inline-flex;align-items:center;gap:3px;font-weight:700;font-size:var(--t1)}.fa-rew img{--px:var(--e);width:calc(24*var(--s));height:calc(24*var(--s));margin:-2px 0;object-fit:contain}
 
-.ar-scene{position:relative;flex:none;height:calc(66*var(--u));margin:0 4px;overflow:hidden;background:#1d2038;clip-path:var(--cut)}.ar-scene{height:calc(70*var(--u))}
-
-.tw-head,.sv-res{margin:0 4px;display:flex;gap:6px}
-.tw-head>div,.sv-res>div,.fb-stats>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;background:var(--n1);box-shadow:inset 0 var(--u) 0 #11141e;clip-path:var(--cut)}
-.tw-head small,.sv-res small,.fb-stats small{font-size:var(--t1);color:var(--fg2)}.tw-head b,.sv-res b,.fb-stats b{font-size:var(--t3);line-height:1.15;color:var(--ukon-t);white-space:nowrap}
+.tw-head{margin:0 4px;display:flex;gap:6px}
+.tw-head>div,.fb-stats>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;background:var(--n1);box-shadow:inset 0 var(--u) 0 #11141e;clip-path:var(--cut)}
+.tw-head small,.fb-stats small{font-size:var(--t1);color:var(--fg2)}.tw-head b,.fb-stats b{font-size:var(--t3);line-height:1.15;color:var(--ukon-t);white-space:nowrap}
 .tw-dots{display:flex;gap:5px;padding:5px 0}.tw-dots i{width:calc(6*var(--u));height:calc(6*var(--u));background:#3b4462;clip-path:var(--cut)}.tw-dots i.on{background:linear-gradient(#fff0b0 0 var(--u),#ffc53d 0 calc(4*var(--u)),#d98419 0)}
 
 .tw-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.tw-info h4{font-size:var(--t2)}
@@ -245,7 +243,7 @@ button.row-card:active{transform:translateY(var(--u))}
 
 .ac-row h4{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px}
 
-.ac-row.done,.wk-card.done{opacity:.6}
+.ac-row.done{opacity:.6}
 
 .fa-boostrow .ico em{position:absolute;right:0;bottom:0;padding:0 4px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.25;color:#3a2204;background:var(--ukon)}
 .fa-active .ico em{color:#fff;background:#3b8a27}

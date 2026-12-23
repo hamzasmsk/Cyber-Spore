@@ -86,6 +86,7 @@
   if (!save.week || typeof save.week !== 'object') save.week = {};
   const WK = () => { if (CK.ok && CK.dayOf(save.week.key) < CK.monday()) save.week = { key: weekKey(), tries: 0, done: false }; return save.week; };   // only a later week opens a new chest
   const rule = () => RULES[weekNo() % RULES.length];
+  const weekBoss = () => { const keys = Object.keys(SS.BOSSES); return keys[weekNo() % keys.length]; }, weekCharm = () => ['atk', 'gold', 'guard'][weekNo() % 3];
   let glass = false;
   SS.MODS.taken.push(() => glass ? 3 : 1); SS.MODS.dmg.push(() => glass ? 2 : 1);
   function weeklyFight() {
@@ -94,11 +95,11 @@
     if (w.tries >= 3) { SS.toast('Bu haftaki 3 hak bitti'); return; }
     if (R.boss || R.mode || (SS.busy && SS.busy())) { SS.toast('Önce bu dövüşü bitir'); return; }
     SS.closePanel(); glass = !!r.glass;
-    const keys = Object.keys(SS.BOSSES), key = keys[weekNo() % keys.length];
+    const key = weekBoss();
     const hp = 10 * Math.pow(1.3, ((save.best || 1) - 1) * 5 + 4) * (SS.earlyHp ? SS.earlyHp(save.best || 1) : 1) * 22 * r.hp;
     const ok = SS.startBoss({ key, hp, time: r.time || 40, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null, sub: `Haftalık · ${r.name}`, done: won => {
       glass = false;
-      if (won) { w.done = true; SS.chest([{ icon: 'gem', label: '40 elmas', apply: () => { save.gems += 40; } }, { icon: 'cm_' + ['atk', 'gold', 'guard'][weekNo() % 3], label: 'Tılsım Sv.2', apply: () => SS.charms && SS.charms.give(['atk', 'gold', 'guard'][weekNo() % 3], 2) }, { icon: 'ic_scroll', label: '4 parşömen', apply: () => SS.giveScroll(4) }], 'Haftalık sandık'); }
+      if (won) { w.done = true; SS.chest([{ icon: 'gem', label: '40 elmas', apply: () => { save.gems += 40; } }, { icon: 'cm_' + weekCharm(), label: 'Tılsım Sv.2', apply: () => SS.charms && SS.charms.give(weekCharm(), 2) }, { icon: 'ic_scroll', label: '4 parşömen', apply: () => SS.giveScroll(4) }], 'Haftalık sandık'); }
       else SS.banner('MEYDAN OKUMA', `${3 - w.tries} hak kaldı`);
       SS.persist();
     } });
@@ -106,15 +107,17 @@
     w.tries++; SS.persist();
     SS.banner('HAFTALIK!', r.name + ': ' + r.txt);
   }
-  // weekly card inside the Arena tab
-  new MutationObserver(() => {
-    if (document.getElementById('pTitle').dataset.k !== 'Arena') return;
-    const body = document.getElementById('pBody'); if (body.querySelector('.wk-card')) return;
-    const w = WK(), r = rule();
-    const c = SS.el(`<div class="row-card wk-card ${w.done ? 'done' : ''}"><div class="ico tile"><img src="assets/ui/ic_week.png" alt=""></div><div class="info"><h4>Haftalık: ${r.name}</h4><p>${r.txt} · ${w.done ? '<b>Tamamlandı</b>' : `${3 - w.tries} hak`}</p></div><button class="btn ${w.done || w.tries >= 3 ? 'grey off' : 'yellow'}">${w.done ? '✓' : 'SAVAŞ'}</button></div>`);
-    c.querySelector('.btn').onclick = () => { if (!w.done && w.tries < 3) weeklyFight(); };
-    body.appendChild(c);
-  }).observe(document.getElementById('pBody'), { childList: true });
+  // the week's poster on the Arena's wall (features/survival.js): the boss that waits, its rule, what it leaves, the tries left
+  function poster() {
+    const w = WK(), r = rule(), key = weekBoss(), fr = SS.AF[`b_${key}_0`], u = SS.scene ? SS.scene.unit() : 2, dpr = window.devicePixelRatio || 1, off = w.done || w.tries >= 3;
+    const c = SS.el(`<div class="ms-note p-b ar-post wk-card ${w.done ? 'fa-done' : ''}"><div class="hp-win"></div><div class="ms-txt"><h4>Haftalık: ${r.name}</h4><p>${r.txt}</p>
+      <span class="ar-tries">${[0, 1, 2].map(i => `<i class="${i < 3 - w.tries ? 'on' : ''}"></i>`).join('')}<small>${w.done ? 'Tamamlandı' : `${3 - w.tries} hak`}</small></span></div>
+      <div class="ar-get"><span><img src="assets/ui/kit/gem_s.png" alt="">40</span><span><img src="assets/ui/cm_${weekCharm()}.png" alt="">Sv.2</span><span><img src="assets/ui/ic_scroll.png" alt="">4</span></div>
+      <button class="btn ${off ? 'grey off' : 'yellow'}">${w.done ? '✓' : 'SAVAŞ'}</button></div>`);
+    if (SS.sprites && fr) { const pad = fr[2] === fr[3] ? 1.25 : 1; c.firstChild.appendChild(SS.sprites.alive('b:' + key, 'wall', Math.max(1, Math.floor(Math.min(46 * u * pad / fr[2], 30 * u * pad / fr[3]) * dpr)) / dpr)).style.left = '50%'; }
+    c.querySelector('.btn').onclick = () => { if (!off) weeklyFight(); };
+    return c;
+  }
 
   // ================================================================ journey map
   function openMap() {
@@ -190,5 +193,5 @@
       SS.openPanel('Paylaşım kartı', 'yellow', body => { body.appendChild(SS.el(`<img class="jm-card" src="${url}" alt="Paylaşım kartı">`)); body.appendChild(SS.el('<p class="big-note">Görsele uzun basıp kaydedebilir ya da paylaşabilirsin.</p>')); });
     }, 'image/png'); } catch (e) { show(); }   // a file:// page cannot export the canvas: show it instead
   }
-  SS.journey = { openMap, share, weeklyFight, PETS };
+  SS.journey = { openMap, share, weeklyFight, poster, PETS };
 })();

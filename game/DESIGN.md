@@ -76,6 +76,8 @@ Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredi
   kırmızı), her Doğuş bir bambu, en uzunu altın.
 - **Maden ve Kumbara**: sayı resmin içinde de görünür. Araba depo doldukça elmasla, kedinin yanı kumbara doldukça koban'la dolar;
   maden seviyeyle değişir (3 seviyede bir fener, 4. seviyede ikinci madenci).
+- **Arena**: ringin altında ilan duvarı; her dövüş bir afiştir (`.ar-post`: canlı resim, kural, ödül, düğme). Koşu bitince
+  kaptan sahnede, kazanılanlar rafta durur.
 - **Nasıl oynanır**: parşömende dokuz adım; her adımın penceresinde anlattığı şeyin kendisi canlı durur (`picture()`).
 - **Kâğıtta yazı koyudur** (`#2c1608`), ad kızıl (`#a3283a`); tahtadaki sayı mürekkep, büyükse kâğıt beyazı ve çizgilidir.
 - Kâğıdın, konuşma balonunun kuyruğu çizilmiş resimdir (`kit/ks_tail*.png`); `clip-path` ile kesilen kuyruk ince çizgi bırakır.
