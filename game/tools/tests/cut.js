@@ -13,7 +13,10 @@ async function scan(b, key) {
   await page.goto(URL); await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
   await page.evaluate(m => { const s = SS.save; Object.assign(s, JSON.parse(JSON.stringify(m))); s.login.last = SS.clock.dayStr(); SS.unlock.all(); SS.setupHeroes(); SS.forceEvent = true; }, MID);
   await page.waitForTimeout(900);
+  // pages slide in from the side: measured once they stand (on a busy computer a fixed wait caught them on their way)
+  const still = () => page.waitForFunction(() => !document.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime < 1500 && a.effect.target && a.effect.target.closest('#panel,.pk-ov,.ko-card,.mz-ov,.ch-ov')), null, { timeout: 4000 }).catch(() => {});
   const look = async tag => {
+    await still();
     const r = await page.evaluate(() => {
       const out = [], U = document.getElementById('ui').getBoundingClientRect();
       for (const e of document.querySelectorAll('.btn,.pk-card,.pk-title,.row-card,.s-tile,.ko-card,.mz-box,.ch-box,.ch-item,.un-card,.big-num,h4,.dex-tabs')) {
