@@ -131,7 +131,18 @@
     for (let i = 0; i < N; i++) PET.push({ a: i / N * 6.283, t: 0, x: L0.x, y: L0.y - 8 * SS.P, cx: L0.x, cy: L0.y - 8 * SS.P, hit: new Set(), dmg: SS.dmgPerShot() * (0.5 + 0.2 * k) });
   }
   // Köpük Kalkanı: the bubble round the captain takes one blow and bursts
-  let bub = 0;
+  let bub = 0; const SKIN = [];
+  // its skin, drawn once for each of three wobbles: a thin shining edge with a touch of rainbow; the captain stays in full view
+  function skin(f) {
+    if (SKIN[f]) return SKIN[f]; const cv = SKIN[f] = document.createElement('canvas'), g = cv.getContext('2d'), rx = 13 + [0, 0.6, -0.4][f], ry = 13 + [0, -0.6, 0.5][f]; cv.width = cv.height = 30;
+    for (let y = 0; y < 30; y++) for (let x = 0; x < 30; x++) {
+      const dx = (x - 14.5) / rx, dy = (y - 14.5) / ry, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (d > 1) continue;
+      g.fillStyle = d > 0.915 ? (a < -1.1 && a > -2.9 ? '#fff' : a > -1.1 && a < 0.35 ? 'rgba(255,205,240,.92)' : a >= 0.35 && a < 1.5 ? 'rgba(190,214,255,.92)' : 'rgba(150,232,255,.92)')
+        : d > 0.76 && d < 0.86 && a > -2.75 && a < -2 ? 'rgba(255,255,255,.95)' : d > 0.72 && d < 0.82 && a > 0.62 && a < 0.95 ? 'rgba(255,255,255,.75)' : d > 0.8 ? 'rgba(190,240,255,.26)' : 'rgba(190,240,255,.07)';
+      g.fillRect(x, y, 1, 1);
+    }
+    return cv;
+  }
   SS.HOOKS.block.push(() => {
     if (!n('bubble') || bub > 0) return false; const L0 = SS.leader; bub = 16 - 3 * n('bubble');
     if (L0) { SS.vfx('ring', 'ice', L0.x, L0.y - 8 * SS.P, 1.5, 0.35); SS.vfx('burst', 'ice', L0.x, L0.y - 8 * SS.P, 1, 0.3); SS.sfx('hit_ice', 0, L0.x, 7); } return true;
@@ -162,7 +173,7 @@
   SS.HOOKS.render.push(() => {
     const L0 = SS.leader; if (!L0) return; const c = SS.ctx, t = SS.R.t;
     if (PET.length) { const ga = c.globalAlpha; for (const p of PET) { c.globalAlpha = ga * Math.min(1, (1.25 - p.t) * 4); SS.spr(`p_Petal_${(Math.floor(t * 14) + Math.floor(p.a * 3)) % 4}`, p.x, p.y, 1, 0.5, 0.5); } c.globalAlpha = ga; }
-    if (n('bubble') && bub <= 0 && !(SS.R.sq && SS.R.sq.ko > 0)) { const ga = c.globalAlpha; c.globalAlpha = ga * 0.75; SS.spr(`p_BigBubble_${Math.floor(t * 4) % 3}`, L0.x, L0.y - 8 * SS.P, 1, 0.5, 0.5); c.globalAlpha = ga; }
+    if (n('bubble') && bub <= 0 && !(SS.R.sq && SS.R.sq.ko > 0)) { const w = 30 * SS.P, b = Math.floor(t * 4) % 4; c.drawImage(skin(b === 3 ? 0 : b), Math.round(L0.x - w / 2), Math.round(L0.y - 9 * SS.P - w / 2), w, w); }
   });
   SS.HOOKS.rebirth.push(() => { save.perks = {}; winds = 0; PET.length = ECHO.length = 0; });
 
