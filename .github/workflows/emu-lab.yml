@@ -11,32 +11,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        variant: [dnograd, dgradonly, dnopic, dnoafter, dnowill, dnobox]
+        run: [1, 2, 3]
         include:
-          - { variant: now, gpu: swiftshader_indirect }
-          - { variant: now2, gpu: swiftshader_indirect }
-          - { variant: old, ref: 26c4334, gpu: swiftshader_indirect }
-          - { variant: at-3854c5c, ref: 3854c5c, gpu: swiftshader_indirect }
-          - { variant: at-5186eb7, ref: 5186eb7, gpu: swiftshader_indirect }
-          - { variant: at-148f2c0, ref: 148f2c0, gpu: swiftshader_indirect }
-          - { variant: noair, gpu: swiftshader_indirect }
-          - { variant: nolight, gpu: swiftshader_indirect }
-          - { variant: nosoft, gpu: swiftshader_indirect }
-          - { variant: noweather, gpu: swiftshader_indirect }
-          - { variant: plain, gpu: swiftshader_indirect }
-          - { variant: nocanvas, gpu: swiftshader_indirect }
-          - { variant: noui, gpu: swiftshader_indirect }
-          - { variant: noload, gpu: swiftshader_indirect }
-          - { variant: nodoor, gpu: swiftshader_indirect }
-          - { variant: noclip, gpu: swiftshader_indirect }
-          - { variant: noanim, gpu: swiftshader_indirect }
-          - { variant: noshadow, gpu: swiftshader_indirect }
-          - { variant: gpu-lavapipe, gpu: lavapipe }
+          - { variant: now, run: 1 }
+          - { variant: now, run: 2 }
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
-      - name: The game as it was at another commit
-        if: matrix.ref
-        run: git checkout -q ${{ matrix.ref }} -- game
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
@@ -58,9 +40,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: node .github/lab/emu-lab.mjs run ${{ matrix.variant }} game/android/app/build/outputs/apk/debug/app-debug.apk screens
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: 'lab-${{ matrix.variant }}', path: screens }
+        with: { name: 'lab-${{ matrix.variant }}-${{ matrix.run }}', path: screens }
