@@ -267,7 +267,7 @@ html[lang=en] .sbtn.is-new::after{content:"NEW"!important}html[lang=es] .sbtn.is
 
 /* the next goal: a slim plate in a row of its own, clear of the purse however long its words are */
 .goal{position:absolute;left:calc(max(7px,var(--safe-l)) + 60px);top:calc(64px + var(--safe-t));z-index:4;max-width:min(320px,calc(var(--uiw,100vw) - 76px));display:flex;align-items:center;gap:5px;height:22px;padding:0 6px 1px 4px;color:var(--cot);pointer-events:auto}
-.goal img{--px:var(--e);flex:none}
+.goal img{--px:var(--e);flex:none;width:calc(9*var(--e));height:calc(10*var(--e))}.goal b img{width:calc(11*var(--e))}   /* their size stands here too: the words are measured beside them */
 .goal span{min-width:0;font-size:var(--t1);line-height:1.1;white-space:nowrap;overflow:hidden}
 /* words too long for one line (features/flow.js): two lines, clear of the pouches at the right */
 html.short .goal,.goal.two{max-width:min(262px,calc(var(--uiw,100vw) - 137px))}.goal.two{height:auto;min-height:34px;padding:3px 6px 4px 4px}.goal.two span{line-height:1.2;white-space:normal;text-align:left;text-wrap:balance}

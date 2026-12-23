@@ -71,7 +71,7 @@
   // picture gets its size a moment later, after the words were measured
   // words that do not fit on one line take two (measured once translated: the longest goals are twice the Turkish ones)
   const fold = () => { const s = chip.querySelector('span'), r = document.createRange(); chip.classList.remove('two'); r.selectNodeContents(s); if (r.getBoundingClientRect().width > s.getBoundingClientRect().width + 0.6) chip.classList.add('two'); };
-  addEventListener('resize', () => requestAnimationFrame(fold));
+  addEventListener('resize', () => { requestAnimationFrame(fold); setTimeout(fold, 400); });
   { let once = false; SS.HOOKS.update.push(() => { if (once) return; once = true; requestAnimationFrame(fold); }); }   // the first frame of the game: the letters' size (features/nav.js) and the font are there now
   const setChip = (txt, gems) => {
     if (txt !== lastTxt) { lastTxt = txt; chip.querySelector('span').textContent = txt; requestAnimationFrame(fold); }
