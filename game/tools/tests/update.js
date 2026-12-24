@@ -1,7 +1,7 @@
 // A newer version on Google Play: its own update page opens once, soon after the start, but never before the gold earned
 // while away was handed over and saved (the update starts the game again), nor during a boss fight or over an open menu.
 // Declining goes on with the game, and it is offered again half a day later. Without a connection, on a copy that did not
-// come from Google Play, or when there is nothing newer, nothing happens.
+// come from Google Play, or when there is nothing newer, nothing happens. A page that never comes does not hold the game.
 const { chromium } = require('playwright'), path = require('path');
 const DIR = 'file://' + path.resolve(__dirname, '../../index.html'), KEY = 'swarmsquad_idle_v1';
 const SAVE = { money: 1000, gems: 50, stage: 9, sub: 2, best: 9, lv: { power: 12, speed: 8, money: 8 }, gun: 1, wbest: 1, team: 2, rate: 1000, sessions: 4, lang: 'tr', unl: {}, tut: { power: true, hp: 1 } };
@@ -45,14 +45,14 @@ const NEW = { state: 2, can: true, version: 2000 };
     ok(r.hello2 && r.early2 === 1, 'half a day later: before the gold was handed over'); ok(r.later, 'not offered again half a day later'); ok(r.second && r.second.saved > r.first.saved, 'the second time: not saved first'); ok(r.soon === 2, 'asked again a minute later'); await p.context().close(); });
   jobs.push(async () => { const p = await phone({ state: 1, can: false, version: 0 }); const r = await p.evaluate(async () => {   // nothing newer; then an update that was begun and broken off
       const o = {}; await wait(5000); o.none = play.opened.length; play.answer = { state: 2, can: false, version: 2000 }; leave(); back(); await wait(2500); o.cannot = play.opened.length;
-      play.answer = { state: 3, can: true, version: 2000 }; leave(); back(); o.goesOn = await until(() => play.opened.length === 1); play.close(false); await wait(100); leave(); back(); await wait(2500); o.loop = play.opened.length;
+      play.answer = { state: 3, can: true, version: 2000 }; leave(); back(); o.goesOn = await until(() => play.opened.length === 1); leave(); await wait(8600); o.holds = SS.R.paused; play.close(false); await wait(100); back(); await wait(2500); o.loop = play.opened.length;
       window.skew += 61e3; leave(); back(); o.later = await until(() => play.opened.length === 2); play.close('error'); await wait(200); o.goes = !SS.R.paused; return o; });
-    ok(r.none === 0, 'the page came with nothing newer'); ok(r.cannot === 0, 'the page came though the phone cannot take it'); ok(r.goesOn, 'a broken off update did not go on'); ok(r.loop === 1, 'declined, and it came straight back'); ok(r.later, 'a broken off update was forgotten'); ok(r.goes, 'the page failed and the game stands still'); await p.context().close(); });
+    ok(r.none === 0, 'the page came with nothing newer'); ok(r.cannot === 0, 'the page came though the phone cannot take it'); ok(r.goesOn, 'a broken off update did not go on'); ok(r.holds, 'the game ran on behind the page'); ok(r.loop === 1, 'declined, and it came straight back'); ok(r.later, 'a broken off update was forgotten'); ok(r.goes, 'the page failed and the game stands still'); await p.context().close(); });
   jobs.push(async () => { const p = await phone(null); const r = await p.evaluate(async () => {   // no connection; it comes back in the middle of a boss fight
       const o = {}; await wait(4000); o.off = play.opened.length; o.runs = !SS.R.paused; play.answer = { state: 2, can: true, version: 2000 };
       SS.save.bossReady = true; o.boss = SS.startBoss() !== false && !!SS.R.boss; SS.R.boss.hp = SS.R.boss.maxHp = 1e30; SS.R.boss.t = 1e9; leave(); back(); await wait(4000); o.fight = play.opened.length; o.still = !!SS.R.boss;
-      SS.R.boss.hp = 0.001; o.after = await until(() => { if (SS.R.boss) SS.R.boss.hp = Math.min(SS.R.boss.hp, 0.001); return play.opened.length === 1; }, 30000); o.boss1 = play.opened[0]; return o; });
-    ok(r.off === 0 && r.runs, 'without a connection: ' + JSON.stringify(r)); ok(r.boss && r.fight === 0, 'the update page broke into a boss fight'); ok(r.after && !r.boss1.boss, 'after the fight it never came'); await p.context().close(); });
+      SS.R.boss.hp = 0.001; o.after = await until(() => { if (SS.R.boss) SS.R.boss.hp = Math.min(SS.R.boss.hp, 0.001); return play.opened.length === 1; }, 30000); o.boss1 = play.opened[0]; o.free = await until(() => !SS.R.paused, 11000); return o; });   // and here the page itself never comes
+    ok(r.off === 0 && r.runs, 'without a connection: ' + JSON.stringify(r)); ok(r.boss && r.fight === 0, 'the update page broke into a boss fight'); ok(r.after && !r.boss1.boss, 'after the fight it never came'); ok(r.free, 'the page did not come and the game stands still for good'); await p.context().close(); });
   await Promise.all(jobs.map(j => j().catch(e => fail.push('stopped: ' + e.message.split('\n')[0]))));
   await b.close(); fail.push(...new Set(errs));
   console.log('update: Google Play\'s page comes once, after the time away was paid and saved, never in a fight; declining goes on · errors', fail.length ? fail.slice(0, 12) : 'none');

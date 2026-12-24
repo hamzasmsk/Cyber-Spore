@@ -66,11 +66,11 @@
   // The update starts the game again, so the gold earned while away is handed over first (SS.settled).
   const Update = Pl('Update');
   if (Update && SS.flow) {
-    let asked = -Infinity, no = -Infinity, busy = false, open = false;
-    const shut = () => { if (open) { open = false; SS.R.paused = false; } };
+    let asked = -Infinity, no = -Infinity, busy = false, open = false, late = 0;
+    const shut = () => { clearTimeout(late); if (open) { open = false; SS.R.paused = false; } };
     const go = () => {
       if (!SS.settled || document.hidden) { setTimeout(line, 500); return false; }
-      asked = SS.now(); SS.persist(); open = SS.R.paused = true;
+      asked = SS.now(); SS.persist(); open = SS.R.paused = true; late = setTimeout(shut, 8000);   // a page that never comes does not hold the game
       Update.start().then(r => { if (!r || !r.ok) no = SS.now(); }, () => { no = SS.now(); }).then(shut);
     };
     const line = () => { if (SS.settled) SS.flow.request('update', go, -1, false); else setTimeout(line, 500); };
@@ -80,7 +80,7 @@
       catch (e) { /* no connection, or a copy that did not come from Google Play: nothing to offer */ }
       busy = false;
     };
-    look(); if (App && App.addListener) App.addListener('resume', () => { shut(); look(); });
+    look(); if (App && App.addListener) { App.addListener('pause', () => clearTimeout(late)); App.addListener('resume', () => { shut(); look(); }); }
   }
   if (Haptics) SS.vibrate = ms => { if (SS.save.vibrate !== false) Haptics.impact({ style: ms > 60 ? 'HEAVY' : 'LIGHT' }).catch(() => {}); };
 })();

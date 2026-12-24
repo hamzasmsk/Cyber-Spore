@@ -7,8 +7,7 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 12 Aralık: üretim erişimi onaylandı. 19 Aralık: oyun Google Play'de herkese açıldı.
 - [x] 20 Aralık: AdMob'a mağaza bağlantısı eklendi, uygulama durumu "Hazır"; bulut kaydı (Play Oyun Hizmetleri) yayında.
 - [x] 24 Aralık: **1.1.0 (sürüm kodu 1077) yayında**: bütün ülkeler, %100, 12 dilde sürüm notu.
-- [x] 24 Aralık: yeni simge, kapak, 8 görsel ve 1.1.0 açıklamaları 12 mağaza dilinde incelemeye gönderildi (görseller
-      yapay zekâ etiketiyle). Onaylanınca kendiliğinden yayına girer.
+- [x] 24 Aralık: yeni simge, kapak, 8 görsel (yapay zekâ etiketiyle) ve 1.1.0 açıklamaları 12 mağaza dilinde yayında.
 - [x] Herkese açık web sürümü 1.1.0'da.
 
 ## İsteğe bağlı
