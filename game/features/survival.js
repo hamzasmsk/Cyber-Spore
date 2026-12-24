@@ -165,6 +165,7 @@
       const won = [['gem_big', gems, 'elmas', 'blue'], ['ic_scroll', scrolls, 'parşömen', 'amber'], ['ic_soul', souls, 'ruh', 'violet']].filter(q => q[1] > 0);
       if (won.length) body.appendChild(SS.el(`<div class="cab sv-won" style="max-width:calc(${won.length * 60}*var(--u))"><i class="cab-h bare"></i><div class="cab-row">${won.map(q => `<span class="cab-n l-${q[3]}"><span class="cab-p"><img src="assets/ui/${q[0]}.png" alt=""></span></span>`).join('')}</div><i class="cab-b"></i><div class="ch-say">${won.map(q => `<span class="ch-item">${q[1]} ${q[2]}</span>`).join('')}</div></div>`));
       const b = SS.el('<button class="btn green wide">DEVAM</button>'); b.onclick = () => { SS.closePanel(); }; body.appendChild(b);
+      requestAnimationFrame(() => { const n = SS.hub.fit(b, body, body.querySelectorAll('.sv-won .cab-n'), 34); if (n > 0) body.scrollTop = n; });
     });
     finish();
     if (survived && SS.chest) { const k = ['atk', 'gold', 'guard'][Math.floor(Math.random() * 3)], t = Math.min(4, 1 + Math.floor((save.best || 1) / 20)); if (SS.charms) SS.charms.give(k, t); setTimeout(() => SS.chest([{ icon: 'cm_' + k, label: `Tılsım Sv.${t}` }], 'Hayatta Kalma sandığı'), 600); }

@@ -114,7 +114,7 @@ if (pg) {
 const log = tryAdb('logcat', '-d', '-v', 'brief'); fs.writeFileSync(path.join(out, 'logcat.txt'), log);
 ok(!/FATAL EXCEPTION/.test(log), 'the app crashed (FATAL EXCEPTION in logcat)');
 ok(!new RegExp('ANR in ' + PKG.replace(/\./g, '\\.')).test(log), 'the app did not respond (ANR in logcat)');
-for (const n of notes) console.log('::notice title=Android smoke::' + n);
+for (const n of notes) console.log('  ' + n); console.log('::notice title=Android smoke::' + notes.map(n => String(n).replace(/%/g, '%25').replace(/\r?\n/g, ' ')).join('%0A'));   // one note: the run's page shows only the first ten
 for (const f of fails) console.log('::error title=Android smoke::' + f);
 fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({ notes, fails }, null, 1));
 process.exit(fails.length ? 1 : 0);

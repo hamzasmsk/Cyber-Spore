@@ -8,7 +8,8 @@
 //   3. a run cut off by closing the app gives its try back
 //   4. while a floor of the tower is on the button says so, and changes by itself when it is over; the tower, the weekly boss
 //      and a rebirth also begin in the middle of the stage's boss fight
-//   5. BAŞLA is in sight, and a tap on its middle and near its lower edge reaches it, on every usual screen
+//   5. BAŞLA is in sight, and a tap on its middle and near its lower edge reaches it, on every usual screen; so are DEVAM after
+//      a run and the mine's upgrade
 //   6. the medal leads from an open page back to the boss fight; a run begun while a beaten boss is still falling keeps the
 //      field, and the card pick of that win comes after it
 //   node tools/tests/arena.js
@@ -60,7 +61,10 @@ const URL = 'file://' + path.resolve(__dirname, '../../index.html');
 
   const sizes = async () => {
     const p = await page(); for (const [w, h] of [[360, 640], [375, 553], [390, 664], [412, 915], [1280, 720], [1366, 768], [1536, 730], [1600, 900], [1920, 945], [2552, 1265], [768, 1024]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(260); await p.evaluate(() => { SS.R.sq.hp = SS.R.sq.maxHp; SS.closePanel(); SS.survival.open(); }); await p.waitForTimeout(650);
-      const r = await p.evaluate(() => { const e = document.querySelector('.ar-post .btn'), q = e.getBoundingClientRect(), at = k => { const t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height * k); return t === e ? '' : 'under ' + (t ? (t.closest('[id]') || t).id || t.className : 'the edge'); }; return [at(0.5), at(0.9)].filter(Boolean).join(', '); }); ok(!r, `${w}x${h}: BAŞLA ${r}`); } await p.close(); };
+      const free = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return 'is not there'; const q = e.getBoundingClientRect(), at = k => { const t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height * k); return t === e || e.contains(t) ? '' : 'under ' + (t ? (t.closest('[id]') || t).id || t.className : 'the edge'); }; return [at(0.5), at(0.9)].filter(Boolean).join(', '); }, sel);
+      let r = await free('.ar-post .btn'); ok(!r, `${w}x${h}: BAŞLA ${r}`); if (await p.evaluate(() => document.getElementById('pBody').clientHeight < 385)) continue;   // the lowest ones (375x553, 1600x900 enlarged) show the rest of these pages by scrolling
+      await p.evaluate(() => { SS.closePanel(); document.getElementById('mineBtn').click(); }); await p.waitForTimeout(450); r = await free('.fb-up .btn'); ok(!r, `${w}x${h}: the mine's upgrade ${r}`);
+      if (w < 400) { await p.evaluate(() => { SS.closePanel(); SS.save.surv.day = ''; SS.save.rebirths = 1; SS.survival.start(); SS.survival.run.kills = 543; SS.R.sq.inv = 0; SS.hurtSquad(1e9); }); await p.waitForTimeout(1700); r = await free('#pBody .btn.green'); ok(!r, `${w}x${h}: DEVAM after a run ${r}`); } } await p.close(); };
 
   const falling = async () => {
     const p = await page(); await boss(p); await p.waitForTimeout(500); await p.evaluate(() => SS.nav.go('guns')); await p.waitForTimeout(500); await tap(p, '#bossBtn', 0.6); await p.waitForTimeout(200); ok(await shut(p) && await p.evaluate(() => !!SS.R.boss), 'the medal does not lead from a page back to the boss fight'); await p.evaluate(() => { SS.R.sq.inv = 1e9; SS.R.boss.hp = 0; SS.bossWin(); SS.survival.start(); }); await cards(p); await p.waitForTimeout(4300); const s = await p.evaluate(() => [SS.survival.running, SS.R.phase, !!document.querySelector('.pk-ov:not(.sv-up)')]); ok(s[0] && s[1] === 'surv' && !s[2], 'a run begun as a boss falls: ' + s);

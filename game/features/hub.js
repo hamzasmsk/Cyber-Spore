@@ -23,5 +23,8 @@
   function watch(el, key, draw) { let k = key(); const t = setInterval(() => { if (!el.isConnected || document.getElementById('panel').classList.contains('hidden')) { clearInterval(t); return; } const n = key(); if (n !== k) { k = n; draw(); } }, 500); }
   // where an element ends in the page's layout (on the screen the blocks of a page just opened are still sliding into place)
   function foot(e, body) { let y = e.offsetHeight; while (e && e !== body && body.contains(e)) { y += e.offsetTop; e = e.offsetParent; if (e && e !== body) y += e.clientTop; } return y - (e === body ? 0 : body.offsetTop); }
-  SS.hub = { tabs, watch, foot };
+  // what a page leads to is in sight and clear of the boss medal: on a low screen the pictures above it give up height, down to
+  // min art pixels. Asked for in the frame after the page was opened, before a scene is drawn. -> what is still missing
+  function fit(btn, body, pics, min) { const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2, over = () => foot(btn, body) + 24 - body.clientHeight, n = over(); if (n > 0) for (const e of pics) { const h0 = e.offsetHeight, h = Math.max(min, Math.floor((h0 - n) / u)) * u; if (h < h0) e.style.height = h + 'px'; } return over(); }
+  SS.hub = { tabs, watch, foot, fit };
 })();

@@ -52,7 +52,7 @@ function boot() {
         <div class="fb-bar"><i></i><span class="fb-next"></span></div>
         <div class="fb-stats"><div><small>Üretim</small><b class="fb-rate"></b></div><div><small>Depo</small><b class="fb-capv"></b></div><div><small>Doluluk</small><b class="fb-full"></b></div></div>
       </div>`);
-      body.appendChild(wrap); const cave = wrap.querySelector('.fb-mine-scene'); SS.scene.mine(cave, () => ({ lv: M.lv, fill: Math.min(1, Math.floor(M.stored) / capOf(M.lv)) }));
+      body.appendChild(wrap); const cave = wrap.querySelector('.fb-mine-scene');
       const collect = SS.el('<button class="btn green"><img src="assets/ui/kit/gem_s.png" alt="">TOPLA</button>');
       const up = SS.el('<div class="row-card fb-up"><div class="ico"><img src="assets/ui/ic_settings.png" alt=""></div><div class="info"><h4>Madeni Geliştir</h4><p class="fb-upinfo"></p></div><button class="btn yellow"><img src="assets/ui/kit/coin_s.png" alt=""><span>0</span></button></div>');
       // x2 collect with a rewarded ad (twice a day): only offered when there is something worth doubling
@@ -112,6 +112,7 @@ function boot() {
         }
       }
       paint();
+      requestAnimationFrame(() => { SS.hub.fit(upBtn, body, [cave], 56); SS.scene.mine(cave, () => ({ lv: M.lv, fill: Math.min(1, Math.floor(M.stored) / capOf(M.lv)) })); });   // the way to a better mine is in sight on a low screen as well
       live = { body, paint };
     });
   }
