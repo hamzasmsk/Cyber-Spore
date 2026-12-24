@@ -27,6 +27,47 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
+## Sürüm notları — 1.1.1 (kopyala-yapıştır; mağazanın bütün dilleri)
+
+```
+<tr-TR>
+Yeni sürüm çıktığında oyun artık açılışta haber veriyor; tek dokunuşla güncelleyebilirsin.
+</tr-TR>
+<en-US>
+The game now tells you when you open it that a new version is out; you can update with a single tap.
+</en-US>
+<es-ES>
+Ahora el juego te avisa al abrirlo cuando hay una versión nueva; puedes actualizar con un solo toque.
+</es-ES>
+<es-419>
+Ahora el juego te avisa al abrirlo cuando hay una versión nueva; puedes actualizar con un solo toque.
+</es-419>
+<es-US>
+Ahora el juego te avisa al abrirlo cuando hay una versión nueva; puedes actualizar con un solo toque.
+</es-US>
+<pt-BR>
+Agora o jogo avisa ao abrir quando há uma versão nova; dá para atualizar com um só toque.
+</pt-BR>
+<pt-PT>
+Agora o jogo avisa ao abrir quando há uma versão nova; dá para atualizar com um só toque.
+</pt-PT>
+<de-DE>
+Das Spiel sagt dir jetzt beim Öffnen, wenn eine neue Version da ist; mit einem Tipp ist sie aktualisiert.
+</de-DE>
+<fr-FR>
+Le jeu te prévient maintenant à l'ouverture quand une nouvelle version est sortie ; une seule touche suffit pour mettre à jour.
+</fr-FR>
+<fr-CA>
+Le jeu te prévient maintenant à l'ouverture quand une nouvelle version est sortie; une seule touche suffit pour mettre à jour.
+</fr-CA>
+<id>
+Sekarang game memberi tahu saat dibuka jika ada versi baru; kamu bisa memperbaruinya dengan sekali ketuk.
+</id>
+<ru-RU>
+Теперь игра при запуске сообщает о выходе новой версии: обновиться можно одним касанием.
+</ru-RU>
+```
+
 ## Sürüm notları — 1.1.0 (kopyala-yapıştır; mağazanın bütün dilleri)
 
 ```
