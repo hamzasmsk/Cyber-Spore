@@ -21,6 +21,10 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 1. `../release.json` sürümünü yükselt, gönder: Actions → *Shuriken Squad Android* `.aab` üretir; *test APK* işi oyunu Android
    öykünücüsünde açıp ekranlarını ölçer. İkisi de yeşil olmalı.
 2. Play Console → Üretim → Yeni sürüm → `.aab` → aşağıdaki sürüm notları → Kaydet → Yayın özeti → incelemeye gönder.
+3. Aynı paketi kapalı ve dahili test kanallarına da koy: test kullanıcıları geride kalmasın, 4. adım da ancak o zaman açılır.
+4. Eski sürümde kalanlar: Play Console → En yeni sürümler ve paketler → eski sürüm → Kurtarma araçları → *Kullanıcılardan
+   güncellemelerini isteyin*. Oyunu açan oyuncu tam ekran güncelleme sayfasını görür. 1.1.0'dan sonraki sürümlerde oyun
+   bunu kendisi de yapar (`../android/…/UpdatePlugin.java`, `../features/native.js`).
 
 ---
 

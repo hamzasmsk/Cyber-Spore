@@ -6,6 +6,7 @@
    - Vibration uses @capacitor/haptics (navigator.vibrate does not exist on iOS).
    - Store rating: once, at a happy moment (a boss beaten, stage 12+, from the third session on) the system's own
      in-app review sheet is requested (@capacitor-community/in-app-review). The store decides whether it shows.
+   - A newer version: Google Play's own full-screen update page at the start (UpdatePlugin.java).
    - Cloud save: the save mirrored into Preferences is included in Android Auto Backup (res/xml/*_rules.xml). */
 'use strict';
 (() => {
@@ -59,5 +60,27 @@
     const ask = () => { Review.requestReview().catch(() => {}); };
     setTimeout(() => { if (SS.flow) SS.flow.request('review', ask, 8, false); else ask(); }, 2500);
   });
+  // A newer version is on Google Play: its own full-screen "update" page opens in the first calm moment after the start, and
+  // once more when the player comes back half a day later (a phone keeps the game in its memory for days). Whoever declines
+  // plays on with the version they have. An update that was broken off half way goes on when the game is back in front.
+  // The update starts the game again, so the gold earned while away is handed over first (SS.settled).
+  const Update = Pl('Update');
+  if (Update && SS.flow) {
+    let asked = -Infinity, no = -Infinity, busy = false, open = false;
+    const shut = () => { if (open) { open = false; SS.R.paused = false; } };
+    const go = () => {
+      if (!SS.settled || document.hidden) { setTimeout(line, 500); return false; }
+      asked = SS.now(); SS.persist(); open = SS.R.paused = true;
+      Update.start().then(r => { if (!r || !r.ok) no = SS.now(); }, () => { no = SS.now(); }).then(shut);
+    };
+    const line = () => { if (SS.settled) SS.flow.request('update', go, -1, false); else setTimeout(line, 500); };
+    const look = async () => {
+      if (busy) return; busy = true;
+      try { const u = await Update.check(), t = SS.now(); if (u.state === 3 ? t - no > 6e4 : u.state === 2 && u.can && t - asked > 432e5) line(); }
+      catch (e) { /* no connection, or a copy that did not come from Google Play: nothing to offer */ }
+      busy = false;
+    };
+    look(); if (App && App.addListener) App.addListener('resume', () => { shut(); look(); });
+  }
   if (Haptics) SS.vibrate = ms => { if (SS.save.vibrate !== false) Haptics.impact({ style: ms > 60 ? 'HEAVY' : 'LIGHT' }).catch(() => {}); };
 })();

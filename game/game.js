@@ -4020,7 +4020,7 @@ function offlineReward(owed) {
 }
 // back from the background (phones pause the game when another app is in front): that time counts too. With a menu open, a
 // boss or an Arena run on, or the sleep screen up it is owed until the field is calm (it used to be lost)
-let hiddenAt = 0, owedS = 0;
+let hiddenAt = 0, owedS = 0, coming = 0;
 function payAway() {
   if (!owedS) return;
   if (document.hidden || panelOpen() || document.querySelector('.pk-ov,.ch-ov,.mz-ov') || R.boss || R.mode || R.psave || R.paused || R.reborn) { setTimeout(payAway, 1000); return; }
@@ -4029,7 +4029,8 @@ function payAway() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = now(); return; }
   const from = hiddenAt; hiddenAt = 0;
-  if (from) clock.resume().then(() => { const s = (now() - from) / 1000; if (s > 120) { if (!owedS) setTimeout(payAway, 400); owedS += s; } });
+  if (!from) return; coming++;
+  clock.resume().then(() => { const s = (now() - from) / 1000; if (s > 120) { if (!owedS) setTimeout(payAway, 400); owedS += s; } }).finally(() => { coming--; });
 });
 
 // ================================================================ loop
@@ -4150,6 +4151,8 @@ window.SS = {
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,
+  // the time away is worked out and paid: only now may something end the game (an update starts it again, features/native.js)
+  get settled() { return !lastSeen && !R.offOpen && !owedS && !coming; },
   mkPart, mkEnemy, loot: (icon, text, id) => lootAdd(icon, text, id), get squad() { return R.sq; }, get leader() { return R.heroes[0]; },
   get U() { return U; }, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get P() { return P; },
   refreshUI() { uiKey = ''; }, get sounds() { return Object.keys(SND); }, get music() { return musicKey; },
