@@ -16,7 +16,8 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [ ] 24 Aralık: Google Play duyurusu (*Önemli güncelleme - Yeni içerik*, Şafak Feneri) 12 dilde gönderildi: 29 Aralık - 26 Ocak,
       177 ülke, görsel yapay zekâ etiketiyle. Durumu: Kullanıcı sayısını artırın → Tanıtım amaçlı içerik. Gönderilen duyuru
       değiştirilemez, ancak kopyalanır. Metni `LISTINGS.md`'nin sonunda.
-- [x] 24 Aralık: herkese açık web sürümü 1.1.2'de.
+- [x] 24 Aralık: herkese açık web sürümü 1.1.3'te.
+- [ ] 24 Aralık: **1.1.3 (sürüm kodu 1080, Arena düzeltmesi)** hazırlanıyor: üretim, kapalı ve dahili test.
 
 ## İsteğe bağlı
 
@@ -34,6 +35,107 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
    bunu kendisi de yapar (`../android/…/UpdatePlugin.java`, `../features/native.js`).
 
 ---
+
+## Sürüm notları — 1.1.3 (kopyala-yapıştır; mağazanın bütün dilleri)
+
+```
+<tr-TR>
+ARENA YENİLENDİ
+• Hayatta Kal koşusu boss dövüşü sürerken de tek dokunuşla başlıyor
+• Takımının altında bir ring açılıyor, düşmanlar ilk saniyeden geliyor
+• Kule, haftalık boss ve Yeniden Doğuş da dövüşün bitmesini beklemiyor
+• Kapalı bir düğmeye basınca oyun nedenini söylüyor
+• Yılbaşı etkinliği: 26 Aralık - 10 Ocak
+</tr-TR>
+<en-US>
+THE ARENA, REWORKED
+• A Survive run now starts with one tap, even in the middle of a boss fight
+• A ring opens under your squad, and enemies come from the first second
+• The Tower, the weekly boss and Rebirth no longer wait for the fight to end
+• Tap a greyed-out button and the game tells you why
+• New Year event: December 26 - January 10
+</en-US>
+<es-ES>
+ARENA RENOVADA
+• Sobrevive empieza con un toque, incluso en pleno combate contra un jefe
+• Se abre un ring bajo tu equipo y los enemigos llegan desde el primer segundo
+• La Torre, el jefe semanal y Renacer ya no esperan a que acabe el combate
+• Toca un botón apagado y el juego te dice por qué
+• Evento de Año Nuevo: del 26 de diciembre al 10 de enero
+</es-ES>
+<es-419>
+ARENA RENOVADA
+• Sobrevive empieza con un toque, incluso en pleno combate contra un jefe
+• Se abre un ring bajo tu equipo y los enemigos llegan desde el primer segundo
+• La Torre, el jefe semanal y Renacer ya no esperan a que acabe el combate
+• Toca un botón apagado y el juego te dice por qué
+• Evento de Año Nuevo: del 26 de diciembre al 10 de enero
+</es-419>
+<es-US>
+ARENA RENOVADA
+• Sobrevive empieza con un toque, incluso en pleno combate contra un jefe
+• Se abre un ring bajo tu equipo y los enemigos llegan desde el primer segundo
+• La Torre, el jefe semanal y Renacer ya no esperan a que acabe el combate
+• Toca un botón apagado y el juego te dice por qué
+• Evento de Año Nuevo: del 26 de diciembre al 10 de enero
+</es-US>
+<pt-BR>
+ARENA RENOVADA
+• Sobreviva começa com um toque, mesmo no meio de uma luta contra chefe
+• Um ringue se abre sob a sua equipe, e os inimigos vêm desde o primeiro segundo
+• A Torre, o chefe semanal e Renascer não esperam mais a luta acabar
+• Toque em um botão apagado e o jogo diz o motivo
+• Evento de Ano Novo: 26 de dezembro a 10 de janeiro
+</pt-BR>
+<pt-PT>
+ARENA RENOVADA
+• Sobreviva começa com um toque, mesmo a meio de uma luta contra um chefe
+• Abre-se um ringue por baixo da tua equipa e os inimigos chegam desde o primeiro segundo
+• A Torre, o chefe semanal e Renascer já não esperam pelo fim da luta
+• Toca num botão apagado e o jogo diz-te porquê
+• Evento de Ano Novo: 26 de dezembro a 10 de janeiro
+</pt-PT>
+<de-DE>
+DIE ARENA, NEU GEMACHT
+• Überleben startet mit einem Tipp, auch mitten in einem Bosskampf
+• Unter deinem Team öffnet sich ein Ring, und die Gegner kommen ab der ersten Sekunde
+• Turm, Wochenboss und Wiedergeburt warten nicht mehr auf das Ende des Kampfes
+• Tippe auf einen grauen Knopf, und das Spiel sagt dir den Grund
+• Neujahrs-Event: 26. Dezember - 10. Januar
+</de-DE>
+<fr-FR>
+L'ARÈNE FAIT PEAU NEUVE
+• Survivre se lance d'un seul toucher, même en plein combat de boss
+• Un ring s'ouvre sous ton équipe et les ennemis arrivent dès la première seconde
+• La Tour, le boss de la semaine et la Renaissance n'attendent plus la fin du combat
+• Touche un bouton grisé et le jeu te dit pourquoi
+• Événement du Nouvel An : du 26 décembre au 10 janvier
+</fr-FR>
+<fr-CA>
+L'ARÈNE FAIT PEAU NEUVE
+• Survivre se lance d'un seul toucher, même en plein combat de boss
+• Un ring s'ouvre sous ton équipe et les ennemis arrivent dès la première seconde
+• La Tour, le boss de la semaine et la Renaissance n'attendent plus la fin du combat
+• Touche un bouton grisé et le jeu te dit pourquoi
+• Événement du Nouvel An : du 26 décembre au 10 janvier
+</fr-CA>
+<id>
+ARENA BARU
+• Bertahan kini dimulai dengan satu ketukan, bahkan di tengah pertarungan bos
+• Sebuah ring terbuka di bawah timmu, dan musuh datang sejak detik pertama
+• Menara, bos mingguan, dan Lahir Ulang tidak lagi menunggu pertarungan selesai
+• Ketuk tombol abu-abu dan game memberi tahu alasannya
+• Acara Tahun Baru: 26 Desember - 10 Januari
+</id>
+<ru-RU>
+АРЕНА ОБНОВЛЕНА
+• Забег «Выжить» начинается одним касанием, даже посреди боя с боссом
+• Под отрядом раскрывается ринг, а враги идут с первой секунды
+• Башня, босс недели и Перерождение больше не ждут конца боя
+• Нажми на серую кнопку, и игра скажет, в чём дело
+• Новогоднее событие: 26 декабря - 10 января
+</ru-RU>
+```
 
 ## Sürüm notları — 1.1.2 (kopyala-yapıştır; mağazanın bütün dilleri)
 
