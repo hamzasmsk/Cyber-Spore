@@ -17,7 +17,8 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
       177 ülke, görsel yapay zekâ etiketiyle. Durumu: Kullanıcı sayısını artırın → Tanıtım amaçlı içerik. Gönderilen duyuru
       değiştirilemez, ancak kopyalanır. Metni `LISTINGS.md`'nin sonunda.
 - [x] 24 Aralık: herkese açık web sürümü 1.1.3'te.
-- [ ] 24 Aralık: **1.1.3 (sürüm kodu 1080, Arena düzeltmesi)** hazırlanıyor: üretim, kapalı ve dahili test.
+- [ ] 24 Aralık: **1.1.3 (sürüm kodu 1080, Arena düzeltmesi)** incelemeye gönderildi: üretim (bütün ülkeler, %100) ve kapalı
+      test, 12 dilde sürüm notu; dahili testte yayında. Onaylanınca kendiliğinden yayına girer.
 
 ## İsteğe bağlı
 
