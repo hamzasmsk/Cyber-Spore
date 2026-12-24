@@ -240,7 +240,37 @@ def soul():   # the tree of souls: a pale tree at night, its three great limbs r
     return cv
 
 
+def ring(rx=68, ry=43):   # the Arena on the field: trodden sand in a circle of straw bales with the two white lines of a wrestling ring; stakes and a red rope along its far side
+    cv = Canvas(2 * rx + 24, 2 * ry + 36); cx, cy = rx + 12, ry + 22; q = np.random.default_rng(12); BA = ramp('5a3c1c 8a6328 b98a3a dcb55e f3dc98'); SA = ramp('84684a a2835c bb9c6e cdb084 dcc299 ead6b2')
+    n = 22; lift = lambda a: 1.6 if min(abs((a * 4) % 1), 1 - (a * 4) % 1) < .09 else 0   # four of the bales lie a little further out
+    for j in range(-ry - 9, ry + 14):
+        for i in range(-rx - 10, rx + 11):
+            a = (math.atan2(j / ry, i / rx) / (2 * math.pi)) % 1; d = math.hypot(i / rx, j / ry) - lift(a) / rx
+            if d <= .875:   # sand: lighter where the light falls, in the shade of the bales along the far edge
+                t = 3.45 - .9 * math.hypot((i + 14) / rx, (j + 8) / ry) + (q.random() - .5) * .34 - (1.5 if d > .82 and j < 6 else 0)
+                cv.px(cx + i, cy + j, SA[int(np.clip(round(t), 0, 5))])
+            elif d <= 1:   # the bales: round on top, tied at their ends and in the middle, every other one a shade darker
+                t = (d - .875) / .125; s = a * n; seg = s % 1; k = 4 if .22 < t < .5 else 3 if t < .74 else 2
+                if j > 0 and t > .74: k -= 1
+                if int(s) % 2: k -= 1 if t > .5 or t < .22 else 0
+                if seg < .07 or seg > .95: k = 0
+                elif .47 < seg < .53: k = max(1, k - 2)
+                cv.px(cx + i, cy + j, BA[int(np.clip(k, 0, 4))])
+    for i in range(-rx, rx + 1):   # their front stands on the ground
+        y = ry * math.sqrt(max(0, 1 - (i / rx) ** 2))
+        for z in range(3): cv.px(cx + i, cy + round(y) + z, BA[1 if z < 2 else 0]) if y > 5 else None
+    for _ in range(26):   # footprints
+        a, e = q.random() * 6.283, math.sqrt(q.random()) * .74; X, Y = cx + math.cos(a) * e * rx, cy + math.sin(a) * e * ry; [cv.px(X + i, Y + j, SA[1 if j == 0 else 4]) for i in (0, 1) for j in (0, 1)]; [cv.px(X + 4 + i, Y + 2 + j, SA[1 if j == 0 else 4]) for i in (0, 1) for j in (0, 1)]
+    for s in (-1, 1): [cv.px(cx + s * 11 + i, cy - 5 + j, hx('f7f0dd') if (i, j) not in ((0, 0), (1, 9)) else SA[4]) for j in range(10) for i in range(2)]
+    P_ = [math.pi * (1.06 + .88 * k / 8) for k in range(9)]; at = lambda a: (cx + (rx - 3) * math.cos(a), cy + (ry - 2) * math.sin(a))
+    for k in range(385):   # the rope hangs a little between two stakes
+        t = k / 384 * 8; a = P_[0] + (P_[-1] - P_[0]) * k / 384; X, Y = at(a); y = Y - 8 + 1.6 * math.sin(math.pi * (t % 1)); cv.px(X, y, RR[3]); cv.px(X, y + 1, RR[1])
+    for a in P_: X, Y = at(a); [cv.px(X + i, Y - j, WOOD[4 if j == 11 else 3 if i == 0 else 1]) for j in range(12) for i in range(2)]
+    return cv
+
+
 def main():
+    ring().image().save(os.path.join(OUT, 'ring.png'), optimize=True)
     soul().image().convert('RGB').quantize(40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT, 'soul.png'), optimize=True)
     S = buildings(); w, h, pos = B.pack(S); sheet = Image.new('RGBA', (w, h)); fr = {}
     for k, (x, y, im, b) in pos.items(): sheet.paste(im, (x, y)); fr[k] = [x, y, im.width, im.height, round(S[k].foot[0] - b[0]), round(S[k].foot[1] - b[1])]

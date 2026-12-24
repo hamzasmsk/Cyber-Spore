@@ -79,7 +79,7 @@
     if (b && !lowFx()) { const y = b.y - SS.bossH(b) * 0.45; rings.push({ x: b.x, y, t: 0, T: 0.55, r: 230, c: '255,240,200', w: 4 }, { x: b.x, y, t: -0.12, T: 0.7, r: 320, c: '255,200,90', w: 3 }); }
     killBurst();
   });
-  SS.HOOKS.bossFail.push(endFight);
+  SS.HOOKS.bossFail.push(endFight); SS.HOOKS.bossAside.push(endFight);
   // knockout: a red flash and a heavy buzz
   let koFlash = 0;
   SS.HOOKS.ko.push(() => { koFlash = 1; if (SS.vibrate) SS.vibrate(90); });

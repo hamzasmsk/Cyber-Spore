@@ -188,9 +188,9 @@
     }
     return out;
   }
-  let ov = null, timer = 0;
+  let ov = null, timer = 0, due = 0;
   function offer() {
-    if (ov || SS.R.boss) return;
+    if (ov) return; if (SS.R.boss || SS.R.mode || SS.R.reborn) { due = setTimeout(offer, 1000); return; }   // another fight has begun meanwhile (the tower, the Arena): the pick comes after it, it used to be lost
     const cards = roll(3);
     if (!cards.length) { const g = 3; save.gems += g; SS.toast(`Tüm kartlar dolu · +${g} elmas`); return; }
     show(cards, false);
@@ -243,7 +243,8 @@
     if (ov) { ov.remove(); ov = null; }
     if (!silent) SS.R.slowmo = false;
   }
-  SS.HOOKS.bossWin.push(() => setTimeout(offer, 3400));   // after the victory strip (game.js lootOpen)
+  SS.HOOKS.bossWin.push(() => { clearTimeout(due); due = setTimeout(offer, 3400); });   // after the victory strip (game.js lootOpen)
+  SS.HOOKS.rebirth.push(() => clearTimeout(due));   // the cards belong to a run
   setInterval(() => { if (SS.R.slowmo && !ov) SS.R.slowmo = false; }, 1000);   // never left in slow motion if the cards vanish another way
 
   // list for the rebirth panel / anywhere else

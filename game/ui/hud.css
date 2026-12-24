@@ -78,6 +78,7 @@ canvas#c{position:fixed;left:0;top:0;display:block;touch-action:none;transition:
 .btn.red{--f:#dc3a42;--h:#ff9d8c;--l:#8c1c2c}
 .btn.grey{--f:#465173;--h:#7c8bb8;--l:#272d44}
 .btn.off,.btn:disabled{--f:#363c50;--h:#50586f;--l:#23283a;color:#9aa4bb;text-shadow:none;pointer-events:none}
+#pBody .btn.off{pointer-events:auto}.btn.off:active{--l:#23283a;transform:none}   /* on a page a greyed button answers a tap (game.js nope) */
 .btn:not(.off) small{text-shadow:var(--o)}   /* its own letters' edge, not the button's */
 .btn.cant{opacity:.62}
 .btn.wide{width:calc(100% - 4*var(--u));min-height:42px}
@@ -238,6 +239,7 @@ html.bossing .side{--sd:40px}
 .medal i.m-win img{width:calc(38*var(--sm));height:calc(38*var(--sm))}
 .medal i.m-ring{position:absolute;left:calc(-4*var(--u));top:0;width:calc(46*var(--u));height:calc(48*var(--u));background:url(../assets/ui/kit/medal.png) calc(-46*var(--n)*var(--u)) 0/calc(874*var(--u)) 200% no-repeat}
 html.sheet .medal i.m-ring{background-position-y:100%}   /* no horns over the foot of an open menu */
+html.sheet .medal{clip-path:inset(calc(10*var(--u)) calc(-6*var(--u)) calc(-6*var(--u)))}   /* and the empty place they leave catches no taps: it lay over the middle of the page's lowest button (BAŞLA) */
 .medal .m-lb{position:absolute;left:50%;bottom:0;z-index:2;transform:translateX(-50%);padding:0 6px 1px;font-weight:700;font-size:var(--t1);line-height:1.4;color:#fff;text-shadow:0 .1em 0 #6a1424;background:#c8323c;box-shadow:inset 0 var(--u) 0 #ff9d8c,0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink);white-space:nowrap}
 .medal.locked i.m-win img{filter:saturate(.7) brightness(.72)}
 .medal.locked .m-lb{color:#d5dcef;text-shadow:none;background:#3b4462;box-shadow:inset 0 var(--u) 0 #5b678f,0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
@@ -260,7 +262,7 @@ html.sheet .medal i.m-ring{background-position-y:100%}   /* no horns over the fo
 .side .sbtn.m-lock{--h:#5b678f;--r:#3b4462;--l:#272d44;animation:none!important}
 .sbtn.m-lock:not([data-lv])::before{display:none!important}.nav .sbtn.m-lock:not([data-lv]){opacity:.55}
 .rcard.m-lock{filter:saturate(.35) brightness(.78)}
-.sbtn.m-shake,.rcard.m-shake{animation:shake .32s linear}
+.sbtn.m-shake,.rcard.m-shake,.btn.m-shake{animation:shake .32s linear}
 @keyframes shake{20%,60%{transform:translateX(calc(-2*var(--u)))}40%,80%{transform:translateX(calc(2*var(--u)))}}
 .sbtn.un-pop{animation:arrive .8s var(--ease)}
 @keyframes arrive{0%{transform:translateY(-18px) scale(.5);opacity:0;filter:brightness(2)}100%{transform:none;opacity:1;filter:none}}

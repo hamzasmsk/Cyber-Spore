@@ -35,12 +35,12 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
 
   function fight() {
     const f = T.best + 1, r = rule(f);
-    if (SS.R.boss) { SS.toast('Önce bu boss dövüşünü bitir'); return; }
+    if (SS.R.boss && SS.R.boss.ex) { SS.sfx('no'); SS.toast('Önce bu boss dövüşünü bitir'); return; }
     if (SS.R.mode || SS.R.reborn || (SS.busy && SS.busy())) { SS.sfx('no'); SS.toast('Önce bu dövüşü bitir'); return; }
     if (SS.squad && SS.squad.ko > 0) { SS.toast('Takım toparlanıyor…'); return; }
     const inv = save.inv || {}, ticket = attempts() <= 0;
     if (ticket && !(inv.ticket > 0)) { SS.sfx('no'); SS.toast('Bugünkü haklar bitti · yarın yenilenir'); return; }
-    SS.closePanel();
+    SS.bossAside(); SS.closePanel();   // the stage's own boss steps aside and waits
     inTower = true;
     const ok = SS.startBoss({ key: keyOf(f), hp: hpOf(f), time: r.time || 30, rage: !!r.rage, spd: r.spd || 1, sig: r.sig || null,
       sub: `Kule ${f}. kat · ${r.name}`, done: (won) => done(f, won) });
@@ -66,12 +66,13 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
     }
     SS.persist(); SS.refreshUI();
   }
+  const held = () => !!(SS.R.mode || SS.R.boss && SS.R.boss.ex);   // an Arena run or a fight that has cost a try is on
   function open() {
     const f = T.best + 1, r = rule(f), a = attempts(), tk = (save.inv && save.inv.ticket) || 0;
     SS.openPanel('Kule', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'tower');
       // the tower itself: the three floors ahead, each with its boss at the window, and the room that waits below them
-      const box = SS.el('<div class="tw-tower"></div>'), busy = !!SS.R.boss, d = diff(f), u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2; body.appendChild(box);
+      const box = SS.el('<div class="tw-tower"></div>'), busy = held(), d = diff(f), u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 2; body.appendChild(box);
       box.appendChild(SS.el(`<div class="tw-head"><div><small>En yüksek kat</small><b>${T.best}</b></div><div><small>Bugünkü hak</small><span class="tw-dots">${[0, 1, 2].map(i => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span></div>${tk ? `<div><small>Boss Bileti</small><b>${tk}</b></div>` : ''}</div>`));
       for (let k = f + 3; k > f; k--) {
         const rk = rule(k);
@@ -81,13 +82,12 @@ r.ticket && `<span><img src="assets/ui/ic_ticket.png" alt="">${r.ticket}</span>`
         <div class="tw-info"><b>${SS.BOSSES[keyOf(f)].name}</b><p class="tw-rule"><img src="assets/ui/${r.icon}.png" alt=""><span><b>${r.name}</b> · ${r.txt}</span></p>
           <p class="tw-hp">Can ${SS.fmt(hpOf(f))} · ${r.time || 30} sn <em class="${d.c}">${d.t}</em></p><div class="tw-rew">${rewTxt(rewardOf(f))}</div>
           <button class="btn ${a > 0 || tk ? 'purple' : 'grey off'} ${busy ? 'off' : ''}">${busy ? 'Boss dövüşü sürüyor' : a > 0 ? 'SAVAŞ' : tk ? 'Bilet ile SAVAŞ' : 'Haklar yarın yenilenir'}</button></div></div></div>`);
-      box.appendChild(room); room.querySelector('.btn').onclick = () => { if (!busy) fight(); };
+      box.appendChild(room); room.querySelector('.btn').onclick = fight; SS.hub.watch(room, () => held() + '/' + attempts() + '/' + T.best, open);
       if (SS.sprites) { const me = SS.sprites.alive(SS.heroId ? SS.heroId(0) : 'NinjaBlue', 'path', u, 'hop'); me.className = 'tw-me'; room.appendChild(me); }
       requestAnimationFrame(() => {
         // a low screen: fewer storeys ahead, so the tabs above and the button below are both in sight. Measured in the
         // layout: on the screen the blocks are still sliding into place
-        const foot = e => { let y = e.offsetHeight; for (; e && e !== body && body.contains(e); e = e.offsetParent) y += e.offsetTop; return y - (e === body ? 0 : body.offsetTop); };
-        const btn = room.querySelector('.btn'), low = () => foot(btn) + 22 - body.clientHeight;
+        const foot = e => SS.hub.foot(e, body), btn = room.querySelector('.btn'), low = () => foot(btn) + 22 - body.clientHeight;
         for (let n = 3; low() > 0; n--) { box.classList.add('tight'); if (n < 2 || low() <= 0) break; box.classList.remove('tight'); box.querySelector('.tw-st').remove(); }
         SS.scene.tower(box, f);
         const big = room.querySelector('.tw-big'), fr = SS.sprites && SS.sprites.box(keyOf(f)), dpr = SS.dpr ? SS.dpr() : 1;   // bosses are 34 to 132 pixels wide: as large as the room allows, in whole device pixels

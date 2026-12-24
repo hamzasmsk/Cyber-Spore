@@ -1171,6 +1171,7 @@ function drawGroundTiles() {
     if (ch.glow && !save.eco && R.fx < 2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 + 0.18 * Math.sin(R.t * 1.7) + 0.08 * Math.sin(R.t * 4.3); const sw = Math.floor(BW * 0.36), gy = snap(c * CHT + R.cam); ctx.drawImage(ch.glow, 0, 0, sw, ch.glow.height, 0, gy, sw * L, ch.glow.height * L); ctx.drawImage(ch.glow, BW - sw, 0, sw, ch.glow.height, (BW - sw) * L, gy, sw * L, ch.glow.height * L); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   }
   for (const [c] of chunks) if (c < c0 - 2 || c > c1 + 2) chunks.delete(c);
+  runHooks('floor', ctx);   // what lies on the ground under the trees and the gates (features/survival.js)
   for (let c = c0; c <= c1 + 1; c++) {   // tall things of the chunk below reach up into the screen
     let ch = chunks.get(c); if (!ch) { ch = makeChunk(c); chunks.set(c, ch); }
     const y0 = c * CHT + R.cam; for (const d of ch.deco) { const y = y0 + d.y; if (y < -6 * P || y - d.f[3] * P > H) continue; drawThing(d, y); }
@@ -1180,7 +1181,7 @@ function drawGroundTiles() {
 // the boss's bar at the top; the side buttons move down below its fuse (html.bossing, ui/hud.css)
 const bossUi = on => { if (on) $('toast').classList.remove('show'); $('bossHud').classList.toggle('hidden', !on); document.documentElement.classList.toggle('bossing', on); };
 // ================================================================ waves: advance (scroll) → fight → advance ...
-function startAdvance(dist, spd) { R.phase = 'advance'; R.advLeft = dist; R.advSpd = spd; }
+function startAdvance(dist, spd) { if (R.mode) return; R.phase = 'advance'; R.advLeft = dist; R.advSpd = spd; }   // an Arena run keeps the field: a march planned by the boss that has just fallen does not end it
 function startWave() {
   R.phase = 'fight'; R.waveT = 0;
   // every so often a horde: twice the crowd, each one frailer, pouring in fast
@@ -1463,7 +1464,7 @@ function bossWin() {
   if ((save.stage - 1) % REGION === 0) setTimeout(regionCardSoon, 3600);   // a new region scrolls in: named once the card pick is done
   R.phase = 'wait';
 }
-function regionCardSoon(n = 0) { if (document.querySelector('.pk-ov') && n < 60) { setTimeout(() => regionCardSoon(n + 1), 300); return; } regionCard(); }
+function regionCardSoon(n = 0) { if (R.mode || document.querySelector('.pk-ov') && n < 60) { setTimeout(() => regionCardSoon(R.mode ? 0 : n + 1), 300); return; } regionCard(); }
 // ---------------- victory strip: what a won boss gives, in one row under the banner, item by item (it used to
 // arrive as five separate notes and cards). Systems add to it with SS.loot(icon, text) while it is open (3.4 s);
 // an id updates an item in place (the free x2 doubles the gem item).
@@ -1484,6 +1485,18 @@ function lootAdd(icon, text, id) {
 function regionCard() {
   const b = biome(), n = regionNo(), a = save.stage, z = a + REGION - 1;
   banner(b.name.toLocaleUpperCase('tr'), `${n}. Bölge · Bölüm ${a}-${z}`, 'region'); sfx('stage', 0); runHooks('region');
+}
+// The player leaves the stage's boss for another fight (the Arena, a floor of the tower, the weekly boss) or for a rebirth: it
+// goes off in a cloud of smoke and waits at the end of the road as before. Nothing is lost, nothing is counted. Until December
+// 2026 those buttons only said "first finish this fight"; a player at a wall is in a boss fight most of the time, and to them
+// the Arena did not work. A fight that has cost a try (b.ex) is fought to its end. True: the field is free
+function bossAside() {
+  const b = R.boss; if (!b) return true; if (b.ex) return false;
+  for (const e of R.en) if (e.summoned && !e.dead) { e.dead = true; puff(e.x, e.y, 1); }
+  for (let i = 0; i < 7; i++) puff(b.x + rand(-28, 28) * U, b.y - rand(0, bossH(b) * 0.85), 2);
+  R.boss = R.leavingBoss = null; R.eb.length = 0; toastQ.length = 0; cardUntil = 0; hushCall(); bossUi(false); { const c = $('bossCard'); if (c) c.classList.remove('show'); }
+  uiKey = ''; R.retryT = 6; startAdvance(160 * U, 110 * U); runHooks('bossAside', b);
+  return true;
 }
 function bossFail() {
   const b = R.boss; if (!b) return;
@@ -2778,7 +2791,7 @@ function updateEnemyShots(dt) {
 }
 
 // ================================================================ update
-const HOOKS = { update: [], render: [], kill: [], block: [], region: [], bossWin: [], bossStart: [], bossFail: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], ground: [], air: [], light: [], panelOpen: [], panelClose: [] };
+const HOOKS = { update: [], render: [], kill: [], block: [], region: [], bossWin: [], bossStart: [], bossFail: [], bossAside: [], buy: [], stage: [], hurt: [], ko: [], purchase: [], ult: [], star: [], rebirth: [], shot: [], hit: [], tower: [], perk: [], floor: [], ground: [], air: [], light: [], panelOpen: [], panelClose: [] };
 const runHooks = (k, ...a) => { for (const f of HOOKS[k]) { try { f(...a); } catch (err) { console.error('hook', k, err); } } };
 // the hot loops live in functions of their own: one huge update() kept dropping out of optimised code whenever a
 // rarely used branch ran for the first time (a boss, a treasure, a knockout), and slow code boxes every number
@@ -3649,8 +3662,9 @@ cards.forEach(c => {
 $('bossBtn').onclick = () => {
     audioInit(); const J = window.SS && window.SS.journey;
     if (R.mode) { sfx('no'); toast('Önce bu dövüşü bitir'); }   // an Arena run is on
-    else if (save.bossReady && !R.boss) { closePanel(); startBoss(); }
-    else if (J && !R.boss) { sfx('click'); if ($('pTitle').dataset.k === 'Yolculuk' && !$('panel').classList.contains('hidden')) closePanel(); else J.openMap(); }   // nothing to fight yet: the road ahead
+    else if (R.boss) { sfx('click'); closePanel(); }   // its fight is on: from an open page back to it
+    else if (save.bossReady) { closePanel(); startBoss(); }
+    else if (J) { sfx('click'); if ($('pTitle').dataset.k === 'Yolculuk' && !$('panel').classList.contains('hidden')) closePanel(); else J.openMap(); }   // nothing to fight yet: the road ahead
   };
 // kind 'win': a reward moment (gold title, turning light rays behind it); 'soul': the same in the rebirth's soul light
 // (features/rebirth.css); 'region': a new region's name; default: plain announcement
@@ -3692,7 +3706,15 @@ function toastShow(text) {
 const noteAside = () => { const t = $('toast'), on = t.classList.contains('show'), dt = performance.now() - toastAt; t.classList.remove('show'); if (on && dt < 1200) { toastQ.unshift(toastNow); toastAt = -9e9; if (!toastTm) toastTm = setTimeout(toastNext, toastWait()); } };
 const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUntil - performance.now()), holdNotes = ms => { cardUntil = Math.max(cardUntil, performance.now() + ms); };   // a boss that speaks holds them too (features/story.js)
 function toastNext() { toastTm = 0; if (!toastQ.length) return; const w = toastWait(); if (w > 0) { toastTm = setTimeout(toastNext, w); return; } toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
+// The answer to a tap comes at once and what was being said steps aside: a refusal used to wait behind the news of the fight or
+// behind a boss's words, for seconds, and the button looked dead. Only the first note of a tap, and never over a boss's name
+// card on the open field
+let tapAt = -1e9; for (const ev of ['pointerdown', 'click']) document.addEventListener(ev, e => { if (e.target !== cv) tapAt = performance.now(); }, true);
 function toast(text) {
+  if (performance.now() - tapAt < 90 && (panelOpen() || performance.now() >= cardUntil)) {
+    tapAt = -1e9; const i = toastQ.indexOf(text); if (i >= 0) toastQ.splice(i, 1);
+    if (toastNow !== text) noteAside(); toastShow(text); return;
+  }
   if (!toastWait() && !toastQ.length) { toastShow(text); return; }
   if ((toastNow === text && performance.now() - toastAt < 1400) || toastQ.includes(text)) return;
   toastQ.push(text); if (toastQ.length > 3) toastQ.shift();
@@ -3702,6 +3724,7 @@ function toast(text) {
 // ---------------- panels (weapons, team, rebirth, offline)
 function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
 function openPanel(title, color, build) {
+  { const k = $('koCard'); if (k) k.remove(); }   // the knockout card does not lie over a page the player has gone to
   const same = $('pTitle').dataset.k === title && !$('panel').classList.contains('hidden'), y0 = same ? $('pBody').scrollTop : 0;
   $('pTitle').textContent = title; $('pTitle').dataset.k = title; $('pTitle').className = 'ribbon ' + (color || ''); $('pTitle').parentNode.className = 'panel pop' + (color ? ' t-' + color : '');   // data-k keeps the untranslated title for features
   const body = $('pBody'); body.innerHTML = ''; build(body); dotsIn(body);
@@ -3716,6 +3739,12 @@ function openPanel(title, color, build) {
   runHooks('panelOpen', title, body);   // features/nav.js: the open menu's place in the bar, the way back, the tilt of the field
 }
 function closePanel() { if (!$('panel').classList.contains('hidden')) { sfx('close', 0); runHooks('panelClose'); } $('panel').classList.add('hidden'); fieldPick = null; }
+// A greyed button answers a tap too: what it does says why (its own handler checks that nothing is given), and the button shakes
+// its head. It used to let the tap fall through (pointer-events:none), so half a page looked broken
+let offTap = null;
+const nope = b => { sfx('no'); b.classList.remove('m-shake'); void b.offsetWidth; b.classList.add('m-shake'); };
+$('pBody').addEventListener('click', e => { offTap = e.target.closest('.btn.off,.btn.cant,.btn.fa-poor'); }, true);
+$('pBody').addEventListener('click', () => { const b = offTap; offTap = null; if (b && b.isConnected) nope(b); });
 const noGems = c => { const S = window.SS && window.SS.shop; if (S) S.need(c - save.gems); else { sfx('no'); toast('Yeterli elmas yok'); } };   // how many are missing, and the way to them (features/shop.js)
 // a question inside the game's own frame (confirm() opens a grey system box with the page's address on it).
 // ask({ title, text, ok, no, color, icon }) -> Promise<boolean>; a tap outside or Android's back button means no
@@ -3977,9 +4006,9 @@ const PANELS = {
     body.appendChild(el(`<p class="big-note rb-tip">${open ? 'Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.' : `${REBIRTH_MIN}. bölüme ulaşınca açılır. Puan her bölümde %18 artar: ne kadar ileri gidersen o kadar değerli.`}</p>`));
     const btn = el(`<button class="btn purple wide ${open ? '' : 'off'}">YENİDEN DOĞ</button>`);
     btn.onclick = () => {
-      if (!open || R.reborn) return;
-      if (R.boss || R.mode) { sfx('no'); toast('Önce bu dövüşü bitir'); return; }   // a Kule / Arena / boss fight must end through its own path
+      if (R.reborn) return; if (!open) { sfx('no'); toast(`Doğuş ${REBIRTH_MIN}. bölümde açılır`); return; }
       if (rebirthGain() !== gain) { PANELS.rebirth(); toast('Değerler güncellendi'); return; }   // a boss was won behind the panel
+      if (R.mode || !bossAside()) { sfx('no'); toast('Önce bu dövüşü bitir'); return; }   // an Arena run, a floor of the tower and the weekly boss end through their own path
       closePanel();
       const C = window.SS && window.SS.rebirthFx;   // the ceremony (features/rebirth.js) runs rebirthNow under its light
       if (C) C(gain, souls); else rebirthBanner(rebirthNow(gain), souls);
@@ -4163,7 +4192,7 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
 window.SS = {
   duck, refitCards, resnapAll, holdNotes, noteAside, uiRect, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, bossTall, bossFoot, feet, world: g => worlds[g], worldOf: world, dress, get snowV() { return snowV; }, spawnTreasure, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, bossTall, bossFoot, feet, world: g => worlds[g], worldOf: world, dress, get snowV() { return snowV; }, spawnTreasure, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, bossAside, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

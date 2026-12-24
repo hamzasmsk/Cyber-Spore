@@ -93,7 +93,8 @@
     const w = WK(), r = rule();
     if (w.done) { SS.toast('Bu haftanın meydan okuması tamam'); return; }
     if (w.tries >= 3) { SS.toast('Bu haftaki 3 hak bitti'); return; }
-    if (R.boss || R.mode || (SS.busy && SS.busy())) { SS.toast('Önce bu dövüşü bitir'); return; }
+    if (R.mode || R.reborn || (SS.busy && SS.busy()) || !SS.bossAside()) { SS.sfx('no'); SS.toast('Önce bu dövüşü bitir'); return; }   // the stage's own boss steps aside and waits
+    if (R.sq && R.sq.ko > 0) { SS.sfx('no'); SS.toast('Takım toparlanıyor…'); return; }
     SS.closePanel(); glass = !!r.glass;
     const key = weekBoss();
     const hp = 10 * Math.pow(1.3, ((save.best || 1) - 1) * 5 + 4) * (SS.earlyHp ? SS.earlyHp(save.best || 1) : 1) * 22 * r.hp;
@@ -113,9 +114,10 @@
     const c = SS.el(`<div class="ms-note p-b ar-post wk-card ${w.done ? 'fa-done' : ''}"><div class="hp-win"></div><div class="ms-txt"><h4>Haftalık: ${r.name}</h4><p>${r.txt}</p>
       <span class="ar-tries">${[0, 1, 2].map(i => `<i class="${i < 3 - w.tries ? 'on' : ''}"></i>`).join('')}<small>${w.done ? 'Tamamlandı' : `${3 - w.tries} hak`}</small></span></div>
       <div class="ar-get"><span><img src="assets/ui/kit/gem_s.png" alt="">40</span><span><img src="assets/ui/cm_${weekCharm()}.png" alt="">Sv.2</span><span><img src="assets/ui/ic_scroll.png" alt="">4</span></div>
-      <button class="btn ${off ? 'grey off' : 'yellow'}">${w.done ? '✓' : 'SAVAŞ'}</button></div>`);
+      <button class="btn"></button></div>`), b = c.querySelector('.btn'), held = () => !!(R.mode || R.boss && R.boss.ex);
     if (fr) c.firstChild.appendChild(SS.sprites.alive('b:' + key, 'wall', Math.max(1, Math.floor(Math.min(46 * u / fr[2], 30 * u / fr[3], u) * dpr)) / dpr)).style.left = '50%';
-    c.querySelector('.btn').onclick = () => { if (!off) weeklyFight(); };
+    const paint = () => { b.className = 'btn ' + (off ? 'grey off' : held() ? 'yellow off' : 'yellow'); b.textContent = w.done ? '✓' : held() && R.boss ? 'Boss dövüşü sürüyor' : 'SAVAŞ'; };
+    paint(); if (SS.hub) SS.hub.watch(b, held, paint); b.onclick = weeklyFight;
     return c;
   }
 

@@ -25,7 +25,7 @@
     B.k = B.k ? B.k * 0.6 + k * 0.4 : k; B.n = (B.n || 0) + 1;   // recent fights count most
   }
   SS.HOOKS.bossWin.push(() => done(true));
-  SS.HOOKS.bossFail.push(() => done(false));
+  SS.HOOKS.bossFail.push(() => done(false)); SS.HOOKS.bossAside.push(() => done(false));   // measured either way: it is the damage that counts
 
   // ratio > 1: the squad deals the boss's health within the time (minus its entrance)
   const ratio = () => (B.k || K0) * base() * Math.max(5, SS.bossTime() - 1.5) / SS.bossHp();

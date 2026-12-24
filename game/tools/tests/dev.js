@@ -17,6 +17,7 @@ const { chromium, devices } = require('playwright'), path = require('path'), fs 
     if (/Yeni oyuncu|Hedef zincirini|yeniden kilitle/.test(l)) continue;
     await clean(); await page.waitForTimeout(150);
     await page.locator('#pBody .dv-grid .btn', { hasText: l }).first().click(); ran++; await page.waitForTimeout(350);
+    if (l === 'Nakavt ol') await page.waitForFunction(() => !SS.survival.running, null, { timeout: 4000 });   // the Arena run that 'Hayatta Kal' began ends with it, and shows its page
   }
   await clean(); await page.waitForTimeout(200);
   const toggles = page.locator('#pBody .toggles .toggle'), nT = await toggles.count();

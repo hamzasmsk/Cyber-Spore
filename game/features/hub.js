@@ -18,5 +18,10 @@
     t.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.k === active) return; SS.sfx('tick', 0); TABS.find(x => x.k === b.dataset.k).open(); });
     body.appendChild(t);
   }
-  SS.hub = { tabs };
+  // the fight goes on under an open page: what the page says about it is looked at again twice a second, until the page is
+  // left (a closed page stays in the document, hidden: drawing it anew would open it over the fight)
+  function watch(el, key, draw) { let k = key(); const t = setInterval(() => { if (!el.isConnected || document.getElementById('panel').classList.contains('hidden')) { clearInterval(t); return; } const n = key(); if (n !== k) { k = n; draw(); } }, 500); }
+  // where an element ends in the page's layout (on the screen the blocks of a page just opened are still sliding into place)
+  function foot(e, body) { let y = e.offsetHeight; while (e && e !== body && body.contains(e)) { y += e.offsetTop; e = e.offsetParent; if (e && e !== body) y += e.clientTop; } return y - (e === body ? 0 : body.offsetTop); }
+  SS.hub = { tabs, watch, foot };
 })();

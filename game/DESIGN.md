@@ -97,8 +97,12 @@ Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredi
   kırmızı), her Doğuş bir bambu, en uzunu altın.
 - **Maden ve Kumbara**: sayı resmin içinde de görünür. Araba depo doldukça elmasla, kedinin yanı kumbara doldukça koban'la dolar;
   maden seviyeyle değişir (3 seviyede bir fener, 4. seviyede ikinci madenci).
-- **Arena**: ringin altında ilan duvarı; her dövüş bir afiştir (`.ar-post`: canlı resim, kural, ödül, düğme). Koşu bitince
-  kaptan sahnede, kazanılanlar rafta durur.
+- **Arena**: ringin altında ilan duvarı; her dövüş bir afiştir (`.ar-post`: canlı resim, kural, ödül, düğme). Koşu başlayınca
+  takımın altında kum ring açılır (`assets/world/ring.png`, `tools/build_village.py` `ring()`), bitince kapanır; sürü ilk
+  saniyeden gelir. Koşu bitince kaptan sahnede, kazanılanlar rafta durur. BAŞLA her ekranda açıkta, madalyonun üstündedir.
+- **Ölü düğme yoktur**: gri düğme de dokunuşu alır, sebebini hemen söyler ve titrer (`game.js` `nope`); dokunuşun cevabı
+  sıradaki haberlerin önüne geçer (`toast`). Bölümün boss'u başka bir dövüşe engel değildir, kenara çekilip bekler
+  (`bossAside`); hak harcanmış dövüş (Kule, haftalık) bitene kadar sürer ve düğme bunu söyler. Sınaması `tools/tests/taps.js`.
 - **Nasıl oynanır**: parşömende dokuz adım; her adımın penceresinde anlattığı şeyin kendisi canlı durur (`picture()`).
 - **Kâğıtta yazı koyudur** (`#2c1608`), ad kızıl (`#a3283a`); tahtadaki sayı mürekkep, büyükse kâğıt beyazı ve çizgilidir.
 - Kâğıdın, konuşma balonunun kuyruğu çizilmiş resimdir (`kit/ks_tail*.png`); `clip-path` ile kesilen kuyruk ince çizgi bırakır.

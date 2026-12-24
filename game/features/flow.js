@@ -106,7 +106,7 @@
   // the last one is over (Kule, floor after floor)
   const back = () => { if (!R.boss) chip.classList.remove('hide'); }, later = () => setTimeout(back, 1500);
   SS.HOOKS.bossStart.push(() => chip.classList.add('hide'));
-  SS.HOOKS.bossWin.push(later); SS.HOOKS.bossFail.push(later); if (SS.HOOKS.tower) SS.HOOKS.tower.push(back);
+  SS.HOOKS.bossWin.push(later); SS.HOOKS.bossFail.push(later); SS.HOOKS.bossAside.push(back); if (SS.HOOKS.tower) SS.HOOKS.tower.push(back);
   setInterval(back, 2000);
 
   // generic card used by the flow (tips): one at a time, through the queue
