@@ -289,7 +289,7 @@
   function newYear() {
     const w = win(); if (!on() || !w.jan || N.year) return false;
     N.year = 1; save.gems += 50; SS.persist(); SS.refreshUI();
-    const ov = SS.el(`<div class="ny-ov"><div class="ny-sky"></div><div class="ny-top"><small>MUTLU YILLAR</small><b>${w.year}</b></div><div class="ny-gift"><span><img src="assets/ui/gem_big.png" alt="">+50 elmas</span><p>Takımın yeni yılda da yanında, kaptan.</p><button class="btn green wide">TEŞEKKÜRLER</button></div></div>`), was = R.paused; R.paused = true;
+    const ov = SS.el(`<div class="ny-ov"><div class="ny-sky"></div><div class="ny-top"><small>MUTLU YILLAR</small><b>${w.year}</b></div><div class="ny-gift"><span class="${SS.t && SS.t('+50 elmas').length > 13 ? 'sm' : ''}"><img src="assets/ui/gem_big.png" alt="">+50 elmas</span><p>Takımın yeni yılda da yanında, kaptan.</p><button class="btn green wide">TEŞEKKÜRLER</button></div></div>`), was = R.paused; R.paused = true;
     $('ui').appendChild(ov); const shut = () => { ov.classList.add('out'); setTimeout(() => ov.remove(), 240); R.paused = was; if (SS.flow) SS.flow.mark(); }; ov.querySelector('.btn').onclick = () => { SS.sfx('gem', 0); shut(); };
     toll(); SS.sfx('win', 0); load().then(() => squadNight(ov.querySelector('.ny-sky'))); return true;
   }

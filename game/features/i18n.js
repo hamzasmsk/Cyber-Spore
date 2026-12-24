@@ -686,6 +686,23 @@
     'Davulu duydun mu?': 'Did you hear the drum?',
     'Konser bitti.': 'The concert is over.',
     'Ritmi kaçırdım.': 'I lost the beat.',
+    // the New Year event (features/newyear.js)
+    'Yılbaşı': 'New Year', 'YILBAŞI!': 'NEW YEAR!', 'Büyük çanı {0} kez çal, {1} hediye zarfını aç': 'Ring the great bell {0} times, open {1} gift envelopes', 'Çan': 'Bell',
+    'Zarflar': 'Envelopes', 'ÇANI ÇAL': 'RING THE BELL', 'KEYFİNE ÇAL': 'RING FOR FUN', 'VURUŞUN YOK': 'NO STROKES LEFT',
+    'YARIN DEVAM': 'MORE TOMORROW', 'YARIN': 'TOMORROW', '{0} dert geride kaldı': '{0} worries left behind', 'bitişe {0} {1}': 'ends in {0} {1}',
+    'Bugün {0} / {1}': 'Today {0} / {1}', 'Boss yen ya da kardan ninjayı yakala: vuruş kazan': 'Beat a boss or catch the snowman ninja to earn strokes', 'Boss ve kule zaferi {0}, kardan ninja {1}, hediye zarfı {2} vuruş kazandırır. Çan günde en çok {3} kez çalınır, kalan vuruşlar seni bekler.': 'A boss or tower win gives {0} stroke, a snowman ninja {1}, a gift envelope {2}. The bell rings up to {3} times a day, strokes left over wait for you.', '{0}. vuruş': 'Stroke {0}',
+    '{0}. VURUŞ': 'STROKE {0}', '{0} vuruş kaldı': '{0} strokes to go', "Koyun Yılı'na özel": 'Only in the Year of the Sheep', 'Kostümler': 'Outfits',
+    'Yeni kostüm': 'New outfit', 'Yeni efekt': 'New effect', 'Yılın Koyunu': 'Sheep of the Year', 'Havai Fişek': 'Fireworks',
+    'Renk renk iz · ışık yağmuru · her yok ediş bir havai fişek': 'A trail in every color · rain of light · every kill a firework', 'Giden dert': 'Goodbye', 'Soğuyan çay': 'Cold tea', 'Biten şarj': 'Dead battery',
+    'Pazartesi sabahı': 'Monday morning', 'Tek kalan çorap': 'Lone sock', 'Erken çalan alarm': 'Early alarm', 'Unutulan şifre': 'Forgotten password',
+    'Son anda kaçan boss': 'Boss that got away', 'Kaçırılan otobüs': 'Missed bus', 'Yarım kalan uyku': 'Broken sleep', 'Eriyen dondurma': 'Melted ice cream',
+    'Sonu söylenen film': 'Spoiled movie ending', 'Dolu maden deposu': 'Full mine cart', 'Kaybolan anahtar': 'Lost keys', 'Bitmeyen toplantı': 'Endless meeting',
+    'Islak çorap': 'Wet socks', 'Kaçan hazine rakunu': 'Escaped treasure raccoon', 'Kopan kulaklık': 'Broken earphones', 'Bozuk şemsiye': 'Leaky umbrella',
+    '{0}. zarf': 'Envelope {0}', 'Bu zarfı açtın': 'You opened this envelope', 'Bugünkü zarfını seç: hangisini istersen.': "Pick today's envelope, any one you like.", 'Bugünkünü açtın. Bir tane daha ister misin?': "You opened today's. Want one more?",
+    'Yarın yeni bir zarf seni bekliyor.': 'A new envelope waits for you tomorrow.', 'ZARFI AÇ': 'OPEN', 'Her gün bir zarf senin. Kaçırdıklarını günde iki reklam izleyerek açabilirsin. Her zarftan {0} çan vuruşu da çıkar.': 'One envelope a day is yours. Watch up to two ads a day to open the ones you missed. Each envelope also holds {0} bell strokes.', 'MUTLU YILLAR': 'HAPPY NEW YEAR',
+    'Takımın yeni yılda da yanında, kaptan.': 'Your squad is with you in the new year too, captain.', 'TEŞEKKÜRLER': 'THANK YOU!', "Yılbaşı etkinliği {0} Aralık'ta başlar": 'The New Year event starts on December {0}', 'Yılbaşı etkinliği': 'New Year event',
+    '{0}. çan vuruşu': 'bell stroke {0}', 'Kardan ninja geçiyor! Yakala, çan vuruşu kazan': 'A snowman ninja is running past! Catch it for bell strokes', 'Kardan ninja kaçtı!': 'The snowman ninja got away!', 'Kardan Ninja': 'Snowman Ninja',
+    'Güneşe karşı antrenman yapar. Sonuç hep aynı.': 'Trains against the sun. The result is always the same.', 'Ek yılbaşı zarfı': 'Extra New Year envelope',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {
@@ -715,7 +732,7 @@
   // "2 Boss Ticket" -> "2 Boss Tickets"
   const SING = { souls: 'soul', weapons: 'weapon', gems: 'gem', Gems: 'Gem', enemies: 'enemy', bosses: 'boss', cards: 'card', floors: 'floor', stars: 'star',
     levels: 'level', rewards: 'reward', tries: 'try', hours: 'hour', minutes: 'minute', seconds: 'second', ninjas: 'ninja', scrolls: 'scroll', days: 'day', upgrades: 'upgrade', steps: 'step', stages: 'stage', times: 'time',
-    tiers: 'tier', wins: 'win', greetings: 'greeting', relics: 'relic', outfits: 'outfit', companions: 'companion', animals: 'animal', hearts: 'heart', lanterns: 'lantern', throws: 'throw' };
+    tiers: 'tier', wins: 'win', greetings: 'greeting', relics: 'relic', outfits: 'outfit', companions: 'companion', animals: 'animal', hearts: 'heart', lanterns: 'lantern', throws: 'throw', strokes: 'stroke' };
   const plural = t => t
     .replace(/\b1 times\b/g, 'once')
     .replace(/(^|[^\d.,])1 ([A-Za-z]+)\b/g, (m, a, w) => a + '1 ' + (SING[w] || w))

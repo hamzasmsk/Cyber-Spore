@@ -11,6 +11,8 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 24 Aralık: **1.1.1 (sürüm kodu 1078) yayında**: üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu.
 - [x] 24 Aralık: 1.0.61 ve 1.0.63'te kalanlar için Google'ın güncelleme istemi başlatıldı (ilerlemesi: o paketin *Kurtarma*
       sekmesinde).
+- [ ] 24 Aralık: 1.1.2 (sürüm kodu 1079, yılbaşı etkinliği) hazırlandı; etkinlik 26 Aralık'ta kendiliğinden başlar, 10 Ocak'ta biter.
+- [ ] 24 Aralık: Google Play duyurusu (Büyük güncelleme, 1.1.0); metni `LISTINGS.md`'nin sonunda, resimleri `promo-wide.png` ve `promo-square.png`.
 - [x] Herkese açık web sürümü 1.1.0'da.
 
 ## İsteğe bağlı
@@ -29,6 +31,107 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
    bunu kendisi de yapar (`../android/…/UpdatePlugin.java`, `../features/native.js`).
 
 ---
+
+## Sürüm notları — 1.1.2 (kopyala-yapıştır; mağazanın bütün dilleri)
+
+```
+<tr-TR>
+YILBAŞI ETKİNLİĞİ (26 Aralık - 10 Ocak)
+• Bütün diyarlara kar yağdı
+• Büyük çanı 108 kez çal: beş ödül var, sonuncusu Yılın Koyunu kostümü
+• Her gün bir hediye zarfı, toplam 16 zarf
+• Yoldan geçen kardan ninjayı yakala
+• 1 Ocak'ta takımınla havai fişekleri izle
+</tr-TR>
+<en-US>
+NEW YEAR EVENT (December 26 - January 10)
+• Snow has covered every land
+• Ring the great bell 108 times: five prizes, the last one is the Sheep of the Year outfit
+• A gift envelope every day, 16 in all
+• Catch the snowman ninja running past
+• On January 1, watch the fireworks with your squad
+</en-US>
+<es-ES>
+EVENTO DE AÑO NUEVO (26 de diciembre - 10 de enero)
+• La nieve cubre todas las tierras
+• Toca la gran campana 108 veces: cinco premios, el último es el atuendo Oveja del Año
+• Un sobre de regalo cada día, 16 en total
+• Atrapa al ninja muñeco de nieve cuando pase
+• El 1 de enero, mira los fuegos artificiales con tu equipo
+</es-ES>
+<es-419>
+EVENTO DE AÑO NUEVO (26 de diciembre - 10 de enero)
+• La nieve cubre todas las tierras
+• Toca la gran campana 108 veces: cinco premios, el último es el atuendo Oveja del Año
+• Un sobre de regalo cada día, 16 en total
+• Atrapa al ninja muñeco de nieve cuando pase
+• El 1 de enero, mira los fuegos artificiales con tu equipo
+</es-419>
+<es-US>
+EVENTO DE AÑO NUEVO (26 de diciembre - 10 de enero)
+• La nieve cubre todas las tierras
+• Toca la gran campana 108 veces: cinco premios, el último es el atuendo Oveja del Año
+• Un sobre de regalo cada día, 16 en total
+• Atrapa al ninja muñeco de nieve cuando pase
+• El 1 de enero, mira los fuegos artificiales con tu equipo
+</es-US>
+<pt-BR>
+EVENTO DE ANO NOVO (26 de dezembro - 10 de janeiro)
+• A neve cobriu todas as terras
+• Toque o grande sino 108 vezes: cinco prêmios, o último é o visual Ovelha do Ano
+• Um envelope de presente por dia, 16 no total
+• Pegue o ninja boneco de neve que passa correndo
+• No dia 1º de janeiro, veja os fogos com a sua equipe
+</pt-BR>
+<pt-PT>
+EVENTO DE ANO NOVO (26 de dezembro - 10 de janeiro)
+• A neve cobriu todas as terras
+• Toca o grande sino 108 vezes: cinco prémios, o último é o visual Ovelha do Ano
+• Um envelope de presente por dia, 16 no total
+• Apanha o ninja boneco de neve que passa a correr
+• No dia 1 de janeiro, vê o fogo de artifício com a tua equipa
+</pt-PT>
+<de-DE>
+NEUJAHRS-EVENT (26. Dezember - 10. Januar)
+• Schnee liegt über allen Ländern
+• Läute die große Glocke 108 Mal: fünf Preise, der letzte ist das Outfit Schaf des Jahres
+• Jeden Tag ein Geschenkumschlag, 16 insgesamt
+• Fang den Schneemann-Ninja, wenn er vorbeiläuft
+• Sieh dir am 1. Januar mit deinem Team das Feuerwerk an
+</de-DE>
+<fr-FR>
+ÉVÉNEMENT DU NOUVEL AN (26 décembre - 10 janvier)
+• La neige a recouvert toutes les contrées
+• Sonne la grande cloche 108 fois : cinq prix, le dernier est la tenue Mouton de l'Année
+• Une enveloppe cadeau par jour, 16 en tout
+• Attrape le ninja bonhomme de neige quand il passe
+• Le 1er janvier, regarde le feu d'artifice avec ton équipe
+</fr-FR>
+<fr-CA>
+ÉVÉNEMENT DU NOUVEL AN (26 décembre - 10 janvier)
+• La neige a recouvert toutes les contrées
+• Sonne la grande cloche 108 fois : cinq prix, le dernier est la tenue Mouton de l'Année
+• Une enveloppe cadeau par jour, 16 en tout
+• Attrape le ninja bonhomme de neige quand il passe
+• Le 1er janvier, regarde le feu d'artifice avec ton équipe
+</fr-CA>
+<id>
+ACARA TAHUN BARU (26 Desember - 10 Januari)
+• Salju menutupi semua negeri
+• Bunyikan lonceng besar 108 kali: ada lima hadiah, yang terakhir kostum Domba Tahun Ini
+• Satu amplop hadiah setiap hari, total 16
+• Tangkap ninja boneka salju yang lewat
+• Pada 1 Januari, nikmati kembang api bersama timmu
+</id>
+<ru-RU>
+НОВОГОДНЕЕ СОБЫТИЕ (26 декабря - 10 января)
+• Снег укрыл все края
+• Ударь в большой колокол 108 раз: пять наград, последняя - облик «Овца года»
+• Каждый день подарочный конверт, всего 16
+• Поймай ниндзя-снеговика, пока он бежит мимо
+• 1 января смотри фейерверк вместе с отрядом
+</ru-RU>
+```
 
 ## Sürüm notları — 1.1.1 (kopyala-yapıştır; mağazanın bütün dilleri)
 

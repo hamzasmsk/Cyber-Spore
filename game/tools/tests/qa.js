@@ -26,6 +26,8 @@ const { chromium, devices } = require('playwright');
   await page.waitForTimeout(3000);
   await page.screenshot({ path: S + '/05-boss2.png' });
   console.log('state', JSON.stringify(await page.evaluate(() => ({ stage: SS.save.stage, sub: SS.save.sub, boss: !!SS.R.boss, side: [...document.querySelectorAll('.sbtn')].map(b => b.textContent.trim()) }))));
+  // from 1 to 10 January the New Year's card comes first and wants its button pressed
+  await page.evaluate(() => { const c = document.querySelector('.ny-ov .btn'); if (c) c.click(); }); await page.waitForTimeout(600);
   // open every side panel
   const btns = (await page.$$('.sbtn')).concat([await page.$('#settingsTop')]);
   let i = 0;

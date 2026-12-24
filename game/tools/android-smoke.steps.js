@@ -24,6 +24,12 @@
   ['map', `await go('Yolculuk', () => SS.journey.openMap());`, 1200],
   ['settings', `await go('Ayarlar', $ => $('settingsTop').click());`, 1200],
   ['rebirth', `await go('Yeniden Doğuş', () => SS.nav.go('rebirth'));`, 1200],
+  // the New Year event as if it were 31 December: a stroke of the bell, an envelope, the card of 1 January; its snow stays for the fight below
+  ['newyear', `const wait = ms => new Promise(r => setTimeout(r, ms)); SS.forceNy = 5; SS.ny.begin(); SS.ny.state.hello = 1; SS.ny.add(20); await go('Yılbaşı', () => SS.ny.open('b')); await wait(1200); document.querySelector('.ny-ring').click(); await wait(1000);
+    if (SS.ny.state.rung !== 1 || document.querySelector('.ny-n b').textContent !== '1') throw new Error('the bell did not ring: ' + SS.ny.state.rung); return 'bell: 1 stroke, ' + SS.ny.state.have + ' left';`, 500],
+  ['envelope', `await go('Yılbaşı', () => SS.ny.open('e')); document.querySelector('.ny-envs .cab-stage .btn').click(); await new Promise(r => setTimeout(r, 1500)); if (Object.keys(SS.ny.state.open).length !== 1) throw new Error('no envelope opened'); return 'envelope: ' + document.querySelector('.ny-envs .cab-info').textContent;`, 500],
+  ['newyear-card', `SS.closePanel(); SS.forceNy = 6; delete SS.ny.state.year; if (!SS.ny.newYear()) throw new Error('no card on 1 January'); await new Promise(r => setTimeout(r, 3000)); return 'card: ' + document.querySelector('.ny-top b').textContent;`, 500],
+  ['newyear-shut', `document.querySelector('.ny-ov .btn').click(); await new Promise(r => setTimeout(r, 700)); if (document.querySelector('.ny-ov')) throw new Error('the card does not close'); SS.forceNy = 5; const L = SS.R.holiday; if (!L || !L.ready) throw new Error('no snow'); return 'snow on ' + L.lands.length + ' lands';`, 300],
   ['ask', `SS.closePanel(); SS.ask({ title: 'Oyundan çıkılsın mı?', text: 'Takımın sen yokken de savaşmaya devam eder.', ok: 'ÇIK', color: 'red', icon: 'ic_team' });`, 700],
   ['fight', `document.querySelector('.dlg-ov').shut(); SS.closePanel(); SS.save.team = 3; SS.save.gun = SS.save.wbest = 3; SS.save.lv = { power: 70, speed: 40, money: 40 }; SS.setupHeroes(); SS.R.en.length = 0; SS.startWave();`, 5000],
   // the tallest boss, under a real camera hole: its head has to stand below the top bar
