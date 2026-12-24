@@ -90,13 +90,14 @@
 
   // ---------------- weather
   function startWeather() {
+    if (R.holiday) { weather = { k: 'snow', t: 0, T: 1e9, fade: 0, n: 40 }; return; }   // the New Year event: a light snow that does not end (features/newyear.js)
     const look = LOOK[SS.biome().ground] || LOOK.forest, k = look[3][Math.floor(Math.random() * look[3].length)];
     weather = { k, t: 0, T: 22 + Math.random() * 14, fade: 0 };
   }
   function weatherPass(ctx) {
     if (!weather || save.eco || R.fx) return;
     const W = SS.W, H = SS.H, P = SS.P, U = SS.U, f = weather.fade, k = weather.k;
-    const want = { rain: 70, snow: 60, ash: 40, fireflies: 14, dust: 30, petals: 46, wind: 12, lamps: 16, spores: 34 }[k] * f;
+    const want = { rain: 70, snow: 60, ash: 40, fireflies: 14, dust: 30, petals: 46, wind: 12, lamps: 16, spores: 34 }[k] * f * (weather.n ? weather.n / 60 : 1);
     while (drops.length < want) drops.push({ x: Math.random() * W, y: Math.random() * H, s: 0.6 + Math.random() * 0.6, ph: Math.random() * 6 });
     if (drops.length > want + 2) drops.length = Math.max(0, Math.floor(want));
     ctx.save();
@@ -118,7 +119,7 @@
     if (!weather) { nextWeather -= dt; if (nextWeather <= 0 && !R.boss) startWeather(); }
     else {
       weather.t += dt; weather.fade = Math.min(1, weather.t / 3, Math.max(0, (weather.T - weather.t) / 3));
-      if (weather.t >= weather.T) { weather = null; drops.length = 0; nextWeather = 50 + Math.random() * 70; }
+      if (weather.t >= weather.T) { weather = null; drops.length = 0; nextWeather = R.holiday ? 3 : 50 + Math.random() * 70; }
     }
     if (weather) for (const d of drops) {
       if (weather.k === 'rain') { d.y += 620 * U * dt * d.s; d.x -= 90 * U * dt; if (d.y > H) { if (Math.random() < 0.3) SS.part({ k: 'anim', a: 'fx_smoke', x: d.x, y: H - 180 - Math.random() * (H - 360), s: 0.5, life: 0.2, max: 0.2, ay: 1, alpha: 0.3 }); d.y = -10; d.x = Math.random() * (W + 60); } }
@@ -186,5 +187,5 @@
     lightPass(ctx);
     weatherPass(ctx);   // the boss entrance bars live in features/juice.js
   });
-  SS.visuals = { weather: k => { weather = { k: k || 'rain', t: 0, T: 25, fade: 0 }; }, get current() { return weather && weather.k; } };
+  SS.visuals = { soon: () => { nextWeather = 0; }, weather: k => { weather = { k: k || 'rain', t: 0, T: 25, fade: 0 }; }, get current() { return weather && weather.k; } };
 })();

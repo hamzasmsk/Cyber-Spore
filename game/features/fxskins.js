@@ -22,6 +22,9 @@
     moon: { name: 'Gece Hilali', pal: 'moon', part: 'fxp_moon', how: 'event', desc: 'Ay ışığı izi · hilal kesik · gölge yankısı' },
     neon: { name: 'Neo Devre', pal: 'neon', part: 'fxp_bit', how: 'pack', desc: 'Dijital iz · devre kıvılcımı · piksel dağılması' },
   };
+  // the New Year's firework (features/newyear.js puts it on the shelf while the event runs): every spark in another colour
+  const pickOf = a => a[Math.floor(Math.random() * a.length)];
+  SK.hanabi = { name: 'Havai Fişek', get pal() { return ['gold', 'blood', 'jade', 'ice', 'magic'][Math.floor(R.t * 1.6) % 5]; }, get part() { return pickOf(['fxp_ember', 'fxp_petal', 'fxp_bolt', 'q_Spark']); }, how: 'event', desc: 'Renk renk iz · ışık yağmuru · her yok ediş bir havai fişek' };
   const ORDER = ['sakura', 'moon', 'dragon', 'lotus', 'neon'];
   let trial = null;   // { id, until } — a 10 s try-out
   const cur = () => (trial && trial.until > Date.now() ? trial.id : X.on) || '';
@@ -73,6 +76,7 @@
     SS.vfx('ring', s.pal, e.x, y, 0.6, 0.3);
     if (s.pal === 'moon') SS.fx('vx_slash_moon', e.x, y, 1, 0.3);
     if (s.pal === 'neon') SS.fx('vx_slash_neon', e.x, y, 0.75, 0.25);
+    if (s === SK.hanabi) { SS.vfx('burst', s.pal, e.x, y, 0.9, 0.3); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; mote(s, e.x, y, Math.cos(a) * 105 * U, Math.sin(a) * 82 * U - 14 * U, 0.42 + Math.random() * 0.25); } return; }
     const n = s.pal === 'sakura' ? 6 : 4;
     for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random(); mote(s, e.x, y, Math.cos(a) * 70 * U, Math.sin(a) * 50 * U - (s.pal === 'dragon' ? 40 : 0) * U, s.pal === 'sakura' ? 0.9 : 0.5); }
   });
@@ -98,7 +102,7 @@
     else if (owned) btn = '<button class="btn green fx-eq">TAK</button>';
     else if (s.how === 'gems' || ((s.how === 'iap' || s.how === 'pack') && freeBuild())) btn = `<button class="btn yellow fx-gem ${save.gems < gemCost(s) ? 'cant' : ''}" data-gem="${gemCost(s)}"><img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}</button>`;
     else if (s.how === 'iap' && IAP() && IAP().enabled) btn = `<button class="btn yellow fx-iap">${IAP().price(s.sku)}</button>`;
-    else if (s.how === 'event') btn = `<button class="btn red fx-ev"><img src="assets/ui/kit/lantern_s.png" alt="">Festival</button>`;
+    else if (s.how === 'event') btn = `<button class="btn red fx-ev"><img src="assets/ui/kit/${s.from ? s.from.img : 'lantern_s'}.png" alt="">${s.from ? s.from.label : 'Festival'}</button>`;
     else if (s.how === 'pack' && IAP() && IAP().enabled) btn = '<button class="btn purple fx-pack">Neo Paketi</button>';
     else btn = '<button class="btn grey off">Yakında</button>';   // paid skins in a build without purchases
     const r = SS.el(`<div class="cab-stage l-${LIGHT[id]} fx-row" data-id="${id}"><div class="cab-big"><img src="assets/ui/fxi_${id}.png" alt=""></div><div class="cab-info"><b>${s.name}</b><p>${s.desc}</p><div class="cab-gives"><span><img src="assets/ui/ic_money.png" alt="">+%5 altın</span></div>
@@ -113,12 +117,12 @@
       save.gems -= c; give(id, true); equip(id); SS.sfx('buy'); SS.toast(`${s.name} açıldı!`); SS.refreshUI(); reopen();
     });
     on('.fx-iap', async () => { if (await IAP().buy(s.sku)) reopen(); });
-    on('.fx-ev', () => { SS.sfx('click'); if (SS.events && SS.events.active()) SS.events.open(); else SS.toast('Fener Festivali her hafta sonu gelir'); });
+    on('.fx-ev', () => { SS.sfx('click'); if (s.from) s.from.open(); else if (SS.events && SS.events.active()) SS.events.open(); else SS.toast('Fener Festivali her hafta sonu gelir'); });
     on('.fx-pack', () => { SS.sfx('click'); if (SS.mon) SS.mon.offerOpen('ss_neo_pack', { title: 'Neo Ninja Paketi', img: 'ic_neo.png' }); });
     return r;
   }
-  const LIGHT = { sakura: 'red', moon: 'violet', dragon: 'amber', lotus: 'blue', neon: 'green' };
-  const priceTag = id => { const s = SK[id]; if (X.on === id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>'; if (X.owned[id]) return '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">'; if (s.how === 'event') return '<img src="assets/ui/kit/lantern_s.png" alt="">'; if (s.how === 'gems' || freeBuild()) return `<img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}`; return s.how === 'pack' ? 'Neo Paketi' : IAP() && IAP().enabled ? IAP().price(s.sku) : ''; };
+  const LIGHT = { sakura: 'red', moon: 'violet', dragon: 'amber', lotus: 'blue', neon: 'green', hanabi: 'red' };
+  const priceTag = id => { const s = SK[id]; if (X.on === id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>'; if (X.owned[id]) return '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">'; if (s.how === 'event') return `<img src="assets/ui/kit/${s.from ? s.from.img : 'lantern_s'}.png" alt="">`; if (s.how === 'gems' || freeBuild()) return `<img src="assets/ui/kit/gem_s.png" alt="">${gemCost(s)}`; return s.how === 'pack' ? 'Neo Paketi' : IAP() && IAP().enabled ? IAP().price(s.sku) : ''; };
   if (SS.skins && SS.skins.addTab) SS.skins.addTab({
     k: 'f', label: 'Efekt', first: () => X.on || ORDER[0], view,
     note: 'Her silahta çalışır: atış parlaması, iz, isabet ve yok etme efekti değişir.',

@@ -395,7 +395,7 @@ const clock = (() => {
     // days paid ahead count as paid, for TRUST days at most (a phone that once showed a wrong year is not locked out)
     const max = dayNo(t) + TRUST, day = (o, k) => { if (o && typeof o[k] === 'string' && dayOf(o[k]) > max) o[k] = dayStr(max); };
     const P = save.pass || {};
-    [[save.login, 'last'], [save.surv, 'day'], [save.tower, 'day'], [save.missions, 'day'], [save.week, 'key'], [save.caps, 'day'], [save.ev, 'key'], [save.ev, 'seen'],
+    [[save.login, 'last'], [save.surv, 'day'], [save.tower, 'day'], [save.missions, 'day'], [save.week, 'key'], [save.caps, 'day'], [save.ev, 'key'], [save.ev, 'seen'], [save.ny, 'day'], [save.ny, 'env'],
       [P, 'login'], [P.tasks, 'day'], [P.week, 'key'], [P.cap, 'day'], [m.ads, 'day'], [m.inter, 'day'], [m.monthly, 'last']].forEach(x => day(x[0], x[1]));
   }
   const offs = t => new Date(t).getTimezoneOffset() * 6e4;
@@ -1057,9 +1057,22 @@ function world(bi) {
   w = worlds[g] = { d: WORLD[g], ready: false, sheet: new Image(), ground: new Image(), lean: new Map() };
   // its light and weather come after, the game does not wait for them
   const later = k => { const i = new Image(); i.onload = () => { w[k] = i; if (k === 'glow') chunks.clear(); }; i.src = `assets/world/${g}_${k}.png?f=${WM.v || 0}`; };
-  w.done = new Promise(r => { let n = 2; const one = () => { if (--n) return; w.ready = w.ground.naturalWidth > 0 && w.sheet.naturalWidth > 0; for (const [c, ch] of chunks) if (BIOMES[ch.bi].ground === g) chunks.delete(c); r(); later('air'); if (w.d && w.d.glow) later('glow'); }; for (const [k, f] of [['sheet', ''], ['ground', '_ground']]) { w[k].onload = w[k].onerror = one; w[k].src = `assets/world/${g}${f}.png?f=${WM.v || 0}`; } });
+  w.done = new Promise(r => { let n = 2; const one = () => { if (--n) return; w.ready = w.ground.naturalWidth > 0 && w.sheet.naturalWidth > 0; for (const [c, ch] of chunks) if (BIOMES[ch.bi].ground === g) chunks.delete(c); r(); snow(g, w); later('air'); if (w.d && w.d.glow) later('glow'); }; for (const [k, f] of [['sheet', ''], ['ground', '_ground']]) { w[k].onload = w[k].onerror = one; w[k].src = `assets/world/${g}${f}.png?f=${WM.v || 0}`; } });
   return w;
 }
+// the New Year event (features/newyear.js): while it runs R.holiday is a sheet of its own, { ready, d, sheet, lean, lands }. The
+// snow of a region (tools/build_winter.py) is laid once over its two pictures; what the holiday brings stands by the road
+function snow(g, w) {
+  if (!R.holiday || w.snow || !w.ready || !R.holiday.lands.includes(g)) return; w.snow = true;
+  for (const [k, f] of [['sheet', 'snow'], ['ground', 'fall']]) {
+    const i = new Image(); i.onload = () => {
+      const b = w[k], c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.naturalWidth = b.naturalWidth; c.height = c.naturalHeight = b.naturalHeight; x.drawImage(b, 0, 0); x.drawImage(i, 0, 0);
+      w[k] = c; w.lean.clear(); chunks.clear(); snowV++;
+    }; i.src = `assets/world/${g}_${f}.png?f=${WM.v || 0}`;
+  }
+}
+let snowV = 0;   // counts the pictures that were changed (features/sides.js paints anew)
+function dress() { for (const g in worlds) snow(g, worlds[g]); chunks.clear(); snowV++; }
 const strip0 = c => { const rows = CH * 16, n = WM.h / rows; return ((c % n) + n) % n * rows; };   // where in the repeating strip a chunk begins
 const chunkBio = c => (c < R.bioEdge || R.oldBio === null) ? bioIdx() : R.oldBio;
 // what stands beside the road in one chunk, from the back to the front, always the same for the same chunk. Groves overlap;
@@ -1067,13 +1080,15 @@ const chunkBio = c => (c < R.bioEdge || R.oldBio === null) ? bioIdx() : R.oldBio
 function things(c) {
   const bi = chunkBio(c), w = world(bi), out = []; if (!w.ready) return out;
   const D = w.d, rows = CH * 16, half = W / P / 2, rnd = mulberry32(c * 7919 + bi * 104729 + 71), rr = (a, z) => a + rnd() * (z - a), rp = a => a[Math.floor(rnd() * a.length)];
-  const sy = strip0(c), put = (n, ax, y, flip, live) => {
-    const f = D.frames[n]; if (!f) return; if (D.wet) for (const [a, z] of D.wet) { const r = (sy + y) % WM.h; if (r > a && r < z) { if (!live) return; y += z - r; } }   // nothing stands in the brook
-    out.push({ n, f, w, x: W / 2 + ax * P, y: y * P, flip, live: live && (!!D.sway || !!D.drift), lean: !!D.sway && D.sway.includes(n), drift: !!D.drift && live });
+  const N = R.holiday && R.holiday.ready ? R.holiday : null, wet = b => b === 'coast' || b === 'swamp', near = wet(BIOMES[bi].ground);
+  const sy = strip0(c), put = (n, ax, y, flip, live, V = w) => {
+    const f = V.d.frames[n]; if (!f) return; if (D.wet) for (const [a, z] of D.wet) { const r = (sy + y) % WM.h; if (r > a && r < z) { if (!live) return; y += z - r; } }   // nothing stands in the brook
+    const own = V === w; out.push({ n, f, w: V, x: W / 2 + ax * P, y: y * P, flip, live: own && live && (!!D.sway || !!D.drift), lean: own && !!D.sway && D.sway.includes(n), drift: own && !!D.drift && live });
   };
   for (const side of [-1, 1]) {
     let y = rr(4, 40), k = Math.floor(rnd() * 9), last = false;
     while (y < rows) {
+      if (N && !last && y > 50 && rnd() < 0.34) { put(rp(N.d.rare), side * (near ? rr(35, 39) : Math.min(half - 14, rr(46, 58))), y, side > 0, false, N); last = true; y += 58 + rr(0, 16); continue; }   // on the sea and the bog it keeps to the edge of the road
       if (!last && rnd() < 0.22) { put(rp(D.rare), side * Math.min(half - 16, rr(54, 64)), y, side > 0, true); last = true; y += 74 + rr(0, 16); continue; }   // the next grove starts far enough below not to hide it
       put(D.edge[k++ % D.edge.length], side * (half - rr(-8, 6)), y, rnd() < 0.5, true); last = false; y += rr(D.gap ? D.gap[0] : 34, D.gap ? D.gap[1] : 54);
     }
@@ -1101,7 +1116,7 @@ function makeChunk(c) {
   // reach up into it. What sways in the wind is drawn every frame
   const own = things(c); for (const [list, dy] of [[own, 0], [things(c + 1), hgt]]) for (const d of list) if (!d.live) { const f = d.f; x2.save(); x2.translate(Math.round(d.x / P) * 2, Math.round((d.y + dy) / P) * 2 - f[5] * 2); if (d.flip) x2.scale(-1, 1); x2.drawImage(d.w.sheet, f[0], f[1], f[2], f[3], -f[4] * 2, 0, f[2] * 2, f[3] * 2); x2.restore(); }
   const deco = own.filter(d => d.live), lamps = [];   // lamps: [x, y, radius] of what gives light here (features/visuals.js)
-  if (w.d.lights) for (const d of own) for (const [lx, lh, lr] of w.d.lights[d.n] || []) lamps.push([d.x + (d.flip ? -lx : lx) * P, d.y - lh * P, lr * P]);
+  for (const d of own) for (const [lx, lh, lr] of (d.w.d.lights || {})[d.n] || []) lamps.push([d.x + (d.flip ? -lx : lx) * P, d.y - lh * P, lr * P]);
   return { cv: g, deco, all: own, bi, glow, lamps };
 }
 // for what walks beside the road (features/wildlife.js). How much of something w x h art pixels large, its feet at (x, y) on
@@ -1227,12 +1242,12 @@ const VAR = {
 };
 const VARIANTS = Object.keys(VAR);
 // golden racoon: runs across the field, never attacks; catch it for gems and a shower of gold
-function spawnTreasure() {
-  if (R.boss || R.phase !== 'fight') return;
+function spawnTreasure(o) {   // o: another monster in its place (the New Year's snowman)
+  if (R.boss || R.phase !== 'fight') return false;
   const fromL = Math.random() < 0.5, hp = enemyHp() * 5;
   R.en.push(mkEnemy({ id: R.nextId++, type: 'GoldRacoon', d: { runner: 1 }, x: fromL ? -20 : W + 20, y: rand(230, 320) * U + 40, lane: 0, hp, maxHp: hp, sp: 95 * U, vx: fromL ? 1 : -1,
-    flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: false, stopped: false, atk: 9, wind: 0, dir: fromL ? 'r' : 'l', sc: 1, gold: 10, treasure: true, spark: 0 }));
-  toast('Hazine canavarı! Kaçmadan yakala'); sfx('treasure', 0);
+    flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0, ranged: false, stopped: false, atk: 9, wind: 0, dir: fromL ? 'r' : 'l', sc: 1, gold: 10, treasure: true, spark: 0, ...o }));
+  if (!o) toast('Hazine canavarı! Kaçmadan yakala'); sfx('treasure', 0); return true;
 }
 // ex: a special fight (Kule floor) {key, hp, time, sub, rage, spd, sig} — does not touch stage progress
 function startBoss(ex) {
@@ -1527,7 +1542,8 @@ function kill(e) {
     puff(e.x + s * 14 * U, e.y, 1);
   }
   if (R.corpses.length < 14) { const fly = e.d && e.d.fly; R.corpses.push({ n: `m_${e.type}_${e.dir}${Math.floor(e.anim * 8) % 4}`, x: e.x, y: e.y - (fly ? 5 * P : 0), sc: e.sc || 1, t: 0, id: e.id }); }
-  runHooks('kill', e);
+  const prize = e.treasure; if (e.toll) e.treasure = false;   // the New Year's snowman pays like a treasure monster, but what is asked about treasure does not count him
+  runHooks('kill', e); e.treasure = prize;
   puff(e.x, e.y, e.elite ? 3 : 2); bits(e.x, e.y - 8 * P, biome().bits, e.elite ? 7 : 4);
   R.combo = R.comboT > 0 ? R.combo + 1 : 0; R.comboT = 1.5; R.comboPop = 0.18;
   addMoney(reward() * 0.5 * (e.gold || 1) * moneyMul() * goldK() * (1 + Math.min(R.combo, 50) * 0.01), e.x, e.y - 10 * P, e.treasure ? 14 : e.elite ? 6 : 2);
@@ -1559,7 +1575,7 @@ const num = s => save.lang !== 'tr' && s.endsWith('Mr') ? canvasT(s) : s;   // m
 // and heights), free for as long as both are seen: each rises quickly at first and slowly later, so one born right under
 // another would run into it (`rise`: how far a number still goes in the next s seconds). Without a free place a plain hit
 // is not written at all; a crit, gold, gems and the squad's own wounds take the first place and the plain hits there go.
-const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], SPOTS_LOW = SPOTS.map(([a, b]) => [a, -b]), TSC = { crit: 0.75, gem: 1, fen: 0.75 }, TICO = { gem: ['gem_icon', 1], fen: ['lantern_icon', 1] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
+const SPOTS = [[0, 0], [0, -1.15], [-0.56, -0.3], [0.56, -0.3], [0, -2.3], [-0.56, -1.5], [0.56, -1.5], [0, -3.5], [-1.1, -0.6], [1.1, -0.6], [-0.7, -2.7], [0.7, -2.7], [0, -4.7], [-1.2, -1.9], [1.2, -1.9], [0, -5.9]], SPOTS_LOW = SPOTS.map(([a, b]) => [a, -b]), TSC = { crit: 0.75, gem: 1, fen: 0.75, bell: 0.75 }, TICO = { gem: ['gem_icon', 1], fen: ['lantern_icon', 1], bell: ['bell_icon', 1] };   // sizes of the numbers (0.5 when not named here) and the pictures before them
 function rise(t, s) { const k = t.life / t.max, e = Math.max(0, k - s / t.max); return t.sp * (0.4 * s + 0.6 * t.max * (k * k * k - e * e * e)); }
 function near(t, n, x, y) {   // does t come in the way of n standing at x, y?
   if (t === n || !(t.life > 0) || Math.abs(x - t.x) >= (n.w + t.w) / 2) return false;
@@ -1620,7 +1636,7 @@ const busy = () => Math.min(1, 12 / Math.max(1, R.bul.length)) * Math.min(1, 110
 const EN_DEF = { id: 0, type: '', d: null, x: 0, y: 0, lane: 0, hp: 0, maxHp: 0, sp: 0, flash: 0, anim: 0, knock: 0, kx: 0, ky: 0, kb: 0, age: 0,
   ranged: false, stopped: false, atk: 0, wind: 0, dir: 'd', elite: false, sc: 1, gold: 1, vr: null, healT: 0, summoned: false, treasure: false,
   vx: 0, spark: 0, dead: false, half: false, pend: 0, lw: 0, lunge: 0, rush: false, lt: 0, hitT: 0, dmg: 0, slow: 0, burn: 0, burnD: 0, burnT: 0, ven: 0, venS: 0, venD: 0,
-  hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0, hitAt: -9, depth: 0 };
+  hl: 1, flashCd: 0, sqT: 0, dmgT: null, _rk: 0, flyY: 0, hitAt: -9, depth: 0, toll: 0 };
 function mkEnemy(o) { return Object.assign(Object.assign({}, EN_DEF), o); }
 const P_DEF = { k: '', a: '', f: '', x: 0, y: 0, vx: 0, vy: 0, s: 1, life: 0, max: 1, ay: 0.5, alpha: 0, flip: false, len: 0, ramp: null, add: false, r: 0, col: '', ref: null, ox: 0, oy: 0 };
 const partPool = [];
@@ -2804,7 +2820,7 @@ function updateEnemies(dt, ko, L0) {
       if (e.slow > 0) e.slow -= dt;
       e.x += e.vx * e.sp * (e.slow > 0 ? 0.45 : 1) * dt; e.spark -= dt;
       if (e.spark <= 0) { e.spark = 0.25; fx('fx_spark', e.x + rand(-10, 10) * U, e.y - rand(4, 16) * P, 0.5, 0.2); }
-      if (e.x < -40 || e.x > W + 40) { e.dead = true; toast('Hazine kaçtı!'); }
+      if (e.x < -40 || e.x > W + 40) { e.dead = true; toast(e.toll ? 'Kardan ninja kaçtı!' : 'Hazine kaçtı!'); }
       continue;
     }
     if (e.slow > 0) e.slow -= dt;
@@ -4145,9 +4161,9 @@ function addSideButton({ side = 'left', label, icon, color = 'blue', onClick, id
   return b;
 }
 window.SS = {
-  refitCards, resnapAll, holdNotes, noteAside, uiRect, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
+  duck, refitCards, resnapAll, holdNotes, noteAside, uiRect, gunView, gunTag, now, clock, newDay, caps, seenAt, colBox, moneyMul, earlyHp, gearPower, ddaStepDone, ddaGearCheck, LINE_N, gunOwned, RAR_TXT, TUNE, TUNE_DEF, setTune, ddaK, ddaAfterBoss, guardian, regionPos, frontier, killsNeed, teamCost, teamOpen, teamPower, fieldIdx, onField, supportDmg, save, R, F, GUNS, TEAM, VAR, giveScroll, hlv, spawnTreasure, spawnEnemy, startWave, offlineReward, bossWin, HERO_MAX, KILLS_PER_SUB, SUBS, BIOMES, BOSSES, BOSS_SIG, EDEF, MODS, HOOKS, PANELS, modMul, modAdd, rebirthGain, rebirthGems, rebirthGemStage, rebirthGemsWhy, REBIRTH_MIN, critChance, bossTime, nearestTarget, damage, onHit, aimY, vfx, fx, chainBolt, kill, liveTargets, areaHit, fmt, sfx, toast, banner, el, ask, openPanel, closePanel, persist, addMoney, addSideButton,
   shotCount, awakened, awakeCost, SHOT_CAP, throwNow,
-  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, bossTall, bossFoot, feet, world: g => worlds[g], worldOf: world, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
+  MOVES, eachLamp, hiddenBy, coverThings, ctx, orb, spr, sprT, rrect, prect, snap, AF, AN, atlasImg, INK, btext, textW, vfx, bossHp, bossTime, gridStep, beatClock, bossH, bossTall, bossFoot, feet, world: g => worlds[g], worldOf: world, dress, get snowV() { return snowV; }, spawnTreasure, tour, WM, gx: () => GX, paintGround, biome, biomeAt, bossKeyAt, regionNo, REGION, dmgPerShot, fireRate, moneyMul, enemyHp, reward, buy, startBoss, setupHeroes, heroId,
   hurtSquad, knockout, sqMaxHp, heroBox, part, puff, confetti, bits, boom, addText, along, audioInit, musicUpdate, applyVol, useUlt,
   rebirthNow, rebirthBanner, startAdvance,
   get _audio() { return { AC, master, limiter, sfxBus, musBus, noiseBuf, tracks }; }, get saveState() { return saveState; }, loadInfo, SAVE_KEY,

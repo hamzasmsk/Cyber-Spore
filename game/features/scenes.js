@@ -52,7 +52,7 @@
   const town = (box, tiles) => when(box, () => layTown(box, tiles));
   function layTown(box, tiles) {   // tiles: [key, button]
     const u = unit(), w = box.clientWidth / u, cw = Math.min(V.col, Math.floor(w / 3)); box.style.height = V.h * u + 'px';
-    box.style.backgroundImage = `url(assets/world/village_ground.png?f=${WD._.v || 0})`; box.style.backgroundSize = `${V.w * u}px auto`;
+    box.style.backgroundImage = (SS.R.holiday ? ['village_fall', 'village_ground'] : ['village_ground']).map(n => `url(assets/world/${n}.png?f=${WD._.v || 0})`).join(); box.style.backgroundSize = `${V.w * u}px auto`;   // the New Year's snow lies on it
     tiles.sort((a, b) => PLOT[a[0]][1] - PLOT[b[0]][1]).forEach(([k, t], i) => {
       const [c, r, n] = PLOT[k], f = F[n], up = 48, s = cut(n); t.style.cssText = `left:calc(50% + ${((c - 1) * cw - cw / 2) * u}px);top:${(V.top + r * V.row - up) * u}px;width:${cw * u}px;height:${(up + 13) * u}px;--i:${i}`;
       s.style.left = `calc(50% - ${f[4] * u}px)`; s.style.top = (up - f[5]) * u + 'px'; t.insertBefore(s, t.firstChild); t.style.setProperty('--roof', Math.max(-30, up - f[5]) * u + 'px'); box.appendChild(t);
@@ -106,10 +106,10 @@
 
   // the arena: the captain in the ring, the horde closing in from every side
   function drawArena(host) {
-    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), sh = pic('village'), x = b.x, bi = bio(save.stage), W0 = SS.worldOf(bi), pool = SS.BIOMES[bi].pool, r = seeded(9), cx = Math.round(w / 2), cy = h - (h < 80 ? 29 : 33);
+    const w = Math.ceil(host.clientWidth / unit()), h = Math.ceil(host.clientHeight / unit()), b = board(host, w, h), sh = pic('village'), wh = SS.R.holiday && pic('village_snow'), x = b.x, bi = bio(save.stage), W0 = SS.worldOf(bi), pool = SS.BIOMES[bi].pool, r = seeded(9), cx = Math.round(w / 2), cy = h - (h < 80 ? 29 : 33);
     const M = [...Array(11)].map((_, i) => ({ a: i / 11 * 6.283 + r() * 0.4, d: 0.3 + r() * 0.7, v: 0.006 + r() * 0.006, k: pool[Math.floor(r() * pool.length)], hit: 0 })); let shot = null;
     Promise.all([ready(sh), W0.done]).then(() => live(b, n => {
-      SS.paintGround(x, bi, 0, 0, w, h, 1); fade(x, w, h, 0.5, 0.2); put(x, sh, F.arena, cx, cy + 14); const act = [{ y: cy, f: () => { actor(x, `h_${SS.heroId(0)}_${shot ? shot.dir + 'a' : 'd0'}`, cx, cy + 4); } }];
+      SS.paintGround(x, bi, 0, 0, w, h, 1); fade(x, w, h, 0.5, 0.2); put(x, sh, F.arena, cx, cy + 14); if (wh) put(x, wh, F.arena, cx, cy + 14); const act = [{ y: cy, f: () => { actor(x, `h_${SS.heroId(0)}_${shot ? shot.dir + 'a' : 'd0'}`, cx, cy + 4); } }];
       for (const m of M) { m.d -= m.v; if (m.d < 0.24) { m.d = 1.05; m.a = r() * 6.283; } if (m.hit) m.hit--; const X = cx + Math.cos(m.a) * m.d * w * 0.52, Y = cy + Math.sin(m.a) * m.d * Math.min(32, cy - 17) + 4; m.X = X; m.Y = Y; const dir = Math.abs(Math.cos(m.a)) > 0.6 ? Math.cos(m.a) > 0 ? 'l' : 'r' : Math.sin(m.a) > 0 ? 'u' : 'd'; act.push({ y: Y, f: () => { x.fillStyle = 'rgba(16,17,28,.3)'; x.fillRect(Math.round(X) - 5, Math.round(Y) - 1, 10, 2); if (!m.hit || n % 2) actor(x, `m_${m.k}_${dir}${(n >> 1) % 4}`, X, Y); } }); }
       act.sort((p, q) => p.y - q.y).forEach(p => p.f());
       if (!shot && n % 9 === 0) { const t = M.reduce((p, q) => q.d < p.d ? q : p); shot = { t, p: 0, dir: Math.abs(t.X - cx) > Math.abs(t.Y - cy) ? t.X > cx ? 'r' : 'l' : t.Y > cy ? 'd' : 'u' }; }
@@ -159,16 +159,16 @@
 
   // the festival: the village gate at night under strings of paper lanterns
   const fest = host => when(host, () => {
-    const w = Math.ceil(host.clientWidth / unit()), h = 62, b = board(host, w, h), x = b.x, g = pic('village_ground'), L = []; for (const [y0, sag, n, o] of [[-4, 17, 7, 0], [4, 26, 6, 0.5]]) for (let i = 0; i < n; i++) { const t = (i + 0.5 + o * 0.2) / n; L.push([t * w, y0 + Math.sin(t * Math.PI) * sag, y0, sag, i]); }
+    const w = Math.ceil(host.clientWidth / unit()), h = 62, b = board(host, w, h), x = b.x, g = pic('village_ground'), wh = SS.R.holiday && pic('village_fall'), L = []; for (const [y0, sag, n, o] of [[-4, 17, 7, 0], [4, 26, 6, 0.5]]) for (let i = 0; i < n; i++) { const t = (i + 0.5 + o * 0.2) / n; L.push([t * w, y0 + Math.sin(t * Math.PI) * sag, y0, sag, i]); }
     ready(g).then(() => g.naturalWidth && live(b, n => {
-      x.drawImage(g, Math.round((w - g.width) / 2), -4); x.fillStyle = 'rgba(16,10,48,.66)'; x.fillRect(0, 0, w, h);
+      x.drawImage(g, Math.round((w - g.width) / 2), -4); if (wh && wh.naturalWidth) x.drawImage(wh, Math.round((w - g.width) / 2), -4); x.fillStyle = 'rgba(16,10,48,.66)'; x.fillRect(0, 0, w, h);
       for (const [y0, sag] of [[-4, 17], [4, 26]]) for (let i = 0; i < w; i++) { x.fillStyle = '#3a2420'; x.fillRect(i, Math.round(y0 + Math.sin(i / w * Math.PI) * sag), 1, 1); }
       for (const [X, Y, , , i] of L) { const s = Math.round(Math.sin(n * 0.16 + i * 1.3) * 1.2), a = Math.round(X) + s, c = Math.round(Y) + 2, hot = (n + i * 5) % 31 > 2; x.fillStyle = 'rgba(255,140,60,.10)'; x.beginPath(); x.arc(a, c + 4, 12, 0, 7); x.fill(); x.fillStyle = 'rgba(255,150,70,.16)'; x.beginPath(); x.arc(a, c + 4, 8, 0, 7); x.fill(); x.fillStyle = '#7a1f28'; x.fillRect(a - 3, c, 7, 8); x.fillStyle = i % 3 === 1 ? '#f6a03f' : '#dc3a42'; x.fillRect(a - 4, c + 1, 9, 6); x.fillStyle = hot ? '#ffd98a' : '#f2a25a'; x.fillRect(a - 2, c + 2, 4, 4); x.fillStyle = '#2a1a1c'; x.fillRect(a - 2, c - 1, 5, 1); x.fillRect(a - 2, c + 8, 5, 1); }
       actor(x, `h_${save.skins && save.skins.owned && save.skins.owned.Princess ? 'Princess' : SS.heroId(0)}_d${n % 40 > 36 ? 'j' : '0'}`, w / 2, 58 - (n % 40 > 36 ? 3 : 0));
     }));
   });
 
-  SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit, gem };
+  SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit, gem, board, put, actor, when, ready, calm };
   // stages of other pages get their region as soon as they are on the page
   const RULES = [['.tm-stage', { top: 0.55 }], ['.sk-hero', { road: -78, rareX: 0, rare: false, top: 0.6, low: 0.4 }], ['.np-hero', { rare: false, top: 0.6, low: 0.62 }], ['.rb-hero', { rare: false, tint: 'rgba(58,40,124,.7)', top: 0.42, low: 0.3 }]];
   SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); body.querySelectorAll('.np-path').forEach(path); }); });

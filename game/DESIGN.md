@@ -110,6 +110,20 @@ taşımazlar: canavardan böyle ayrılırlar. Dünyanın derinliğindedirler, ö
 olanın üstünde boş bir kalp durur; dokununca sevinir, kendi sesiyle cevap verir ve Koleksiyon'a girer. Canavar yaklaşınca ya da
 boss gelince kaçarlar. Düşük grafikte ve güç tasarrufunda yoktur.
 
+## Yılbaşı
+
+Her yıl 26 Aralık ile 10 Ocak arası (`features/newyear.js`). Dünya aynı kalır, **üstüne kar yağar**: her diyarın ve köyün iki
+resminin üstüne aynı yerlere oturan saydam bir kar resmi serilir (`tools/build_winter.py` → `assets/world/*_snow.png`,
+`*_fall.png`); kar çatıya, dala, kayaya birikir, yolun ortası ve kapılar açık kalır. Buz Geçidi ile Bulut Tapınağı zaten beyazdır.
+
+- Yol kenarına kadomatsu, mochi, hasır şapkalı kardan adam, fener direği ve bohça gelir (`newyear.png`). Alın bantlı kardan adam
+  yalnızca koşan **Kardan ninja**dır: yakalanacak olan süs sanılmasın.
+- Sayfanın başı sahnedir: gece, tapınak çanı, tokmağı çeken kaptan. Çan yukarıdan asılıdır, alt satırları üsttekilerden çok
+  sallanır; vuruşta saçaktan kar düşer, ses halkaları nokta nokta açılır. Sesi kayıt değil hesaptır (`toll`).
+- Vuruşların parası küçük altın çandır (`kit/bell_s.png`): alandaki sayıda, düğmede ve dolap etiketinde aynı resim.
+- On altı zarfın hiçbiri ötekine benzemez (dört kâğıt × dört resim); açılan zarfın yerinde içinden çıkan durur.
+- Havai fişek her yerde tek motordur (`fireworks`): patlayınca karı kendi rengine boyar.
+
 ## Çerçeve
 
 Bütün çerçeveler tek yöntemle çizilir (`ui/hud.css`, "frames"): düz bir dikdörtgen yüzdür, çevresindeki halka ve mürekkep
@@ -261,7 +275,7 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 
 ## Nereden değişir
 
-`tools/build_world.py`, `tools/build_village.py` (dünya) · `tools/build_ui.py` (madalya, halka, küçük çizimler) ·
+`tools/build_world.py`, `tools/build_village.py`, sonra `tools/build_winter.py` (dünya ve kışı) · `tools/build_ui.py` (madalya, halka, küçük çizimler) ·
 `tools/tailor.py`, `tools/build_creatures.py` (ninjalar, canavarlar, bosslar) · `tools/cabinet.py` (dolap,
 ışıkları, kilit) · `tools/relics.py` (yadigârlar, keseler, dojo) ·
 `tools/theatre.py` (tiyatro, Şafak Feneri, pano, tente) · `tools/goods.py` (mağaza paketleri) · `tools/wildlife.py` (hayvanlar) · `tools/music.py` (yeni bölgelerin şarkıları) ·

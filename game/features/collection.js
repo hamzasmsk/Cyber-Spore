@@ -22,11 +22,12 @@
     Kedi: 'Kara Kedi', Fare: 'Hırsız Fare', Kagit: 'Kâğıt Ruhu', Cayd: 'Canlı Çaydanlık', Karga: 'Gece Kargası',
     Zehirk: 'Zehir Kurbağası', Sinek: 'Dev Sinek', Isirgan: 'Isırgan Çiçek', Camur: 'Çamur Canavarı', Salya: 'Salyangoz',
     Bulutcuk: 'Fırtına Bulutu', Gelin: 'Rüzgâr Gelinciği', Can: 'Rüzgâr Çanı', Turna: 'Ak Turna', Aslan: 'Taş Aslan Yavrusu',
-    GoldRacoon: 'Altın Rakun',
+    GoldRacoon: 'Altın Rakun', Kardan: 'Kardan Ninja',
   };
   const M_STEPS = [20, 500, 5000], B_STEPS = [1, 5, 20];   // ~9000 kills an hour: monster stars over days, not hours
   const starsOf = (n, steps) => steps.filter(s => n >= s).length;
-  const allMon = () => SS.BIOMES.flatMap(b => b.pool).concat(['GoldRacoon']);
+  const rare = () => D.m.Kardan ? ['GoldRacoon', 'Kardan'] : ['GoldRacoon'];   // the snowman comes for the New Year only: he is in the book of whoever met him
+  const allMon = () => SS.BIOMES.flatMap(b => b.pool).concat(rare());
   const allBoss = () => SS.BIOMES.flatMap(b => b.bosses);
   const totalStars = () => allMon().reduce((a, k) => a + starsOf(D.m[k] || 0, M_STEPS), 0) + allBoss().reduce((a, k) => a + starsOf(D.b[k] || 0, B_STEPS), 0);
   const maxStars = () => (allMon().length + allBoss().length) * 3;
@@ -64,7 +65,7 @@
     Zehirk: 'Öpersen prens olmaz, doktor gerekir.', Sinek: 'Kulağının dibinde vızıldamak için saatlerce bekler.', Isirgan: 'Koklamak isteyeni ısırır.', Camur: 'Çizmeni alır, geri vermez.', Salya: 'Dün yola çıktı, yarın burada olur.',
     Flam: 'Üflersen büyür. Üfleme.', Spirit2: 'Sönen ocakların sıcağını toplar.', Cyclope: 'Tek gözü var, onu da hep sana diker.', Beast2: 'Homurtusunu duyan gök gürlüyor sanır.', LanternRed: 'İçindeki mum yüz yıldır bitmedi.',
     Bulutcuk: 'Küçük bir bulut, büyük bir öfke.', Gelin: 'Rüzgârla yarışır, rüzgâr hile yapar.', Can: 'Yalnızca bela gelirken çalar.', Turna: 'Bin turna katlayan dilek tutar. Bu, bininci.', Aslan: 'Tapınak kapısını bekler, topunu kimseye vermez.',
-    GoldRacoon: 'Çantası senden ağır. Yakalarsan paylaşır.',
+    GoldRacoon: 'Çantası senden ağır. Yakalarsan paylaşır.', Kardan: 'Güneşe karşı antrenman yapar. Sonuç hep aynı.',
   };
   let tab = 'm', look = null;
   const px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 2;
@@ -105,7 +106,7 @@
         const a = e.getBoundingClientRect(), b = sec.getBoundingClientRect(), z = b.width / (sec.offsetWidth || 1) || 1; n.style.setProperty('--tail', Math.round((a.left + a.width / 2 - b.left) / z) + 'px');
         if (!quiet) { const pb = document.getElementById('pBody'), r = n.getBoundingClientRect(), c = pb.getBoundingClientRect(); if (r.bottom > c.bottom - 60) pb.scrollBy({ top: (r.bottom - c.bottom) / z + 90, behavior: 'smooth' }); }
       };
-      const secs = SS.BIOMES.map((bio, i) => land(root, wild ? W().land(i) : t === 'b' ? bio.bosses : bio.pool, t, bio, i, pick)); if (t === 'm') secs.push(land(root, ['GoldRacoon'], t, null, 0, pick));
+      const secs = SS.BIOMES.map((bio, i) => land(root, wild ? W().land(i) : t === 'b' ? bio.bosses : bio.pool, t, bio, i, pick)); if (t === 'm') secs.push(land(root, rare(), t, null, 0, pick));
       root.appendChild(SS.el(`<p class="big-note">${wild ? 'Yol kenarında gezen hayvanlara dokun. Kalpler: 1 · 10 · 40 selam. Her kalp kalıcı +%1 altın. Altın olanlar üç selam sayılır.' : `${t === 'b' ? 'Boss yıldızları: 1 · 5 · 20 zafer' : 'Canavar yıldızları: 20 · 500 · 5000 yenme'}. Her yıldız kalıcı +%1 altın.`}</p>`));
       // the note opens on the newest one, else on the one looked at last, else on the first that was met
       const fresh = (wild ? W().unseen : D.unseen).filter(k => all.includes(k)), sel = fresh[fresh.length - 1] || (all.includes(look) && look) || all.find(k => many(k, t)) || all[0], at0 = [...root.querySelectorAll('.cab-n')].find(e => e.dataset.id === sel);

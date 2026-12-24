@@ -24,7 +24,7 @@
   // right after a boss win the card picker and the gem card come first: hold everything else for a few seconds
   let winAt = 0; SS.HOOKS.bossWin.push(() => { winAt = Date.now(); }); SS.HOOKS.tower.push(() => { winAt = Date.now(); });
   let shutAt = 0; SS.HOOKS.panelClose.push(() => { shutAt = Date.now(); });   // a page was just closed: the next tap is the player's, nothing pushes itself under the finger
-  const calm = () => Date.now() - shutAt > 1600 && document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.ch-ov,.ks-ov,.mz-ov,.mz-card,.un-card,.fl-card,#koCard') && !R.boss && !R.mode && !(R.sq && R.sq.ko > 0) && !R.paused && !R.psave && Date.now() - winAt > 3000;
+  const calm = () => Date.now() - shutAt > 1600 && document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.ch-ov,.ks-ov,.ny-ov,.mz-ov,.mz-card,.un-card,.fl-card,#koCard') && !R.boss && !R.mode && !(R.sq && R.sq.ko > 0) && !R.paused && !R.psave && Date.now() - winAt > 3000;
   // fn() shows the popup (return false if it decided not to); prio: lower first; gap: true = 25 s calm before it, a number = that many ms, false = none
   function request(id, fn, prio = 5, gap = true) {
     if (queue.some(q => q.id === id)) return;

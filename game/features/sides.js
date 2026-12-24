@@ -6,7 +6,7 @@
   const SS = window.SS; if (!SS) return;
   let cv = null, key = '';
   function paint() {
-    const g = SS.biome().ground, w = SS.world(g), gx = SS.gx ? SS.gx() : 0, k = gx > 0 && w && w.ready ? [g, innerWidth, innerHeight, Math.round(gx), SS.P].join() : '';
+    const g = SS.biome().ground, w = SS.world(g), gx = SS.gx ? SS.gx() : 0, k = gx > 0 && w && w.ready ? [g, innerWidth, innerHeight, Math.round(gx), SS.P, SS.snowV].join() : '';
     if (k === key) return; key = k;
     if (!k) { if (cv && gx <= 0) { cv.remove(); cv = null; } return; }
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'sides'; cv.setAttribute('aria-hidden', 'true'); document.body.insertBefore(cv, document.body.firstChild); }

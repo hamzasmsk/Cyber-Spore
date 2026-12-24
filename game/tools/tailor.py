@@ -15,6 +15,11 @@ def H(pal, body, front, side, back): return dict(pal=dict(q.split('=') for q in 
 
 SKIN = 'ffc79a e0905e'
 HEADS = {
+ # Yılın Koyunu: a hood of wool, two curled horns
+ 'Koyun': H('a=a99cc4 b=cbbfe0 c=e6dcf2 d=ffffff g=ffd884 G=c98a3a h=8a5a24 s=ffd9b8 S=eeb08c p=ff9a9a P=e27f7c', 'ffffff e2d8f0 a99cc4 ffd9b8 eeb08c', '''
+.....kkk ...kkddd ..kddcdd .kkkkddc kggGkdcd kgkkGkdd kgkgGkcc kGkkGkbb .kGGksss ..kkssss ..ksskss ..ksskss ..kpssss ...kkccc .....kkk''', '''
+......kkkk...... ....kkdddckk.... ...kddcdddccbk.. ..kdddddcdccbbk. .kddcdddddcccbbk .kddddkkkkdccbbk .kcddkgggGkccbbk .kbbkgkkkGGkccbk .ksskgkgGkGkccbk ksssskgkkkGkbbbk kskskkGGGGkcbbk. kskssSkkkkccbbk. .kpssSkcccccbk.. ..kkkkkbbbbkk... .......kkkk.....''', '''
+.....kkk ...kkddd ..kddcdd .kdddddc kkkkdcdd kggGkddd kgkkGkdc kgkgGkcd kGkkGkcc .kGGkcdc ..kkdccc ..kbccbc ..kbbccb ...kkbbb .....kkk'''),
  # Tilki Maskesi: a white fox mask tied over an indigo hood
  'FoxMask': H('a=9a92b8 b=cfc8dc c=f6eff0 d=ffffff o=f7a052 O=d86a34 r=d8344a n=4a4a9c N=2c2c66 w=ffffff W=d6d0dc', '6a6ac8 4a4a9c 2c2c4e ' + SKIN, '''
 ..kk.... .kook... .korokkk .korocdd .koccddd .kcddddr kcddddrd kcdddddd kcrkkddd kcckkkcd kdrcccck .kdrccck .kkccdkk ..kkcccc ....kkkk''', '''

@@ -65,8 +65,9 @@ biletinde; kumbara ise "zaten biriktirdiğim elması al" hissiyle düşük eşik
 | `daily` | Günlük ödül ekranı | Günün ödülü x2 | 1 |
 | `mine` | Maden → topla | Toplanan elmas x2 | 2 |
 | `reroll` | Yetenek kartı seçimi | Kartları ücretsiz yenile | 3 |
+| `envelope` | Yılbaşı → Zarflar (26 Aralık - 10 Ocak), günün zarfı açıldıktan sonra | Bir zarf daha | 2 |
 
-`daily`, `mine` ve `reroll` saf bonustur: reklamsız test sürümünde hiç görünmezler (yoksa her dokunuşta bedava olurlardı).
+`daily`, `mine`, `reroll` ve `envelope` saf bonustur: reklamsız test sürümünde hiç görünmezler (yoksa her dokunuşta bedava olurlardı).
 
 ### Geçiş reklamı (sistem gösterir, çok sıkı sınırlı)
 

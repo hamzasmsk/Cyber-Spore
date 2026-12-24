@@ -25,12 +25,13 @@
   const ready = () => SS.newDay(L.last);
   const parts = r => [
     r.gems && [`${r.gems} elmas`, 'gem'], r.star && [`${r.star} Yıldız Taşı`, 'ic_starstone'], r.rapidMin && [`${r.rapidMin} dk hızlı ateş`, 'ic_rapid'],
-    r.ticket && [`${r.ticket} Boss Bileti`, 'ic_ticket'], r.boostMin && [`${r.boostMin / 60} sa x2 güç`, 'ic_boost'], r.goldMin && [`${r.goldMin} dk altın`, 'coin'],
+    r.ticket && [`${r.ticket} Boss Bileti`, 'ic_ticket'], r.boostMin && [`${r.boostMin / 60} sa x2 güç`, 'ic_boost'], r.goldMin && [`${r.goldMin} dk altın`, 'coin'], r.scroll && [`${r.scroll} Parşömen`, 'ic_scroll'],
   ].filter(Boolean);
   function give(r) {
     const inv = save.inv = save.inv || {}, b = save.boost = save.boost || {}, now = SS.now();
     if (r.gems) save.gems += r.gems;
     for (const k of ['star', 'ticket']) if (r[k]) inv[k] = (inv[k] || 0) + r[k];
+    if (r.scroll) SS.giveScroll(r.scroll);
     if (r.rapidMin) b.rateEnd = Math.max(now, b.rateEnd || 0) + r.rapidMin * 60000;
     if (r.boostMin) { b.adEnd = Math.max(now, b.adEnd || 0) + r.boostMin * 60000; b.adCd = Math.max(b.adCd || 0, b.adEnd); }
     if (r.goldMin) { const inc = SS.shop ? SS.shop.income() : 1; SS.addMoney(inc * r.goldMin * 60, SS.W / 2, SS.H / 2, 12); }
@@ -172,5 +173,5 @@
   // reschedule whenever the app goes to the background; clear when it comes back
   document.addEventListener('visibilitychange', () => { if (document.hidden) Notif.schedule(); else Notif.cancel(); });
   if (LN) Notif.cancel();
-  SS.daily = { open, claim, ready, Notif };
+  SS.daily = { open, claim, ready, Notif, give, parts };
 })();

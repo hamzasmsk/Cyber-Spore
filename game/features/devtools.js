@@ -18,7 +18,7 @@
   SS.MODS.dmg.push(() => D.dmg10 ? 10 : 1);
   SS.MODS.money.push(() => D.gold10 ? 10 : 1);
   R.timeScale = D.speed || 1;
-  if (D.fest) SS.forceEvent = true;
+  if (D.fest) SS.forceEvent = true; if (D.ny) SS.forceNy = 5;
 
   const ok = msg => { SS.sfx('accept', 0); SS.toast(msg); SS.persist(); SS.refreshUI(); };
   const closeAnd = f => () => { SS.closePanel(); setTimeout(f, 150); };
@@ -70,6 +70,9 @@
       ['Yetenek kartları', closeAnd(() => SS.perks && SS.perks.offer())],
       ['Hazine canavarı', closeAnd(() => { R.phase = 'fight'; SS.spawnTreasure(); })],
       ['Nakavt ol', closeAnd(() => SS.knockout())],
+      ['Yılbaşı: +27 vuruş', () => { SS.ny.state.today = 0; SS.ny.add(27); ok('+27 çan vuruşu'); }],
+      ['Yılbaşı: kardan ninja', closeAnd(() => { R.phase = 'fight'; SS.spawnTreasure({ type: 'Kardan', toll: 2 }); })],
+      ['Yılbaşı: 1 Ocak kartı', closeAnd(() => { const d = SS.forceNy; SS.forceNy = 6; delete SS.ny.state.year; SS.ny.newYear(); SS.forceNy = d; })],
       ['Çevrimdışı kazanç (3 sa)', () => { SS.closePanel(); save.t = save.tMax = SS.now() - 3 * 3600e3; save.rate = Math.max(save.rate || 0, SS.reward() * 2); SS.offlineReward(); }],
       ['Günlük ödülü yenile', () => { if (save.login) save.login.last = ''; ok('Ödül butonuna bak'); }],
       ['Kule haklarını yenile', () => { if (save.tower) save.tower.used = 0; ok('3 hak'); }],
@@ -83,6 +86,7 @@
     ['dmg10', 'x10 hasar', 'Her şeyi hızlı geç'],
     ['gold10', 'x10 altın', 'Geliştirmeleri hızlı al'],
     ['fest', 'Festival hep açık', 'Fener Festivali hafta içi de'],
+    ['ny', 'Yılbaşı hep açık', 'Kar, büyük çan ve zarflar'],
   ];
 
   function open() {
@@ -92,7 +96,7 @@
       const tg = SS.el('<div class="toggles"></div>');
       for (const [k, label, note] of TOGGLES) {
         const t = SS.el(`<button class="toggle ${D[k] ? 'on' : ''}"><img src="assets/ui/ic_gear.png" alt=""><span>${label}<small>${note}</small></span><em>${D[k] ? 'AÇIK' : 'KAPALI'}</em><b></b></button>`);
-        t.onclick = () => { D[k] = !D[k]; if (k === 'fest') SS.forceEvent = !!D[k]; SS.sfx('click'); SS.persist(); SS.refreshUI(); open(); };
+        t.onclick = () => { D[k] = !D[k]; if (k === 'fest') SS.forceEvent = !!D[k]; if (k === 'ny') { SS.forceNy = D[k] ? 5 : undefined; SS.ny.begin(); } SS.sfx('click'); SS.persist(); SS.refreshUI(); open(); };
         tg.appendChild(t);
       }
       // game speed

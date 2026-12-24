@@ -46,6 +46,7 @@ window.MONETIZE = {
       mine:       { cap: 2, label: 'Maden x2', bonus: true },
       reroll:     { cap: 3, label: 'Kartları yenile', bonus: true },
       missions:   { cap: 2, label: 'Ek görevler', bonus: true },
+      envelope:   { cap: 2, label: 'Ek yılbaşı zarfı', bonus: true },   // the New Year event only
     },
   },
 

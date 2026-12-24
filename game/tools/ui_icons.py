@@ -339,6 +339,13 @@ def build():
                                       Rc(-8.8, 5.2, 8.8, 7.2, 'gold', bias=-0.12), C(0, 8.6, 1.9, 'bronze'),
                                       P([(-3.2, -4.4), (-2.2, -4.4), (-3.4, 3), (-4.4, 3)], 'fwhite', 'flat', v=0.85)]),
                                layer(stroke([(-10.4, -5), (-10.8, -1.6)], 1.1, 'fwhite', 'flat', v=0.9) + stroke([(10.4, -5), (10.8, -1.6)], 1.1, 'fwhite', 'flat', v=0.9))])
+    # the New Year event's button: the snowman who trains to be a ninja
+    I['ic_newyear'] = icon(TEAL, [layer(stroke([(-6, 3), (-10.6, -0.6)], 1.3, 'wood', 'flat', v=0.45) + stroke([(6, 3), (10.6, -0.6)], 1.3, 'wood', 'flat', v=0.3) + stroke([(-9.2, 0.4), (-10.8, 1.8)], 1.1, 'wood', 'flat', v=0.45)),
+                                  layer([E(0, 5.4, 8.0, 5.8, 'fwhite', bias=0.12), C(0, 3.4, 0.75, 'dark', 'flat', v=0.3), C(0, 6.6, 0.75, 'dark', 'flat', v=0.3)]),
+                                  layer([P([(5.0, -7.2), (10.0, -9.8), (9.0, -6.6)], 'potion', 'flat', v=0.55), P([(5.0, -6.4), (10.6, -5.2), (7.4, -4.0)], 'potion', 'flat', v=0.4)]),
+                                  layer([E(0, -4.4, 6.6, 5.8, 'fwhite', bias=0.12), P([(-6.5, -8.0), (6.5, -8.0), (6.7, -5.2), (-6.7, -5.2)], 'potion', 'flat', v=0.62), Rc(-6.4, -8.0, 1.0, -7.2, 'potion', 'flat', v=0.85),
+                                         Rc(-3.4, -4.4, -2.0, -1.8, 'dark', 'flat', v=0.1), Rc(2.0, -4.4, 3.4, -1.8, 'dark', 'flat', v=0.1), P([(-0.9, -2.4), (0.9, -2.4), (0.2, 0.6), (-0.2, 0.6)], 'fire', 'flat', v=0.62),
+                                         Rc(-5.4, -2.0, -4.0, -1.0, 'pink', 'flat', v=0.75), Rc(4.0, -2.0, 5.4, -1.0, 'pink', 'flat', v=0.75)])], glow='#c8f0f0')
     I['ic_goal'] = icon(GREEN, [layer([P([(-11, 10.4), (-9, 7.4), (-4.4, 7.4), (-2.4, 10.4)], 'leaf'),
                                        Rc(-7.6, -9.6, -6.0, 9, 'wood'), C(-6.8, -10, 1.5, 'gold'),
                                        P([(-6, -9), (2, -10), (9.4, -7.6), (4.8, -4.6), (9.4, -1.2), (1, 0.6), (-6, -0.4)], 'fred', c=(1, -6), r=9)])])
@@ -443,6 +450,20 @@ def build_skins():
         tip1 = (-6 + 16.5 * math.cos(a0 - 0.15), 7.5 + 16.5 * math.sin(a0 - 0.15)); tip2 = (-6 + 16.5 * math.cos(a0 + 0.15), 7.5 + 16.5 * math.sin(a0 + 0.15))
         fan.append(P([(-6, 7.5), tip1, tip2], mat, 'flat', v=v))
     I['fxi_all'] = icon(TAN, [layer(fan + [C(-6, 7.5, 2.2, 'gold')])], glow='#fff0c8')
+    # Havai Fişek: a firework open in the night, painted dot by dot (an ink line round every spark would only be noise):
+    # one quarter of it, laid down four times
+    im = icon(NAVY, [], sparkle=False); px = im.load(); q = {}
+    for y in range(11):
+        for x in range(11):
+            d = math.hypot(x + 0.5, y + 0.5)
+            if d < 10.4 and ((x + y) % 2 == 0 or d < 7): q[x, y] = mix(rgba(NAVY), rgba('#ffb35a'), 0.1 + 0.2 * max(0, 1 - d / 9))
+    for r, h in enumerate(('#ffffff', '#ffffff', '#ffffff', '#fff0b0', '#ffe08a', '#ffc04a', '#ff9a3a', '#ff6a3a', '#e8404a')): q[r, 0] = q[0, r] = rgba(h)
+    for r, h in enumerate(('#ffffff', '#ffffff', '#fff0b0', '#ffd76a', '#ffa83a', '#ff6a3a')): q[r, r] = rgba(h)
+    for (x, y), h in {(4, 2): '#ffd76a', (6, 3): '#ff8a4a', (8, 3): '#ff6a7a', (8, 4): '#ff6a7a', (7, 7): '#8ff0ff', (8, 8): '#d8fcff', (10, 0): '#ffe08a'}.items(): q[x, y] = q[y, x] = rgba(h)
+    for (x, y), c in q.items():
+        for X in (12 + x, 11 - x):
+            for Y in (12 + y, 11 - y): px[X, Y] = c
+    I['fxi_hanabi'] = im
     hexo = [(9.6 * math.cos(math.pi / 6 + k * math.pi / 3), 9.6 * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)]
     hexi = [(7.4 * math.cos(math.pi / 6 + k * math.pi / 3), 7.4 * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)]
     I['ic_neo'] = icon(NEOPLATE, [layer([P(hexo, 'cyan', 'flat', v=0.72), P(hexi, 'dark', 'flat', v=0.35),

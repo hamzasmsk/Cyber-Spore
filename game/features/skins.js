@@ -65,13 +65,14 @@ function boot() {
   const seasonNow = it => !!(SS.pass && SS.pass.theme().skins.includes(it.id));
   const shelfOf = it => SS.relics && SS.relics.SHELF.find(s => s.skin === it.id);
   const parts = it => { if (!SS.relics) return ''; const s = shelfOf(it), set = s ? s.set : SS.relics.ALL; return `${set.filter(k => SS.relics.lv(k)).length} / ${set.length}`; };
+  const SEASON = '<img src="assets/ui/kit/crown_s.png" alt="">';   // this season's Ninja Yolu gives it (the word for it was too wide in two languages)
   function tagOf(it) {
     const own = K.owned[it.id];
     if (cur().id === it.id) return '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>';
     if (own) return '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">';
     if (it.relic) return parts(it);
-    if (it.event) return '<img src="assets/ui/kit/lantern_s.png" alt="">';
-    if (it.pass) return seasonNow(it) ? 'Sezonda' : '<img src="assets/ui/kit/lock_i.png" alt="">';
+    if (it.event) return `<img src="assets/ui/kit/${it.from ? it.from.img : 'lantern_s'}.png" alt="">`;
+    if (it.pass) return seasonNow(it) ? SEASON : '<img src="assets/ui/kit/lock_i.png" alt="">';
     return `<img src="assets/ui/kit/gem_s.png" alt="">${it.cost}`;
   }
   const costumes = {
@@ -88,7 +89,7 @@ function boot() {
       if (eq) info.appendChild(SS.el(WORN));
       else if (own) btn('green', 'TAK', () => { SS.sfx('accept'); wear(); });
       else if (it.relic) { say(it.id === 'Shogun' ? `Yirmi yadigârın hepsini topla: ${parts(it)}` : `${it.relic} dolunca açılır: ${parts(it)}`); btn('purple', 'Yadigârlar', () => { SS.sfx('click'); const s = shelfOf(it); SS.relics.show(s ? s.set.find(k => !SS.relics.lv(k)) : null); }); }
-      else if (it.event) { say(it.event); btn('red', 'Festival', () => { SS.sfx('click'); if (SS.events && SS.events.active()) SS.events.open(); else SS.toast('Fener Festivali her hafta sonu gelir'); }); }
+      else if (it.event) { say(it.event); btn('red', it.from ? it.from.label : 'Festival', () => { SS.sfx('click'); if (it.from) it.from.open(); else if (SS.events && SS.events.active()) SS.events.open(); else SS.toast('Fener Festivali her hafta sonu gelir'); }); }
       else if (it.pass) { const now = seasonNow(it); say(now ? 'Bu sezonun Ninja Yolu ödülü' : 'Başka bir sezonun Ninja Yolu ödülü'); if (now) btn('purple', 'Ninja Yolu', () => { SS.sfx('click'); SS.pass.open(); }); else btn('grey off', 'Sezonu bekle'); }
       else btn(`yellow ${save.gems < it.cost ? 'cant' : ''}`, `<img src="assets/ui/kit/gem_s.png" alt="">${it.cost}`, () => {
         if (save.gems < it.cost) { SS.shop.need(it.cost - save.gems); return; }
@@ -103,7 +104,7 @@ function boot() {
     k: 't', label: 'İz', first: () => (save.cos && save.cos.trail) || '-',
     groups: () => { const c = save.cos = save.cos || {}; c.trails = c.trails || {}; return [['', [['-', { name: 'Standart İz' }]].concat(Object.entries(trailsOf())).map(([id, t]) => {
       const own = id === '-' || c.trails[id], eq = (c.trail || '-') === id, now = SS.pass.theme().trails.includes(id);
-      return { id, name: t.name, light: id === '-' ? 'slate' : own ? 'blue' : 'red', cls: 'tr-n' + (own ? ' own' : ''), img: `trail_${id === '-' ? 'std' : id}`, tag: eq ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : own ? '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">' : now ? 'Sezonda' : '<img src="assets/ui/kit/lock_i.png" alt="">' };
+      return { id, name: t.name, light: id === '-' ? 'slate' : own ? 'blue' : 'red', cls: 'tr-n' + (own ? ' own' : ''), img: `trail_${id === '-' ? 'std' : id}`, tag: eq ? '<em class="cab-on"><img src="assets/ui/kit/i_check.png" alt=""></em>' : own ? '<img class="cab-ok" src="assets/ui/kit/ok_s.png" alt="">' : now ? SEASON : '<img src="assets/ui/kit/lock_i.png" alt="">' };
     })]]; },
     view: id => {
       const c = save.cos, t = id === '-' ? { name: 'Standart İz' } : trailsOf()[id], own = id === '-' || c.trails[id], eq = (c.trail || '-') === id, now = id !== '-' && SS.pass.theme().trails.includes(id);

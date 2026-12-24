@@ -13,6 +13,10 @@ def M(pal, front, side, gait='hop', over=(), back='', alt=None, salt=None): retu
 
 
 MON = {
+ # ------------------------------------------------ the New Year event: it runs across the field in place of the treasure racoon
+ 'Kardan': M('a=8ea4cc b=b8cbe8 c=dfeaf8 d=ffffff r=e0394c R=a02440 o=ffb04a O=e07a22 t=5a3a2e T=8a5c40', '''
+........ .....kkk ...kkddd ..kddddd ..krrrrr ..kRRRRR ..kddkkd .kkddkkd .kcddddo ..kkcccO tkkkkddd kTtkdddd .kkddddd ..kddccc ..kkcccc ....kkkk''', '''
+................ .....kkkkkk..... ...kkdddddckk... ..kddddddcccbk.. ..krrrrrrrrrRk.. ..kRRRRRRRRRRk.. ..kdkkdddcccbbk. .kkdkkdddcccbbk. kooddddddccbbk.. .kOkkccccbbbk... ..k.kkkddcckkkk. ...kddddcccctTk. ..kddddddccctkk. ..kdddddccccbbk. ..kkcccccccbbkk. ....kkkkkkkkk...''', 'hop', (), 'kdod'),
  # ------------------------------------------------ Kiraz Bahçesi
  'Kasa': M('a=3b2a66 b=5c41a4 c=8264d6 d=b7a4f4 w=fdf6ea r=e0394c R=a02440 t=f0b48a g=8a5a3a', '''
 ........ .......k ......kd .....kdd .....kdc ....kddc ....kdcc ...kddcw ...kdcww ..kddcww ..kdccww .kddcccw .kdccccc .kckkckk ..k..kkt .....kgg''', '''

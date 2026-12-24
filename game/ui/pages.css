@@ -287,9 +287,33 @@ h3.cab-h.neo-sec{--h1:#6fe6ee;--h2:#2f7f9e;--h3:#1a3d60;--h4:#122a46;color:#bff6
 .ch-items{gap:9px}.ch-items .cab{width:100%;margin:0 auto}.ch-items .cab-n{transition:background-image .1s}
 .cab-n.in .cab-p{animation:chland .5s var(--ease) both}@keyframes chland{0%{transform:translateY(-90px) scale(.4);opacity:0}60%{transform:translateY(calc(2*var(--u)));opacity:1}78%{transform:translateY(calc(-3*var(--u)))}100%{transform:none}}
 .ch-say{display:flex;margin:0 4px}.ch-say .ch-item{flex:1 1 0;min-width:0;padding:0 3px;font-weight:700;font-size:var(--t2);line-height:1.15;text-align:center;color:var(--cot);text-shadow:var(--o);text-wrap:balance}
+/* ---- Yılbaşı (features/newyear.js): the bell in the night, its five prizes, sixteen envelopes, the first of January */
+html.ny .w-spr{background-image:url(../assets/world/village_snow.png),url(../assets/world/village.png)}
+.ny-scene{position:relative;flex:none;height:calc(112*var(--u));overflow:hidden;background:#1a2256}
+.ny-n{position:absolute;z-index:2;right:calc(6*var(--u));top:calc(2*var(--u));display:flex;flex-direction:column;align-items:flex-end;text-shadow:var(--o);font-variant-numeric:tabular-nums}
+.ny-n b{font-size:var(--t5);line-height:.95;color:var(--ukon-t);transform-origin:100% 50%}.ny-n b.sm{font-size:var(--t4)}.ny-n span{font-weight:700;font-size:var(--t1);line-height:1.2;color:#dfe8ff}
+.ny-n.pop b{animation:nypop .32s var(--ease)}@keyframes nypop{0%{transform:scale(1.4)}}
+.ny-say{position:absolute;z-index:2;left:0;right:0;bottom:calc(3*var(--u));display:flex;justify-content:center;align-items:baseline;gap:6px;margin:0;font-size:var(--t1);line-height:1.2;color:#dfe8ff;text-shadow:var(--o);opacity:0}.ny-say b{font-size:var(--t2);color:#fff}
+.ny-say.in{animation:nysay 2.6s linear both}@keyframes nysay{0%{opacity:0;transform:translateY(6px)}9%,82%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+.ny-got{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(12,14,40,.5);color:#fff;text-align:center;text-shadow:var(--o);opacity:0;visibility:hidden;transition:opacity .22s linear,visibility 0s .22s}.ny-got.in{opacity:1;visibility:visible;transition:opacity .12s linear}
+.ny-got>b{font-size:var(--t4);line-height:1;color:var(--ukon-t)}.ny-got>span{padding:0 10px;font-weight:700;font-size:var(--t2);line-height:1.2}
+.ny-scene:has(.ny-got.in) :is(.ny-say,.ny-n){visibility:hidden}.ny-pic{display:flex;align-items:center;justify-content:center;width:calc(48*var(--b));height:calc(36*var(--b));background:url(../assets/ui/kit/halo_gold.png) center/calc(48*var(--b)) auto no-repeat}.ny-pic img{width:calc(24*var(--b));height:calc(24*var(--b));object-fit:contain}.ny-got.in .ny-pic>*{animation:nyup .42s var(--ease) both}@keyframes nyup{0%{transform:translateY(14px) scale(.6);opacity:0}}
+.ny-ring{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}.ny-ring em{display:flex;align-items:center;gap:4px;margin-left:6px;padding:0 6px 0 4px;font-style:normal;font-size:var(--t2);line-height:1.35;color:#2c1608;text-shadow:none;background:#f8ead0;clip-path:var(--cut);font-variant-numeric:tabular-nums}.ny-ring em[hidden]{display:none}.ny-ring i{font-style:normal}.ny-ring em img{margin:0}
+.ny-ring.hit{animation:nyhit .2s var(--ease)}@keyframes nyhit{0%{transform:translateY(calc(2*var(--u)))}}
+.ny-day{margin:-3px 10px 0;font-size:var(--t1);line-height:1.3;text-align:center;color:var(--fg2);font-variant-numeric:tabular-nums}
+.ny-prizes,.ny-envs{display:flex;flex-direction:column;gap:8px}
+.ny-env{display:block;background:url(../assets/world/newyear.png) no-repeat;background-size:calc(512*var(--k)) auto;image-rendering:pixelated}.cab-big .ny-env{position:relative;z-index:2;margin-bottom:calc(5*var(--b));animation:rlup .3s var(--ease)}
+.cab-stage.fresh .cab-big::before{content:"";position:absolute;z-index:1;left:50%;top:50%;width:calc(40*var(--b));height:calc(40*var(--b));margin:calc(-20*var(--b)) 0 0 calc(-20*var(--b));background:url(../assets/ui/kit/burst.png) center/100% no-repeat;opacity:0;animation:nyburst .6s var(--ease)}@keyframes nyburst{0%{transform:scale(.3);opacity:1}60%{opacity:.8}100%{transform:scale(1.15);opacity:0}}
+.cab-big.shake .ny-env{animation:nyseal .46s linear}@keyframes nyseal{0%,100%{transform:none}15%,55%{transform:translateX(-3px) rotate(-4deg)}35%,75%{transform:translateX(3px) rotate(4deg)}90%{transform:scale(1.12)}}
+.cab-n.got .cab-p img[src*="/ic_"]{width:calc(16*var(--u));height:calc(16*var(--u));margin-bottom:calc(5*var(--u))}
+.ny-ov{position:absolute;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--safe-t) + 9vh) 14px calc(var(--safe-b) + 5vh);overflow:hidden;background:#0b0f2e;pointer-events:auto;animation:veilin .3s linear}.ny-ov.out{animation:fadeaway .24s linear forwards}
+.ny-sky{position:absolute;inset:0}.ny-top,.ny-gift{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;text-shadow:var(--o)}
+.ny-top small{font-weight:700;font-size:var(--t4);line-height:1.1;color:#fff}.ny-top b{font-size:calc(var(--t5)*2);line-height:1;color:var(--ukon);animation:nyup .7s var(--ease) both}
+.ny-gift{gap:8px;width:min(310px,88vw);padding:14px 12px 12px;background:rgba(16,17,28,.86);clip-path:var(--cut)}.ny-gift span{display:flex;align-items:center;gap:8px;font-weight:700;font-size:var(--t4);line-height:1;color:#fff}.ny-gift span img{width:calc(16*var(--b));height:calc(16*var(--b))}.ny-gift p{margin:0;font-size:var(--t1);line-height:1.4;color:#dfe8ff;text-shadow:none}.ny-gift .btn{width:100%}
+
 /* a low screen (features/nav.js: html.low): shorter scenes, the button they lead to stays in sight */
-html.low .ar-scene{height:calc(66*var(--u))}html.low .ar-wall{margin-top:-10px;z-index:1}html.low .rb-hero .tm-stage{height:90px}html.low .of-hero{height:calc(40*var(--b))}
+html.low .ar-scene{height:calc(66*var(--u))}html.low .ar-wall{margin-top:-10px;z-index:1}html.low .rb-hero .tm-stage{height:90px}html.low .of-hero{height:calc(40*var(--b))}html.low .ny-scene{height:calc(92*var(--u))}html.short .ny-scene{height:calc(85*var(--u))}html.low .ny-n{top:calc(14*var(--u))}html.short .ny-n{top:calc(8*var(--u))}
 /* and below 660: what a rebirth gives stands in one line, the arena's button comes before the small print */
 html.short .rb-get{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:1px 6px;padding-block:6px}html.short .rb-get small{grid-column:1/-1}html.short .rb-hero .tm-stage{height:84px}html.short .ar-post>p{order:1}html.short .of-hero{height:calc(33*var(--b))}
 @media (prefers-reduced-motion:reduce){.cab-n.in .cab-p,.of-light{animation-duration:.01s!important;animation-iteration-count:1!important}}
-@media (prefers-reduced-motion:reduce){.rl-found *,.cab-big img{animation-duration:.01s!important;animation-iteration-count:1!important}}
+@media (prefers-reduced-motion:reduce){.rl-found *,.ny-n b,.ny-pic>*,.ny-env,.ny-top b,.ny-ring,.cab-big img{animation-duration:.01s!important;animation-iteration-count:1!important}}

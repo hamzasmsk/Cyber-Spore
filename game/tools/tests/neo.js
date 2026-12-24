@@ -22,7 +22,7 @@ const { chromium } = require('playwright'), path = require('path');
   // effect skins: sakura with gems, try-out, equip, bonus only when owned + equipped
   await p.evaluate(() => { SS.closePanel(); SS.skins.open('f'); });
   await p.waitForTimeout(250);
-  ok(await p.evaluate(() => document.querySelectorAll('#pBody .fx-n').length === 5), 'five effects on the shelf');
+  ok(await p.evaluate(() => document.querySelectorAll('#pBody .fx-n').length === (SS.ny.on() ? 6 : 5)), 'five effects on the shelf (six while the New Year event runs)');
   const pick = id => p.evaluate(id => { const n = document.querySelector(`#pBody .fx-n[data-id="${id}"]`); if (!n.classList.contains('sel')) n.click(); return document.querySelector('#pBody .fx-row').dataset.id === id; }, id);
   ok(await pick('sakura'), 'a tap shows the effect large');
   const g0 = await p.evaluate(() => SS.save.gems);

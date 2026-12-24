@@ -2,8 +2,8 @@
    - Five menus along the bottom: Silah, Takım, the boss medal, Köy, Mağaza. Doğuş is the fourth upgrade card.
    - Köy (the village) is a page of places: quests, arena, tower, mine, piggy bank, collection, awards, ranking, map.
      What is opened from it has a way back.
-   - Events stand at the sides as lacquer buttons: Ninja Yolu and the daily reward on the left, the x2 boost, a running
-     festival and a timed offer on the right.
+   - Events stand at the sides as lacquer buttons: Ninja Yolu, the daily reward and the New Year on the left, the x2 boost,
+     a running festival and a timed offer on the right.
    - An open menu is a sheet over the lower part of the screen: its menu stays marked in the bar (a second tap closes
      it), and the camera tilts up so the squad keeps fighting in sight above it.
    Also the sizes of the pixel art and the type: whole device pixels wherever they fit (--u, --t1 … --t5).
@@ -51,7 +51,7 @@
 
   // ---------------- where each feature's button goes (they made them for the old columns)
   const L = document.querySelector('.side.left'), RS = document.querySelector('.side.right'), rest = $('menus');
-  const EVENTS = { passBtn: L, dailyBtn: L, boostBtn: RS, festBtn: RS };
+  const EVENTS = { passBtn: L, dailyBtn: L, nyBtn: L, boostBtn: RS, festBtn: RS };
   function place() {
     document.querySelectorAll('.side .sbtn').forEach(b => { if (!EVENTS[b.id] && b.id !== 'offerBtn') rest.appendChild(b); });
     for (const id in EVENTS) { const b = $(id); if (b) EVENTS[id].appendChild(b); }

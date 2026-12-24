@@ -125,6 +125,27 @@ RrlllllrD
 .RrrrrrD.
 ..yyyyy..
 ....r....''', dict(PAL, R=RED[1], D=RED[3], l=UKON, L=GOLD[0]))
+# a stroke of the New Year's temple bell
+crest('bell_s', '''
+...yy...
+...oo...
+..Yyoo..
+.YYyyoO.
+.YyyyoO.
+.oooooO.
+.YyyyoO.
+YyyyyooO
+OOOOOOOO''')
+# a prize of this season's Ninja Yolu
+crest('crown_s', '''
+....Y....
+...Yyo...
+Y..Yyo..Y
+yY.Yyo.Yo
+yyYyyoYyo
+Yyyyryyoo
+YyyyRyyoo
+OOOOOOOOO''', dict(PAL, r=RED[1], R=RED[2]))
 crest('gear_s', '''
 ...GG...
 .GGGGGG.
