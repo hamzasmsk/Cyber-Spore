@@ -7,7 +7,7 @@
    - Dünya sıralaması: in the Android app, the Google Play Games leaderboard "En iyi bölüm" (PlayGamesPlugin.java;
      switched off until res/values/games-ids.xml holds the ids): the first ten and the player's own place on the wall,
      AÇ opens Google's own screen. In the claude.ai test page, the players of that page (features/cloudsave.js provides
-     SS.board). Elsewhere there is no card.
+     SS.board), once there are two. Elsewhere there is no card.
    The best stage goes to the leaderboard after every start and whenever it grows (once signed in). */
 'use strict';
 (() => {
@@ -164,8 +164,15 @@
       return;
     }
     if (SS.board) {
-      set('Bu sayfadaki oyuncular', '↻', true, () => paintWorld(wl));
-      hangNames(list, async () => ((await SS.board.top(10)) || []).map((r, i) => ({ ...r, rank: i + 1 })));
+      // only people whom the page's owner has made more than visitors can write a score there: whoever opened the public link
+      // found one stranger on the list, and never themselves. With fewer than two names it is no ranking, so there is no card
+      if (!wl.dataset.on) wl.style.display = 'none';
+      SS.board.top(10).catch(() => []).then(rows => {
+        if (!rows || rows.length < 2) { wl.remove(); return; }
+        wl.dataset.on = 1; wl.style.display = '';
+        set('Bu sayfadaki oyuncular', '↻', true, () => paintWorld(wl));
+        hangNames(list, async () => rows.map((r, i) => ({ ...r, rank: i + 1 })));
+      });
       return;
     }
     wl.remove();   // no leaderboard on this platform

@@ -21,7 +21,8 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [ ] **Dünya sıralaması ve bulut kaydı**: Play'den indirilen oyunda giriş olmuyor, çünkü Play Oyun Hizmetleri'nde yalnızca yükleme
       anahtarının imzası kayıtlı. Google Play'in üç imzası için kimlik bilgisi eklenip yayınlanacak (`PLAY_STORE.md` 7b).
 - [ ] **1.1.4** (kod hazır, yayınlanmadı): bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının
-      x2'si reklamı bekliyor, reklam gelmezse ekran açık kalıyor.
+      x2'si reklamı bekliyor, reklam gelmezse ekran açık kalıyor. Web sürümünde reklam olmadığı için x2 yok; sıralama kartı da
+      yalnızca listede en az iki kişi varsa görünüyor (sayfaya bağlantıyla gelen ziyaretçi oraya puan yazamaz).
 
 ## İsteğe bağlı
 

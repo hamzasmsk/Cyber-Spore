@@ -31,6 +31,11 @@ const { chromium } = require('playwright'), path = require('path');
   await p.screenshot({ path: path.resolve(__dirname, 'out/rank-tr.png') });
   await p.evaluate(() => { document.getElementById('pBody').scrollTop = 9999; }); await p.waitForTimeout(150);
   await p.screenshot({ path: path.resolve(__dirname, 'out/rank-tr2.png') });
+  // alone on it (nobody else can write there from the public link), or it does not answer: no list with one stranger on it
+  for (const [what, top] of [['one name', 'async () => [{ best: 23, name: "Ayşe" }]'], ['no answer', 'async () => { throw new Error("not allowed"); }'], ['full again', 'async () => [{ best: 61, name: "Ayşe" }, { best: 26, name: "Can", me: true }]']]) {
+    const n = await p.evaluate(async src => { SS.board.top = eval(src); SS.closePanel(); SS.ranking.open(); await new Promise(r => setTimeout(r, 400)); const w = document.querySelector('.rk-world'); return w && w.offsetHeight ? w.querySelectorAll('.rk-list li').length : 0; }, top);
+    ok(n === (what === 'full again' ? 2 : 0), what + ': ' + n + ' names on the wall');
+  }
   // a rebirth closes the cycle
   await p.evaluate(() => { SS.closePanel(); SS.HOOKS.rebirth.forEach(f => f(1)); SS.save.stage = 1; });
   ok(await p.evaluate(() => SS.save.rank.lives.length === 3 && SS.save.rank.lives[2].best === 26 && SS.save.rank.life === 1), 'rebirth cycle stored');
