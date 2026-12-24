@@ -3708,10 +3708,10 @@ const toastWait = () => Math.max(0, 1400 - (performance.now() - toastAt), cardUn
 function toastNext() { toastTm = 0; if (!toastQ.length) return; const w = toastWait(); if (w > 0) { toastTm = setTimeout(toastNext, w); return; } toastShow(toastQ.shift()); if (toastQ.length) toastTm = setTimeout(toastNext, 1400); }
 // The answer to a tap comes at once and what was being said steps aside: a refusal used to wait behind the news of the fight or
 // behind a boss's words, for seconds, and the button looked dead. Only the first note of a tap, and never over a boss's name
-// card on the open field
+// card on the open field. An answer that takes its time (an ad, a sign-in, the store) says so itself: toast(text, true)
 let tapAt = -1e9; for (const ev of ['pointerdown', 'click']) document.addEventListener(ev, e => { if (e.target !== cv) tapAt = performance.now(); }, true);
-function toast(text) {
-  if (performance.now() - tapAt < 90 && (panelOpen() || performance.now() >= cardUntil)) {
+function toast(text, answer) {
+  if ((answer === true || performance.now() - tapAt < 90) && (panelOpen() || performance.now() >= cardUntil)) {
     tapAt = -1e9; const i = toastQ.indexOf(text); if (i >= 0) toastQ.splice(i, 1);
     if (toastNow !== text) noteAside(); toastShow(text); return;
   }
@@ -4044,23 +4044,31 @@ function offlineReward(owed) {
   const SSx = window.SS, mine = SSx && SSx.mine && save.mine ? Math.floor(save.mine.stored || 0) : 0, full = away >= capS;
   R.offOpen = true;
   openPanel('Hoş geldin!', 'green', body => {
-    { const st = squadStage('all'); if (st) body.appendChild(st); }   // the squad that kept fighting greets you
+    const st = squadStage('all'); if (st) body.appendChild(st);   // the squad that kept fighting greets you
     body.appendChild(el(`<p class="big-note">Sen yokken (${ht(away)}) takımın savaşmaya devam etti:</p>`));
     body.appendChild(el(`<div class="big-num off-gold"><img src="assets/ui/coin.png" alt="">+${fmt(gain)}</div>`));
     body.appendChild(el(`<div class="off-cap ${full ? 'full' : ''}"><div class="fa-bar ${full ? 'full' : ''}"><i style="width:${Math.min(100, used / capS * 100).toFixed(1)}%"></i><span>${ht(used)} / ${capH} sa</span></div>
       ${full ? `<small>Sınır doldu: ${capH} saatten sonrası sayılmadı. Ruh Ağacı'ndaki Derin Uyku sınırı uzatır.</small>` : ''}</div>`));
     if (mine >= 1) body.appendChild(el(`<div class="off-mine"><img src="assets/ui/ic_mine.png" alt=""><span>Madende ${mine} elmas birikti</span></div>`));
-    const Ads = SSx && SSx.Ads, two = Ads && Ads.available('offline');
-    const row = el(`<div class="btnrow"><button class="btn green"><img src="assets/ui/kit/coin_s.png" alt="">TOPLA</button>${two ? `<button class="btn yellow"><img src="assets/ui/play.png" alt="">x2 TOPLA<small class="off-left">${Ads.remaining('offline')}/3</small></button>` : ''}</div>`);
-    // paid exactly once: buttons lock on the first tap, and closing the panel any other way (X, backdrop, back
+    // twice the gold for a rewarded ad, three times a day; where there are no ads (the web page) there is only the plain amount
+    const Ads = SSx && SSx.Ads, two = Ads && Ads.offer('offline');
+    const row = el(`<div class="off-row">${two ? `<button class="btn yellow wide off-x2"><img src="assets/ui/play.png" alt="">${Ads.noads() ? 'x2 TOPLA' : 'İZLE · x2 TOPLA'}<small class="off-left">${Ads.remaining('offline')}/3</small></button>` : ''}<button class="btn green wide"><img src="assets/ui/kit/coin_s.png" alt="">TOPLA</button></div>`);
+    // paid exactly once: the buttons lock on the first tap, and closing the panel any other way (X, backdrop, back
     // button) still pays the plain amount
-    let paid = false;
+    let paid = false, busy = false; const x2 = row.querySelector('.off-x2');
     const pay = mul => { if (paid) return; paid = true; R.offOpen = false; addMoney(gain * mul, W / 2, H / 2, mul > 1 ? 24 : 16); sfx('gold', 0); persist(); };
-    const lock = () => { for (const b of row.children) b.classList.add('off'); };
-    row.children[0].onclick = () => { if (paid || row.dataset.busy) return; audioInit(); lock(); pay(1); closePanel(); };
-    if (row.children[1]) row.children[1].onclick = async () => { if (paid || row.dataset.busy) return; row.dataset.busy = '1'; audioInit(); lock(); const ok = await Ads.show('offline'); pay(ok ? 2 : 1); closePanel(); };
-    body.appendChild(row);
-    const watch = setInterval(() => { if (!body.isConnected || $('panel').classList.contains('hidden')) { clearInterval(watch); if (!row.dataset.busy) pay(1); } }, 300);
+    const lock = on => { for (const b of row.children) b.classList.toggle('off', on); }, open = () => row.isConnected && !$('panel').classList.contains('hidden');
+    row.querySelector('.btn.green').onclick = () => { if (paid || busy) return; audioInit(); lock(true); pay(1); closePanel(); };
+    if (x2) x2.onclick = async () => {
+      if (paid || busy) return; busy = true; audioInit(); lock(true);
+      const ok = await Ads.show('offline'); busy = false;
+      if (ok) { pay(2); if (open()) closePanel(); } else lock(false);   // no ad, or closed early: the choice stays (it used to pay the plain amount without a word)
+    };
+    body.appendChild(row); if (st && SSx.hub) requestAnimationFrame(() => {   // both ways to take the gold are in sight on a low screen as well: the picture gives way
+      const h = st.offsetHeight, over = SSx.hub.fit(row.lastChild, body, [st], 42); if (over > 24) return st.remove();
+      if (st.offsetHeight < h - 8) { const calm = squadStage(); calm.style.height = st.style.height; st.replaceWith(calm); }   // no room to jump in it
+    });
+    const watch = setInterval(() => { if (busy || open()) return; clearInterval(watch); pay(1); }, 300);
   });
 }
 // back from the background (phones pause the game when another app is in front): that time counts too. With a menu open, a

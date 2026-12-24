@@ -5,9 +5,10 @@
    Your own ninja stands under the rank's board; records on a paper sheet, players as name plates on the dojo's wall.
    - Yolculuk: the date each 5-stage milestone was first reached.
    - Dünya sıralaması: in the Android app, the Google Play Games leaderboard "En iyi bölüm" (PlayGamesPlugin.java;
-     switched off until res/values/games-ids.xml holds the ids). In the claude.ai test page, the players of that
-     page (features/cloudsave.js provides SS.board). Elsewhere the card says where it is available.
-   The best stage is sent to the leaderboard whenever it grows (once signed in). */
+     switched off until res/values/games-ids.xml holds the ids): the first ten and the player's own place on the wall,
+     AÇ opens Google's own screen. In the claude.ai test page, the players of that page (features/cloudsave.js provides
+     SS.board). Elsewhere there is no card.
+   The best stage goes to the leaderboard after every start and whenever it grows (once signed in). */
 'use strict';
 (() => {
   const SS = window.SS;
@@ -19,7 +20,7 @@
   if (!Array.isArray(K.lives)) K.lives = [];
   if (typeof K.life !== 'number') K.life = save.stage || 1;
   if (typeof K.play !== 'number') K.play = 0;
-  if (typeof K.sent !== 'number') K.sent = 0;
+  delete K.sent;   // until 1.1.3 "sent" was kept here, although no score had arrived
   // older saves: the milestones already passed are known, only their date is not
   if (!K.hist.length) for (let s = 5; s <= (save.best || 1); s += 5) K.hist.push({ s, t: 0 });
 
@@ -53,19 +54,39 @@
 
   // ---------------- world leaderboard providers
   const cap = window.Capacitor;
-  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform() && (!cap.getPlatform || cap.getPlatform() === 'android'));
   const PG = native ? (cap.registerPlugin ? cap.registerPlugin('PlayGames') : cap.Plugins && cap.Plugins.PlayGames) : null;
   let pg = { configured: false, ready: false, signedIn: false };
   function pgStatus() { return PG ? PG.status().then(r => { pg = r || pg; return pg; }).catch(() => pg) : Promise.resolve(pg); }
+  const wait = ms => new Promise(r => setTimeout(r, ms)), told = {};
+  const tell = (what, how) => { if (told[what + how]) return; told[what + how] = 1; if (SS.analytics) SS.analytics.send('addDesignEvent', `PlayGames:${what}:${how}`); };   // does it work on real phones? Nothing showed for a month that it did not
+  // "sent" is what Google has confirmed in this run: a score that did not arrive, a new phone or another account mends itself
+  // by the next start (the leaderboard keeps the best by itself)
+  let sent = 0, sending = null, rest = 0;
   function submit() {
-    const b = save.best || 1;
-    if (PG && pg.ready && pg.signedIn && b > K.sent) PG.submitBestStage({ score: b }).then(() => { K.sent = b; }).catch(() => {});
-    if (SS.board && SS.board.submit) SS.board.submit(b);
+    if (SS.board && SS.board.submit) SS.board.submit(save.best || 1);
+    if (!PG) return Promise.resolve();
+    return sending || (sending = (async () => {
+      if (!pg.signedIn) await pgStatus();
+      const b = save.best || 1; if (!pg.ready || !pg.signedIn || b <= sent) return;
+      tell('SignedIn', 'yes');
+      try { await PG.submitBestStage({ score: b }); sent = b; tell('Score', 'ok'); } catch (e) { rest = performance.now() + 60000; tell('Score', 'failed'); }
+    })().finally(() => { sending = null; }));
   }
-  // on start only the silent check: Play Games signs the player in by itself when it can. A sign-in started by the
-  // game here showed Google's sign-in bar over the top of the screen on every launch for a player who is not signed
-  // in; now that only happens when the player taps GİRİŞ (Sıralama, Ayarlar > Bulut kaydı).
-  if (PG) pgStatus().then(() => submit());
+  // on start only the silent check: Play Games signs the player in by itself when it can, a few seconds after the start. A
+  // sign-in started by the game here showed Google's sign-in bar over the top of the screen on every launch for a player who
+  // is not signed in; now that only happens when the player taps GİRİŞ (Sıralama, Ayarlar > Bulut kaydı).
+  if (PG) {
+    const look = () => { if (!document.hidden && (save.best || 1) > sent && performance.now() > rest && (pg.signedIn || performance.now() < 120000)) submit(); };
+    look(); setInterval(look, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) submit(); });
+  }
+  async function signIn() {
+    let r = null; try { r = await PG.signIn(); } catch (e) { r = null; }
+    pg.signedIn = !!(r && r.signedIn); tell('SignIn', pg.signedIn ? 'ok' : 'failed');
+    if (!pg.signedIn) { SS.toast('Giriş yapılamadı', true); return false; }
+    if (SS.gpsave) SS.gpsave.start();   // the cloud save lives in the same account
+    await Promise.race([submit(), wait(4000)]); return true;
+  }
 
   // ---------------- panel
   const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : 'sa'} ${m}${en ? 'm' : 'dk'}` : `${m}${en ? 'm' : 'dk'}`; };
@@ -114,6 +135,14 @@
     });
   }
 
+  // the names on the wall: load() gives [{ rank, name, best, me }]
+  const plate = r => `<li class="${r.me ? 'mine' : ''} ${r.rank > 0 && r.rank < 4 ? 'p' + r.rank : ''}"><em>${r.rank > 0 ? (r.rank < 1e5 ? r.rank : SS.fmt(r.rank)) : '–'}</em><span>${esc(r.name || T('Ninja'))}${r.me ? ` (${esc(T('sen'))})` : ''}</span><b>${+r.best || 1}</b></li>`;
+  async function hangNames(list, load) {
+    const say = t => { if (list.isConnected) list.innerHTML = `<li class="rk-wait">${esc(T(t))}</li>`; };
+    say('Yükleniyor…');
+    try { const rows = await load(); if (!rows || !rows.length) say('Henüz kimse yok, ilk sen ol!'); else if (list.isConnected) list.innerHTML = rows.map(plate).join(''); }
+    catch (e) { say('Sıralama yüklenemedi'); }
+  }
   function paintWorld(wl) {
     const st = wl.querySelector('.rk-ws'), btn = wl.querySelector('.rk-wb'), list = wl.querySelector('.rk-list');
     const set = (txt, label, on, fn) => { st.textContent = T(txt); btn.textContent = T(label); btn.className = `btn ${on ? 'blue' : 'grey off'} rk-wb`; btn.onclick = on ? () => { SS.sfx('click'); fn(); } : null; };
@@ -123,18 +152,20 @@
       pgStatus().then(s => {
         if (!s.configured || !s.ready) { wl.remove(); return; }   // not set up yet: no half-finished card
         wl.style.display = '';
-        if (!s.signedIn) return set('Google Play Games ile giriş yap', 'GİRİŞ', true, () => PG.signIn().then(r => { pg.signedIn = !!(r && r.signedIn); submit(); paintWorld(wl); }).catch(() => SS.toast('Giriş yapılamadı')));
-        set('Tüm oyuncular arasında yerini gör', 'AÇ', true, () => { submit(); PG.showLeaderboard().catch(() => SS.toast('Sıralama açılamadı')); });
+        if (!s.signedIn) return set('Google Play Games ile giriş yap', 'GİRİŞ', true, () => { set('Bağlanıyor…', '…', false); signIn().then(() => { if (wl.isConnected) paintWorld(wl); }); });
+        set('Tüm oyuncular arasında yerini gör', 'AÇ', true, () => Promise.race([submit(), wait(1500)]).then(() => PG.showLeaderboard()).catch(() => SS.toast('Sıralama açılamadı', true)));
+        // the player's own score first, so it is among the names; someone further down hangs under the first ten
+        hangNames(list, async () => {
+          await Promise.race([submit(), wait(4000)]);
+          const r = await PG.topScores({ count: 10 }), rows = (r && r.rows) || [];
+          return r && r.own && !rows.some(x => x.me) ? [...rows, r.own] : rows;
+        });
       });
       return;
     }
     if (SS.board) {
       set('Bu sayfadaki oyuncular', '↻', true, () => paintWorld(wl));
-      list.innerHTML = `<li class="rk-wait">${esc(T('Yükleniyor…'))}</li>`;
-      SS.board.top(10).then(rows => {
-        if (!rows || !rows.length) { list.innerHTML = `<li class="rk-wait">${esc(T('Henüz kimse yok, ilk sen ol!'))}</li>`; return; }
-        list.innerHTML = rows.map((r, i) => `<li class="${r.me ? 'mine' : ''} ${i < 3 ? 'p' + (i + 1) : ''}"><em>${i + 1}</em><span>${esc(r.name || T('Ninja'))}${r.me ? ` (${esc(T('sen'))})` : ''}</span><b>${r.best}</b></li>`).join('');
-      }).catch(() => { list.innerHTML = `<li class="rk-wait">${esc(T('Sıralama yüklenemedi'))}</li>`; });
+      hangNames(list, async () => ((await SS.board.top(10)) || []).map((r, i) => ({ ...r, rank: i + 1 })));
       return;
     }
     wl.remove();   // no leaderboard on this platform

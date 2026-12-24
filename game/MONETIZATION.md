@@ -58,7 +58,7 @@ biletinde; kumbara ise "zaten biriktirdiğim elması al" hissiyle düşük eşik
 |---|---|---|---|
 | `bossReward` | Boss yenilince, 7 sn görünen küçük kart (oyunu durdurmaz) | Boss elmasları x2 | 10 |
 | `continue` | Boss süresi bitince, boss %60'ın altındaysa (dövüş başına 1 kez) | +15 saniye | 5 |
-| `offline` | Uzun aradan sonra hoş geldin ekranı | Çevrimdışı kazanç x2 | 3 |
+| `offline` | Uzun aradan sonra hoş geldin ekranı (*İZLE · x2 TOPLA*) | Çevrimdışı kazanç x2 | 3 |
 | `boost` | x2 Güç butonu | 3 dk x2 hasar ve altın | 8 |
 | `freeGems` | Mağaza → Ücretsiz | +3 elmas | 5 |
 | `revive` | Nakavt olunca | Hemen kalk, ilerleme korunur | 5 |
@@ -67,7 +67,14 @@ biletinde; kumbara ise "zaten biriktirdiğim elması al" hissiyle düşük eşik
 | `reroll` | Yetenek kartı seçimi | Kartları ücretsiz yenile | 3 |
 | `envelope` | Yılbaşı → Zarflar (26 Aralık - 10 Ocak), günün zarfı açıldıktan sonra | Bir zarf daha | 2 |
 
-`daily`, `mine`, `reroll` ve `envelope` saf bonustur: reklamsız test sürümünde hiç görünmezler (yoksa her dokunuşta bedava olurlardı).
+`offline`, `daily`, `mine`, `reroll`, `missions` ve `envelope` saf bonustur: reklam olmayan yerde (web sürümü, reklamsız test
+sürümü) hiç görünmezler, yoksa her dokunuşta bedava olurlardı.
+
+Reklam her zaman hemen hazır olmaz: hoş geldin ekranı oyunun ilk saniyelerinde açılır, reklam sistemi o sırada daha
+başlıyordur. Düğme o zaman reklamı bekler (dönen yıldız, en çok 10 saniye). Hiç gelmezse *Reklam hazır değil* der ve ekran
+açık kalır: oyuncu tekrar dener ya da düz ödülü alır. Ödül asla habersiz küçülmez, reklamsız da ikiye katlanmaz. İnternetsiz
+açılan oyunda reklamlar bağlantı gelince kendiliğinden başlar; bir saatten uzun beklemiş reklam yenisiyle değişir. Sınaması
+`tools/tests/adwait.js`.
 
 ### Geçiş reklamı (sistem gösterir, çok sıkı sınırlı)
 

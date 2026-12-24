@@ -16,7 +16,7 @@ const { chromium } = require('playwright'), path = require('path');
   ok(await p.evaluate(() => !!document.querySelector('.off-mine')), 'mine line');
   await p.screenshot({ path: path.resolve(__dirname, 'out/offline.png') });
   const m0 = await p.evaluate(() => SS.save.money);
-  await p.click('#pBody .btnrow .btn.green'); await p.waitForTimeout(400);
+  await p.click('#pBody .off-row .btn.green'); await p.waitForTimeout(400);
   const m1 = await p.evaluate(() => SS.save.money);
   ok(Math.abs((m1 - m0) - 8 * 3600 * 50 * 0.5) < 200, 'paid 8 h x 50/s x 50% (' + (m1 - m0) + ')');
   // back from the background after 5 minutes

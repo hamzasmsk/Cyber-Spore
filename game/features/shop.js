@@ -138,7 +138,7 @@ function boot() {
     const L = [];
     if (Ads && Ads.enabled) {
       const n = 3, free = mon && mon.adfree, g = { name: 'Ücretsiz elmas', img: 'gem', light: 'green', tag: `+${n}`, mark: 'ÜCRETSİZ', free: true, sub: '<i class="mz-ad-p"></i>', cls: 's-free', btn: `<button class="btn green">${free ? 'AL' : '<img src="assets/ui/play.png" alt="">İZLE'}</button>` }; L.push(g);
-      g.go = async () => { if (await Ads.show('freeGems')) { save.gems += n; SS.sfx('gem', 0); SS.toast(`+${n} elmas`); SS.persist(); SS.refreshUI(); } paints.forEach(f => f()); };
+      g.go = async () => { if (await Ads.show('freeGems')) { save.gems += n; SS.sfx('gem', 0); SS.toast(`+${n} elmas`, true); SS.persist(); SS.refreshUI(); } paints.forEach(f => f()); };
       paints.push(() => { const left = Ads.remaining('freeGems'), e = g.cell.querySelector('.mz-ad-p'), v = `Bugün ${left} hak`; if (e.dataset.v !== v) { e.dataset.v = v; e.textContent = v; } g.btnEl.classList.toggle('off', left <= 0); });
     }
     if (paid) ['ss_gems_1', 'ss_gems_2', 'ss_gems_3', 'ss_gems_4', 'ss_gems_5'].forEach((id, i) => {

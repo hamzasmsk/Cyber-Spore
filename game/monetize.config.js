@@ -37,7 +37,7 @@ window.MONETIZE = {
     dailyCap: 25,
     placements: {
       boost:      { cap: 8, label: 'x2 Güç (3 dk)' },
-      offline:    { cap: 3, label: 'Çevrimdışı kazanç x2' },
+      offline:    { cap: 3, label: 'Çevrimdışı kazanç x2', bonus: true },
       bossReward: { cap: 10, label: 'Boss elması x2' },
       continue:   { cap: 5, label: 'Boss +15 saniye' },
       freeGems:   { cap: 5, label: 'Ücretsiz elmas', gems: 3 },

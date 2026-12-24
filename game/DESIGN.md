@@ -93,8 +93,9 @@ Bir sayfa nerede geçiyorsa oraya benzer; satır satır kart listesi son çaredi
   başına satılanlar üst üste tek dolapta durur (`.sh-good`), vitrindeki paket de onun bir gözüdür (`.mz-show`). Her paketin resmi adının söylediği şeydir (`tools/goods.py`).
 - **Kule** (`features/tower.js`): sayfa kulenin kendisidir. Üstteki üç katın her birinde çatı (`kit/tw_eave.png`; muhafız katında
   altın çatı), pencerede o katın boss'u, altta sıradaki oda ve savaş düğmesi. Boss odaya tam cihaz pikseliyle sığdırılır.
-- **Dojo duvarı** (Sıralama): kirişe asılı kâğıtta rekorlar, oyuncular ahşap isimlikte (`kit/plate.png`; ilk üç altın, gümüş, bronz; kendin
-  kırmızı), her Doğuş bir bambu, en uzunu altın.
+- **Dojo duvarı** (Sıralama): kirişe asılı kâğıtta rekorlar; dünya sıralamasının ilk onu ahşap isimlikte
+  (`kit/plate.png`; ilk üç altın, gümüş, bronz; kendin kırmızı), sıran daha aşağıdaysa onların altında; her Doğuş bir bambu,
+  en uzunu altın.
 - **Maden ve Kumbara**: sayı resmin içinde de görünür. Araba depo doldukça elmasla, kedinin yanı kumbara doldukça koban'la dolar;
   maden seviyeyle değişir (3 seviyede bir fener, 4. seviyede ikinci madenci).
 - **Arena**: ringin altında ilan duvarı; her dövüş bir afiştir (`.ar-post`: canlı resim, kural, ödül, düğme). Koşu başlayınca

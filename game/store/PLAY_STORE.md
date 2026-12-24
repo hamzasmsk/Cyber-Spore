@@ -133,14 +133,23 @@ Oyunda **Görev → Sıralama** sekmesi hazır (rütbe, rekorlar, dönemler, yol
 kimlikler girilene kadar "Yakında" yazar; oyun bunlar olmadan da sorunsuz çalışır.
 1. Play Console → uygulaman → **Büyüme → Play Games Hizmetleri → Kurulum ve yönetim → Yapılandırma**.
    "Hayır, oyunum Google API'lerini kullanmıyor" → oyunun adını yaz → **Oluştur**.
-2. **Kimlik bilgileri → Android kimlik bilgisi ekle**: paket adı `com.shurikensquad.game`; SHA-1 için
-   Play Console → **Test ve yayınla → Uygulama bütünlüğü → Uygulama imzalama anahtarı sertifikası**'ndaki SHA-1'i kullan.
+2. **Kimlik bilgileri → Android kimlik bilgisi ekle**: paket adı `com.shurikensquad.game`, imza (SHA-1) olarak **Google
+   Play'in anahtarları**: Play Console → **Google Play ile korunanlar → Uygulama imzalama** (`…/keymanagement`) →
+   *Tüm sertifika parmak izlerini kopyala* → SHA-1. Üç tane çıkar, **üçü için de ayrı** OAuth istemcisi ve ayrı kimlik bilgisi
+   gerekir: önceki anahtar (Android 16 ve altı; oyuncuların neredeyse hepsi), yeni klasik anahtar ve kuantum uyumlu anahtar
+   (Android 17 ve üstü). Aynı sayfanın altındaki **yükleme anahtarı** işe yaramaz: Play oyunu kendi anahtarıyla imzalar. Aralık
+   2026'ya kadar yalnızca yükleme anahtarı kayıtlıydı ve Play'den indiren hiç kimse giriş yapamıyordu (ne sıralama ne bulut
+   kaydı); hiçbir yerde hata görünmedi. İmza anahtarı yükseltilirse yenisinin parmak izi de eklenir.
 3. **Skor tabloları → Skor tablosu oluştur**: ad "En iyi bölüm", biçim **Sayısal**, sıralama **Yüksek puan daha iyi**,
    simge isteğe bağlı (store/icon-512.png kullanılabilir).
 4. Sayfanın üstündeki **Proje kimliği** (yalnızca rakamlar) ile skor tablosunun kimliğini (`Cgk...`) bana gönder;
    ya da kendin `game/android/app/src/main/res/values/games-ids.xml` dosyasındaki iki boş satıra yaz.
 5. Play Games projesini **Yayınla** (test kullanıcıları önce de görebilir: **Test kullanıcıları** listesine e-posta ekle).
-Kimlikler girildikten sonra: oyun en iyi bölümü her yükseldiğinde skor tablosuna gönderir; oyuncu ilk açılışta Play Games'e otomatik giriş yapar.
+   Değişiklik oyunculara 2 saate kadar ulaşır; oyunu güncellemek gerekmez.
+Kimlikler girildikten sonra: oyuncu ilk açılışta Play Games'e otomatik giriş yapar; oyun en iyi bölümü her açılışta ve her
+yükseldiğinde skor tablosuna gönderir, ilk 10 oyuncuyu ve oyuncunun kendi sırasını Sıralama sayfasında gösterir.
+Çalıştığını görmek: GameAnalytics → Explore → `PlayGames:SignedIn`, `PlayGames:SignIn:ok / failed`, `PlayGames:Score:ok / failed`
+(1.1.4'ten sonra); Play Console → Play Oyun Hizmetleri → Skor tabloları → *Puanlar*.
 
 ## 8. Reklamlı sürüme (`full`) geçiş sırası — üretim onayından sonra
 

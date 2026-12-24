@@ -63,7 +63,7 @@ function boot() {
         accrue(); const n = Math.floor(M.stored);
         if (n < 1) { SS.sfx('no'); SS.toast('Henüz elmas yok'); return; }
         if (!(await SS.Ads.show('mine'))) return;
-        M.stored -= n; SS.save.gems += n * 2; SS.sfx('win'); SS.toast(`+${n * 2} elmas toplandı! (x2)`);
+        M.stored -= n; SS.save.gems += n * 2; SS.sfx('win'); SS.toast(`+${n * 2} elmas toplandı! (x2)`, true);
         burst(cave, n * 2);
         SS.persist(); SS.refreshUI(); paint();
       };

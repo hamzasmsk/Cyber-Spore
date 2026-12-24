@@ -35,7 +35,7 @@
   // free: a build with no ads and no purchases (closed tests): ad rewards are simply given, the shop sells nothing.
   // preview (public web page): the same, but the shop shows what the Android app sells and links to it
   const adfree = mode === 'free' || mode === 'preview';
-  if (adfree) document.documentElement.classList.add('mon-free');   // CSS hides the 'watch an ad' play icons
+  const plain = () => { if (adfree || M.owned.noads) document.documentElement.classList.add('mon-free'); }; plain();   // CSS hides the 'watch an ad' play icons
   const STORE = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game';
   const P = {}; (C.products || []).forEach(p => { P[p.id] = p; });
   const IC = Object.assign({ enabled: false, minGapSec: 300, afterRewardedSec: 300, dailyCap: 6, minStage: 15, minDays: 2, sessionGraceSec: 180 }, C.interstitial || {});
@@ -86,53 +86,70 @@
 
   // ================================================================ native adapters (Capacitor plugins)
   const plug = name => (cap && cap.Plugins && cap.Plugins[name]) || null;
-  // ads are loaded ahead (and again right after each one is shown), so "watch" starts at once; a failed load
-  // retries with a growing pause (5 s, 10 s ... 2 min)
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // ads are loaded ahead (and again right after each one is shown), so "watch" starts at once; a failed load, and a start
+  // that failed (no connection), is tried again with a growing pause (5 s, 10 s ... 2 min)
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), pause = n => Math.min(120, 5 * 2 ** (n - 1)) * 1000;
   const AdMobN = {
-    ok: false, rv: false, iv: false, lrv: false, liv: false, frv: 0, fiv: 0,
+    ok: false, up: false, rv: false, iv: false, lrv: false, liv: false, frv: 0, fiv: 0, fin: 0, rvAt: 0, ivAt: 0, bad: 0, want: false, busy: false,
     unit: kind => (((C.admob || {})[kind]) || {})[platform],
     testing: id => /^ca-app-pub-3940256099942544\//.test(id || ''),
     async init() {
-      const A = plug('AdMob'); if (!A) return;
-      const a = C.admob || {};
+      const A = plug('AdMob'); if (!A || this.ok || this.busy) return;
+      const a = C.admob || {}; this.busy = true; clearTimeout(this.tin);
       try {
-        if (platform === 'ios' && a.requestTracking && A.trackingAuthorizationStatus) {
-          const st = await A.trackingAuthorizationStatus();
-          if (st && st.status === 'notDetermined' && A.requestTrackingAuthorization) await A.requestTrackingAuthorization();
+        if (!this.up) {
+          if (platform === 'ios' && a.requestTracking && A.trackingAuthorizationStatus) {
+            const st = await A.trackingAuthorizationStatus();
+            if (st && st.status === 'notDetermined' && A.requestTrackingAuthorization) await A.requestTrackingAuthorization();
+          }
+          await A.initialize({ tagForChildDirectedTreatment: !!a.childDirected, tagForUnderAgeOfConsent: !!a.underAgeOfConsent, maxAdContentRating: a.childDirected ? 'General' : 'ParentalGuidance' });
+          this.up = true;
         }
-        await A.initialize({ tagForChildDirectedTreatment: !!a.childDirected, tagForUnderAgeOfConsent: !!a.underAgeOfConsent, maxAdContentRating: a.childDirected ? 'General' : 'ParentalGuidance' });
         if (a.requestConsent && A.requestConsentInfo) {
           const info = await A.requestConsentInfo();
-          if (info && info.isConsentFormAvailable && info.status === 'REQUIRED' && A.showConsentForm) await A.showConsentForm();
+          if (info && info.isConsentFormAvailable && info.status === 'REQUIRED' && A.showConsentForm) {
+            while (this.fin && !this.want && SS.flow && !SS.flow.calm()) await sleep(500);   // at a later try the game is being played: not over a fight
+            await A.showConsentForm();
+          }
           this.privacy = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED');   // EEA / UK: Settings offers the form again
         }
-        this.ok = true;
+        this.ok = true; this.fin = 0;
         this.loadRv(); this.loadIv();
-      } catch (e) { console.warn('AdMob init', e); }
+      } catch (e) {   // opened without a connection: until December 2026 no ad came then until the game was closed and opened again
+        console.warn('AdMob init', e); this.bad++; this.fin++; this.tin = setTimeout(() => { if (!document.hidden) this.init(); }, pause(this.fin));
+      } finally { this.busy = false; }
     },
+    // Google lets a loaded ad go stale after an hour, and this game stays open for longer: then it is loaded anew
+    fresh(at) { const age = now() - at; return age >= 0 && age < 55 * 60000; },
+    ready() { return this.rv && this.fresh(this.rvAt); },
+    iready() { return this.iv && this.fresh(this.ivAt); },
     async loadRv() {
-      const A = plug('AdMob'); if (!A || !this.ok || this.rv || this.lrv) return;
-      this.lrv = true; const adId = this.unit('rewarded');
-      try { await A.prepareRewardVideoAd({ adId, isTesting: this.testing(adId) }); this.rv = true; this.frv = 0; }
-      catch (e) { this.frv++; setTimeout(() => this.loadRv(), Math.min(120, 5 * 2 ** (this.frv - 1)) * 1000); }
+      const A = plug('AdMob'); if (!A || !this.ok || this.ready() || this.lrv) return;
+      this.lrv = true; this.rv = false; clearTimeout(this.trv); const adId = this.unit('rewarded');
+      try { await A.prepareRewardVideoAd({ adId, isTesting: this.testing(adId) }); this.rv = true; this.rvAt = now(); this.frv = 0; }
+      catch (e) { this.bad++; this.frv++; this.trv = setTimeout(() => { if (!document.hidden) this.loadRv(); }, pause(this.frv)); }
       finally { this.lrv = false; }
     },
     async loadIv() {
-      const A = plug('AdMob'); if (!A || !this.ok || this.iv || this.liv || !this.unit('interstitial') || !Inter.soon()) return;
-      this.liv = true; const adId = this.unit('interstitial');
-      try { await A.prepareInterstitial({ adId, isTesting: this.testing(adId) }); this.iv = true; this.fiv = 0; }
-      catch (e) { this.fiv++; setTimeout(() => this.loadIv(), Math.min(120, 5 * 2 ** (this.fiv - 1)) * 1000); }
+      const A = plug('AdMob'); if (!A || !this.ok || this.iready() || this.liv || !this.unit('interstitial') || !Inter.soon()) return;
+      this.liv = true; this.iv = false; clearTimeout(this.tiv); const adId = this.unit('interstitial');
+      try { await A.prepareInterstitial({ adId, isTesting: this.testing(adId) }); this.iv = true; this.ivAt = now(); this.fiv = 0; }
+      catch (e) { this.fiv++; this.tiv = setTimeout(() => { if (!document.hidden) this.loadIv(); }, pause(this.fiv)); }
       finally { this.liv = false; }
     },
+    // the game is in front again, or the connection is back: what was missing or went stale meanwhile is fetched at once
+    wake() { if (document.hidden) return; if (!this.ok) this.init(); else { this.loadRv(); this.loadIv(); } },
     async show() {
-      const A = plug('AdMob'); if (!A || !this.ok) return false;
-      if (!this.rv) {   // not loaded yet: wait a moment rather than fail at once
-        this.loadRv(); const t0 = Date.now(), veil = SS.el('<div class="ad-wait" aria-hidden="true"><i></i></div>');
+      const A = plug('AdMob'); if (!A) return false;
+      // not there yet: the game was opened a moment ago (the welcome-back's x2 is tapped in the first seconds: it used to
+      // fail there without a word), or the ad is on its way. It is waited for, unless two tries in a row bring nothing
+      if (!this.ready()) {
+        const t0 = Date.now(), bad = this.bad, veil = SS.el('<div class="ad-wait" aria-hidden="true"><i></i></div>');
         document.body.appendChild(veil);   // the game stands still meanwhile: a turning shuriken shows that something is coming
-        while (!this.rv && Date.now() - t0 < 6000) await sleep(200);
-        veil.remove();
-        if (!this.rv) { SS.toast('Reklam hazır değil · birazdan tekrar dene'); return false; }
+        this.want = true;
+        while (!this.ready() && this.bad - bad < 2 && Date.now() - t0 < 10000) { if (!this.ok) this.init(); else this.loadRv(); await sleep(150); }
+        this.want = false; veil.remove();
+        if (!this.ready()) { SS.toast('Reklam hazır değil · birazdan tekrar dene', true); return false; }
       }
       this.rv = false;
       const ok = await new Promise(async res => {
@@ -147,14 +164,14 @@
           const r = await A.showRewardVideoAd();
           if (r) rewarded = true;
           if (!A.addListener) done(rewarded);
-        } catch (e) { console.warn('AdMob show', e); done(false); }
+        } catch (e) { console.warn('AdMob show', e); if (!/cancel|dismiss/i.test(`${e && e.code} ${e && e.message}`)) SS.toast('Reklam hazır değil · birazdan tekrar dene', true); done(false); }
       });
       this.loadRv();   // the next one, ready for the next tap
       return ok;
     },
     async showInterstitial() {
       const A = plug('AdMob'); if (!A || !this.ok) return false;
-      if (!this.iv) { this.loadIv(); return false; }   // never wait for an ad the player did not ask for
+      if (!this.iready()) { this.loadIv(); return false; }   // never wait for an ad the player did not ask for
       this.iv = false;
       const ok = await new Promise(async res => {
         const subs = []; const done = v => { subs.forEach(s => { try { s.remove(); } catch (e) { /* ignore */ } }); res(v); };
@@ -198,13 +215,13 @@
     async buy(id) {
       const Pu = plug('Purchases'); if (!this.ok) await this.init();   // the store could not be reached at the start
       const sp = (this.products || []).find(x => x.identifier === id);
-      if (!Pu || !sp) { SS.toast('Mağaza şu an kullanılamıyor'); return null; }
+      if (!Pu || !sp) { SS.toast('Mağaza şu an kullanılamıyor', true); return null; }
       this.buying = true;
       try { const r = await Pu.purchaseStoreProduct({ product: sp }); return { ci: r && r.customerInfo }; }
       catch (e) {
         const code = String((e && e.code) || '');
-        if (code === '20') SS.toast('Ödeme onay bekliyor · onaylanınca ürün kendiliğinden gelir');
-        else if (!(e && (e.userCancelled || code === '1'))) SS.toast('Satın alma tamamlanamadı');
+        if (code === '20') SS.toast('Ödeme onay bekliyor · onaylanınca ürün kendiliğinden gelir', true);
+        else if (!(e && (e.userCancelled || code === '1'))) SS.toast('Satın alma tamamlanamadı', true);
         return null;
       } finally { this.buying = false; }
     },
@@ -246,7 +263,7 @@
       got.push('yeni silah: ' + (gi >= 0 ? SS.GUNS[gi].name : p.title));
     }
     if (p.boostMin) { boostMinutes(p.boostMin); got.push(`${p.boostMin >= 60 ? p.boostMin / 60 + ' sa' : p.boostMin + ' dk'} x2 güç`); }
-    if (p.flag) M.owned[p.flag] = true;
+    if (p.flag) { M.owned[p.flag] = true; plain(); }
     if (p.kind === 'non_consumable') M.owned[p.id] = true;
     if (p.monthly) { M.monthly.end = Math.max(now(), M.monthly.end || 0) + p.monthly.days * DAY; M.monthly.daily = p.monthly.daily; M.monthly.last = ''; got.push('Aylık Kart aktif'); }
     if (p.pass && SS.pass) { SS.pass.unlockPremium(p.passLevels || 0); got.push('Ninja Yolu Premium' + (p.passLevels ? ` + ${p.passLevels} seviye` : '')); }
@@ -286,8 +303,8 @@
       if (ok) { this.roll(); M.ads.n++; M.ads.per[pl] = (M.ads.per[pl] || 0) + 1; M.lastRewarded = now(); SS.persist(); }
       return ok;
     },
-    // a pure bonus placement (daily x2, mine x2, free card reroll): offered only in builds with ads (the ad-free test
-    // build would otherwise hand the bonus out on every tap); Reklamsız owners get it instantly
+    // a pure bonus placement (welcome-back x2, daily x2, mine x2, free card reroll): offered only in builds with ads (the
+    // ad-free test build and the web page would otherwise hand the bonus out on every tap); Reklamsız owners get it instantly
     offer(pl) { return !adfree && this.available(pl); },
     label: pl => (((C.ads || {}).placements || {})[pl] || {}).label || '',
   };
@@ -322,7 +339,7 @@
     async restore() {
       if (mode !== 'native') { SS.toast('Test modu: geri yüklenecek satın alma yok'); return; }
       const n = await RevenueCatN.restore();
-      SS.toast(n < 0 ? 'Geri yükleme başarısız' : n ? `${n} satın alma geri yüklendi` : 'Geri yüklenecek satın alma yok'); SS.persist();
+      SS.toast(n < 0 ? 'Geri yükleme başarısız' : n ? `${n} satın alma geri yüklendi` : 'Geri yüklenecek satın alma yok', true); SS.persist();
     },
   };
   SS.Ads = Ads; SS.IAP = IAP;
@@ -353,7 +370,7 @@
     calm: () => document.getElementById('panel').classList.contains('hidden') && !document.querySelector('.pk-ov,.mz-ov,.mz-card,.ko-card,.un-card,.fl-card,.ch-ov,.ks-ov') && !SS.R.boss && !SS.R.slowmo && !SS.R.paused && !Ads.busy,
     async maybe(where) {
       if (this.why() || !this.calm()) return false;
-      if (mode === 'native' && !AdMobN.iv) { AdMobN.loadIv(); return false; }
+      if (mode === 'native' && !AdMobN.iready()) { AdMobN.loadIv(); return false; }
       SS.toast('Kısa bir reklam…');   // a beat of notice, so the ad never lands on a tap
       await sleep(900);
       if (this.why() || !this.calm()) return false;
@@ -400,11 +417,11 @@
       <button class="btn yellow"><img src="assets/ui/play.png" alt="">x2</button><i class="mz-t"></i></div>`);
     document.getElementById('ui').appendChild(card);
     let gone = false; const close = () => { if (gone) return; gone = true; card.classList.add('out'); setTimeout(() => card.remove(), 300); };
-    const tm = setTimeout(close, 7000);
-    card.querySelector('.btn').onclick = async () => {
-      clearTimeout(tm); card.querySelector('.btn').classList.add('off');
-      if (await Ads.show('bossReward')) { save.gems += gems; SS.toast(`+${gems} elmas daha!`); SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); }
-      close();
+    let tm = setTimeout(close, 7000); const b = card.querySelector('.btn');
+    b.onclick = async () => {
+      if (b.classList.contains('off')) return; clearTimeout(tm); b.classList.add('off');
+      if (await Ads.show('bossReward')) { save.gems += gems; SS.toast(`+${gems} elmas daha!`, true); SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); close(); return; }
+      b.classList.remove('off'); const t = card.querySelector('.mz-t'); t.replaceWith(t.cloneNode()); tm = setTimeout(close, 7000);   // no ad, or closed early: the card gets its time again
     };
   }
   // boss timer ran out: one +15 s continue per fight
@@ -418,11 +435,11 @@
       const row = SS.el(`<div class="btnrow"><button class="btn grey">Vazgeç</button>${tk ? '<button class="btn yellow tk"><img src="assets/ui/ic_ticket.png" alt="">Bilet</button>' : ''}${ad ? `<button class="btn green ad"><img src="assets/ui/play.png" alt="">${Ads.noads() ? 'Devam' : 'İzle'}</button>` : ''}</div>`);
       // one choice only: while an ad loads/plays every button is locked and closing the panel does not count as "no"
       let done = false, busy = false; const fin = v => { if (done) return; done = true; SS.closePanel(); cb(v); };
-      const lock = () => { for (const b of row.children) b.classList.add('off'); };
+      const lock = on => { for (const b of row.children) b.classList.toggle('off', on); };
       row.children[0].onclick = () => { if (!busy) fin(false); };
       const tb = row.querySelector('.tk'), ab = row.querySelector('.ad');
-      if (tb) tb.onclick = () => { if (busy || done) return; lock(); save.inv.ticket--; SS.persist(); fin(true); };
-      if (ab) ab.onclick = async () => { if (busy || done) return; busy = true; lock(); const ok = await Ads.show('continue'); busy = false; fin(ok); };
+      if (tb) tb.onclick = () => { if (busy || done) return; lock(true); save.inv.ticket--; SS.persist(); fin(true); };
+      if (ab) ab.onclick = async () => { if (busy || done) return; busy = true; lock(true); const ok = await Ads.show('continue'); busy = false; if (ok) fin(true); else lock(false); };   // no ad, or closed early: the choice stays (the boss used to run away)
       body.appendChild(row);
       // closing the panel any other way counts as "no"
       const watch = setInterval(() => { if (document.getElementById('panel').classList.contains('hidden') && !busy) { clearInterval(watch); fin(false); } }, 200);
@@ -499,7 +516,7 @@
   SS.HOOKS.update.push(dt => { tk += dt; if (tk < 0.5) return; tk = 0; document.querySelectorAll('[data-until]').forEach(e => { e.textContent = fmtT(+e.dataset.until - now()); }); });
 
   // ad privacy choices (EEA / UK players): Settings shows a button that reopens Google's consent form
-  const privacy = { needed: () => mode === 'native' && !!AdMobN.privacy, async show() { const A = plug('AdMob'); try { if (A && A.showPrivacyOptionsForm) await A.showPrivacyOptionsForm(); } catch (e) { SS.toast('Şu an açılamadı'); } } };
+  const privacy = { needed: () => mode === 'native' && !!AdMobN.privacy, async show() { const A = plug('AdMob'); try { if (A && A.showPrivacyOptionsForm) await A.showPrivacyOptionsForm(); } catch (e) { SS.toast('Şu an açılamadı', true); } } };
   // what stays with a player who starts over (Ayarlar > SIFIRLA): everything bought for good
   function keep() {
     const o = { mon: { owned: M.owned, given: M.given, log: M.log, first: M.first, monthly: M.monthly, ads: M.ads, inter: M.inter }, skins: { owned: {} }, wown: {}, fxs: { owned: {}, on: '' } };
@@ -511,6 +528,7 @@
   // ================================================================ boot native SDKs
   if (mode === 'native') {
     AdMobN.init(); RevenueCatN.init();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (RevenueCatN.ok) RevenueCatN.sync(); else RevenueCatN.init(); } });
+    document.addEventListener('visibilitychange', () => { AdMobN.wake(); if (!document.hidden) { if (RevenueCatN.ok) RevenueCatN.sync(); else RevenueCatN.init(); } });
+    window.addEventListener('online', () => AdMobN.wake());
   }
 })();

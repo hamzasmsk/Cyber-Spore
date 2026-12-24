@@ -89,7 +89,7 @@
     else if (r) { put(lbl, mmss(b.rateEnd - t)); wid(((b.rateEnd - t) / RATE_DUR * 100).toFixed(0) + '%'); }
     else if (cd) { put(lbl, mmss(b.adCd - t)); wid('0%'); }
     else { put(lbl, 'Boost'); wid('0%'); }
-    const free = SS.mon && SS.mon.adfree;   // a build without ads: no play sign
+    const free = SS.Ads && SS.Ads.noads();   // nothing to watch (a build without ads, a Reklamsız owner): no play sign
     const bd = !btn.classList.contains('m-lock') && (a || (!cd && !free)) ? '' : 'none'; if (badge.style.display !== bd) badge.style.display = bd;   // a locked menu shows only its lock
     put(badge, a ? 'x2' : ''); badge.classList.toggle('ad', !a);   // the play sign, the same mark in every language
     if (refs && refs.wrap.isConnected && !document.getElementById('panel').classList.contains('hidden')) {

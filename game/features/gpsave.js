@@ -80,8 +80,8 @@
     try {
       await PG.writeSave({ data, desc: sum(SS.save), played: Math.round(((SS.save.rank && SS.save.rank.play) || 0) * 1000) });
       upT = t; upAt = SS.now();
-      if (why === 'hand') SS.toast('Buluta yedeklendi');
-    } catch (e) { if (why === 'hand') SS.toast('Yedeklenemedi, sonra tekrar dene'); }
+      if (why === 'hand') SS.toast('Buluta yedeklendi', true);
+    } catch (e) { if (why === 'hand') SS.toast('Yedeklenemedi, sonra tekrar dene', true); }
     busy = false; paint();
   }
   setInterval(() => up(), 30000);
@@ -103,7 +103,7 @@
     row = SS.el('<div class="toggles gp-cloud"><div class="vol sv-now"><img src="assets/ui/ic_cloud.png" alt=""><label>Bulut kaydı<small></small></label><button class="btn green">YEDEKLE</button></div></div>');
     row.querySelector('.btn').onclick = () => {
       SS.sfx('click');
-      if (phase === 'out') PG.signIn().then(() => { tries = 0; start(); }).catch(() => {});
+      if (phase === 'out') PG.signIn().catch(() => null).then(r => { if (!r || !r.signedIn) SS.toast('Giriş yapılamadı', true); else if (SS.ranking) SS.ranking.submit(); tries = 0; start(); });
       else up('hand');
     };
     const after = w.querySelector('.vol.sv-now'), host = after && after.parentNode;

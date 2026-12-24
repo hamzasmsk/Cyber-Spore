@@ -18,6 +18,10 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 24 Aralık: herkese açık web sürümü 1.1.3'te.
 - [x] 24 Aralık: **1.1.3 (sürüm kodu 1080, Arena düzeltmesi) yayında**: üretim (bütün ülkeler, %100), kapalı ve dahili test; 12
       dilde sürüm notu.
+- [ ] **Dünya sıralaması ve bulut kaydı**: Play'den indirilen oyunda giriş olmuyor, çünkü Play Oyun Hizmetleri'nde yalnızca yükleme
+      anahtarının imzası kayıtlı. Google Play'in üç imzası için kimlik bilgisi eklenip yayınlanacak (`PLAY_STORE.md` 7b).
+- [ ] **1.1.4** (kod hazır, yayınlanmadı): bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının
+      x2'si reklamı bekliyor, reklam gelmezse ekran açık kalıyor.
 
 ## İsteğe bağlı
 

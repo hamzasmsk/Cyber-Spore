@@ -2,7 +2,9 @@
    What it answers: how many players come back (day 1 / 7 / 30, automatic from sessions), where they stop
    (boss progression per stage), which systems they find (first opening of every menu, goals), what they buy and
    which rewarded ads they watch. Nothing personal is sent: GameAnalytics uses a random install id.
-   Off in web previews and tests (analytics.config.js: enabled 'native'); a player can turn it off in Ayarlar.
+   Off in web previews and tests (analytics.config.js: enabled 'native'), and in every copy that is not a release: version.js
+   still says 1.0.0 there. The tests that imitate the phone app counted as hundreds of new players until December 2026.
+   A player can turn it off in Ayarlar.
    Every call goes through send(), so a missing SDK or a network error never touches the game. */
 'use strict';
 (() => {
@@ -11,7 +13,8 @@
   const save = SS.save;
   const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const forced = /[?&]ga=1\b/.test(location.search);
-  const wanted = C.enabled === 'always' || (C.enabled === 'native' && native) || forced;
+  const release = !!window.SS_VERSION && window.SS_VERSION !== '1.0.0';
+  const wanted = C.enabled === 'always' || (C.enabled === 'native' && native && release) || forced;
   const optOut = () => save.noTrack === true;
   const GA = window.gameanalytics && window.gameanalytics.GameAnalytics;
   const E = window.gameanalytics || {};

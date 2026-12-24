@@ -1,9 +1,17 @@
-// Analytics: off by default in the browser, on with ?ga=1; events for bosses, menus, purchases, ads; opt-out works.
+// Analytics: off by default in the browser, on with ?ga=1; events for bosses, menus, purchases, ads; opt-out works. In the
+// phone app a release reports, a copy from the workshop (version.js says 1.0.0: these tests, the emulator) stays silent.
+// Nothing of all this leaves the computer.
 const { chromium } = require('playwright'), path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
 (async () => {
   const b = await chromium.launch(), errs = [], fail = [], ok = (c, m) => { if (!c) fail.push(m); };
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' }); await ctx.route(/gameanalytics\.com/, r => r.abort());
+  for (const [v, want] of [['9.9.9', true], ['', false]]) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' }); let calls = 0; await c.route(/gameanalytics\.com/, r => { calls++; r.abort(); }); const q = await c.newPage(); q.on('pageerror', e => errs.push(e.message));
+    await q.addInitScript(v => { if (v) Object.defineProperty(window, 'SS_VERSION', { value: v }); window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: {}, registerPlugin: () => null }; }, v);
+    await q.goto(URL); await q.waitForFunction(() => window.SS && SS.R.heroes.length > 0); await q.waitForTimeout(1500);
+    ok(await q.evaluate(() => SS.analytics.ready) === want && (calls > 0) === want, (want ? 'a release does not report' : 'a copy from the workshop counts as a player') + ' (' + calls + ' calls)'); await c.close();
+  }
   let p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(URL); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0);
   ok(await p.evaluate(() => !!window.gameanalytics && !SS.analytics.ready), 'off in a web preview');
