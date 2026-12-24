@@ -170,7 +170,9 @@ Shuriken Squad — экшен-RPG в жанре idle: твой отряд нин
 
 ## Google Play duyurusu — Büyük güncelleme (1.1.0)
 
-Grow > Tanıtım içeriği. Kısa başlık en fazla 80, açıklama en fazla 500 karakter. Resimler: `promo-wide.png` (1920×1080), `promo-square.png` (1080×1080).
+Kullanıcı sayısını artırın → Tanıtım amaçlı içerik. Başlık en fazla 80, açıklama en fazla 500 karakter. Form yalnız geniş görseli
+istiyor: `promo-wide.png` (1920×1080, yazısız; önemli yerleri üstten %15, alttan %20, yanlardan %10 içeride). `promo-square.png`
+(1080×1080) yedekte.
 
 ### tr-TR
 

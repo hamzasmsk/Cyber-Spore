@@ -11,9 +11,12 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 24 Aralık: **1.1.1 (sürüm kodu 1078) yayında**: üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu.
 - [x] 24 Aralık: 1.0.61 ve 1.0.63'te kalanlar için Google'ın güncelleme istemi başlatıldı (ilerlemesi: o paketin *Kurtarma*
       sekmesinde).
-- [ ] 24 Aralık: 1.1.2 (sürüm kodu 1079, yılbaşı etkinliği) hazırlandı; etkinlik 26 Aralık'ta kendiliğinden başlar, 10 Ocak'ta biter.
-- [ ] 24 Aralık: Google Play duyurusu (Büyük güncelleme, 1.1.0); metni `LISTINGS.md`'nin sonunda, resimleri `promo-wide.png` ve `promo-square.png`.
-- [x] Herkese açık web sürümü 1.1.0'da.
+- [ ] 24 Aralık: **1.1.2 (sürüm kodu 1079, yılbaşı etkinliği)** dahili testte yayında; üretim (bütün ülkeler, %100) ve kapalı test
+      incelemede, onaylanınca kendiliğinden yayına girer. Etkinlik 26 Aralık'ta kendiliğinden başlar, 10 Ocak'ta biter.
+- [ ] 24 Aralık: Google Play duyurusu (*Önemli güncelleme - Yeni içerik*, Şafak Feneri) 12 dilde gönderildi: 29 Aralık - 26 Ocak,
+      177 ülke, görsel yapay zekâ etiketiyle. Durumu: Kullanıcı sayısını artırın → Tanıtım amaçlı içerik. Gönderilen duyuru
+      değiştirilemez, ancak kopyalanır. Metni `LISTINGS.md`'nin sonunda.
+- [x] 24 Aralık: herkese açık web sürümü 1.1.2'de.
 
 ## İsteğe bağlı
 
