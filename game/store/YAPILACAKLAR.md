@@ -11,14 +11,13 @@ Son güncelleme: 24 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 24 Aralık: 1.1.1 (sürüm kodu 1078) yayınlandı; oyun yeni sürüm çıkınca Google'ın güncelleme sayfasını açıyor.
 - [x] 24 Aralık: 1.0.61 ve 1.0.63'te kalanlar için Google'ın güncelleme istemi başlatıldı (ilerlemesi: o paketin *Kurtarma*
       sekmesinde).
-- [x] 24 Aralık: **1.1.2 (sürüm kodu 1079, yılbaşı etkinliği) yayında**: üretim (bütün ülkeler, %100), kapalı ve dahili test; 12
-      dilde sürüm notu. Etkinlik 26 Aralık'ta kendiliğinden başlar, 10 Ocak'ta biter.
+- [x] 24 Aralık: 1.1.2 (sürüm kodu 1079, yılbaşı etkinliği) yayınlandı. Etkinlik 26 Aralık'ta kendiliğinden başlar, 10 Ocak'ta biter.
 - [ ] 24 Aralık: Google Play duyurusu (*Önemli güncelleme - Yeni içerik*, Şafak Feneri) 12 dilde gönderildi: 29 Aralık - 26 Ocak,
       177 ülke, görsel yapay zekâ etiketiyle. Durumu: Kullanıcı sayısını artırın → Tanıtım amaçlı içerik. Gönderilen duyuru
       değiştirilemez, ancak kopyalanır. Metni `LISTINGS.md`'nin sonunda.
 - [x] 24 Aralık: herkese açık web sürümü 1.1.3'te.
-- [ ] 24 Aralık: **1.1.3 (sürüm kodu 1080, Arena düzeltmesi)** incelemeye gönderildi: üretim (bütün ülkeler, %100) ve kapalı
-      test, 12 dilde sürüm notu; dahili testte yayında. Onaylanınca kendiliğinden yayına girer.
+- [x] 24 Aralık: **1.1.3 (sürüm kodu 1080, Arena düzeltmesi) yayında**: üretim (bütün ülkeler, %100), kapalı ve dahili test; 12
+      dilde sürüm notu.
 
 ## İsteğe bağlı
 
