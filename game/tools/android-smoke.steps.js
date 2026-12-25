@@ -2,7 +2,11 @@
 // shell: adb shell commands before the script (the image allows root); the script's returned text becomes a notice.
 // go(title, how): opens a page and fails when another one, or none, is there afterwards
 [
-  ['clock', `return 'clock: ' + SS.clock.src + ', off by ' + Math.round(Math.abs(SS.now() - Date.now()) / 1000) + ' s'; `, 300],
+  // this phone's network can be late, or missing for a whole run (run 152): the game then rightly goes by the phone's own date, and the date
+  // steps can tell nothing. The page asks for itself, so that a clock plugin that fails with a network there is still caught
+  ['clock', `for (let i = 0; i < 20 && SS.clock.src !== 'net'; i++) { await SS.clock.resume(); if (SS.clock.src !== 'net') await new Promise(r => setTimeout(r, 1500)); }
+    if (SS.clock.src !== 'net') { if (await fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false)) throw new Error('there is a network, but the clock does not get the time from it'); window.noNet = 1; }
+    return 'clock: ' + SS.clock.src + (window.noNet ? ' (this phone has no network)' : '') + ', off by ' + Math.round(Math.abs(SS.now() - Date.now()) / 1000) + ' s'; `, 300],
   // Google Play is asked for a newer version (UpdatePlugin). This copy did not come from there, so it says no; the game goes on
   ['update', `const U = Capacitor.Plugins.Update; if (!U) throw new Error('the Update plugin is missing'); const r = await U.check().then(u => 'state ' + u.state, e => 'nothing to offer (' + String(e.message).slice(0, 90) + ')'); if (SS.R.paused) throw new Error('the game stands still'); return 'newer version: ' + r;`, 300],
   // the world ranking: a score has to get past our own plugin (until 1.1.3 it refused every one: a small number arrives there as another
@@ -15,7 +19,7 @@
     const r = await fetch('https://firestore.googleapis.com/v1/projects/' + p + '/databases/(default)/documents:runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'board' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }, { field: { fieldPath: 't' }, direction: 'ASCENDING' }], limit: 10 } }) });
     if (!r.ok) throw new Error('the list says ' + r.status + ' ' + (await r.text()).slice(0, 200)); return 'the own world ranking answers: ' + (await r.json()).filter(x => x.document).length + ' names';`, 300],
   // the phone's date three days ahead: the daily reward must not become due again
-  ['date-ahead', `await SS.clock.resume(); SS.save.login.last = SS.clock.dayStr(); await new Promise(r => setTimeout(r, 400)); const d = Math.round((Date.now() - SS.now()) / 36e5); if (d < 60) throw new Error('the date did not move (' + d + ' h)'); if (SS.daily.ready()) throw new Error('the daily reward came again'); return 'date ' + d + ' h ahead: game clock stays, daily reward not due';`, 600,
+  ['date-ahead', `if (window.noNet) return 'date ahead: not tried without a network'; await SS.clock.resume(); SS.save.login.last = SS.clock.dayStr(); await new Promise(r => setTimeout(r, 400)); const d = Math.round((Date.now() - SS.now()) / 36e5); if (d < 60) throw new Error('the date did not move (' + d + ' h)'); if (SS.daily.ready()) throw new Error('the daily reward came again'); return 'date ' + d + ' h ahead: game clock stays, daily reward not due';`, 600,
     ['settings put global auto_time 0', 'date @$(($(date +%s) + 259200))']],
   ['date-back', `return 'date set back';`, 300, ['date @$(($(date +%s) - 259200))', 'settings put global auto_time 1']],
   ['guns', `SS.unlock.all(); SS.save.best = SS.save.stage = 14; SS.save.gems = 500; const $ = id => document.getElementById(id);
