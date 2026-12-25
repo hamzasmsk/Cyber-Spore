@@ -1754,6 +1754,7 @@
     "CHANGE": "СМЕНИТЬ",
     "JOIN": "ВСТУПИТЬ",
     "Show me in the ranking": "Показывать в рейтинге",
+    "You are on the list under this name. Change it or leave the list any time.": "Ты в рейтинге под этим именем. Можно сменить имя или выйти из рейтинга.",
     "SHUFFLE": "СЛУЧАЙНО",
     "DONE": "ГОТОВО",
     "Previous": "Предыдущее",

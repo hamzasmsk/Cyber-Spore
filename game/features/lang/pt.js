@@ -1752,6 +1752,7 @@
     "CHANGE": "MUDAR",
     "JOIN": "PARTICIPAR",
     "Show me in the ranking": "Aparecer no ranking",
+    "You are on the list under this name. Change it or leave the list any time.": "Você aparece no ranking com este nome. Você pode mudar o nome ou sair.",
     "SHUFFLE": "SORTEAR",
     "DONE": "PRONTO",
     "Previous": "Anterior",

@@ -1748,6 +1748,7 @@
     "CHANGE": "UBAH",
     "JOIN": "IKUT",
     "Show me in the ranking": "Tampilkan di peringkat",
+    "You are on the list under this name. Change it or leave the list any time.": "Kamu tampil di peringkat dengan nama ini. Ganti nama atau keluar kapan saja.",
     "SHUFFLE": "ACAK",
     "DONE": "SELESAI",
     "Previous": "Sebelumnya",

@@ -1752,6 +1752,7 @@
     "CHANGE": "CHANGER",
     "JOIN": "REJOINDRE",
     "Show me in the ranking": "Apparaître au classement",
+    "You are on the list under this name. Change it or leave the list any time.": "Tu figures au classement sous ce nom. Tu peux le changer ou quitter le classement.",
     "SHUFFLE": "AU HASARD",
     "DONE": "VALIDER",
     "Previous": "Précédent",

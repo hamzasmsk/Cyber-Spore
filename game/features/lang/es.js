@@ -1752,6 +1752,7 @@
     "CHANGE": "CAMBIAR",
     "JOIN": "UNIRME",
     "Show me in the ranking": "Aparecer en la clasificación",
+    "You are on the list under this name. Change it or leave the list any time.": "Apareces en la lista con este nombre. Puedes cambiarlo o salir de la lista.",
     "SHUFFLE": "AL AZAR",
     "DONE": "LISTO",
     "Previous": "Anterior",

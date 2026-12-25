@@ -706,7 +706,7 @@
     // the game's own world ranking (features/ranking.js) and what the words of a nickname mean (features/worldrank.js)
     'Sıran': 'Your place', 'Boş yer': 'Open spot', '{0} ninja': '{0} ninjas', '{0}+ ninja': '{0}+ ninjas', 'TEKRAR DENE': 'TRY AGAIN', 'Çevrimdışı': 'Offline', 'Takma adın': 'Your nickname',
     'Takma adın: herkes seni böyle görür': 'Your nickname: this is how others see you', 'Sıralamada değilsin': 'Not in the ranking', 'Kimse seni göremez': 'Nobody can see you',
-    'DEĞİŞTİR': 'CHANGE', 'KATIL': 'JOIN', 'Sıralamada görün': 'Show me in the ranking', 'KARIŞTIR': 'SHUFFLE', 'TAMAM': 'DONE', 'Önceki': 'Previous', 'Sonraki': 'Next',
+    'DEĞİŞTİR': 'CHANGE', 'KATIL': 'JOIN', 'Sıralamada görün': 'Show me in the ranking', 'Listede bu adla görünürsün. İstersen adını değiştir ya da listeden çık.': 'You are on the list under this name. Change it or leave the list any time.', 'KARIŞTIR': 'SHUFFLE', 'TAMAM': 'DONE', 'Önceki': 'Previous', 'Sonraki': 'Next',
     'Giriş yap, kaydın yeni telefonuna da gelsin': 'Sign in and your progress follows you to a new phone', "Google'ın kendi sıralaması": "Google's own leaderboard",
     '{0} sa {1} dk': '{0}h {1}m',
     'rüzgâr': 'wind', 'kar tanesi': 'snow', 'ay': 'moon', 'yıldız': 'star', 'deniz': 'sea', 'bulut': 'cloud', 'fırtına': 'storm', 'sis': 'mist', 'çiçek': 'flower', 'gökyüzü': 'sky',

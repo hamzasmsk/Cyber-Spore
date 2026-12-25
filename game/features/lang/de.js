@@ -1752,6 +1752,7 @@
     "CHANGE": "ÄNDERN",
     "JOIN": "MITMACHEN",
     "Show me in the ranking": "In der Rangliste zeigen",
+    "You are on the list under this name. Change it or leave the list any time.": "Mit diesem Namen stehst du in der Rangliste. Du kannst ihn ändern oder aussteigen.",
     "SHUFFLE": "MISCHEN",
     "DONE": "FERTIG",
     "Previous": "Vorheriges",
