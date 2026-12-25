@@ -27,4 +27,4 @@ The same workshop makes three upright ads (14 to 18 seconds) and a 34-second cut
 4. Passages: `py useq.py U0,U1`, then `./runU.sh "U0 U1" 0:1 40` (`U0` to `U8`, see `ads.py`).
 5. Words: `py ads.py tr > ../words.json`, then `WORDS=../words.json node words.js tr ../txta`.
 6. Sound: `py adsong.py L ../snd/L.wav` (also `P`, `N`, `S`), with the players of `band.py` and the loudness of `level.py`.
-7. The film: `py adcut.py L out.mp4`, or `--sheet out.png 12` for a page of pictures.
+7. The film: `py missing.py L P N S` lists pictures that are not rendered yet (the cutter shows the one before instead, so nothing else tells), then `py adcut.py L out.mp4`, or `--sheet out.png 12` for a page of pictures.
