@@ -1,6 +1,7 @@
 # The covers for web game sites, from the key art of tools/keyart.py: the Sky Dragon behind the squad at dawn, and the name of
 # the game over the clouds as the only words (CrazyGames' rule: no store marks, no frame, the same look in every size).
-#   py tools/covers.py [folder]     writes cover-1920x1080.png, cover-800x1200.png, cover-800x800.png and cover-630x500.png
+#   py tools/covers.py [folder]     writes cover-1920x1080.png, cover-800x1200.png, cover-800x800.png, cover-630x500.png
+#                                   and end-1080x1920.png, the last picture of the short videos
 # Everything lies on one grid of art pixels (4 screen pixels each, 2 in the itch cover) and is never scaled.
 import os, sys
 import numpy as np
@@ -49,7 +50,11 @@ CUBE = dict(up=48, wave=.9, sun=(100, 76), head=(100, 62), streaks=((-9, 40, 14,
 ITCH = dict(up=16, wave=.4, sun=(157, 80), head=(157, 64), streaks=((-9, 58, 22, 3), (12, 84, 27, 3), (236, 330, 18, 3)), isles=(),
             loops=(([(214, 246), (219, 156), (243, 82), (286, 70), (308, 130), (298, 240)], 19, 15), ([(38, 246), (6, 164), (18, 84), (70, 52), (118, 82), (157, 92)], 19, 20)),
             squad=((K.sifa, 22, 120), (K.poyraz, 232, 116), (K.ayaz, 74, 111), (K.captain, 126, 106)), pole=203, title=([('SHURIKEN SQUAD', 157, 240)], 3, 2))
+# the last picture of the short videos (tools/clips.js): what matters stays clear of the buttons those apps lay over the top, the foot and the right side
+END = dict(up=-28, wave=.9, sun=(135, 118), head=(133, 100), streaks=((-9, 40, 44, 3), (4, 58, 49, 3), (214, 280, 38, 3)), pole=181,
+           loops=(([(196, 290), (200, 198), (224, 120), (258, 114), (276, 164), (268, 278)], 18, 15), ([(24, 290), (-2, 200), (12, 120), (58, 88), (100, 118), (133, 128)], 19, 20)),
+           squad=((K.sifa, 4, 164), (K.poyraz, 197, 160), (K.ayaz, 54, 155), (K.captain, 104, 151)), title=([('SHURIKEN', 135, 303), ('SQUAD', 135, 341)], 4, 2))
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(K.G, 'store', 'covers'); os.makedirs(out, exist_ok=True)
-    for name, w, h, L, k in (('1920x1080', 480, 270, WIDE, 4), ('800x1200', 200, 300, TALL, 4), ('800x800', 200, 200, CUBE, 4), ('630x500', 315, 250, ITCH, 2)):
-        im = scene(w, h, L); f = os.path.join(out, f'cover-{name}.png'); im.resize((w * k, h * k), 0).convert('RGB').save(f, optimize=True); print(name, os.path.getsize(f))
+    for name, w, h, L, k in (('1920x1080', 480, 270, WIDE, 4), ('800x1200', 200, 300, TALL, 4), ('800x800', 200, 200, CUBE, 4), ('630x500', 315, 250, ITCH, 2), ('1080x1920', 270, 480, END, 4)):
+        im = scene(w, h, L); f = os.path.join(out, f"{'end' if L is END else 'cover'}-{name}.png"); im.resize((w * k, h * k), 0).convert('RGB').save(f, optimize=True); print(name, os.path.getsize(f))

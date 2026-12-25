@@ -99,9 +99,11 @@ if (pg) {
     ok(Math.abs(long - 364) < 8, `the phone's text size blows the letters up: ${Math.round(long / 3.64)} %`);
     // steps a build can bring along: tools/android-smoke.steps.js returns [[name, script], ...], each run and photographed
     const stepsFile = path.join(path.dirname(process.argv[1]), 'android-smoke.steps.js');
-    if (fs.existsSync(stepsFile)) for (const [name, src, ms, shell] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
+    if (fs.existsSync(stepsFile)) for (const [name, src, ms, shell, over] of eval(fs.readFileSync(stepsFile, 'utf8'))) {
       if (shell) { ws = null; tryAdb('root'); await sleep(1500); tryAdb('wait-for-device'); for (const c of shell) { const r = tryAdb('shell', c).trim(); if (r) console.log(name + ': ' + r); } await reach(); }
       try { const r = await js(`(async () => { ${src} })()`); if (typeof r === 'string') notes.push(r); } catch (e) { fails.push(`step ${name}: ${e.message.split('\n')[0]}`); }
+      // a screen of Android's own that has to stand over the game now (the share sheet): Android is asked, not the page
+      if (over) { let on = ''; for (let i = 0; i < 20; i++) { on = (tryAdb('shell', 'dumpsys', 'activity', 'activities').match(/(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:][^\n]*/) || [''])[0].trim(); if (new RegExp(over, 'i').test(on)) break; await sleep(1000); } if (new RegExp(over, 'i').test(on)) notes.push('over the game: ' + (on.match(/[\w.]+\/[\w.$]+/) || [on])[0]); else fails.push(`step ${name}: over the game stands ${on || 'nothing'}`); }
       // its slow graphics are seconds behind: the picture is taken once a few frames have been drawn with the new page on them
       await js('new Promise(r => { let n = 10; const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); })').catch(() => {});
       await sleep(ms || 900); shot('step-' + name);
