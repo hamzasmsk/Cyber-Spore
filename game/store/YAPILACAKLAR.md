@@ -39,6 +39,7 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
       Hesap açma, kurallar ve sitelerin içerik soruları sahibindir; sorulara doğru cevap verilir.
 - [ ] **Paylaş düğmesi** (`features/share.js`, `SharePlugin.java`): Türkçesi hazır, çeviriler ve 1.1.6 onay bekliyor.
 - [ ] **Kısa videolar** (`node tools/clips.js boss rise lands`): dosyalar depoya girmez, `dist/clips/` içine yazılır.
+      Oyun sitelerinin sessiz ön izlemeleri: `node tools/clips.js wide tall --lang en`.
 - [ ] **Reddit yazısı** (r/incremental_games): önce topluluğun kendi kuralları okunur.
 
 ## İsteğe bağlı

@@ -41,7 +41,7 @@ const STAGE = () => {
     .bm-tag,.notify::after,.dot,.side,#toast,#tut,.goal,#goal,.un-card,.mz-card,.fl-card,#evoTag,.hint,.tip,#koCard{display:none!important}
     #cap{position:fixed;left:0;right:0;top:20%;z-index:9999;pointer-events:none;text-align:center;font:700 23.3333px/1.2 Shinobi,monospace;color:#fff;padding:0 14px}   /* a letter's pixel is seven of the film's */
     #cap{text-shadow:3px 0 #10111c,-3px 0 #10111c,0 3px #10111c,0 -3px #10111c,3px 3px #10111c,-3px 3px #10111c,3px -3px #10111c,-3px -3px #10111c,0 6px #10111c,3px 6px #10111c,-3px 6px #10111c}
-    #cap .in{animation:capIn .14s steps(3) both} @keyframes capIn{0%{opacity:0}100%{opacity:1}} body.noband #banner,body.noband .banner{visibility:hidden}
+    #cap .in{animation:capIn .14s steps(3) both} @keyframes capIn{0%{opacity:0}100%{opacity:1}} body.noband #banner,body.noband .banner,body.bare #ui,body.bare #bar{visibility:hidden}
     body.capon #banner{visibility:hidden}
     #sign{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;top:16.5%;z-index:9998;font:700 23.3333px/1 Shinobi,monospace;color:#fdf3dc;white-space:nowrap;background:#171a27;padding:9px 16px 10px;box-shadow:0 0 0 3px #10111c,inset 0 2px #ffd769,inset 0 -2px #b8741f}
     #tapr{position:fixed;z-index:9997;width:60px;height:60px;margin:-30px 0 0 -30px;pointer-events:none;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px #10111c,inset 0 0 0 3px #10111c;animation:tapR .32s steps(5) both} @keyframes tapR{0%{transform:scale(1.5);opacity:0}30%{transform:scale(.7);opacity:1}100%{transform:scale(1.25);opacity:0}}
@@ -52,15 +52,16 @@ const STAGE = () => {
   const put = (id, html) => { const o = document.getElementById(id); if (o) o.remove(); if (html == null) return null; const e = document.createElement('div'); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
   const C = window.CLIP = {
     say: (html, top) => { const e = put('cap', html ? `<div class="in">${html}</div>` : null); if (e && top) e.style.top = top; document.body.classList.toggle('capon', !!html); SS.R.noText = !!html; },   // no numbers of the fight behind the words
-    sign: html => put('sign', html), flash: () => put('flashw', ''), end: (src, words) => { C.say(); C.sign(); put('endc', `<img src="${src}" alt=""><p><span>${words}</span></p>`); },
+    sign: html => put('sign', html), cover: src => { const e = put('endc', src ? `<img src="${src}" alt="" style="animation:none">` : null); if (e && C.view) { const [x, y, w, h] = C.view; e.style.cssText = `inset:auto;left:${x}px;top:${y}px;width:${w}px;height:${h}px`; } }, flash: () => put('flashw', ''), end: (src, words) => { C.say(); C.sign(); put('endc', `<img src="${src}" alt=""><p><span>${words}</span></p>`); },
     // a squad and its numbers; the field is empty and every window is gone afterwards
     set: async (land, o, skins) => {
       const s = SS.save; s.login.last = SS.clock.dayStr(); Object.assign(s, { money: 3e8, gems: 300, kills: 0, bossReady: false, auto: false, tut: { power: true } }, o); s.wstar = s.wstar || []; if (o.star) s.wstar[o.gun] = o.star; s.mon.offers.ss_starter = s.mon.offers.ss_neo_pack = { shown: 1 }; s.wsSeen = 1; s.story = Object.assign(s.story || {}, { from: 1 });
       if (skins) C.dress(skins); await SS.worldOf(land).done; if (!o.fresh) SS.unlock.all(); SS.setupHeroes(); SS.tour(land); SS.refreshUI(); SS.closePanel(); C.clear(); const q = SS.R.sq; if (q) { q.hp = q.maxHp; q.ko = 0; }
     },
     clear: () => { document.querySelectorAll('.pk-ov,.ch-ov,.ko-card,.ks-ov,.mz-ov,.un-card,.fl-card').forEach(x => x.remove()); SS.R.paused = false; SS.R.slowmo = false; },
-    // monsters as strong as those a squad of this strength really meets (the levels of a clip are set by hand): k throws each
-    soft: k => { C.k = k; if (!C.hook) { C.hook = 1; SS.HOOKS.update.push(() => { for (const e of SS.R.en) if (!e.soft) { e.soft = 1; e.hp = e.maxHp = SS.dmgPerShot() * C.k * (0.7 + Math.random() * 0.6); } if (SS.R.sq) SS.R.sq.inv = Math.max(SS.R.sq.inv || 0, 0.5); }); } },
+    // monsters as strong as those a squad of this strength really meets (the levels of a clip are set by hand): k throws each;
+    // they do not bite (a squad that has just been hit blinks), its health is full
+    soft: k => { C.k = k; if (!C.hook) { C.hook = 1; SS.HOOKS.update.push(() => { for (const e of SS.R.en) { if (!e.soft) { e.soft = 1; e.hp = e.maxHp = SS.dmgPerShot() * C.k * (0.7 + Math.random() * 0.6); } e.hitT = 9; } const sq = SS.R.sq; if (sq && !SS.R.boss) { sq.hp = sq.maxHp; sq.inv = 0; } if (!SS.R.boss && !C.road) { SS.save.kills = Math.min(SS.save.kills, 2); SS.save.bossReady = false; } }); } },   // and the stage does not run on to its boss in the middle of a scene
     dress: id => { SS.save.skins.owned[id] = true; SS.skins.equip(id); },
     // n monsters spread over the upper field, none on top of another
     horde: (n, y, h, gap = 34, hp) => { const at = []; for (let k = 0; at.length < n && k < 4000; k++) { const x = 26 + Math.random() * (SS.W - 52), q = y + Math.random() * h; if (at.every(a => Math.hypot(a[0] - x, (a[1] - q) * 1.15) > gap)) at.push([x, q]); } for (const [x, q] of at) { SS.spawnEnemy('none'); const e = SS.R.en[SS.R.en.length - 1]; if (!e) break; e.x = x; e.y = q; if (hp) e.hp = e.maxHp = hp; } },
@@ -72,8 +73,8 @@ const STAGE = () => {
 
 // ---------------- the clips: [second, what happens then (runs in the page)]; a function may also be a wait: [second, test, latest second]
 const W = {
-  tr: { spot: 'Ejderin bir zayıf noktası var.', here: 'İşte orası.', one: '1. bölümdeki takımım', hundred: '100. bölümdeki takımım', which: 'Sen hangisini seçerdin?', free: "Google Play'de ücretsiz" },
-  en: { spot: 'This dragon has a weak spot.', here: 'Right there.', one: 'my squad at stage 1', hundred: 'my squad at stage 100', which: 'Which one would you pick?', free: 'Free on Google Play' },
+  tr: { spot: 'Zayıf noktası nerede?', here: 'İşte orası.', one: '1. bölümdeki takımım', hundred: '100. bölümdeki takımım', which: 'Sen hangisini seçerdin?', free: "Google Play'de ücretsiz" },
+  en: { spot: "Where's its weak spot?", here: 'Right there.', one: 'my squad at stage 1', hundred: 'my squad at stage 100', which: 'Which one would you pick?', free: 'Free on Google Play' },
 }[LANG];
 if (!W) throw new Error('no words for ' + LANG);
 const CLIPS = require(PLAN)(W);
@@ -81,23 +82,23 @@ const CLIPS = require(PLAN)(W);
 // ---------------- the recorder
 const MT = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 async function record(b, base, name) {
-  const c = CLIPS[name]; if (!c) throw new Error('no clip ' + name); const { w, h, dpr } = c.size, t0 = Date.now(), errs = []; let at = 'opening', alive = Date.now(); const did = q => { at = q; alive = Date.now(); };
+  const c = CLIPS[name]; if (!c) throw new Error('no clip ' + name); const { w, h, dpr, view: [vx, vy, vw, vh] = [0, 0, c.size.w, c.size.h] } = c.size, t0 = Date.now(), errs = []; let at = 'opening', alive = Date.now(); const did = q => { at = q; alive = Date.now(); };
   const watch = setInterval(() => { if (Date.now() - alive > 25000) { console.error(`${name}: nothing has happened for 25 s, at: ${at}`); process.exit(1); } }, 1000);
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: w < 700, hasTouch: w < 700, locale: LOC[LANG] }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/in the clip/.test(m.text())) errs.push(m.text()); });
   await ctx.route('**/monetize.config.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(G, 'monetize.config.js'), 'utf8').replace("mode: 'auto'", "mode: 'free'").replace('devTools: true', 'devTools: false') }));
-  await p.addInitScript(CLOCK, c.seed || 7); await p.goto(base); did('starting'); await p.waitForFunction(() => window.SS && SS.R && SS.R.heroes.length > 0 && SS.share !== null, null, { polling: 100 }); did('fonts'); await p.evaluate(() => document.fonts.ready); did('stage'); await p.evaluate(STAGE);
+  await p.addInitScript(CLOCK, c.seed || 7); await p.goto(base); did('starting'); await p.waitForFunction(() => window.SS && SS.R && SS.R.heroes.length > 0 && SS.share !== null, null, { polling: 100 }); did('fonts'); await p.evaluate(() => document.fonts.ready); did('stage'); await p.evaluate(STAGE); await p.evaluate(v => { CLIP.view = v; }, c.size.view || null);
   const inPage = (f, ...a) => p.evaluate(`(${f})(...${JSON.stringify(a)})`);
   await p.evaluate(() => VT.hold());   // from here on the page's time goes on only when it is told to (CSS animations too)
   if (c.before) for (const f of [].concat(c.before)) { did('before ' + f.slice(0, 70)); let on = true; const job = inPage(f).finally(() => { on = false; }); while (on) { await p.evaluate(() => VT.step(1000 / 60)); await new Promise(r => setTimeout(r, 4)); } await job; await new Promise(r => setTimeout(r, 200)); }   // what a function waits for may need the clock to go on
   did('sound'); if (c.song) { await p.evaluate(s => { VT.secs = s; SS.audioInit(); }, c.secs + 1); await new Promise(r => setTimeout(r, 1200)); did('song');
     await p.evaluate(async ([list, secs]) => { const A = VT.ac; for (const { track, at, from = 0, to = secs, loud = 1.2, muffled } of list) { const b = await A.decodeAudioData(await (await fetch(`assets/music/${track}.mp3`)).arrayBuffer()), s = A.createBufferSource(), g = A.createGain(), l = A.createBiquadFilter(); s.buffer = b; s.loop = true; l.type = 'lowpass'; l.frequency.value = muffled || 18000; g.gain.setValueAtTime(loud, from); if (to >= secs) VT.last = [g, loud]; s.connect(l); l.connect(g); g.connect(SS._audio.musBus); s.start(from, at); s.stop(to); } }, [c.song, c.secs]); }
   fs.mkdirSync(OUT, { recursive: true }); const file = path.join(OUT, `${name}-${LANG}`), vid = `${file}.v.mp4`, cdp = await ctx.newCDPSession(p), total = Math.round(Math.min(c.secs, TO) * FPS);
-  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', vid], { stdio: ['pipe', 'inherit', 'inherit'] }), done = new Promise((r, no) => ff.on('close', q => (q ? no(new Error('ffmpeg ' + q)) : r())));
+  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-movflags', '+faststart', vid], { stdio: ['pipe', 'inherit', 'inherit'] }), done = new Promise((r, no) => ff.on('close', q => (q ? no(new Error('ffmpeg ' + q)) : r())));
   const plan = c.plan.map(x => ({ at: x[0], f: x[1], until: x[2] })); let i = 0, was = 0, stop = 0;   // '+1.5' = that long after the moment before it
   let k = 0; for (; k < total; k++) {
     const sec = k / FPS; did('second ' + sec.toFixed(2)); while (i < plan.length && sec + 1e-6 >= (typeof plan[i].at === 'string' ? was + +plan[i].at : plan[i].at)) { const q = plan[i]; if (q.f === 'stop') { stop = 1; break; } const r = await inPage(q.f); if (q.until && !r) { if (sec < q.until) break; errs.push('gave up waiting: ' + q.f.slice(0, 60)); } was = sec; i++; }
     if (stop) break;
-    if (sec >= FROM) { const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: 0, y: 0, width: w, height: h, scale: dpr } }); if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); }
+    if (sec >= FROM) { const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: vx, y: vy, width: vw, height: vh, scale: dpr } }); if (!ff.stdin.write(Buffer.from(data, 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); }
     const n = Math.max(1, Math.round(60 / FPS)); await p.evaluate(([n, ms]) => { for (let i = 0; i < n; i++) VT.step(ms); }, [n, 1000 / FPS / n]);
   }
   did('last picture'); ff.stdin.end(); await done; did('sound of the film'); const out = `${file}.mp4`;
