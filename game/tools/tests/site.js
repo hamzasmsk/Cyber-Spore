@@ -3,7 +3,7 @@
 // menu still scrolls; the save is there after a reload; ad rewards come without an ad and there is no test panel. itch: the shop
 // and the shared picture lead to Google Play, marked with where the visitor came from; a row in Ayarlar and one card, once, after the
 // boss of stage 10 say that there is an Android app, but not to an iPhone. crazygames: no page names a store. Both speak the
-// player's language from the first screen on.
+// player's language from the first screen on. claude: the copy for claude.ai has at most 512 files and does the same.
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), os = require('os'), http = require('http'), { execFileSync } = require('child_process');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'site-')), T = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const serve = fn => new Promise(r => { const s = http.createServer(fn); s.listen(0, () => r(s)); }), OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
@@ -49,6 +49,12 @@ const serve = fn => new Promise(r => { const s = http.createServer(fn); s.listen
     const ru = await pr.evaluate(async () => { SS.unlock.all(); SS.settings.open(); await new Promise(r => setTimeout(r, 400)); return [SS.lang, document.getElementById('panel').innerText.replace(/\s+/g, ' ')]; }); ok(ru[0] === 'ru' && /[а-я]{4}/.test(ru[1]) && !/Ayarlar|Settings/.test(ru[1]), `${site} does not speak Russian: ${ru[0]} ${ru[1].slice(0, 80)}`); await cr.close();
     await c.close(); game.close(); host.close();
   }));
+  {
+    const own = path.join(TMP, 'claude'); execFileSync('node', [path.join(__dirname, '../build-web.js'), 'claude', own, '7']); const D = path.join(own, 'claude'), n = fs.readdirSync(D, { recursive: true }).filter(f => fs.statSync(path.join(D, f)).isFile()).length; ok(n <= 512, `claude: ${n} files`);
+    const s = await serve((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'); fs.readFile(path.join(D, u), (e, x) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(u)] || 'application/octet-stream' }); r.end(x); }); }), c = await b.newContext({ viewport: { width: 390, height: 700 }, locale: 'de-DE' }), p = await c.newPage(); p.on('pageerror', e => errs.push('claude: ' + e.message)); p.on('response', q => { if (q.status() >= 400) fail.push(`claude: ${q.status()} ${q.url()}`); });
+    await p.goto(`http://localhost:${s.address().port}/`); await p.waitForFunction(() => window.SS && SS.R && SS.R.heroes.length > 0); await p.waitForTimeout(400); const r = await p.evaluate(async () => { SS.unlock.all(); SS.settings.open(); await new Promise(r => setTimeout(r, 400)); return { lang: SS.lang, title: document.getElementById('pTitle').textContent, v: SS_VERSION, old: [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x => x.getAttribute('src') || x.getAttribute('href')).filter(x => !/\?v=\d+7$/.test(x)).join() }; });
+    ok(r.lang === 'de' && r.title === 'Einstellungen' && / web$/.test(r.v) && !r.old, 'claude: ' + JSON.stringify(r)); await c.close(); s.close();
+  }
   await b.close(); fs.rmSync(TMP, { recursive: true, force: true });
-  console.log(fail.length ? 'FAIL\n' + fail.join('\n') : 'both packages run in the frame of another page'); console.log('errors', errs.length || fail.length ? [...errs, ...fail].join(' | ') : 'none'); process.exit(errs.length || fail.length ? 1 : 0);
+  console.log(fail.length ? 'FAIL\n' + fail.join('\n') : 'the packages run in the frame of another page'); console.log('errors', errs.length || fail.length ? [...errs, ...fail].join(' | ') : 'none'); process.exit(errs.length || fail.length ? 1 : 0);
 })();

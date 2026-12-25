@@ -247,6 +247,8 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 - **Izgara sütununu içindekine bırakmak.** `grid-template-columns:minmax(0,1fr)` yaz: uzun iki düğme yazısı yetenek
   kartlarını beş dilde ekrandan taşırmıştı (`node tools/tests/cut.js`).
 - **Ödülü gösterinin sonunda vermek.** Önce kayda yazılır, sandık ve bant yalnızca gösterir.
+- **Sayfadan dışarı `window.open` ile çıkmak, `alert`/`confirm`/`prompt` ile sormak.** claude.ai'deki web sürümü ikisini de
+  açmaz, düğme boş kalır. Dışarı çıkan düğme gerçek bağlantıdır (`SS.site.link`), soru `SS.ask` ile sorulur.
 - **Çerçeveyi parça resimden (`border-image`) ya da `clip-path` ile kesmek.** İlki ölçekli ekranda parça aralarında ince
   çizgi bırakır, ikincisi kenarı yumuşatır.
 - **Arayüzü `transform: scale` ile büyütmek.** Geniş pencerede `zoom: var(--uiz)` kullanılır (`html.uiz`).
