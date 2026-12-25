@@ -22,7 +22,7 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
       yayınlandı (`PLAY_STORE.md` 7b); oyunculara ulaşması birkaç saat sürebilir.
 - [ ] Android telefonda 1.1.4 ile Görev → Sıralama → GİRİŞ'i denemek: giriş oluyor mu, bölüm listede görünüyor mu. Listeye yalnızca
       profili herkese açık olan oyuncular girer (`PLAY_STORE.md` 7b).
-- [x] 25 Aralık: herkese açık web sürümü 1.1.5'te (kendi dünya sıralamamız orada yok: sayfa başka sunucuya bağlanamıyor). Orada reklam olmadığı için x2 yok; sıralama kartı da yalnızca listede en az iki
+- [x] 25 Aralık: herkese açık web sürümü 1.1.6'da (kendi dünya sıralamamız orada yok: sayfa başka sunucuya bağlanamıyor). Orada reklam olmadığı için x2 yok; sıralama kartı da yalnızca listede en az iki
       kişi varsa görünür (sayfaya bağlantıyla gelen ziyaretçi oraya puan yazamaz).
 - [x] 25 Aralık: **1.1.4 (sürüm kodu 1081) yayında** (10.44): üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu.
       Bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının x2'si reklamı bekliyor, reklam
@@ -31,16 +31,19 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
       kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde; gizlilik politikası yayında.
       Oyunculara 1.1.5 (versionCode 1082) ile geldi: 25 Aralık 13.20'de veri güvenliği formuyla birlikte gönderildi, bir saat
       içinde yayına girdi.
+- [ ] 25 Aralık: **1.1.6 (sürüm kodu 1083)** 20.22'de gönderildi: üretim (bütün ülkeler, %100) ve kapalı test incelemede, dahili
+      test yayında; 12 dilde sürüm notu. Takım resmi paylaşılıyor, Ninja Yolu'nda seviye almak 50 elmastan başlayıp her seviyede
+      10 elmas artıyor. Yeni izin ya da yeni beyan yok.
 
 ## Büyüme (25 Aralık'ta başladı; hiçbiri sahibin onayı olmadan yayınlanmaz)
 
-- [ ] **Oyun siteleri.** `node tools/build-web.js itch|crazygames` yüklenecek zip dosyasını yazar (`dist/`). Kapaklar `store/covers/`
-      (`py tools/covers.py`). CrazyGames kopyasında mağaza bağlantısı, reklam ve satın alma yoktur (`features/site.js`).
+- [ ] **Oyun siteleri.** `node tools/build-web.js itch|crazygames` yüklenecek zip dosyasını yazar (`dist/`), `claude` ise claude.ai
+      kopyasını (zip değil, klasör). Kapaklar `store/covers/` (`py tools/covers.py`). CrazyGames kopyasında mağaza bağlantısı, reklam ve satın alma yoktur (`features/site.js`).
       Hesap açma, kurallar ve sitelerin içerik soruları sahibindir; sorulara doğru cevap verilir.
 - [x] **Paylaş düğmesi** (`features/share.js`, `SharePlugin.java`): 8 dilde, 1.1.6 ile geliyor. claude.ai'deki web sürümü pencere açamaz ve
       dosya indiremez: orada Google Play gerçek bir bağlantıyla açılır, resim sayfanın kendi kaydetme izniyle kaydedilir.
-- [ ] **Kısa videolar** (`node tools/clips.js boss rise lands`): dosyalar depoya girmez, `dist/clips/` içine yazılır.
-      Oyun sitelerinin sessiz ön izlemeleri: `node tools/clips.js wide tall --lang en`.
+- [ ] **Film** (`tools/film/`, 47,6 saniye, dik, Türkçe yazılı): hazır, yüklenmedi. Oyun sitelerinin sessiz ön izlemeleri:
+      `node tools/clips.js wide tall --lang en` (dosyalar depoya girmez, `dist/clips/` içine yazılır).
 - [ ] **Reddit yazısı** (r/incremental_games): önce topluluğun kendi kuralları okunur.
 
 ## İsteğe bağlı
