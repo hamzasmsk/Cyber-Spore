@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ClockPlugin.class);       // local plugin: time that changing the phone's date does not move
         registerPlugin(ScreenPlugin.class);      // local plugin: full screen, and where the camera hole is
         registerPlugin(UpdatePlugin.class);      // local plugin: Google Play's own page when a newer version is out
+        registerPlugin(SharePlugin.class);       // local plugin: the squad's picture for friends
         super.onCreate(savedInstanceState);
         // Android 15+ draws apps edge to edge; opt in explicitly, camera hole included (ScreenPlugin hides the bars)
         EdgeToEdge.enable(this);

@@ -8,7 +8,7 @@ const { chromium } = require('playwright'), path = require('path');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../../index.html')); await p.waitForFunction(() => window.SS && SS.R.heroes.length > 0 && SS.mon);
-  await p.evaluate(() => { const d = new Date(); SS.save.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; SS.save.mon.offers.ss_starter = { shown: Date.now() }; SS.unlock.all(); SS.closePanel(); for (const x of document.querySelectorAll('.un-card,.fl-card,.pk-ov,.ko-card')) x.remove(); });
+  await p.evaluate(() => { const d = new Date(); SS.save.login.last = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; SS.save.mon.offers.ss_starter = { shown: Date.now() }; SS.unlock.all(); SS.closePanel(); for (const x of document.querySelectorAll('.un-card,.fl-card,.pk-ov,.ko-card')) x.remove(); SS.share.newRank = () => {}; });   // (no ad while a card is up: the one after a new rank has a test of its own)
   ok(await p.evaluate(() => SS.mon.mode) === 'test', 'browser runs the labelled test mode');
   // the rules, one by one
   const why = await p.evaluate(() => {

@@ -227,6 +227,7 @@ telefon), 2552×1216 yoğunluk 1 (PC; harfler bir boy büyük, sütun 1,5 kat).
 | Satır, karo | `.row-card`, `.s-tile`, `.lg-day` | Solda resim, ortada ad + tek satır, sağda düğme |
 | Sekme | `.dex-tabs` | Tek oluk; seçili olan menünün renginde |
 | Pencere | `SS.ask()` | Tarayıcının `confirm`/`prompt` pencereleri kullanılmaz |
+| Takım resmi | `features/share.js` | 216×270 sanat pikseli, tek ızgara; harfler tek tek tam piksele oturur. 5 kat büyür (1080×1350), ekranda her pikseli tam sayı cihaz pikselidir. Yeni harf ya da çerçeve de bu ızgarada çizilir |
 | Bant, kapı, kart | `ui/moments.css` | Büyük an tek tek gelir; sıraya `SS.flow.request` ile girer. Oyuncunun açtığı sayfanın yerine hiçbir şey geçmez, sayfa kapandıktan 1,6 sn sonra sıra başlar |
 
 ## Hareket

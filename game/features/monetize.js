@@ -36,7 +36,7 @@
   // preview (public web page): the same, but the shop shows what the Android app sells and links to it
   const adfree = mode === 'free' || mode === 'preview';
   const plain = () => { if (adfree || M.owned.noads) document.documentElement.classList.add('mon-free'); }; plain();   // CSS hides the 'watch an ad' play icons
-  const STORE = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game';
+  const STORE = SS.site.store('shop');
   const P = {}; (C.products || []).forEach(p => { P[p.id] = p; });
   const IC = Object.assign({ enabled: false, minGapSec: 300, afterRewardedSec: 300, dailyCap: 6, minStage: 15, minDays: 2, sessionGraceSec: 180 }, C.interstitial || {});
   SS.clock.ready.then(() => { if (!M.first || M.first > now()) M.first = now(); });   // the first day this game ran (interstitials wait a couple of days)

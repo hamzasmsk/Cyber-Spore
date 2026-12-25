@@ -27,10 +27,19 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 25 Aralık: **1.1.4 (sürüm kodu 1081) yayında** (10.44): üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu.
       Bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının x2'si reklamı bekliyor, reklam
       gelmezse ekran açık kalıyor.
-- [ ] 25 Aralık: **oyunun kendi dünya sıralaması** (takma adla, giriş gerekmeden): Firebase eklendi, veritabanı Frankfurt'ta açıldı,
+- [x] 25 Aralık: **oyunun kendi dünya sıralaması** (takma adla, giriş gerekmeden): Firebase eklendi, veritabanı Frankfurt'ta açıldı,
       kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde; gizlilik politikası yayında.
-      Oyunculara 1.1.5 (versionCode 1082) ile gelir: 25 Aralık 13.20'de üretim ve kapalı test veri güvenliği formuyla birlikte
-      incelemeye gönderildi, dahili testte yayında.
+      Oyunculara 1.1.5 (versionCode 1082) ile geldi: 25 Aralık 13.20'de veri güvenliği formuyla birlikte gönderildi, bir saat
+      içinde yayına girdi.
+
+## Büyüme (25 Aralık'ta başladı; hiçbiri sahibin onayı olmadan yayınlanmaz)
+
+- [ ] **Oyun siteleri.** `node tools/build-web.js itch|crazygames` yüklenecek zip dosyasını yazar (`dist/`). Kapaklar `store/covers/`
+      (`py tools/covers.py`). CrazyGames kopyasında mağaza bağlantısı, reklam ve satın alma yoktur (`features/site.js`).
+      Hesap açma, kurallar ve sitelerin içerik soruları sahibindir; sorulara doğru cevap verilir.
+- [ ] **Paylaş düğmesi** (`features/share.js`, `SharePlugin.java`): Türkçesi hazır, çeviriler ve 1.1.6 onay bekliyor.
+- [ ] **Kısa videolar** (`node tools/clips.js boss rise lands`): dosyalar depoya girmez, `dist/clips/` içine yazılır.
+- [ ] **Reddit yazısı** (r/incremental_games): önce topluluğun kendi kuralları okunur.
 
 ## İsteğe bağlı
 

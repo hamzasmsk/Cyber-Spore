@@ -47,6 +47,13 @@
     paint(); if (!W0.ready) W0.done.then(paint); return b;
   }
 
+  // a land that fills a whole picture of w x h art pixels: the road in its middle, what grows there along both edges
+  function land(x, bi, w, h) {
+    const W0 = SS.worldOf(bi), D = W0.d, r = seeded(bi * 97 + 5), list = []; SS.paintGround(x, bi, 0, 0, w, h, 1, w / 2); if (!D) return;
+    for (const side of [0, 1]) { let i = side * 2; for (let y = 26 + side * 12; y < h + 40; y += 24 + r() * 10, i++) { const d = r() * 16; list.push([W0.sheet, D.frames[D.edge[i % D.edge.length]], side ? w + 4 - d : d - 4, y, side]); } }
+    list.sort((a, b) => a[3] - b[3]).forEach(a => put(x, ...a));
+  }
+
   // ---------------- the village
   const PLOT = { tower: [0, 0, 'tower'], ach: [1, 0, 'ach'], dex: [2, 0, 'dex'], missions: [0, 1, 'quests'], surv: [1, 1, 'arena'], mine: [2, 1, 'mine'], piggy: [0, 2, 'piggy'], rank: [1, 2, 'rank'], map: [2, 2, 'map'] };
   const town = (box, tiles) => when(box, () => layTown(box, tiles));
@@ -168,7 +175,7 @@
     }));
   });
 
-  SS.scene = { region, town, road, tower, arena, mine, path, fest, cut, unit, gem, board, put, actor, when, ready, calm };
+  SS.scene = { region, land, town, road, tower, arena, mine, path, fest, cut, unit, gem, board, put, actor, when, ready, calm };
   // stages of other pages get their region as soon as they are on the page
   const RULES = [['.tm-stage', { top: 0.55 }], ['.sk-hero', { road: -78, rareX: 0, rare: false, top: 0.6, low: 0.4 }], ['.np-hero', { rare: false, top: 0.6, low: 0.62 }], ['.rb-hero', { rare: false, tint: 'rgba(58,40,124,.7)', top: 0.42, low: 0.3 }]];
   SS.HOOKS.panelOpen.push((k, body) => { requestAnimationFrame(() => { for (const [q, o] of RULES) body.querySelectorAll(q).forEach(e => region(e, o)); body.querySelectorAll('.np-path').forEach(path); }); });

@@ -151,6 +151,26 @@ def pixel_glyph(rows, x0, y0, col):
     return Image.fromarray(a)
 
 
+def set_by_hand(rows, x0, y0, inks):
+    """a picture set pixel by pixel (a small picture inside an icon is too fine for shapes and their shading), as a layer"""
+    a = np.zeros((N, N, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in inks: a[y0 + y, x0 + x] = rgba(inks[ch])
+    return Image.fromarray(a)
+
+
+PHOTO_INKS = {'k': '#131b1b', 'w': '#ffffff', 'W': '#cdd6e8', 'S': '#bfe9f7', 's': '#8fcdea', 'H': '#e2f6fc', 'h': '#6fb6d8', 'd': '#4384ac', 'o': '#ffb04a', 'O': '#e07a2a', 'e': '#ffffff', 'g': '#75b83a', 'G': '#4c8a28', 'y': '#ffc53d', 'Y': '#e0962a'}
+PHOTO = ['kkkkkkkkkkkkkkkkkk', 'kwwwwwwwwwwwwwwwwk', 'kwSSSSSSSSSSsssswk', 'kwSSSSkkkkkkssssWk', 'kwSSSkHHHhhhksssWk', 'kwSSkHHhhhhhdkssWk', 'kwSSkHhhhhhhdkssWk', 'kwSSkoooooooOkssWk', 'kwSSkkeekkeekkssWk', 'kwSSkhkkkkkkdkssWk',
+         'kwsskhhhhhhddkssWk', 'kwssskhhhhddksssWk', 'kwggggkkkkkkggggWk', 'kwggGggggGgggGggWk', 'kwwwwwwwwwwwwwwWWk', 'kwwwwwwwywwwwwwWWk', 'kwwwwwyyyyywwwwWWk', 'kwwwwwwyYywwwwwWWk', 'kWWWWWyWWWyWWWWWWk', 'kkkkkkkkkkkkkkkkkk']
+
+
+# a phone with the game on it (the copies on web sites: features/site.js)
+PHONE_INKS = dict(PHOTO_INKS, D='#2a3046', b='#58b53a', B='#8ed06a', l='#5b678f')
+PHONE = ['.kkkkkkkkkk.', 'kDDDDDDDDDDk', 'kDDDDllDDDDk', 'kSSSSSSSSssk', 'kSSkkkkkkssk', 'kSkHHhhhhksk', 'kkHhhhhhhdkk', 'kkoooooooOkk', 'kkkeekkeekkk', 'kkhkkkkkkdkk',
+         'kskhhhhhdksk', 'kggkkkkkkggk', 'kgGggGggGggk', 'kDDDDDDDDDDk', 'kDBBBBBBBBDk', 'kDbbbbbbbbDk', 'kDDDDDDDDDDk', 'kDDDDllDDDDk', 'kDDDDDDDDDDk', '.kkkkkkkkkk.']
+
+
 # ---------------------------------------------------------------- the icon compositor
 def layer(shapes, ang=0.0, k=1.0, dx=0, dy=0):
     im = PJ.render(shapes, N, ang, 0.3, k=k)
@@ -413,6 +433,9 @@ def build():
                                         Rc(-1.5, -4.8, 1.5, 9.4, 'gold'), Rc(-9.8, -3.6, 9.8, -2.2, 'gold', 'flat', v=0.55),
                                         E(-3.8, -7.4, 3.4, 2.3, 'gold'), E(3.8, -7.4, 3.4, 2.3, 'gold'), C(0, -6.6, 1.6, 'gold', bias=0.1)])], glow='#e4ffb0')
     I['ic_gear'] = icon(SLATE, [layer(gear_shapes(), ang=0.2)])
+    # the squad's picture for friends (features/share.js): a photograph of a hooded ninja in the green, a gold star under it
+    I['ic_phone'] = icon(PURPLE, [set_by_hand(PHONE, 6, 2, PHONE_INKS)], glow='#e4ccff')
+    I['ic_photo'] = icon(TEAL, [set_by_hand(PHOTO, 3, 2, PHOTO_INKS)], glow='#fff3c8')
     return I
 
 
@@ -500,13 +523,14 @@ def build_items():
     return I
 
 
-def make():
+def make(only=()):   # only: the names to write (python3 tools/ui_icons.py ic_photo), all of them when left out
     I = build(); I.update(build_skins()); I.update(build_items())
     for name, im in I.items():
+        if only and name not in only: continue
         im.resize((im.width * 4, im.height * 4), Image.NEAREST).save(os.path.join(UIDIR, name + '.png'), optimize=True)
     print('ui icons:', len(I))
     return I
 
 
 if __name__ == '__main__':
-    make()
+    make(sys.argv[1:])

@@ -154,8 +154,13 @@
       // rate the game: opens the store page (phone app only; Testers Community report 8 Dec 2026)
       if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
         const rt = SS.el(`<div class="toggles"><div class="vol sv-now"><img src="assets/ui/ic_rate.png" alt=""><label>Oyunu değerlendir<small>Play Store'da puan ver</small></label><button class="btn green">PUAN VER</button></div></div>`);
-        rt.querySelector('.btn').onclick = () => { SS.sfx('click'); save.rated = Date.now(); SS.persist(); location.href = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game'; };
+        rt.querySelector('.btn').onclick = () => { SS.sfx('click'); save.rated = Date.now(); SS.persist(); location.href = SS.site.store(); };
         wrap.appendChild(rt);
+      }
+      if (SS.site.phone) {   // a copy in a browser: where the app is
+        const ph = SS.el(`<div class="toggles"><div class="vol sv-now"><img src="assets/ui/ic_phone.png" alt=""><label>Telefonunda oyna<small>Google Play'de ücretsiz</small></label><button class="btn green">AÇ</button></div></div>`);
+        ph.querySelector('.btn').onclick = () => { SS.sfx('click'); SS.site.go('settings'); };
+        wrap.appendChild(ph);
       }
       // the save code is for the web edition only: the phone app has the cloud save, and a code anyone can edit would
       // hand out gems there

@@ -41,7 +41,8 @@ const F = {};
 // wide (landscape) screens keep a phone-shaped portrait column in the middle (Android 16 ignores the portrait lock on
 // tablets and foldables, desktop browsers are wide too); GX = the column's left edge in CSS px
 let GX = 0;
-function colBox() { const w = window.innerWidth, h = window.innerHeight, cw = w > h * 0.8 ? Math.round(Math.min(w, h * 0.62)) : w; return { w: cw, h, x: Math.round((w - cw) / 2) }; }
+// a low window (the frame of a game site can be 462 high): the column gets wider, up to 0.74 of its height, or it is a slit
+function colBox() { const w = window.innerWidth, h = window.innerHeight, cw = w > h * 0.8 ? Math.round(Math.min(w, h * (0.62 + 0.12 * Math.max(0, Math.min(1, (680 - h) / 180))))) : w; return { w: cw, h, x: Math.round((w - cw) / 2) }; }
 // the streak counter stands under the event buttons at the right, wherever a notch pushes them
 let cbY = 0, cbT = -9;
 function comboY() { const n = performance.now(); if (n - cbT > 1500) { cbT = n; const r = document.querySelector('.side.right').getBoundingClientRect(); cbY = Math.max(170, (r.bottom || 0) + 40); } return cbY; }

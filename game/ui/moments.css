@@ -60,6 +60,8 @@
 .mz-warn{font-size:var(--t1)!important;color:var(--akane-t)!important}.mz-ad>img{align-self:center;width:44px;height:44px}
 .dlg-ico{display:grid;place-items:center;height:56px}.dlg-ico img{max-width:54px;max-height:54px;width:auto;height:auto}
 .dlg .btnrow{margin-top:4px}
+/* the squad's picture for friends (features/share.js): the picture is the window */
+.sh{width:auto;gap:8px;padding:8px}.sh>img{display:block;align-self:center;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;box-shadow:0 0 0 var(--u) var(--ink)}.sh .btnrow{margin-top:2px}.sh .btnrow .btn{flex:1}
 /* an ad that is still loading: the field dims and a shuriken turns until it comes (features/monetize.js) */
 .ad-wait{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(16,17,28,.62);animation:veilin .2s linear .15s backwards}
 .ad-wait i{width:calc(32*var(--b));height:calc(32*var(--b));background:url(../assets/ui/shuriken.png) center/contain no-repeat;animation:whirl .9s linear infinite}
