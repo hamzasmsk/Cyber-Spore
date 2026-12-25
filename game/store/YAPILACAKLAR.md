@@ -31,8 +31,8 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
       kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde; gizlilik politikası yayında.
       Oyunculara 1.1.5 (versionCode 1082) ile geldi: 25 Aralık 13.20'de veri güvenliği formuyla birlikte gönderildi, bir saat
       içinde yayına girdi.
-- [ ] 25 Aralık: **1.1.6 (sürüm kodu 1083)** 20.22'de gönderildi: üretim (bütün ülkeler, %100) ve kapalı test incelemede, dahili
-      test yayında; 12 dilde sürüm notu. Takım resmi paylaşılıyor, Ninja Yolu'nda seviye almak 50 elmastan başlayıp her seviyede
+- [x] 25 Aralık: **1.1.6 (sürüm kodu 1083) yayında**: 20.22'de gönderildi, 20.53'te Türkiye, ABD ve Almanya mağaza sayfalarında
+      görüldü. Üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu. Takım resmi paylaşılıyor, Ninja Yolu'nda seviye almak 50 elmastan başlayıp her seviyede
       10 elmas artıyor. Yeni izin ya da yeni beyan yok.
 
 ## Büyüme (25 Aralık'ta başladı; hiçbiri sahibin onayı olmadan yayınlanmaz)
