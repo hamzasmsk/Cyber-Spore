@@ -162,15 +162,17 @@ testler ve tarayıcı sıralamaya satır eklemez.
 1. console.firebase.google.com → *Add Firebase to Google Cloud project* → **Shuriken Squad**. Firebase şartlarını hesap sahibi kendisi
    kabul eder. Google Analytics kapalı kalır, plan **Spark** (ücretsiz, ödeme bilgisi istemez). Eklenen Firebase projeden tam olarak
    çıkarılamaz.
-2. **Firestore Database → Create database**: Standard, kimlik `(default)`, bölge `eur3` (sonradan değişmez), **production mode**.
+2. **Firestore Database → Create database**: Standard, kimlik `(default)` (ücretsiz sınır yalnızca projenin ilk veritabanında geçerli),
+   bölge `europe-west3` (Frankfurt: Türkiye'ye en yakın, çok bölgeli `eur3`'ten ucuz; sonradan değişmez), **production mode**.
 3. **Rules**: `firestore.rules` dosyasının içeriği → Publish. Herkes okur; bir satırı yalnızca onun gizli anahtarını bilen telefon yazar.
 4. **Indexes → Composite**: koleksiyon `board`, `s` azalan, `t` artan, kapsam *Collection*.
 5. `worldrank.config.js` → `project: 'shuriken-squad'`. Öykünücü testi (*worldrank* adımı) listeyi telefonun içinden okur.
 - **Ne saklanır:** `board/<kimlik>`: en iyi bölüm, takma adın üç sayısı, kostüm, o bölüme varış zamanı. `keys/<kimlik>`: telefonun
   ürettiği rastgele anahtar (kimse okuyamaz). Ad, e-posta, cihaz kimliği yoktur. Oyuncu *Takma adın → Sıralamada görün*'ü kapatınca ikisi de
   silinir.
-- **Ücretsiz sınır:** günde 50.000 okuma, 20.000 yazma. Sayfayı bir açış en çok 14 okumadır. Sınır dolarsa o gün "Sıralama
-  yüklenemedi" yazar, ücret çıkmaz.
+- **Ücretsiz sınır:** günde 50.000 okuma, 20.000 yazma, 20.000 silme; Pasifik saatiyle gece yarısı yenilenir. Sayfayı bir açış en çok
+  14 okumadır. Projede faturalandırma kapalı olduğu sürece ücret çıkmaz: sınır dolarsa liste yenilenene kadar yüklenmez. Projeye
+  faturalandırma hesabı bağlanırsa plan kendiliğinden ücretli *Blaze*'e geçer.
 - **Uydurma bir puan** görünürse: Firestore Database → Data → `board` → o satırı sil. Kural 999'dan büyük bölümü zaten almaz.
 
 ## 8. Reklamlı sürüme (`full`) geçiş sırası — üretim onayından sonra
