@@ -82,14 +82,15 @@ class Swarm:   # many small cubes: pos(i, t) -> (place, turn, size) in arrays
 COIN = .13
 class Burst:   # cubes thrown out of a point, pulled down, spinning, shrinking away
     def __init__(s, n, names, seed=1, v=(3, 7), up=3., g=14., life=(.7, 1.4), size=(.6, 1.6), floor=None, spread=1.):
-        r = np.random.default_rng(seed); s.n = n; s.o = [add(names[i % len(names)]) for i in range(n)]; d = r.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); s.v = d * r.uniform(*v, (n, 1)) * spread + np.array([0, 0, up]) * r.uniform(.4, 1.2, (n, 1)); s.w = r.uniform(-14, 14, (n, 3)); s.r0 = r.uniform(0, 6, (n, 3)); s.L = r.uniform(*life, n); s.k = r.uniform(*size, n); s.k = np.array([COIN * r.uniform(.8, 1.25) if names[i % len(names)] == 's_coin' else x for i, x in enumerate(s.k)]); s.g, s.floor = g, floor; s.j = r.normal(size=(n, 3)) * .12
-    def pose(s, t, at, drag=1.2):
+        r = np.random.default_rng(seed); s.n = n; s.o = [add(names[i % len(names)]) for i in range(n)]; d = r.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); s.v = d * r.uniform(*v, (n, 1)) * spread + np.array([0, 0, up]) * r.uniform(.4, 1.2, (n, 1)); s.w = r.uniform(-14, 14, (n, 3)); s.r0 = r.uniform(0, 6, (n, 3)); s.L = r.uniform(*life, n); s.k = r.uniform(*size, n); s.k = np.array([COIN * r.uniform(.8, 1.25) if names[i % len(names)] == 's_coin' else .17 * x if names[i % len(names)] == 'c_coin' else x for i, x in enumerate(s.k)]); s.g, s.floor = g, floor; s.j = r.normal(size=(n, 3)) * .12
+    def pose(s, t, at, drag=1.2, near=None):
         for i, o in enumerate(s.o):
             u = t / s.L[i]; o.hide_render = not 0 <= u < 1
             if o.hide_render: continue
             e = (1 - math.exp(-drag * t)) / drag; p = Vector(at) + Vector(s.j[i]) + Vector(s.v[i]) * e + Vector((0, 0, -s.g * t * t / 2))
             if s.floor is not None and p.z < s.floor: p.z = s.floor + abs(p.z - s.floor) * .22
             o.location = p; o.rotation_euler = s.r0[i] + s.w[i] * e; o.scale = (s.k[i] * min(1, (1 - u) * 2.5),) * 3
+            if near is not None and (Vector(p) - near).length < 1.7: o.hide_render = True   # nothing flies into the lens
 
 class Film:
     def __init__(s, name, frames, **kw):   # --wide 1.3: the same scene lying down (1920 x 1080), with the lens so much longer
@@ -139,7 +140,7 @@ class Film:
     def render(s, blur=True):
         r = s.scene.render; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; r.image_settings.color_mode = 'RGB'; r.use_motion_blur = blur and not arg('noblur'); r.motion_blur_shutter = float(arg('shutter', .8)); s.scene.frame_start, s.scene.frame_end = 1, s.n; d = os.path.join(OUT, '..', 'fr' if not arg('look') else 'look', s.name); os.makedirs(d, exist_ok=True); json.dump(getattr(s, 'rays', []), open(os.path.join(d, 'rays.json'), 'w'))
         if arg('look'): F = [int(x) for x in str(arg('look')).split(',')]
-        else: a, b, c = ([int(x) for x in str(arg('frames', f'0:{s.n}:1')).split(':')] + [1])[:3]; F = range(a, b, c)
+        else: a, b, c = ([int(x) for x in str(arg('frames', f'0:{s.n}:1')).split(':')] + [1])[:3]; F = range(a, min(b, s.n), c)
         t0 = time.time(); k = 0
         for f in F:
             p = os.path.join(d, f'{f:04d}.exr')

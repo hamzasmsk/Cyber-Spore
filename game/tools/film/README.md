@@ -16,3 +16,15 @@ Work in a folder of its own outside the repository, because the rendered picture
 8. The film: `py cut.py film.mp4 --step 2` for 30 pictures a second, without `--step` for 60. `--sheet out.png 24` lays pictures out instead.
 
 `edit.py` holds the cut: which scene is on the screen at every picture. A beat of the music is 24 pictures, so every cut and every blow sits on the beat. The song is heard three times: on one guitar at night, in the minor over the real game, and in full when the lantern burns again.
+
+## Three short films and the store page's video
+
+The same workshop makes three upright ads (14 to 18 seconds) and a 34-second cut for the top of the store page. `ads.py` holds their time lines, words and passages: `L` one star through ten lands (it loops), `P` the same Daruma at stage 1, 10 and 100, `N` a night on the bedside table, `S` the store page's video. The store page's video is mostly the real game; the other scenes in it are the film's, so the film has to be rendered first.
+
+1. Models: `py shards.py Daruma 70 t1`, `py shards.py GiantFrog 46 0` (a boss in pieces) and `py extra.py <job>` for every job in its list `J` (four more roads, an arch of rock, the coin) and once with `numbers` (needs fonttools).
+2. The real game: `node <game>/tools/clips.js lg pg ne no --plan <work>/src/ads.plan.js --out <work>/g --crf 10`, the same with `store.plan.js` for `s1 s2 s3 bk bl bh pk up ws tm sk vl ld`, then `py seqclip.py ne no` (what the telephone shows) and `py adcut.py L x --games` for each film.
+3. Scenes: `./runS.sh L "0 1 2 3 4 5 6 7 8 9 10" 0:1 48`, `./runS.sh N "0 1 2 3" 0:1 48`, `./run.sh P 0:1 48`; a look before: `./lookS.sh N 1 36,150 40 20 2`.
+4. Passages: `py useq.py U0,U1`, then `./runU.sh "U0 U1" 0:1 40` (`U0` to `U8`, see `ads.py`).
+5. Words: `py ads.py tr > ../words.json`, then `WORDS=../words.json node words.js tr ../txta`.
+6. Sound: `py adsong.py L ../snd/L.wav` (also `P`, `N`, `S`), with the players of `band.py` and the loudness of `level.py`.
+7. The film: `py adcut.py L out.mp4`, or `--sheet out.png 12` for a page of pictures.
