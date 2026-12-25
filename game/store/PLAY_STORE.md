@@ -148,6 +148,9 @@ kimlikler girilene kadar "Yakında" yazar; oyun bunlar olmadan da sorunsuz çal�
    Değişiklik oyunculara 2 saate kadar ulaşır; oyunu güncellemek gerekmez.
 Kimlikler girildikten sonra: oyuncu ilk açılışta Play Games'e otomatik giriş yapar; oyun en iyi bölümü her açılışta ve her
 yükseldiğinde skor tablosuna gönderir, ilk 10 oyuncuyu ve oyuncunun kendi sırasını Sıralama sayfasında gösterir.
+**Listede kimler görünür:** yalnızca Play Games profili herkese açık olan oyuncular; yeni profiller varsayılan olarak gizlidir, gizli profil
+listeye girmez ve sıra numarası almaz. Oyuncu bunu kendisi açar: Google Play → profil simgesi → Ayarlar → Genel → Google Play Games
+profili → Gizlilik ve Ayarlar → *Herkese açık profil* (support.google.com/googleplay/answer/16562063).
 Çalıştığını görmek: GameAnalytics → Explore → `PlayGames:SignedIn`, `PlayGames:SignIn:ok / failed`, `PlayGames:Score:ok / failed`
 (1.1.4'ten sonra); Play Console → Play Oyun Hizmetleri → Skor tabloları → *Puanlar*.
 
