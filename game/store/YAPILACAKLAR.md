@@ -22,14 +22,15 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
       yayınlandı (`PLAY_STORE.md` 7b); oyunculara ulaşması birkaç saat sürebilir.
 - [ ] Android telefonda 1.1.4 ile Görev → Sıralama → GİRİŞ'i denemek: giriş oluyor mu, bölüm listede görünüyor mu. Listeye yalnızca
       profili herkese açık olan oyuncular girer (`PLAY_STORE.md` 7b).
-- [x] 25 Aralık: herkese açık web sürümü 1.1.4'te. Orada reklam olmadığı için x2 yok; sıralama kartı da yalnızca listede en az iki
+- [x] 25 Aralık: herkese açık web sürümü 1.1.5'te (kendi dünya sıralamamız orada yok: sayfa başka sunucuya bağlanamıyor). Orada reklam olmadığı için x2 yok; sıralama kartı da yalnızca listede en az iki
       kişi varsa görünür (sayfaya bağlantıyla gelen ziyaretçi oraya puan yazamaz).
 - [x] 25 Aralık: **1.1.4 (sürüm kodu 1081) yayında** (10.44): üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu.
       Bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının x2'si reklamı bekliyor, reklam
       gelmezse ekran açık kalıyor.
 - [ ] 25 Aralık: **oyunun kendi dünya sıralaması** (takma adla, giriş gerekmeden): Firebase eklendi, veritabanı Frankfurt'ta açıldı,
       kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde; gizlilik politikası yayında.
-      Oyunculara 1.1.5 (versionCode 1082) ile gelir; veri güvenliği formu da onunla gönderilir.
+      Oyunculara 1.1.5 (versionCode 1082) ile gelir: 25 Aralık 13.20'de üretim ve kapalı test veri güvenliği formuyla birlikte
+      incelemeye gönderildi, dahili testte yayında.
 
 ## İsteğe bağlı
 
