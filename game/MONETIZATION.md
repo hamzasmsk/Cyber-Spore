@@ -100,9 +100,14 @@ satın aldığı üründür.
 
 ### Ninja Yolu (28 günlük sezon bileti)
 
-30 seviye, seviye başına 150 XP. **XP kaynakları:** düşman +1 (ortalama 0,57), elit +4, hazine +10, boss +40, günün ilk girişi +60,
-günlük görevler (her gün 5 görevden 3'ü, 60–120 XP) ve haftalık görevler (5 görev, 300–500 XP). Seviye 25 elmasla
-atlanabilir; 30. seviyeden sonra her 300 XP bir bonus sandık.
+30 seviye, seviye başına 450 XP. **XP kaynakları:** düşman (ortalama 0,15), elit +2 ve hazine +10 (üçü birlikte günde en
+çok 80), boss +15 (günde en çok 8 kez), günün ilk girişi +60, günlük görevler (her gün 5 görevden 3'ü, 60–120 XP) ve
+haftalık görevler (5 görev, 300–500 XP). Her gün hepsini yapan yolu 17. günde bitirir. 30. seviyeden sonra her 600 XP
+bir bonus sandık.
+
+**Elmasla seviye atlama:** ilk seviye 50 elmas, sonraki her seviye 10 elmas daha pahalı; 30. seviye 340, yolun tamamı
+5.850 elmas. Her seviyenin fiyatı, o seviyenin iki yolda verdiği elmasın üstündedir. Sabit 25 elmasken yolun tamamı 750
+elmas tutuyor, Premium ile 851 elmas geri veriyordu.
 
 **Sezon temaları** (4 sezonda bir döner; her temanın kendi kostümleri ve atış izleri vardır, o sezon dışında
 alınamaz — "Sezonu bekle"):

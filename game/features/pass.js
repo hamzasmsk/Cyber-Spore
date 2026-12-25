@@ -3,14 +3,17 @@
      x2 power, rapid fire, treasure hunter, Yıldız Taşı (weapon star), 
      Boss Bileti (+15 s without an ad), mine chests, and the season's exclusive costumes and shot trails.
    - Milestone chests every 5 levels; after level 30 a bonus chest every 600 XP. Level = 450 XP.
-   - Daily and weekly pass tasks give XP; levels can be skipped with gems.
+   - Daily and weekly pass tasks give XP; levels can be skipped with gems, each one dearer than the last.
    - Premium (one purchase per season) pays out every level already reached; Premium+ also adds 10 levels.
    - Seasons rotate through 4 themes, each with its own pair of costumes and trails. */
 'use strict';
 (() => {
   const SS = window.SS;
   if (!SS) { console.warn('pass: SS missing'); return; }
-  const save = SS.save, DAY = 864e5, SEASON_DAYS = 28, LEVELS = 30, XP_PER = 450, BONUS_XP = 600, SKIP_GEMS = 25;
+  const save = SS.save, DAY = 864e5, SEASON_DAYS = 28, LEVELS = 30, XP_PER = 450, BONUS_XP = 600;
+  // gems for the step from level L to the next: every level is dearer than the one before (all thirty: 5850), and
+  // always more than the gems its two rewards give back, so the path cannot pay for itself
+  const skipGems = L => 50 + 10 * L;
   const EPOCH = Date.UTC(2026, 0, 5), CK = SS.clock;
   const seasonNo = () => Math.floor((SS.now() - EPOCH) / (SEASON_DAYS * DAY)) + 1;
   const seasonEnd = () => EPOCH + st().season * SEASON_DAYS * DAY;
@@ -193,7 +196,7 @@
   }
 
   // the living costumes (season stage, your ninja on the path) come from features/sprites.js
-  let cheerAt = 0;
+  let cheerAt = 0, skipAt = -1e9;   // the last reward taken, the last level bought
   const alive = (id, set, scale, first) => SS.sprites ? SS.sprites.alive(id, set, scale, first) : document.createElement('canvas');
 
   // ---------------- panel: the season card with its big prize alive on a little stage, then the path itself -
@@ -251,8 +254,13 @@
         const row = SS.el('<div class="btnrow"></div>');
         const cl = SS.el(`<button class="btn green ${claimable() - tasksReady() ? '' : 'off'}">Hepsini al (${claimable() - tasksReady()})</button>`);
         cl.onclick = () => { if (claimAll()) cheerAt = performance.now(); open(); };
-        const sk = SS.el(`<button class="btn blue ${L >= LEVELS ? 'off' : save.gems < SKIP_GEMS ? 'cant' : ''}" ${L < LEVELS ? `data-gem="${SKIP_GEMS}"` : ''}>+1 sv · <img src="assets/ui/kit/gem_s.png" alt="">${SKIP_GEMS}</button>`);
-        sk.onclick = () => { if (L >= LEVELS) return; if (save.gems < SKIP_GEMS) { SS.shop.need(SKIP_GEMS - save.gems); return; } save.gems -= SKIP_GEMS; s.xp += XP_PER; cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open(); };
+        const c = skipGems(Math.min(L, LEVELS - 1)), sk = SS.el(`<button class="btn blue np-skip ${L >= LEVELS ? 'off' : save.gems < c ? 'cant' : ''}" ${L < LEVELS ? `data-gem="${c}"` : ''}>+1 sv · <img src="assets/ui/kit/gem_s.png" alt="">${c}</button>`);
+        sk.onclick = () => {
+          if (L >= LEVELS || performance.now() - skipAt < 400) return;   // a double tap buys one level, not two
+          if (level() !== L) { open(); return; }   // the fight gave a level since the price was drawn
+          if (save.gems < c) { SS.shop.need(c - save.gems); return; }
+          save.gems -= c; s.xp += XP_PER; skipAt = cheerAt = performance.now(); SS.sfx('buy', 0); SS.persist(); SS.refreshUI(); open();
+        };
         row.appendChild(cl); row.appendChild(sk); body.appendChild(row);
         body.appendChild(SS.el(`<div class="np-cols"><b>Ücretsiz</b><span></span><b class="pp">Premium${s.premium ? '' : ' <img src="assets/ui/kit/lock_i.png" alt="">'}</b></div>`));
         const path = SS.el('<div class="np-path"></div>');

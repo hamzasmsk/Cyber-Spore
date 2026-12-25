@@ -20,6 +20,11 @@ const { chromium, devices } = require('playwright');
   // panel opening timing: frames between click and stable panel
   const t = await page.evaluate(async () => { const t0 = performance.now(); SS.pass.open(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return performance.now() - t0; });
   console.log('open->2 frames ms', t.toFixed(1));
+  // a level for gems: 50, then 10 more for every level; two quick taps buy one
+  const k = await page.evaluate(async () => { const S = SS.save, B = () => document.querySelector('#pBody .np-skip'), o = []; SS.closePanel();
+    for (const l of [0, 10, 29]) { S.pass.xp = 450 * l + 7; SS.pass.open('r'); await new Promise(r => setTimeout(r, 450)); S.gems = 1000; const x = S.pass.xp; B().click(); B().click(); o.push(1000 - S.gems, S.pass.xp - x); }
+    return o.join(); });
+  if (k !== '50,450,150,450,340,450') errs.push('the price of a level: ' + k);
   console.log('errors', errs.length ? errs : 'none');
   await b.close();
 })();
