@@ -3748,13 +3748,14 @@ $('pBody').addEventListener('click', e => { offTap = e.target.closest('.btn.off,
 $('pBody').addEventListener('click', () => { const b = offTap; offTap = null; if (b && b.isConnected) nope(b); });
 const noGems = c => { const S = window.SS && window.SS.shop; if (S) S.need(c - save.gems); else { sfx('no'); toast('Yeterli elmas yok'); } };   // how many are missing, and the way to them (features/shop.js)
 // a question inside the game's own frame (confirm() opens a grey system box with the page's address on it).
-// ask({ title, text, ok, no, color, icon }) -> Promise<boolean>; a tap outside or Android's back button means no
+// ask({ title, text, ok, no, color, icon, link }) -> Promise<boolean>; a tap outside or Android's back button means no.
+// link: the attributes of a link (SS.site.link), then the yes button is that link and opens the page itself
 function ask(o) {
   return new Promise(res => {
     const ov = el(`<div class="mz-ov dlg-ov"><div class="panel mz-box dlg" role="dialog" aria-modal="true">${o.icon ? `<div class="dlg-ico"><img src="assets/ui/${o.icon}.png" alt=""></div>` : ''}<h4>${o.title}</h4>${o.text ? `<p>${o.text}</p>` : ''}
-      <div class="btnrow"><button class="btn grey">${o.no || 'Vazgeç'}</button><button class="btn ${o.color || 'green'}">${o.ok || 'Evet'}</button></div></div></div>`);
+      <div class="btnrow"><button class="btn grey">${o.no || 'Vazgeç'}</button><${o.link ? 'a' : 'button'} class="btn ${o.color || 'green'}"${o.link || ''}>${o.ok || 'Evet'}</${o.link ? 'a' : 'button'}></div></div></div>`);
     let over = false; const done = v => { if (over) return; over = true; ov.remove(); sfx(v ? 'accept' : 'close', 0); res(v); };
-    const [n, y] = ov.querySelectorAll('.btnrow .btn'); n.onclick = () => done(false); y.onclick = () => done(true);
+    const [n, y] = ov.querySelectorAll('.btnrow .btn'); n.onclick = () => done(false); y.onclick = () => (o.link ? setTimeout(done, 0, true) : done(true));   // the browser follows the link first
     ov.onclick = e => { if (e.target === ov) done(false); };
     ov.shut = () => done(false);
     document.body.appendChild(ov); sfx('open', 0);

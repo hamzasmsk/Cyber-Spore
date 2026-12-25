@@ -158,8 +158,8 @@
         wrap.appendChild(rt);
       }
       if (SS.site.phone) {   // a copy in a browser: where the app is
-        const ph = SS.el(`<div class="toggles"><div class="vol sv-now"><img src="assets/ui/ic_phone.png" alt=""><label>Telefonunda oyna<small>Google Play'de ücretsiz</small></label><button class="btn green">AÇ</button></div></div>`);
-        ph.querySelector('.btn').onclick = () => { SS.sfx('click'); SS.site.go('settings'); };
+        const ph = SS.el(`<div class="toggles"><div class="vol sv-now"><img src="assets/ui/ic_phone.png" alt=""><label>Telefonunda oyna<small>Google Play'de ücretsiz</small></label><a class="btn green"${SS.site.link('settings')}>AÇ</a></div></div>`);
+        ph.querySelector('.btn').onclick = () => SS.sfx('click');
         wrap.appendChild(ph);
       }
       // the save code is for the web edition only: the phone app has the cloud save, and a code anyone can edit would

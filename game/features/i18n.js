@@ -716,6 +716,12 @@
     'turna': 'crane', 'sazan': 'carp', 'panda': 'panda', 'kurbağa': 'frog', 'kartal': 'eagle', 'yunus': 'dolphin', 'sincap': 'squirrel', 'balina': 'whale', 'serçe': 'sparrow',
     'kırlangıç': 'swallow', 'martı': 'seagull', 'su samuru': 'otter', 'ateş böceği': 'firefly', 'fare': 'mouse', 'kertenkele': 'lizard', 'yarasa': 'bat', 'yengeç': 'crab', 'geko': 'gecko',
     'arı': 'bee',
+    // the picture of the squad to share (features/share.js), and the way from a browser to the phone (features/site.js)
+    'Takım resmi': 'Squad picture', 'Rütben ve bölümünle arkadaşlarına gönder': 'Send it to friends, with your rank and stage', 'Yeni rütbe': 'New rank',
+    'Yeni rütbeni takım resminle arkadaşlarına göster.': 'Send your friends a picture of your squad with the new rank.',
+    "Shuriken Squad'da {0}. bölüme ulaştım! Sen nereye kadar gidersin?": 'I reached stage {0} in Shuriken Squad! How far can you get?', 'KAPAT': 'CLOSE', 'GÖNDER': 'SEND',
+    'Resme basılı tut, kaydet': 'Hold the picture to save it', 'Resim hazırlanamadı': 'Could not make the picture', 'Paylaşılamadı': 'Could not share it',
+    'Telefonunda oyna': 'Play it on your phone', "Google Play'de ücretsiz": 'Free on Google Play',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {

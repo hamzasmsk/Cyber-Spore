@@ -9,7 +9,7 @@ const tok = s => s.toLocaleLowerCase('en').match(/[\p{L}]+(?:'[\p{L}]+)?/gu) || 
 const eng = new Set(Object.values(EN).flatMap(tok)), tur = new Set(Object.keys(EN).flatMap(tok));
 // names that never reach the screen: monsters, animals and voices by their key; and pieces put together by a function (what
 // they become is listed in REAL and checked as a whole)
-const KEYS = new Set(['Balon', 'Kardan', 'Koyun', 'Kedi', 'Fare', 'Karga', 'Sinek', 'Turna', 'Aslan', 'kelebek', 'geyik', 'sincap', 'tilki', 'cerboa', 'pamuk', 'm:Kedi', 'usta', 'rakun', 'kedi', 'kar', 'ray', 'henüz yok', '7 sn önce', '7 dk önce', 'Son kayıt: 7', 'elmas', 'ruh', '7 sa 7 dk', 'en', 'de', 'ok', 'lk']);
+const KEYS = new Set(['Balon', 'Kardan', 'Koyun', 'Kedi', 'Fare', 'Karga', 'Sinek', 'Turna', 'Aslan', 'kelebek', 'geyik', 'sincap', 'tilki', 'cerboa', 'pamuk', 'm:Kedi', 'usta', 'rakun', 'kedi', 'kar', 'ray', 'henüz yok', '7 sn önce', '7 dk önce', 'Son kayıt: 7', 'elmas', 'ruh', '7 sa 7 dk', 'en', 'de', 'ok', 'lk', 'tut', 'Dda:K:7', 'Tune:Applied']);
 const REAL = ['Son kayıt: henüz yok', 'Son kayıt: 5 sn önce', 'Son kayıt: 7 dk önce', '12 / 60 selam', '700 yenildi', '+300 elmas (ilk alım x2)', '7 elmas', '3 ruh'];
 const CALLS = { pct: ['%7'], ht: ['7 sa 7 dk', '7 dk'], fmtT: ['7sa 7dk'], D_H: ['7g 7sa', '7sa 7dk'], hms: ['7:07:07'], 'IAP.price': ['$7.99'] };   // what these helpers write
 const uniq = new Map(), used = new Set();
@@ -41,7 +41,9 @@ const html = fs.readFileSync(path.join(G, 'index.html'), 'utf8'); add('index.htm
 // Turkish: a letter only Turkish has, or a word of the Turkish side of the dictionary that the English side does not know. Not a
 // class name, a selector or a piece of a style
 const turkish = t => !KEYS.has(t) && !/calc\(|var\(|[{};=]|^[.#[]/.test(t) && !(/^[\w:-]+( [\w:-]+)*$/.test(t) && /[-_:]/.test(t)) && (/[çğışöüÇĞİŞÖÜ]/.test(t) || tok(t).some(w => w.length > 1 && tur.has(w) && !eng.has(w)));
-const L = [...[...uniq].filter(([t]) => turkish(t)), ...REAL.map(t => [t, 'put together'])];
+// and a text of several words with one that neither side knows ("Telefonunda oyna" has no Turkish letter and was missed)
+const odd = t => !KEYS.has(t) && /^[A-Z0-9+x%]/.test(t) && /[ :]/.test(t) && !/calc\(|var\(|[{};=<>_@\\|]|^[.#[]|https?:|px|\.(png|js|ogg|mp3)|[a-z][A-Z]/.test(t) && tok(t).some(w => w.length > 2 && !eng.has(w));
+const L = [...[...uniq].filter(([t]) => turkish(t) || odd(t)), ...REAL.map(t => [t, 'put together'])];
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ locale: 'en-US' })).newPage(); await p.goto('file://' + path.join(G, 'index.html')); await p.waitForFunction(() => window.SS && SS.t && SS.R.heroes.length > 0);
   const tr = await p.evaluate(L => L.map(t => SS.t(t)), L.map(x => x[0])); await b.close(); const bad = [];

@@ -5,6 +5,8 @@
    - In a page of another site the game sits in a frame: the wheel and the keys that would scroll the page around it are kept,
      and a touch of the field takes the keyboard (the field keeps its touches to itself, so the browser gave the frame no focus:
      the arrow keys scrolled the page and the squad stood still).
+   - SS.site.link(from): the same address as the attributes of an <a>. Only a real link that the player presses leads out of the
+     frame on claude.ai: window.open does nothing there, and the button looked broken.
    - SS.site.phone: true where the game runs in a browser and may point to the Android app: a row in Ayarlar (features/settings.js)
      and one card, once, when the player has come to stage 10. Not on an iPhone, which cannot run it.
    Load right after game.js, before the features that link to the store. */
@@ -14,11 +16,11 @@
   const id = window.SS_SITE || '', APP = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game', FREE = id !== 'crazygames';
   const store = from => { if (!FREE) return ''; const src = [id, from].filter(Boolean).join('_'); return APP + (src ? '&referrer=utm_source%3D' + src : ''); };
   const app = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()), apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-  const phone = !app && !apple && !!store(), go = from => window.open(store(from), '_blank', 'noopener');
-  SS.site = { id, store, phone, go };
+  const phone = !app && !apple && !!store(), link = from => ` href="${store(from).replace(/&/g, '&amp;')}" target="_blank" rel="noopener" draggable="false"`;
+  SS.site = { id, store, link, phone };
   if (phone) SS.HOOKS.bossWin.push(() => {
     if (SS.save.phoneTold || (SS.save.best || 1) < 10 || !SS.flow) return;
-    SS.flow.request('phone', () => { SS.save.phoneTold = 1; SS.persist(); SS.flow.card('ic_phone', 'Telefonunda oyna', "Google Play'de ücretsiz", 'AÇ', () => go('card'), 'Android'); }, 5);
+    SS.flow.request('phone', () => { SS.save.phoneTold = 1; SS.persist(); SS.flow.card('ic_phone', 'Telefonunda oyna', "Google Play'de ücretsiz", 'AÇ', link('card'), 'Android'); }, 5);
   });
   if (!id) return;
   addEventListener('pointerdown', () => { if (!document.hasFocus()) window.focus(); }, true);

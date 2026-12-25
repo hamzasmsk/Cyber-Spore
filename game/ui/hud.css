@@ -70,6 +70,7 @@ canvas#c{position:fixed;left:0;top:0;display:block;touch-action:none;transition:
 /* ---------------- buttons: glazed blocks with a lip that goes down under the finger; paper-white letters, inked round */
 .btn{--f:#f2702c;--h:#ffb27c;--r:var(--f);--l:#a63d12;--lp:1;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:2px 8px 4px;
   color:#fff;font-weight:700;font-size:var(--t2);line-height:1.1;text-shadow:var(--o);white-space:nowrap}
+a.btn{text-decoration:none}
 .btn:active{--lp:0;--l:var(--f);transform:translateY(var(--u))}
 .btn.yellow{--f:#f5ae26;--h:#ffe58c;--l:#a9660f}
 .btn.green{--f:#4fae34;--h:#a6e877;--l:#2a6e1d}

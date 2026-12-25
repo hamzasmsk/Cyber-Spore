@@ -1,18 +1,20 @@
 // The squad's picture for friends (features/share.js): opened from the Sıralama page it is 1080 x 1350, drawn for this squad and its
 // land, and goes to the phone's own share sheet with words and the link to Google Play; when the sheet does not open the game says
 // so. In a browser: its share sheet with the file, closed by the player without a word from us; without one a download. The card
-// after a new rank comes once and opens the same window; the longest names fit on their signs; back closes the window.
+// after a new rank comes once and opens the same window; the longest names fit on their signs; back closes the window. On claude.ai,
+// where a page may neither share nor download, the picture is saved through the page's host, and without it there is no button.
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), http = require('http');
 const G = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out'), T = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' }; fs.mkdirSync(OUT, { recursive: true });
 (async () => {   // over http: a page opened as a file may not read its own canvas
   const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'); fs.readFile(path.join(G, u), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(u)] || 'application/octet-stream' }); r.end(b); }); }); await new Promise(r => srv.listen(0, r));
   const errs = [], fail = [], ok = (c, m) => { if (!c) fail.push(m); }, b = await chromium.launch(), LINK = 'https://play.google.com/store/apps/details?id=com.shurikensquad.game&referrer=utm_source%3Dshare';
-  const phone = async (kind, save = {}) => {   // kind: 'app' (our plugin), 'web' (a browser that can share), 'pc'
+  const phone = async (kind, save = {}) => {   // kind: 'app' (our plugin), 'web' (a browser that can share), 'pc', 'claude' (its page, on a phone), 'bare' (the same without a way to save)
     const c = await b.newContext({ viewport: { width: kind === 'pc' ? 1366 : 390, height: kind === 'pc' ? 768 : 844 }, locale: 'tr-TR', hasTouch: kind !== 'pc', isMobile: kind !== 'pc', deviceScaleFactor: kind === 'pc' ? 1 : 2, acceptDownloads: true }), p = await c.newPage(); p.on('pageerror', e => errs.push(`${kind}: ${e.message}`));
     await p.addInitScript(k => {
       window.sent = []; const back = {}; window.goBack = () => back.f && back.f();
       if (k === 'app') window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', registerPlugin: () => null, Plugins: { App: { addListener: (n, f) => { if (n === 'backButton') back.f = f; } }, SharePicture: { send: async o => { sent.push(o); if (window.broken) throw new Error('no sheet'); } } } };
       else { Object.defineProperty(navigator, 'canShare', { value: k === 'web' ? o => !!(o.files && o.files[0].type === 'image/png') : undefined, configurable: true }); Object.defineProperty(navigator, 'share', { value: async o => { sent.push({ n: o.files.length, size: o.files[0].size, text: o.text, tap: navigator.userActivation.isActive }); if (window.broken) throw Object.assign(new Error('x'), { name: window.broken }); }, configurable: true }); }
+      if (k === 'claude' || k === 'bare') window.claude = { use: async n => (n === 'downloads' && k === 'claude' ? { save: async o => { sent.push({ name: o.filename, type: o.data.type, size: o.data.size, tap: navigator.userActivation.isActive }); if (window.broken) throw { code: window.broken, message: 'x' }; return { status: 'saved' }; } } : null) };
       window.wait = ms => new Promise(r => setTimeout(r, ms));
     }, kind);
     await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.SS && SS.share && SS.R.heroes.length > 0);
@@ -47,6 +49,14 @@ const G = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out'), T
     })(),
     (async () => {   // a PC
       const p = await phone('pc'); await open(p); ok(await p.evaluate(() => document.querySelector('.sh .green').textContent) === 'KAYDET', 'the button on a PC'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('.sh .green')]), f = await d.path(), h = fs.readFileSync(f); ok(d.suggestedFilename() === 'shuriken-squad.png' && h.readUInt32BE(16) === 1080 && h.readUInt32BE(20) === 1350, 'the download'); await p.context().close();
+    })(),
+    (async () => {   // the page on claude.ai
+      const p = await phone('claude'); await open(p); ok(await p.evaluate(() => document.querySelector('.sh .green').textContent) === 'KAYDET', 'the button on claude.ai'); await p.click('.sh .green'); await p.waitForTimeout(200); const s = await p.evaluate(() => sent[0]); ok(s && s.name === 'shuriken-squad.png' && s.type === 'image/png' && s.size > 20000 && s.tap, 'saved on claude.ai: ' + JSON.stringify(s));
+      await p.evaluate(() => { window.broken = 'declined'; }); await p.click('.sh .green'); await p.waitForTimeout(200); { const t = await said(p); ok(t === '', 'saying no to the save is no failure: ' + t); }
+      await p.evaluate(() => { window.broken = 'unavailable'; }); await p.click('.sh .green'); await p.waitForTimeout(200); { const t = await said(p); ok(t === 'Resme basılı tut, kaydet', 'a save that does not work: ' + t); } await p.context().close();
+    })(),
+    (async () => {
+      const p = await phone('bare'); await open(p); const n = await p.evaluate(() => [...document.querySelectorAll('.sh .btn')].map(b => b.textContent).join()), t = await said(p); ok(n === 'KAPAT' && t === 'Resme basılı tut, kaydet', `no way to save on claude.ai: ${n} / ${t}`); await p.context().close();
     })(),
   ]);
   await b.close(); srv.close(); console.log(fail.length ? 'FAIL\n' + fail.join('\n') : 'the picture is drawn, shown and sent'); console.log('errors', errs.length || fail.length ? [...errs, ...fail].join(' | ') : 'none'); process.exit(errs.length || fail.length ? 1 : 0);

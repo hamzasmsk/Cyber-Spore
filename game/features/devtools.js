@@ -24,6 +24,8 @@
   const closeAnd = f => () => { SS.closePanel(); setTimeout(f, 150); };
   const rebirthOpen = t => SS.PANELS.rebirth(t);
 
+  // no prompt() and no confirm() here: the page on claude.ai may not open the browser's own boxes, and the buttons did nothing
+  const jump = d => () => { const v = Math.max(1, save.stage + d); save.stage = v; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best || 1, v); R.en.length = 0; ok(`Bölüm ${v}`); };
   const SECTIONS = [
     ['Hızlı', [
       ['Tüm menüleri aç', () => { SS.unlock && SS.unlock.all(); ok('Tüm menüler açık'); }],
@@ -35,7 +37,9 @@
     ]],
     ['İlerleme', [
       ['Sonraki bölgeyi gez', closeAnd(() => { const i = (SS.tour() + 1) % SS.BIOMES.length; SS.tour(i); SS.toast(`${SS.BIOMES[i].name}: yalnızca görüntü, bölümün değişmez`); })],
-      ['Bölüm seç…', () => { const v = parseInt(prompt('Hangi bölüm?', save.stage), 10); if (v > 0) { save.stage = v; save.sub = 1; save.kills = 0; save.bossReady = false; save.best = Math.max(save.best || 1, v); R.en.length = 0; ok(`Bölüm ${v}`); } }],
+      ['Bölüm +1', jump(1)],
+      ['Bölüm +10', jump(10)],
+      ['Bölüm -10', jump(-10)],
       ['Aşamayı bitir', () => { save.kills = SS.killsNeed() - 1; ok('Bir düşman daha: aşama biter'); }],
       ['Boss\'u başlat', closeAnd(() => { save.sub = SS.SUBS; save.bossReady = true; SS.startBoss(); })],
       ['Boss\'u öldür', closeAnd(() => { if (R.boss) { R.boss.hp = 0; SS.bossWin(); } else SS.toast('Boss yok'); })],
@@ -112,7 +116,7 @@
       }
       body.appendChild(SS.el('<h3 class="dv-h">Sıfırlama</h3>'));
       const rs = SS.el('<div class="dv-grid"><button class="btn red">Yeni oyuncu gibi başla</button><button class="btn grey">Hedef zincirini sıfırla</button></div>');
-      rs.children[0].onclick = () => { if (!confirm('Tüm ilerleme silinsin mi?')) return; SS.R.noSave = true; try { localStorage.removeItem('swarmsquad_idle_v1'); } catch (e) { /* ignore */ } location.reload(); };
+      rs.children[0].onclick = async () => { if (!await SS.ask({ title: 'Yeni oyuncu gibi başla', text: 'Tüm ilerleme silinsin mi?', ok: 'Sil', color: 'red' })) return; const t = SS.now(), o = { money: 0, gems: 0, stage: 1, sub: 1, kills: 0, lv: { power: 0, speed: 0, money: 0 }, gun: 0, team: 1, auto: true, best: 1, t, tMax: t, startOver: t }; SS.R.noSave = true; try { localStorage.setItem(SS.SAVE_KEY, JSON.stringify(o)); localStorage.removeItem(SS.SAVE_KEY + '_bak'); } catch (e) { /* ignore */ } location.reload(); };   // an empty save, not none: the spare copy and the one in the account are older than it and stay away
       rs.children[1].onclick = () => { save.goals = { done: {} }; SS.R.noSave = false; SS.persist(); location.reload(); };
       body.appendChild(rs);
     });

@@ -1,10 +1,11 @@
-// Test Paneli: opens from settings and by long-press, every button runs without errors.
+// Test Paneli: opens from settings and by long-press, every button runs without errors and without a box of the browser's own
+// (claude.ai does not show them); 'Yeni oyuncu gibi başla' asks, and then nothing of the old game comes back.
 const { chromium, devices } = require('playwright'), path = require('path'), fs = require('fs');
 (async () => {
   const S = path.resolve(__dirname, 'out/dev'); fs.mkdirSync(S, { recursive: true });
   const b = await chromium.launch(); const page = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1])); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  page.on('dialog', d => d.type() === 'prompt' ? d.accept('12') : d.dismiss());
+  page.on('dialog', d => { errs.push('a box of the browser: ' + d.message()); d.dismiss(); });
   await page.goto('file://' + path.resolve(__dirname, '../../index.html'));
   await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0); await page.waitForTimeout(1500);
   await page.evaluate(() => { SS.closePanel(); document.getElementById('settingsTop').click(); }); await page.waitForTimeout(400);
@@ -29,5 +30,7 @@ const { chromium, devices } = require('playwright'), path = require('path'), fs 
   await page.mouse.move(r[0], r[1]); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(300);
   const lp = await page.evaluate(() => document.getElementById('pTitle').textContent);
   console.log('settings entry', inSettings, 'buttons run', ran, 'long-press opens', lp, JSON.stringify(st));
+  await page.evaluate(() => { SS.save.best = 40; SS.save.gems = 777; SS.saveState.bakAt = 0; SS.persist(); SS.dev.open(); }); const again = page.locator('#pBody .btn', { hasText: 'Yeni oyuncu gibi başla' }); await again.click(); await page.click('.dlg-ov .btn.grey'); const kept = await page.evaluate(() => SS.save.gems);
+  await again.click(); await Promise.all([page.waitForNavigation(), page.click('.dlg-ov .btn.red')]); await page.waitForFunction(() => window.SS && SS.R.heroes.length > 0); const n = await page.evaluate(() => [SS.save.best, SS.save.gems]); if (kept !== 777 || n[0] !== 1 || n[1] > 20) errs.push(`starting over: ${kept} gems after 'no', best and gems after 'yes': ${n}`);
   console.log('errors', errs.length ? errs : 'none'); await b.close();
 })();

@@ -4,7 +4,8 @@
      grid of pixels, SS.share.png() enlarges it five times (1080 x 1350, the 4:5 of a chat or a feed) with hard edges.
    - SS.share.open(): the picture in a window, with the button that sends it. In the Android app the phone's own share sheet
      (SharePlugin.java), in a browser its share sheet or a download, and where a page may do neither the picture can be held
-     down and saved. Nothing leaves the phone before the player picks a receiver there.
+     down and saved. The page on claude.ai may neither share nor download: there its own way to save a file is used, and
+     without that there is no button. Nothing leaves the phone before the player picks a receiver there.
    - SS.share.row(): the row on the Sıralama page. There is none on a site that forbids links to a store (features/site.js). */
 'use strict';
 (() => {
@@ -15,9 +16,9 @@
 
   // the letters as pure pixels (a canvas softens them): k = pixels per letter pixel, at = 0 left, 0.5 middle, 1 right
   // letter by letter, each on a whole pixel (the canvas places them on fractions); small ones a pixel further apart, or they grow together
-  const ruler = board(1, 1), step = (c, k) => { ruler.font = '700 100px Shinobi'; return Math.round(ruler.measureText(c).width / 10) * k + (k === 1 ? 1 : 0); }, wide = (s, k) => [...s].reduce((n, c) => n + step(c, k), k === 1 ? -1 : 0);
+  const ruler = board(1, 1), step = (c, k, thick) => { ruler.font = `${thick} 100px Shinobi`; return Math.round(ruler.measureText(c).width / 10) * k + (k === 1 ? 1 : 0); }, wide = (s, k, thick = 700) => [...s].reduce((n, c) => n + step(c, k, thick), k === 1 ? -1 : 0);
   function words(x, s, X, Y, k, col, at = 0.5, edge = 1, thick = 700) {
-    const w = wide(s, k), h = 14 * k, b = board(w + 4, h); b.font = `${thick} ${10 * k}px Shinobi`; b.textBaseline = 'alphabetic'; b.fillStyle = '#fff'; let at0 = 2; for (const c of s) { b.fillText(c, at0, 10 * k); at0 += step(c, k); }
+    const w = wide(s, k, thick), h = 14 * k, b = board(w + 4, h); b.font = `${thick} ${10 * k}px Shinobi`; b.textBaseline = 'alphabetic'; b.fillStyle = '#fff'; let at0 = 2; for (const c of s) { b.fillText(c, at0, 10 * k); at0 += step(c, k, thick); }
     const d = b.getImageData(0, 0, w + 4, h); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 127 ? 255 : 0; b.putImageData(d, 0, 0);
     const tint = c => { const t = board(w + 4, h); t.drawImage(b.canvas, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = c; t.fillRect(0, 0, w + 4, h); return t.canvas; };
     const X0 = Math.round(X - w * at) - 2, Y0 = Y - 10 * k; if (edge) { const e = tint(INK); for (let i = -edge; i <= edge; i++) for (let j = -edge; j <= edge + (k > 1 ? 1 : 0); j++) if (i || j) x.drawImage(e, X0 + i, Y0 + j); }
@@ -62,25 +63,29 @@
   const tell = what => { if (SS.analytics) SS.analytics.send('addDesignEvent', 'Share:' + what); };
   const says = () => `${T(`Shuriken Squad'da ${save.best || 1}. bölüme ulaştım! Sen nereye kadar gidersin?`)}\n${SS.site.store('share')}`;
   const hold = () => SS.toast('Resme basılı tut, kaydet', true);
+  // a page on claude.ai: nothing leaves its frame but through this
+  const frame = !!(window.claude && window.claude.use); let host = null; if (frame) window.claude.use('downloads').then(d => { host = d; }).catch(() => {});
   let busy = false;
   async function open() {
     if (busy || document.querySelector('.sh')) return; busy = true;
     let art, big, file; try { art = await paint(); big = larger(art, 5); file = await new Promise((r, no) => big.toBlob(b => (b ? r(new File([b], 'shuriken-squad.png', { type: 'image/png' })) : no(new Error('png'))), 'image/png')); } catch (e) { busy = false; SS.toast('Resim hazırlanamadı', true); return; }
     busy = false; tell('Open');
-    const sheet = Sheet || (navigator.canShare && navigator.canShare({ files: [file] })), touch = matchMedia('(pointer: coarse)').matches;
+    const sheet = !frame && (Sheet || (navigator.canShare && navigator.canShare({ files: [file] }))), touch = matchMedia('(pointer: coarse)').matches;
     // as large as the screen allows, in whole pixels of the screen for each of the picture's own
     const d = SS.dpr(), room = [Math.min(innerWidth / (SS.uz || 1), 390) - 44, innerHeight / (SS.uz || 1) - 150], q = Math.max(1, Math.floor(Math.min(room[0] * d / W, room[1] * d / H)));
-    const ov = SS.el(`<div class="mz-ov dlg-ov"><div class="panel mz-box dlg sh" role="dialog" aria-modal="true"><img alt=""><div class="btnrow"><button class="btn grey">KAPAT</button><button class="btn green">${sheet || touch ? 'GÖNDER' : 'KAYDET'}</button></div></div></div>`);
+    const ov = SS.el(`<div class="mz-ov dlg-ov"><div class="panel mz-box dlg sh" role="dialog" aria-modal="true"><img alt=""><div class="btnrow"><button class="btn grey">KAPAT</button>${frame && !host ? '' : `<button class="btn green">${sheet || (touch && !host) ? 'GÖNDER' : 'KAYDET'}</button>`}</div></div></div>`);
     const im = ov.querySelector('img'), [no, yes] = ov.querySelectorAll('.btn'), url = URL.createObjectURL(file); im.src = url; im.style.cssText = `width:${W * q / d}px;height:${H * q / d}px`;
     const close = () => { if (!ov.isConnected) return; ov.remove(); SS.sfx('close', 0); setTimeout(() => URL.revokeObjectURL(url), 60000); };
-    yes.onclick = async () => {
+    if (!yes) { if (touch) hold(); }
+    else yes.onclick = async () => {
       SS.sfx('click'); tell('Send');
       try {
-        if (Sheet) await Sheet.send({ png: big.toDataURL('image/png').split(',')[1], text: says(), title: T('PAYLAŞ') });
+        if (host) await host.save({ filename: file.name, data: file });
+        else if (Sheet) await Sheet.send({ png: big.toDataURL('image/png').split(',')[1], text: says(), title: T('PAYLAŞ') });
         else if (sheet) await navigator.share({ files: [file], text: says() });
         else if (touch) hold();
         else { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); }
-      } catch (e) { if (e && e.name !== 'AbortError') { tell('Failed'); if (Sheet) SS.toast('Paylaşılamadı', true); else hold(); } }   // AbortError: the player closed the sheet
+      } catch (e) { if (e && e.name !== 'AbortError' && e.code !== 'declined' && e.code !== 'rate_limited') { tell('Failed'); if (Sheet || !touch) SS.toast('Paylaşılamadı', true); else hold(); } }   // AbortError, declined: the player closed the sheet
     };
     no.onclick = close; ov.onclick = e => { if (e.target === ov) close(); }; ov.shut = close;
     document.body.appendChild(ov); SS.sfx('open', 0);

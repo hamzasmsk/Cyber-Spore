@@ -110,11 +110,12 @@
   SS.HOOKS.bossWin.push(later); SS.HOOKS.bossFail.push(later); SS.HOOKS.bossAside.push(back); if (SS.HOOKS.tower) SS.HOOKS.tower.push(back);
   setInterval(back, 2000);
 
-  // generic card used by the flow (tips) and by features/worldrank.js: one at a time, through the queue
+  // generic card used by the flow (tips) and by features/worldrank.js: one at a time, through the queue. onBtn: what the
+  // button does, or the attributes of a link (SS.site.link)
   function card(icon, title, text, btn, onBtn, label = 'İPUCU') {
-    const c = SS.el(`<div class="un-card fl-card"><div class="un-ico"><img src="assets/ui/${icon}.png" alt=""></div><div class="un-txt"><small>${label}</small><b>${title}</b><span>${text}</span></div>${btn ? `<button class="btn green">${btn}</button>` : ''}</div>`);
+    const to = typeof onBtn === 'string' ? onBtn : '', tag = to ? 'a' : 'button', c = SS.el(`<div class="un-card fl-card"><div class="un-ico"><img src="assets/ui/${icon}.png" alt=""></div><div class="un-txt"><small>${label}</small><b>${title}</b><span>${text}</span></div>${btn ? `<${tag} class="btn green"${to}>${btn}</${tag}>` : ''}</div>`);
     const done = () => { c.classList.add('out'); setTimeout(() => c.remove(), 250); };
-    if (btn) c.querySelector('.btn').onclick = e => { e.stopPropagation(); done(); onBtn(); };
+    if (btn && !to) c.querySelector('.btn').onclick = e => { e.stopPropagation(); done(); onBtn(); };
     c.onclick = done;
     document.getElementById('ui').appendChild(c); SS.sfx('bonus', 0);
     setTimeout(() => { if (c.isConnected) done(); }, 9000);

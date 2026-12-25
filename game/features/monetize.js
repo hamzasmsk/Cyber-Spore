@@ -323,7 +323,7 @@
       this.busy = true;
       try {
         if (mode === 'preview') {
-          if (await SS.ask({ title: p.title, text: 'Satın almalar oyunun Android sürümünde. Google Play\'den ücretsiz indirebilirsin.', ok: 'Google Play', no: 'Kapat', icon: (p.img || 'chest_open.png').replace('.png', '') })) window.open(STORE, '_blank', 'noopener');
+          await SS.ask({ title: p.title, text: 'Satın almalar oyunun Android sürümünde. Google Play\'den ücretsiz indirebilirsin.', ok: 'Google Play', no: 'Kapat', icon: (p.img || 'chest_open.png').replace('.png', ''), link: SS.site.link('shop') });
           return false;
         }
         if (mode === 'native') {

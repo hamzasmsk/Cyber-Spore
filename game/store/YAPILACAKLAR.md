@@ -37,7 +37,8 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [ ] **Oyun siteleri.** `node tools/build-web.js itch|crazygames` yüklenecek zip dosyasını yazar (`dist/`). Kapaklar `store/covers/`
       (`py tools/covers.py`). CrazyGames kopyasında mağaza bağlantısı, reklam ve satın alma yoktur (`features/site.js`).
       Hesap açma, kurallar ve sitelerin içerik soruları sahibindir; sorulara doğru cevap verilir.
-- [ ] **Paylaş düğmesi** (`features/share.js`, `SharePlugin.java`): Türkçesi hazır, çeviriler ve 1.1.6 onay bekliyor.
+- [x] **Paylaş düğmesi** (`features/share.js`, `SharePlugin.java`): 8 dilde, 1.1.6 ile geliyor. claude.ai'deki web sürümü pencere açamaz ve
+      dosya indiremez: orada Google Play gerçek bir bağlantıyla açılır, resim sayfanın kendi kaydetme izniyle kaydedilir.
 - [ ] **Kısa videolar** (`node tools/clips.js boss rise lands`): dosyalar depoya girmez, `dist/clips/` içine yazılır.
       Oyun sitelerinin sessiz ön izlemeleri: `node tools/clips.js wide tall --lang en`.
 - [ ] **Reddit yazısı** (r/incremental_games): önce topluluğun kendi kuralları okunur.
@@ -59,105 +60,81 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
-## Sürüm notları — 1.1.4 (kopyala-yapıştır; mağazanın bütün dilleri)
+## Sürüm notları — 1.1.6 (kopyala-yapıştır; mağazanın bütün dilleri)
 
 ```
-<tr-TR>
-DÜNYA SIRALAMASI
-• Google Play Games ile giriş yap: en iyi bölümün bütün oyuncuların sıralamasına girsin
-• İlk 10 ninjayı ve kendi sıranı oyunun içinde gör: Görev > Sıralama
-• Hoş geldin ekranında x2: kısa bir reklam izle, takımının kazandığı altını ikiye katla
-• Reklam gelmezse ekran açık kalır, hiçbir şey kaybetmezsin
-• Yılbaşı etkinliği: 26 Aralık - 10 Ocak
-</tr-TR>
 <en-US>
-WORLD RANKING
-• Sign in with Google Play Games, and your best stage joins the ranking of all players
-• See the top 10 ninjas and your own place inside the game: Quests > Ranking
-• x2 on the welcome-back screen: watch a short ad to double the gold your squad earned
-• If no ad comes, the screen stays open and you lose nothing
-• New Year event: December 26 - January 10
+• Send your friends a picture of your squad: Quests > Ranking > SHARE. It shows your stage and your rank
+• You can also share it when you reach a new rank
+• Ninja Path: buying a level now costs 50 gems at first and 10 more with every level
+• New Year event: December 26 to January 10
 </en-US>
-<es-ES>
-CLASIFICACIÓN MUNDIAL
-• Inicia sesión con Google Play Juegos y tu mejor fase entrará en la clasificación de todos los jugadores
-• Mira a los 10 mejores ninjas y tu puesto dentro del juego: Misiones > Ranking
-• x2 en la pantalla de bienvenida: mira un anuncio corto y duplica el oro que ganó tu equipo
-• Si no llega ningún anuncio, la pantalla sigue abierta y no pierdes nada
-• Evento de Año Nuevo: del 26 de diciembre al 10 de enero
-</es-ES>
+<de-DE>
+• Schick deinen Freunden ein Bild deines Teams: Aufgaben > Rangliste > TEILEN. Darauf stehen dein Level und dein Rang
+• Auch wenn du einen neuen Rang erreichst, kannst du es gleich teilen
+• Ninja-Pfad: Eine Stufe zu kaufen kostet jetzt anfangs 50 Edelsteine und mit jeder Stufe 10 mehr
+• Neujahrs-Event: 26. Dezember bis 10. Januar
+</de-DE>
 <es-419>
-CLASIFICACIÓN MUNDIAL
-• Inicia sesión con Google Play Juegos y tu mejor fase entrará en la clasificación de todos los jugadores
-• Mira a los 10 mejores ninjas y tu puesto dentro del juego: Misiones > Ranking
-• x2 en la pantalla de bienvenida: mira un anuncio corto y duplica el oro que ganó tu equipo
-• Si no llega ningún anuncio, la pantalla sigue abierta y no pierdes nada
+• Envía a tus amigos una foto de tu equipo: Misiones > Ranking > COMPARTIR. Muestra tu fase y tu rango
+• También puedes compartirla al llegar a un rango nuevo
+• Camino Ninja: comprar un nivel cuesta ahora 50 gemas al principio y 10 más con cada nivel
 • Evento de Año Nuevo: del 26 de diciembre al 10 de enero
 </es-419>
+<es-ES>
+• Envía a tus amigos una foto de tu equipo: Misiones > Ranking > COMPARTIR. Muestra tu fase y tu rango
+• También puedes compartirla al llegar a un rango nuevo
+• Camino Ninja: comprar un nivel cuesta ahora 50 gemas al principio y 10 más con cada nivel
+• Evento de Año Nuevo: del 26 de diciembre al 10 de enero
+</es-ES>
 <es-US>
-CLASIFICACIÓN MUNDIAL
-• Inicia sesión con Google Play Juegos y tu mejor fase entrará en la clasificación de todos los jugadores
-• Mira a los 10 mejores ninjas y tu puesto dentro del juego: Misiones > Ranking
-• x2 en la pantalla de bienvenida: mira un anuncio corto y duplica el oro que ganó tu equipo
-• Si no llega ningún anuncio, la pantalla sigue abierta y no pierdes nada
+• Envía a tus amigos una foto de tu equipo: Misiones > Ranking > COMPARTIR. Muestra tu fase y tu rango
+• También puedes compartirla al llegar a un rango nuevo
+• Camino Ninja: comprar un nivel cuesta ahora 50 gemas al principio y 10 más con cada nivel
 • Evento de Año Nuevo: del 26 de diciembre al 10 de enero
 </es-US>
-<pt-BR>
-RANKING MUNDIAL
-• Entre com o Google Play Games, e sua melhor fase entra no ranking de todos os jogadores
-• Veja os 10 melhores ninjas e a sua posição dentro do jogo: Missões > Ranking
-• x2 na tela de boas-vindas: assista a um anúncio curto e dobre o ouro que a sua equipe ganhou
-• Se nenhum anúncio chegar, a tela continua aberta e você não perde nada
-• Evento de Ano Novo: 26 de dezembro a 10 de janeiro
-</pt-BR>
-<pt-PT>
-RANKING MUNDIAL
-• Inicia sessão com o Google Play Games, e a tua melhor fase entra no ranking de todos os jogadores
-• Vê os 10 melhores ninjas e a tua posição dentro do jogo: Missões > Ranking
-• x2 no ecrã de boas-vindas: vê um anúncio curto e duplica o ouro que a tua equipa ganhou
-• Se não chegar nenhum anúncio, o ecrã fica aberto e não perdes nada
-• Evento de Ano Novo: 26 de dezembro a 10 de janeiro
-</pt-PT>
-<de-DE>
-WELTRANGLISTE
-• Melde dich mit Google Play Spiele an, und dein bestes Level kommt in die Rangliste aller Spieler
-• Sieh die 10 besten Ninjas und deinen eigenen Platz im Spiel: Aufgaben > Rangliste
-• x2 auf dem Willkommensbildschirm: Sieh eine kurze Werbung an und verdopple das Gold deines Teams
-• Kommt keine Werbung, bleibt der Bildschirm offen und du verlierst nichts
-• Neujahrs-Event: 26. Dezember - 10. Januar
-</de-DE>
-<fr-FR>
-CLASSEMENT MONDIAL
-• Connecte-toi avec Google Play Jeux et ton meilleur niveau entre dans le classement de tous les joueurs
-• Découvre les 10 meilleurs ninjas et ta propre place dans le jeu : Quêtes > Rang
-• x2 sur l'écran de retour : regarde une courte pub et double l'or gagné par ton équipe
-• Si aucune pub n'arrive, l'écran reste ouvert et tu ne perds rien
-• Événement du Nouvel An : du 26 décembre au 10 janvier
-</fr-FR>
 <fr-CA>
-CLASSEMENT MONDIAL
-• Connecte-toi avec Google Play Jeux et ton meilleur niveau entre dans le classement de tous les joueurs
-• Découvre les 10 meilleurs ninjas et ta propre place dans le jeu : Quêtes > Rang
-• x2 sur l'écran de retour : regarde une courte pub et double l'or gagné par ton équipe
-• Si aucune pub n'arrive, l'écran reste ouvert et tu ne perds rien
+• Envoie à tes amis une photo de ton équipe : Quêtes > Rang > PARTAGER. On y voit ton niveau et ton rang
+• Tu peux aussi la partager quand tu atteins un nouveau rang
+• Voie du Ninja : acheter un niveau coûte maintenant 50 gemmes au départ, puis 10 de plus à chaque niveau
 • Événement du Nouvel An : du 26 décembre au 10 janvier
 </fr-CA>
+<fr-FR>
+• Envoie à tes amis une photo de ton équipe : Quêtes > Rang > PARTAGER. On y voit ton niveau et ton rang
+• Tu peux aussi la partager quand tu atteins un nouveau rang
+• Voie du Ninja : acheter un niveau coûte maintenant 50 gemmes au départ, puis 10 de plus à chaque niveau
+• Événement du Nouvel An : du 26 décembre au 10 janvier
+</fr-FR>
 <id>
-PERINGKAT DUNIA
-• Masuk dengan Google Play Games, dan tahap terbaikmu masuk ke peringkat semua pemain
-• Lihat 10 ninja teratas dan posisimu sendiri di dalam game: Misi > Peringkat
-• x2 di layar selamat datang: tonton iklan singkat untuk menggandakan emas yang didapat timmu
-• Jika tidak ada iklan, layar tetap terbuka dan kamu tidak kehilangan apa pun
-• Acara Tahun Baru: 26 Desember - 10 Januari
+• Kirim foto timmu ke teman: Misi > Peringkat > BAGIKAN. Di situ terlihat tahap dan peringkatmu
+• Kamu juga bisa membagikannya saat naik peringkat
+• Jalan Ninja: membeli level kini mulai dari 50 permata dan naik 10 di setiap level
+• Acara Tahun Baru: 26 Desember sampai 10 Januari
 </id>
+<pt-BR>
+• Mande aos amigos uma foto da sua equipe: Missões > Ranking > COMPARTILHAR. Ela mostra sua fase e seu posto
+• Você também pode compartilhar quando chegar a um novo posto
+• Caminho Ninja: comprar um nível agora custa 50 gemas no começo e 10 a mais a cada nível
+• Evento de Ano Novo: de 26 de dezembro a 10 de janeiro
+</pt-BR>
+<pt-PT>
+• Envia aos amigos uma foto da tua equipa: Missões > Ranking > COMPARTILHAR. Mostra a tua fase e o teu posto
+• Também a podes partilhar quando chegares a um novo posto
+• Caminho Ninja: comprar um nível custa agora 50 gemas no início e mais 10 a cada nível
+• Evento de Ano Novo: de 26 de dezembro a 10 de janeiro
+</pt-PT>
 <ru-RU>
-МИРОВОЙ РЕЙТИНГ
-• Войди через Google Play Игры, и твой лучший этап попадёт в рейтинг всех игроков
-• Смотри 10 лучших ниндзя и своё место прямо в игре: Задания > Рейтинг
-• x2 на экране возвращения: посмотри короткую рекламу и удвой золото, добытое отрядом
-• Если реклама не пришла, экран остаётся открытым и ничего не теряется
-• Новогоднее событие: 26 декабря - 10 января
+• Отправь друзьям фото своего отряда: Задания > Рейтинг > ПОДЕЛИТЬСЯ. На нём видны твой этап и ранг
+• Им можно поделиться и сразу после нового ранга
+• Путь ниндзя: покупка уровня теперь стоит сначала 50 кристаллов, а с каждым уровнем на 10 больше
+• Новогоднее событие: с 26 декабря по 10 января
 </ru-RU>
+<tr-TR>
+• Takımının resmini arkadaşlarına gönderebilirsin: Görev > Sıralama > PAYLAŞ. Resimde bölümün ve rütben yazıyor
+• Yeni bir rütbeye çıkınca da aynı resmi paylaşabilirsin
+• Ninja Yolu: elmasla seviye almak artık 50 elmastan başlıyor, her seviyede 10 elmas artıyor
+• Yılbaşı etkinliği: 26 Aralık - 10 Ocak
+</tr-TR>
 ```
 
 ## Sürüm notları — 1.1.3 (kopyala-yapıştır; mağazanın bütün dilleri)

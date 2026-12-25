@@ -22,6 +22,7 @@ for (const f of ['vendor', 'analytics.config.js', 'worldrank.config.js', 'manife
 const join = (list, into, tag) => { fs.writeFileSync(at(into), list.map(f => `/* ${f} */\n${read(f)}`).join(into.endsWith('.js') ? '\n;\n' : '\n')); list.forEach((f, i) => { fs.rmSync(at(f)); h = swap(h, tag(f), i ? '' : tag(into)); }); };
 join([...h.matchAll(/<script src="(features\/[a-z0-9]+\.js)"><\/script>\n/g)].map(m => m[1]).filter(f => f !== 'features/boot.js'), 'features/all.js', f => `<script src="${f}"></script>\n`);   // boot.js runs before the game
 join([...h.matchAll(/<link rel="stylesheet" href="([a-z]+\/[a-z]+\.css)">\n/g)].map(m => m[1]), 'ui/all.css', f => `<link rel="stylesheet" href="${f}">\n`);
+if (h.indexOf('features/lang/load.js') > h.indexOf('features/all.js')) throw new Error('the dictionary comes after the game: every language but Turkish and English would be English');
 fs.writeFileSync(at('index.html'), h);
 
 // ---- the zip: names with forward slashes (Windows' own tool writes backslashes, which a web server does not find), always the same bytes for the same files
