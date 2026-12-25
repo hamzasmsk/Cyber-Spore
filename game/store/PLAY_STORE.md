@@ -158,7 +158,7 @@ profili → Gizlilik ve Ayarlar → *Herkese açık profil* (support.google.com/
 Google'ın listesine yalnızca profili herkese açık oyuncular girdiği için oyunun kendi sıralaması var: Android'de herkes takma adla
 listededir, hesap ya da giriş gerekmez (`../features/worldrank.js`; görünüşü `../features/ranking.js`). Proje kimliği
 `../worldrank.config.js`'dedir; boşken sayfada salon görünmez ve hiçbir yere bağlanılmaz. Yalnızca yayın sürümü yazar: deneme APK'sı,
-testler ve tarayıcı sıralamaya satır eklemez.
+testler ve tarayıcı sıralamaya satır eklemez. Aşağıdakilerin hepsi 25 Aralık 2026'da yapıldı, kurallar gerçek sunucuda denendi.
 1. console.firebase.google.com → *Add Firebase to Google Cloud project* → **Shuriken Squad**. Firebase şartlarını hesap sahibi kendisi
    kabul eder. Google Analytics kapalı kalır, plan **Spark** (ücretsiz, ödeme bilgisi istemez). Eklenen Firebase projeden tam olarak
    çıkarılamaz.
@@ -173,6 +173,7 @@ testler ve tarayıcı sıralamaya satır eklemez.
 - **Ücretsiz sınır:** günde 50.000 okuma, 20.000 yazma, 20.000 silme; Pasifik saatiyle gece yarısı yenilenir. Sayfayı bir açış en çok
   14 okumadır. Projede faturalandırma kapalı olduğu sürece ücret çıkmaz: sınır dolarsa liste yenilenene kadar yüklenmez. Projeye
   faturalandırma hesabı bağlanırsa plan kendiliğinden ücretli *Blaze*'e geçer.
+- **Oyuncuya haber:** satırı ilk eklendiğinde bir kart takma adını, adını değiştirebileceğini ve listeden çıkabileceğini söyler.
 - **Uydurma bir puan** görünürse: Firestore Database → Data → `board` → o satırı sil. Kural 999'dan büyük bölümü zaten almaz.
 
 ## 8. Reklamlı sürüme (`full`) geçiş sırası — üretim onayından sonra
@@ -280,6 +281,15 @@ Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasız
 | **Cihaz veya diğer kimlikler** (reklam kimliği, uygulama grubu kimliği) | AdMob | Evet | Evet | Reklam veya pazarlama, Analiz, Dolandırıcılığı önleme | Zorunlu |
 | Finansal bilgi → **Satın alma geçmişi** | Google Play / RevenueCat | Evet | Hayır | Uygulama işlevselliği | Zorunlu |
 
+**1.1.5 ile gelen sıralama (7c) için eklenecekler.** Hepsi toplanır, paylaşılmaz (Google Cloud hizmet sağlayıcıdır), amaç
+**Uygulama işlevselliği**, **isteğe bağlı** (oyuncu listeden çıkabilir), geçici işlenmez:
+
+| Veri türü | Neden |
+|---|---|
+| Kişisel bilgiler → **Ad** | Google'ın tanımı takma adı da sayar; hazır sözcüklerden oluşur, gerçek ad değildir |
+| Uygulama etkinliği → **Diğer işlemler** | en iyi bölüm, kostüm |
+| **Cihaz veya diğer kimlikler** | telefonun ürettiği rastgele satır numarası; bu türe *Uygulama işlevselliği* amacı eklenir |
+
 - Kişiselleştirilmiş reklam AB/İngiltere'de yalnızca GDPR rızasıyla (oyun rıza formunu açar, Ayarlar → Reklam tercihleri).
 - **Uygulama içeriği → Reklamlar: Evet**, **Reklam kimliği: Evet** (Reklam veya pazarlama, Analiz).
 - Gizlilik politikası reklam ve satın alma bölümlerini zaten içeriyor (`privacy-policy.html`, 3 Aralık 2026).
@@ -288,7 +298,7 @@ Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasız
 
 Şiddet: **çizgi film/fantastik şiddet, kan yok** (canavarlar piksel efektle kaybolur). Cinsellik, küfür,
 uyuşturucu, kumar: **yok** (ücretli rastgele sandık yok). Kullanıcılar arası iletişim: **yok** (sıralamada yalnızca
-Play Games adı görünür, mesajlaşma yok). Dijital satın alma: `free` sürümde **hayır**, `full` sürümde (RevenueCat anahtarı girildiyse) **evet** — mağazada "Uygulama içi satın alma" etiketi görünür; reklamlar ayrıca "Reklam içerir" etiketi getirir.
+hazır sözcüklerden takma ad görünür, mesajlaşma yok). Dijital satın alma: `free` sürümde **hayır**, `full` sürümde (RevenueCat anahtarı girildiyse) **evet** — mağazada "Uygulama içi satın alma" etiketi görünür; reklamlar ayrıca "Reklam içerir" etiketi getirir.
 Beklenen sonuç: PEGI 7 / ESRB Everyone 10+ civarı.
 
 ## Hedef kitle

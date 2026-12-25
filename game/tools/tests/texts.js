@@ -9,7 +9,7 @@ const tok = s => s.toLocaleLowerCase('en').match(/[\p{L}]+(?:'[\p{L}]+)?/gu) || 
 const eng = new Set(Object.values(EN).flatMap(tok)), tur = new Set(Object.keys(EN).flatMap(tok));
 // names that never reach the screen: monsters, animals and voices by their key; and pieces put together by a function (what
 // they become is listed in REAL and checked as a whole)
-const KEYS = new Set(['Balon', 'Kardan', 'Koyun', 'Kedi', 'Fare', 'Sinek', 'Turna', 'Aslan', 'kelebek', 'geyik', 'sincap', 'tilki', 'cerboa', 'pamuk', 'm:Kedi', 'usta', 'rakun', 'kedi', 'kar', 'ray', 'henüz yok', '7 sn önce', '7 dk önce', 'Son kayıt: 7', 'elmas', 'ruh', '7 sa 7 dk', 'en', 'de', 'ok', 'lk']);
+const KEYS = new Set(['Balon', 'Kardan', 'Koyun', 'Kedi', 'Fare', 'Karga', 'Sinek', 'Turna', 'Aslan', 'kelebek', 'geyik', 'sincap', 'tilki', 'cerboa', 'pamuk', 'm:Kedi', 'usta', 'rakun', 'kedi', 'kar', 'ray', 'henüz yok', '7 sn önce', '7 dk önce', 'Son kayıt: 7', 'elmas', 'ruh', '7 sa 7 dk', 'en', 'de', 'ok', 'lk']);
 const REAL = ['Son kayıt: henüz yok', 'Son kayıt: 5 sn önce', 'Son kayıt: 7 dk önce', '12 / 60 selam', '700 yenildi', '+300 elmas (ilk alım x2)', '7 elmas', '3 ruh'];
 const CALLS = { pct: ['%7'], ht: ['7 sa 7 dk', '7 dk'], fmtT: ['7sa 7dk'], D_H: ['7g 7sa', '7sa 7dk'], hms: ['7:07:07'], 'IAP.price': ['$7.99'] };   // what these helpers write
 const uniq = new Map(), used = new Set();

@@ -703,6 +703,19 @@
     'Takımın yeni yılda da yanında, kaptan.': 'Your squad is with you in the new year too, captain.', 'TEŞEKKÜRLER': 'THANK YOU!', "Yılbaşı etkinliği {0} Aralık'ta başlar": 'The New Year event starts on December {0}', 'Yılbaşı etkinliği': 'New Year event',
     '{0}. çan vuruşu': 'bell stroke {0}', 'Kardan ninja geçiyor! Yakala, çan vuruşu kazan': 'A snowman ninja is running past! Catch it for bell strokes', 'Kardan ninja kaçtı!': 'The snowman ninja got away!', 'Kardan Ninja': 'Snowman Ninja',
     'Güneşe karşı antrenman yapar. Sonuç hep aynı.': 'Trains against the sun. The result is always the same.', 'Ek yılbaşı zarfı': 'Extra New Year envelope',
+    // the game's own world ranking (features/ranking.js) and what the words of a nickname mean (features/worldrank.js)
+    'Sıran': 'Your place', 'Boş yer': 'Open spot', '{0} ninja': '{0} ninjas', '{0}+ ninja': '{0}+ ninjas', 'TEKRAR DENE': 'TRY AGAIN', 'Çevrimdışı': 'Offline', 'Takma adın': 'Your nickname',
+    'Takma adın: herkes seni böyle görür': 'Your nickname: this is how others see you', 'Sıralamada değilsin': 'Not in the ranking', 'Kimse seni göremez': 'Nobody can see you',
+    'DEĞİŞTİR': 'CHANGE', 'KATIL': 'JOIN', 'Sıralamada görün': 'Show me in the ranking', 'KARIŞTIR': 'SHUFFLE', 'TAMAM': 'DONE', 'Önceki': 'Previous', 'Sonraki': 'Next',
+    'Giriş yap, kaydın yeni telefonuna da gelsin': 'Sign in and your progress follows you to a new phone', "Google'ın kendi sıralaması": "Google's own leaderboard",
+    '{0} sa {1} dk': '{0}h {1}m',
+    'rüzgâr': 'wind', 'kar tanesi': 'snow', 'ay': 'moon', 'yıldız': 'star', 'deniz': 'sea', 'bulut': 'cloud', 'fırtına': 'storm', 'sis': 'mist', 'çiçek': 'flower', 'gökyüzü': 'sky',
+    'ırmak': 'river', 'taş': 'stone', 'demir': 'iron', 'siyah': 'black', 'beyaz': 'white', 'yeşil': 'green', 'bahar': 'spring', 'güz': 'autumn', 'sabah': 'morning', 'gece': 'night',
+    'ışık': 'light', 'dalga': 'wave', 'güneş': 'sun', 'kiraz çiçeği': 'cherry blossom', 'akçaağaç': 'maple', 'karanlık': 'darkness', 'kum': 'sand', 'şimşek': 'lightning', 'çelik': 'steel',
+    'çam': 'pine', 'tilki': 'fox', 'ejderha': 'dragon', 'kedi': 'cat', 'kurt': 'wolf', 'karga': 'crow', 'şahin': 'hawk', 'rakun': 'raccoon', 'tavşan': 'rabbit', 'kaplumbağa': 'turtle',
+    'turna': 'crane', 'sazan': 'carp', 'panda': 'panda', 'kurbağa': 'frog', 'kartal': 'eagle', 'yunus': 'dolphin', 'sincap': 'squirrel', 'balina': 'whale', 'serçe': 'sparrow',
+    'kırlangıç': 'swallow', 'martı': 'seagull', 'su samuru': 'otter', 'ateş böceği': 'firefly', 'fare': 'mouse', 'kertenkele': 'lizard', 'yarasa': 'bat', 'yengeç': 'crab', 'geko': 'gecko',
+    'arı': 'bee',
   };
   if (LG) for (const k in EN) { const v = LG.t[EN[k]]; if (v !== undefined) EN[k] = v; }
   (() => {

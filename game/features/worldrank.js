@@ -11,7 +11,7 @@
    - Kept in Cloud Firestore, spoken to over its REST interface (no SDK in the app). worldrank.config.js names the project;
      without one, and anywhere but in a released Android app, SS.worldRank.on is false and nothing is asked for.
    SS.worldRank: on · load() -> { rows, own, total, at } · last (what was seen before, also without a network) · push() ·
-     nick() -> [first, second, number] · rename(nick) · name(nick) · means(nick) · roll() · show(yes) · shown · A, B */
+     pending (one's own row is still on its way: ask again after it) · nick() -> [first, second, number] · rename(nick) · name(nick) · means(nick) · roll() · show(yes) · shown · A, B */
 'use strict';
 (() => {
   const SS = window.SS; if (!SS) return;
@@ -73,7 +73,7 @@
     if (!due()) return;
     if (K.hide && !K.key) { K.hide = 2; SS.persist(); return; }   // never was on it
     const id = await self();
-    if (mine === undefined) { const d = await ask('/board/' + id); mine = d ? row(d) : null; }
+    if (mine === undefined) { const d = await ask('/board/' + id); mine = d ? row(d) : null; if (mine && !K.hide) hello(); }
     if (K.hide) {
       if (mine) { await ask(':commit', { writes: [proof(id), { delete: `${ROOT}/board/${id}` }] }); mine = null; await ask(':commit', { writes: [{ delete: `${ROOT}/keys/${id}` }] }).catch(() => 0); }
       K.hide = 2; delete K.key; mine = undefined; SS.persist(); tell('Left'); return;
@@ -82,7 +82,12 @@
     const s = Math.max(best(), mine ? mine.s : 0), n = code(nick()), h = SS.heroId(0), up = !mine || s > mine.s;   // a save that started over keeps the row it once had
     const r = await ask(':commit', { writes: [proof(id), { update: { name: `${ROOT}/board/${id}`, fields: { s: int(s), n: int(n), h: { stringValue: h } } }, ...(up ? { updateTransforms: [NOW] } : { updateMask: { fieldPaths: ['n', 'h'] } }) }] });
     const w = ((r && r.writeResults) || [])[1] || {};
-    mine = { id, s, n, h, t: up ? ((w.transformResults || [])[0] || {}).timestampValue || (r && r.commitTime) : mine.t }; seen = null; tell('Joined');
+    mine = { id, s, n, h, t: up ? ((w.transformResults || [])[0] || {}).timestampValue || (r && r.commitTime) : mine.t }; seen = null; tell('Joined'); hello();
+  }
+  // told once, as soon as the row is there: under which name, and that it can be changed or taken off the list
+  function hello() {
+    if (K.told || !SS.flow) return;
+    SS.flow.request('worldrank', () => { if (K.told || K.hide) return false; K.told = 1; SS.persist(); SS.flow.card('ic_rank', `<i translate="no">${name(nick())}</i>`, 'Listede bu takma adla görünüyorsun. Adını değiştirebilir ya da listeden çıkabilirsin.', 'AÇ', () => SS.ranking.open(), 'Dünya sıralaması'); }, 4);
   }
   const push = () => busy || (busy = work().catch(e => { rest = performance.now() + (e.status === 403 || e.status === 429 ? 900000 : 60000); tell('Push:' + (e.status || 'offline')); throw e; }).finally(() => { busy = null; }));
   if (on) {
@@ -110,5 +115,5 @@
 
   function rename(n) { if (!good(n)) return; K.nick = n.slice(); SS.persist(); seen = null; rest = 0; tell('Renamed'); }
   function show(yes) { if (yes) delete K.hide; else K.hide = 1; SS.persist(); seen = null; rest = 0; }
-  SS.worldRank = { on, load, push, nick, rename, name, means, roll, show, A, B, MANY, get last() { return last; }, get shown() { return !K.hide; }, get ready() { return best() >= FROM; } };
+  SS.worldRank = { on, load, push, nick, rename, name, means, roll, show, A, B, MANY, get last() { return last; }, get shown() { return !K.hide; }, get pending() { return busy; }, get ready() { return best() >= FROM; } };
 })();

@@ -90,7 +90,7 @@
   }
 
   // ---------------- panel
-  const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : ' sa'} ${m}${en ? 'm' : ' dk'}` : `${m}${en ? 'm' : ' dk'}`; };
+  const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} sa ${m} dk` : `${m} dk`; };
   const ago = t => {
     if (!t) return '—';
     const d = SS.clock.dayNo() - SS.clock.dayNo(t);   // calendar days, so last night is "Dün"
@@ -159,14 +159,18 @@
       if (!d) return;
       const rest = d.rows.slice(3), far = d.own && d.own.rank > d.rows.length ? d.own : null;
       list.innerHTML = rest.map(plate).join('') + (far ? (far.rank > d.rows.length + 1 ? '<li class="rk-gap"><i></i><i></i><i></i></li>' : '') + plate(far) : ''); wall.style.display = rest.length || far ? '' : 'none';
+      const own = list.querySelector('.mine span'); if (own && own.scrollWidth > own.clientWidth) own.nextElementSibling.remove();   // the longest names on a narrow phone: the plate is red anyway, the word gives way to the name
       const n = x => (x < 1000 ? x : '1000+'); note.textContent = !d.total ? '' : d.own ? `${T('Sıran')} ${n(d.own.rank)} / ${n(d.total)}` : `${n(d.total)} ninja`; note.style.display = d.total ? '' : 'none';
     }
     async function fresh() {
       if (src.last) paint(src.last); else { paint(null); wait('Yükleniyor…'); }
-      try { const d = await src.load(); if (!box.isConnected) return; box.style.display = ''; paint(d); }
+      try {
+        const d = await src.load(); if (!box.isConnected) return; box.style.display = ''; paint(d);
+        if (src.pending) src.pending.then(() => { if (box.isConnected) fresh(); }, () => 0);   // a slow network: one's own row arrives after the list
+      }
       catch (e) { if (!box.isConnected) return; if (!W) return box.remove(); if (!src.last) { note.style.display = 'none'; wait('Sıralama yüklenemedi', true); } else { note.textContent = T('Çevrimdışı'); note.style.display = ''; } }
     }
-    if (W) nickRow(box.parentNode, box, fresh);
+    if (W) { nickRow(box.parentNode, box, fresh); K.told = 1; }   // the page itself says under which name one stands here: no card about it any more
     fresh();
   }
 
@@ -184,7 +188,7 @@
     const W = SS.worldRank, was = W.nick(), L = [W.A.map(w => w[0]), W.B.map(w => w[0]), [...Array(99)].map((_, i) => String(i + 1).padStart(2, '0'))], at = [was[0], was[1], was[2] - 1]; let see = true, spin = 0;
     const ov = SS.el(`<div class="mz-ov dlg-ov"><div class="panel mz-box dlg nk" role="dialog" aria-modal="true"><h4>Takma adın</h4>
       <ol class="rk-list"><li class="mine"><i class="rk-f"><img src="assets/ui/face_${SS.heroId(0)}.png" alt=""></i><span class="nk-name" translate="no"></span></li></ol><p class="nk-mean"></p>
-      <div class="nk-reels">${L.map((_, i) => `<div class="nk-reel" data-i="${i}"><button data-d="-1" aria-label="Önceki"><img src="assets/ui/kit/i_back.png" alt=""></button><div class="nk-w" translate="no"><span></span><b></b><span></span></div><button data-d="1" aria-label="Sonraki"><img src="assets/ui/kit/i_back.png" alt=""></button></div>`).join('')}</div>
+      <div class="nk-reels">${L.map((_, i) => `<div class="nk-reel" data-i="${i}"><button data-d="-1" aria-label="${T('Önceki')}"><img src="assets/ui/kit/i_back.png" alt=""></button><div class="nk-w" translate="no"><span></span><b></b><span></span></div><button data-d="1" aria-label="${T('Sonraki')}"><img src="assets/ui/kit/i_back.png" alt=""></button></div>`).join('')}</div>
       <button class="toggle on nk-see"><span>Sıralamada görün</span><b></b></button>
       <div class="btnrow"><button class="btn blue">KARIŞTIR</button><button class="btn green">TAMAM</button></div></div></div>`);
     const now = () => [at[0], at[1], at[2] + 1], reels = [...ov.querySelectorAll('.nk-reel')];

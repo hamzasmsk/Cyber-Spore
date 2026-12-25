@@ -27,9 +27,9 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
 - [x] 25 Aralık: **1.1.4 (sürüm kodu 1081) yayında** (10.44): üretim (bütün ülkeler, %100), kapalı ve dahili test; 12 dilde sürüm notu.
       Bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının x2'si reklamı bekliyor, reklam
       gelmezse ekran açık kalıyor.
-- [ ] 25 Aralık: **oyunun kendi dünya sıralaması** (takma adla, giriş gerekmeden): sayfası, istemcisi, kuralları ve testleri hazır; proje
-      kimliği boş olduğu için kapalı. Sırada: görünüm onayı, Firebase'in eklenmesi (`PLAY_STORE.md` 7c), çeviriler, gizlilik
-      politikası ve veri güvenliği formu, sonra 1.1.5.
+- [ ] 25 Aralık: **oyunun kendi dünya sıralaması** (takma adla, giriş gerekmeden): Firebase eklendi, veritabanı Frankfurt'ta açıldı,
+      kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde. Oyunculara 1.1.5 ile gelir. Ondan önce:
+      gizlilik politikası (`docs/privacy-policy.html`) ve veri güvenliği formu.
 
 ## İsteğe bağlı
 

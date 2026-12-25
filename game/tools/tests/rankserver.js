@@ -1,10 +1,10 @@
 // A small Cloud Firestore for the tests of the world ranking (features/worldrank.js): it answers the REST calls the game makes, in
 // memory, and turns away what store/firestore.rules turns away. Not a test itself.
 //   const world = require('./rankserver')({ rows: [[stage, nameCode, costume], …] });  await world.on(context);
-//   world.rows  Map id -> { s, n, h, t } · world.log  what was asked for · world.down = true  no network · world.deny = 429
+//   world.rows  Map id -> { s, n, h, t } · world.log  what was asked for · world.down = true  no network · world.deny = 429 · world.slow = path => a promise it waits for
 const crypto = require('crypto');
 module.exports = ({ rows = [], project = 'demo-ninja' } = {}) => {
-  const ROOT = `projects/${project}/databases/(default)/documents`, W = { rows: new Map(), keys: new Map(), log: [], down: false, deny: 0, slow: 0 };
+  const ROOT = `projects/${project}/databases/(default)/documents`, W = { rows: new Map(), keys: new Map(), log: [], down: false, deny: 0, slow: null };
   let clock = Date.UTC(2026, 11, 1); const stamp = () => new Date(clock += 1000).toISOString();
   rows.forEach(([s, n, h], i) => W.rows.set(crypto.createHash('sha256').update('seed' + i).digest('hex').toUpperCase(), { s, n, h, t: stamp() }));
   const val = f => f && (f.integerValue !== undefined ? +f.integerValue : f.stringValue !== undefined ? f.stringValue : f.timestampValue);
@@ -33,7 +33,7 @@ module.exports = ({ rows = [], project = 'demo-ninja' } = {}) => {
   async function answer(route) {
     const q = route.request(), path = q.url().split('/documents')[1] || '', cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    const body = q.postData() ? JSON.parse(q.postData()) : null; W.log.push([q.method(), path.split('?')[0], body]); if (W.slow) await new Promise(r => setTimeout(r, W.slow));
+    const body = q.postData() ? JSON.parse(q.postData()) : null; W.log.push([q.method(), path.split('?')[0], body]); if (W.slow) await W.slow(path);
     if (W.down) return route.abort('internetdisconnected');
     const say = (status, o) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(o) });
     try {
