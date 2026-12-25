@@ -1,14 +1,15 @@
 /* Shuriken Squad feature: Sıralama (stage ranking). The "Sıralama" tab of the Görev hub.
    - Rütbe: the best stage reached gives a ninja rank (Çırak → Efsane) with a bar to the next one.
+   - Dünya sıralaması: the game's own ranking (features/worldrank.js, Android app): the first three stand in the hall
+     (tools/hall.py), the next seven hang as name plates under it, the player's own place in red; the nickname is chosen here.
+     In the claude.ai test page the same hall shows the players of that page (features/cloudsave.js provides SS.board), once
+     there are two. Elsewhere there is no hall.
    - Rekorlar: best stage, best of this rebirth, Kule floor, Arena record, rebirths, bosses, enemies, play time.
    - Dönemler: the peak stage of the last rebirth cycles, each a bamboo stalk, the tallest golden (is every run going further?).
-   Your own ninja stands under the rank's board; records on a paper sheet, players as name plates on the dojo's wall.
    - Yolculuk: the date each 5-stage milestone was first reached.
-   - Dünya sıralaması: in the Android app, the Google Play Games leaderboard "En iyi bölüm" (PlayGamesPlugin.java;
-     switched off until res/values/games-ids.xml holds the ids): the first ten and the player's own place on the wall,
-     AÇ opens Google's own screen. In the claude.ai test page, the players of that page (features/cloudsave.js provides
-     SS.board), once there are two. Elsewhere there is no card.
-   The best stage goes to the leaderboard after every start and whenever it grows (once signed in). */
+   - Google Play Games (PlayGamesPlugin.java; off until res/values/games-ids.xml holds the ids): the sign-in, which also
+     carries the cloud save, and Google's own list. Google shows only players with a public profile there, which few have.
+   The best stage goes to both rankings after every start and whenever it grows. */
 'use strict';
 (() => {
   const SS = window.SS;
@@ -89,7 +90,7 @@
   }
 
   // ---------------- panel
-  const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : 'sa'} ${m}${en ? 'm' : 'dk'}` : `${m}${en ? 'm' : 'dk'}`; };
+  const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); const en = save.lang !== 'tr'; return h ? `${h}${en ? 'h' : ' sa'} ${m}${en ? 'm' : ' dk'}` : `${m}${en ? 'm' : ' dk'}`; };
   const ago = t => {
     if (!t) return '—';
     const d = SS.clock.dayNo() - SS.clock.dayNo(t);   // calendar days, so last night is "Dün"
@@ -101,6 +102,7 @@
   function open() {
     SS.openPanel('Sıralama', 'purple', body => {
       if (SS.hub) SS.hub.tabs(body, 'rank');
+      worldHall(body);
       const b = save.best || 1, ti = tierOf(b), tier = TIERS[ti], next = TIERS[ti + 1];
       const pct = next ? (b - tier.at) / (next.at - tier.at) : 1;
       const hero = SS.el(`<div class="rk-stage" style="--rc:${tier.col}"><div class="rk-land"></div><i class="cab-h bare"></i><b class="ks-sign rk-sign">${tier.name}</b>
@@ -118,11 +120,6 @@
       const hang = (o, e) => { const box = SS.el('<div class="cab rk-box"></div>'); box.appendChild(SS.cabinet.head(o)); box.appendChild(e); body.appendChild(box); };   // a paper that hangs from a beam with its name
       hang({ title: 'Rekorlar' }, SS.el(`<div class="rk-paper">${recs.map(([ic, l, v]) => `<div><img src="assets/ui/${ic}.png" alt=""><span>${l}</span><i></i><b>${v}</b></div>`).join('')}</div>`));
 
-      // world leaderboard
-      const wl = SS.el(`<div class="rk-world"><div class="rk-wh"><img src="assets/ui/ic_rank.png" alt=""><div><b>Dünya sıralaması</b><span class="rk-ws"></span></div><button class="btn grey off rk-wb">…</button></div><ol class="rk-list"></ol></div>`);
-      body.appendChild(wl);
-      paintWorld(wl);
-
       if (K.lives.length) {
         const mx = Math.max(...K.lives.map(l => l.best), 1);
         hang({ title: 'Dönemler' }, SS.el(`<div class="rk-lives">${K.lives.slice(-8).map(l => `<div class="${l.best === mx ? 'peak' : ''}"><b>${l.best}</b><i style="--h:${(0.12 + l.best / mx * 0.88).toFixed(3)}"></i><small>${l.n}</small></div>`).join('')}</div>`));
@@ -132,50 +129,97 @@
       if (hist.length) {
         hang({ title: 'Yolculuk' }, SS.el(`<div class="rk-hist">${hist.map(h => `<div class="${TIERS.some(t => t.at > 1 && t.at <= h.s && t.at > h.s - 5) ? 'tier' : ''}"><b>${T('Bölüm')} ${h.s}</b><span>${ago(h.t)}</span></div>`).join('')}</div>`));
       }
+      googleRow(body);
     });
   }
 
-  // the names on the wall: load() gives [{ rank, name, best, me }]
-  const plate = r => `<li class="${r.me ? 'mine' : ''} ${r.rank > 0 && r.rank < 4 ? 'p' + r.rank : ''}"><em>${r.rank > 0 ? (r.rank < 1e5 ? r.rank : SS.fmt(r.rank)) : '–'}</em><span>${esc(r.name || T('Ninja'))}${r.me ? ` (${esc(T('sen'))})` : ''}</span><b>${+r.best || 1}</b></li>`;
-  async function hangNames(list, load) {
-    const say = t => { if (list.isConnected) list.innerHTML = `<li class="rk-wait">${esc(T(t))}</li>`; };
-    say('Yükleniyor…');
-    try { const rows = await load(); if (!rows || !rows.length) say('Henüz kimse yok, ilk sen ol!'); else if (list.isConnected) list.innerHTML = rows.map(plate).join(''); }
-    catch (e) { say('Sıralama yüklenemedi'); }
+  // ---------------- the world ranking
+  // the claude.ai test page: only people whom the page's owner has made more than visitors can write a score there, so whoever
+  // opened the public link found one stranger on the list and never themselves. With fewer than two names there is no hall
+  const pageBoard = () => ({ load: async () => {
+    const rows = (await SS.board.top(10)).map((r, i) => ({ rank: i + 1, name: r.name || T('Ninja'), best: r.best, hero: 'NinjaBlue', me: !!r.me }));
+    if (rows.length < 2) throw new Error('alone'); return { rows, own: rows.find(r => r.me) || null, total: 0 };
+  } });
+  const plate = r => `<li class="${r.me ? 'mine' : ''}"><em>${r.rank < 1000 ? r.rank : '1000+'}</em><i class="rk-f"><img src="assets/ui/face_${r.hero}.png" alt=""></i><span translate="no">${esc(r.name)}</span>${r.me ? `<u>${esc(T('SEN'))}</u>` : ''}<b>${+r.best || 1}</b></li>`;
+  function worldHall(body) {
+    const W = SS.worldRank && SS.worldRank.on ? SS.worldRank : null, src = W || (SS.board ? pageBoard() : null); if (!src) return;
+    const box = SS.el('<div class="cab rk-top"></div>'), head = SS.cabinet.head({ title: 'Dünya sıralaması', img: 'ic_rank', note: '…' }), note = head.querySelector('small');
+    const hall = SS.el(`<div class="rk-hall"><i class="pg-lamp"></i><i class="pg-lamp b"></i>${[2, 1, 3].map(k => `<button class="rk-step s${k}"><i class="rk-who"></i><p><span translate="no"></span><b></b></p></button>`).join('')}</div>`);
+    const wall = SS.el('<div class="rk-world"><ol class="rk-list"></ol></div>'), list = wall.firstChild, big = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--b')) || 3;
+    box.append(head, hall, SS.el('<i class="cab-b"></i>'), wall); body.appendChild(box);
+    if (!W) box.style.display = 'none';
+    const wait = (t, again) => { list.innerHTML = `<li class="rk-wait">${esc(T(t))}</li>`; wall.style.display = ''; if (again) { const b = SS.el(`<button class="btn blue">${esc(T('TEKRAR DENE'))}</button>`); b.onclick = () => { SS.sfx('click'); fresh(); }; list.firstChild.appendChild(b); } };
+    function paint(d) {
+      for (const k of [1, 2, 3]) {
+        const s = hall.querySelector('.s' + k), r = d && d.rows[k - 1], who = s.querySelector('.rk-who'), id = r ? r.hero : '';
+        if (s.dataset.id !== id) { s.dataset.id = id; who.innerHTML = ''; if (r && SS.sprites) { const cv = SS.sprites.alive(id, k === 1 ? 'stage' : 'wall', big, k === 1 ? 'cheer' : null); who.appendChild(cv); s.onclick = () => { SS.sfx('tick', 0); SS.sprites.swap(cv, id, 'cheer'); }; } }
+        s.className = `rk-step s${k}${r ? r.me ? ' mine' : '' : ' none'}`; s.querySelector('p>span').textContent = r ? r.name : d ? T('Boş yer') : '';
+        s.querySelector('p>b').innerHTML = r ? `<small>${esc(T('Bölüm'))}</small>${+r.best || 1}` : ''; const you = s.querySelector('.rk-you'); if (you) you.remove(); if (r && r.me) s.appendChild(SS.el(`<em class="rk-you">${esc(T('SEN'))}</em>`));
+      }
+      if (!d) return;
+      const rest = d.rows.slice(3), far = d.own && d.own.rank > d.rows.length ? d.own : null;
+      list.innerHTML = rest.map(plate).join('') + (far ? (far.rank > d.rows.length + 1 ? '<li class="rk-gap"><i></i><i></i><i></i></li>' : '') + plate(far) : ''); wall.style.display = rest.length || far ? '' : 'none';
+      const n = x => (x < 1000 ? x : '1000+'); note.textContent = !d.total ? '' : d.own ? `${T('Sıran')} ${n(d.own.rank)} / ${n(d.total)}` : `${n(d.total)} ninja`; note.style.display = d.total ? '' : 'none';
+    }
+    async function fresh() {
+      if (src.last) paint(src.last); else { paint(null); wait('Yükleniyor…'); }
+      try { const d = await src.load(); if (!box.isConnected) return; box.style.display = ''; paint(d); }
+      catch (e) { if (!box.isConnected) return; if (!W) return box.remove(); if (!src.last) { note.style.display = 'none'; wait('Sıralama yüklenemedi', true); } else { note.textContent = T('Çevrimdışı'); note.style.display = ''; } }
+    }
+    if (W) nickRow(box.parentNode, box, fresh);
+    fresh();
   }
-  function paintWorld(wl) {
-    const st = wl.querySelector('.rk-ws'), btn = wl.querySelector('.rk-wb'), list = wl.querySelector('.rk-list');
-    const set = (txt, label, on, fn) => { st.textContent = T(txt); btn.textContent = T(label); btn.className = `btn ${on ? 'blue' : 'grey off'} rk-wb`; btn.onclick = on ? () => { SS.sfx('click'); fn(); } : null; };
-    if (PG) {
-      wl.style.display = 'none';
-      set('Bağlanıyor…', '…', false);
-      pgStatus().then(s => {
-        if (!s.configured || !s.ready) { wl.remove(); return; }   // not set up yet: no half-finished card
-        wl.style.display = '';
-        if (!s.signedIn) return set('Google Play Games ile giriş yap', 'GİRİŞ', true, () => { set('Bağlanıyor…', '…', false); signIn().then(() => { if (wl.isConnected) paintWorld(wl); }); });
-        set('Tüm oyuncular arasında yerini gör', 'AÇ', true, () => Promise.race([submit(), wait(1500)]).then(() => PG.showLeaderboard()).catch(() => SS.toast('Sıralama açılamadı', true)));
-        // the player's own score first, so it is among the names; someone further down hangs under the first ten
-        hangNames(list, async () => {
-          await Promise.race([submit(), wait(4000)]);
-          const r = await PG.topScores({ count: 10 }), rows = (r && r.rows) || [];
-          return r && r.own && !rows.some(x => x.me) ? [...rows, r.own] : rows;
-        });
-      });
-      return;
-    }
-    if (SS.board) {
-      // only people whom the page's owner has made more than visitors can write a score there: whoever opened the public link
-      // found one stranger on the list, and never themselves. With fewer than two names it is no ranking, so there is no card
-      if (!wl.dataset.on) wl.style.display = 'none';
-      SS.board.top(10).catch(() => []).then(rows => {
-        if (!rows || rows.length < 2) { wl.remove(); return; }
-        wl.dataset.on = 1; wl.style.display = '';
-        set('Bu sayfadaki oyuncular', '↻', true, () => paintWorld(wl));
-        hangNames(list, async () => rows.map((r, i) => ({ ...r, rank: i + 1 })));
-      });
-      return;
-    }
-    wl.remove();   // no leaderboard on this platform
+
+  // the player's own nickname under the wall, and the window where it is chosen
+  function nickRow(body, box, fresh) {
+    const W = SS.worldRank, row = SS.el('<div class="row-card rk-nick"><div class="ico face"><img alt=""></div><div class="info"><h4 translate="no"></h4><p></p></div><button class="btn blue"></button></div>'), btn = row.querySelector('.btn');
+    const paint = () => {
+      row.querySelector('img').src = `assets/ui/face_${SS.heroId(0)}.png`; row.querySelector('h4').textContent = W.shown ? W.name(W.nick()) : T('Sıralamada değilsin');
+      row.querySelector('p').textContent = T(W.shown ? 'Takma adın: herkes seni böyle görür' : 'Kimse seni göremez'); btn.textContent = T(W.shown ? 'DEĞİŞTİR' : 'KATIL'); btn.className = `btn ${W.shown ? 'blue' : 'green'}`;
+    };
+    btn.onclick = () => { if (!W.shown) { W.show(true); SS.sfx('accept'); paint(); fresh(); return; } SS.sfx('click'); chooseName(() => { paint(); fresh(); }); };
+    paint(); box.after(row);
+  }
+  function chooseName(done) {
+    const W = SS.worldRank, was = W.nick(), L = [W.A.map(w => w[0]), W.B.map(w => w[0]), [...Array(99)].map((_, i) => String(i + 1).padStart(2, '0'))], at = [was[0], was[1], was[2] - 1]; let see = true, spin = 0;
+    const ov = SS.el(`<div class="mz-ov dlg-ov"><div class="panel mz-box dlg nk" role="dialog" aria-modal="true"><h4>Takma adın</h4>
+      <ol class="rk-list"><li class="mine"><i class="rk-f"><img src="assets/ui/face_${SS.heroId(0)}.png" alt=""></i><span class="nk-name" translate="no"></span></li></ol><p class="nk-mean"></p>
+      <div class="nk-reels">${L.map((_, i) => `<div class="nk-reel" data-i="${i}"><button data-d="-1" aria-label="Önceki"><img src="assets/ui/kit/i_back.png" alt=""></button><div class="nk-w" translate="no"><span></span><b></b><span></span></div><button data-d="1" aria-label="Sonraki"><img src="assets/ui/kit/i_back.png" alt=""></button></div>`).join('')}</div>
+      <button class="toggle on nk-see"><span>Sıralamada görün</span><b></b></button>
+      <div class="btnrow"><button class="btn blue">KARIŞTIR</button><button class="btn green">TAMAM</button></div></div></div>`);
+    const now = () => [at[0], at[1], at[2] + 1], reels = [...ov.querySelectorAll('.nk-reel')];
+    const paint = () => {
+      reels.forEach((r, i) => { const n = L[i].length, c = r.querySelectorAll('.nk-w>*'); [-1, 0, 1].forEach((d, k) => { c[k].textContent = L[i][(at[i] + d + n) % n]; }); });
+      ov.querySelector('.nk-name').textContent = W.name(now()); ov.querySelector('.nk-mean').textContent = W.means(now());
+    };
+    const turn = (i, d) => { at[i] = (at[i] + d + L[i].length) % L[i].length; const w = reels[i].querySelector('.nk-w'); w.classList.remove('up', 'dn'); void w.offsetWidth; w.classList.add(d > 0 ? 'up' : 'dn'); SS.sfx('tick', 0); paint(); };
+    reels.forEach((r, i) => {
+      r.querySelectorAll('button').forEach(b => { b.onclick = () => turn(i, +b.dataset.d); });
+      const w = r.querySelector('.nk-w'), [up, , down] = w.children; up.onclick = () => turn(i, -1); down.onclick = () => turn(i, 1);
+      let y0 = null; w.onpointerdown = e => { y0 = e.clientY; w.setPointerCapture(e.pointerId); }; w.onpointerup = w.onpointercancel = () => { y0 = null; };   // the reel follows a finger
+      w.onpointermove = e => { if (y0 !== null && Math.abs(e.clientY - y0) > 22) { turn(i, e.clientY < y0 ? 1 : -1); y0 = e.clientY; } };
+    });
+    const [mix, ok] = ov.querySelectorAll('.btnrow .btn'), sw = ov.querySelector('.nk-see');
+    mix.onclick = () => { if (spin) return; SS.sfx('click'); const quick = matchMedia('(prefers-reduced-motion: reduce)').matches; spin = quick ? 1 : 9; const go = () => { const n = W.roll(); at[0] = n[0]; at[1] = n[1]; at[2] = n[2] - 1; paint(); SS.sfx('tick', 0); if (--spin) setTimeout(go, 45 + (9 - spin) * 9); }; go(); };
+    sw.onclick = () => { see = !see; sw.classList.toggle('on', see); SS.sfx('tick', 0); };
+    const close = v => { if (!ov.isConnected) return; ov.remove(); SS.sfx(v ? 'accept' : 'close', 0); if (!v) return; if (!see) W.show(false); else if (now().join() !== was.join()) W.rename(now()); else return; done(); };
+    ok.onclick = () => { if (!spin) close(true); }; ov.onclick = e => { if (e.target === ov) close(false); }; ov.shut = () => close(false);
+    paint(); document.body.appendChild(ov); SS.sfx('open', 0);
+  }
+
+  // Google Play Games, at the end of the page
+  function googleRow(body) {
+    if (!PG) return;
+    const row = SS.el('<div class="row-card rk-google"><div class="ico tile"><img src="assets/ui/ic_cloud.png" alt=""></div><div class="info"><h4>Google Play Games</h4><p></p></div><button class="btn blue"></button></div>'), btn = row.querySelector('.btn');
+    const set = (txt, label, fn) => { row.querySelector('p').textContent = T(txt); btn.textContent = T(label); btn.className = `btn ${fn ? 'blue' : 'grey off'}`; btn.onclick = fn ? () => { SS.sfx('click'); fn(); } : null; };
+    const paint = () => pgStatus().then(s => {
+      if (!s.configured || !s.ready) return row.remove();   // not set up: no half-finished row
+      if (!row.isConnected) body.appendChild(row);
+      if (!s.signedIn) return set('Giriş yap, kaydın yeni telefonuna da gelsin', 'GİRİŞ', () => { set('Bağlanıyor…', '…'); signIn().then(paint); });
+      submit();
+      set("Google'ın kendi sıralaması", 'AÇ', () => Promise.race([submit(), wait(1500)]).then(() => PG.showLeaderboard()).catch(() => SS.toast('Sıralama açılamadı', true)));
+    });
+    paint();
   }
 
   SS.ranking = { open, tier: () => TIERS[tierOf(save.best || 1)], TIERS, submit };

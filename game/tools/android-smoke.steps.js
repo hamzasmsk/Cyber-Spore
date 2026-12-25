@@ -8,8 +8,12 @@
   // the world ranking: a score has to get past our own plugin (until 1.1.3 it refused every one: a small number arrives there as another
   // kind of number). Nobody is signed in on this phone, so Google itself says no to both; what counts is who says it
   ['world', `const G = Capacitor.Plugins.PlayGames; if (!G) throw new Error('the PlayGames plugin is missing'); const s = await G.status(); if (!s.ready) throw new Error('Play Games is not ready: ' + JSON.stringify(s));
-    const say = p => Promise.race([p, new Promise((r, x) => setTimeout(() => x(new Error('no answer in 20 s')), 20000))]).then(() => 'taken', e => String(e.message).slice(0, 60)), a = await say(G.submitBestStage({ score: 7 })), b = await say(G.topScores({ count: 10 }));
-    if (/bad_score|not implemented/i.test(a + b)) throw new Error('our own plugin says no: ' + a + ' / ' + b); return 'world ranking: signed in ' + s.signedIn + ', score: ' + a + ', list: ' + b;`, 300],
+    const say = p => Promise.race([p, new Promise((r, x) => setTimeout(() => x(new Error('no answer in 20 s')), 20000))]).then(() => 'taken', e => String(e.message).slice(0, 60)), a = await say(G.submitBestStage({ score: 7 }));
+    if (/bad_score|not implemented/i.test(a)) throw new Error('our own plugin says no: ' + a); return 'Play Games: signed in ' + s.signedIn + ', score: ' + a;`, 300],
+  // the game's own ranking (features/worldrank.js): this copy is no release and writes nothing there, it only reads one name from the phone's own page
+  ['worldrank', `const p = window.SS_WORLDRANK && SS_WORLDRANK.project; if (!p) return 'the own world ranking has no project yet'; if (SS.worldRank.on) throw new Error('a test copy would write into the real ranking');
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/' + p + '/databases/(default)/documents:runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'board' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }, { field: { fieldPath: 't' }, direction: 'ASCENDING' }], limit: 10 } }) });
+    if (!r.ok) throw new Error('the list says ' + r.status + ' ' + (await r.text()).slice(0, 200)); return 'the own world ranking answers: ' + (await r.json()).filter(x => x.document).length + ' names';`, 300],
   // the phone's date three days ahead: the daily reward must not become due again
   ['date-ahead', `await SS.clock.resume(); SS.save.login.last = SS.clock.dayStr(); await new Promise(r => setTimeout(r, 400)); const d = Math.round((Date.now() - SS.now()) / 36e5); if (d < 60) throw new Error('the date did not move (' + d + ' h)'); if (SS.daily.ready()) throw new Error('the daily reward came again'); return 'date ' + d + ' h ahead: game clock stays, daily reward not due';`, 600,
     ['settings put global auto_time 0', 'date @$(($(date +%s) + 259200))']],

@@ -35,7 +35,8 @@
     const P = save.pass, keep = Object.assign({ sound: save.sound, music: save.music, eco: save.eco, vibrate: save.vibrate, vol: save.vol, noTrack: save.noTrack, lang: save.lang,
       gfx: save.gfx, hitSnd: save.hitSnd, psAuto: save.psAuto, notify: save.notify, notifyAsked: save.notifyAsked, playH: save.playH, rated: save.rated, reviewAsked: save.reviewAsked,
       pass: P && P.premium ? { season: P.season, xp: 0, free: {}, prem: {}, premium: true, login: P.login, bonus: 0, cap: P.cap } : undefined,
-      clk: save.clk, tMax: save.tMax, caps: save.caps, login: save.login && { day: 0, week: 0, last: save.login.last }, shop: save.shop && { daily: save.shop.daily, streak: 0 }, giftAt: save.giftAt }, SS.mon && SS.mon.keep ? SS.mon.keep() : {});
+      clk: save.clk, tMax: save.tMax, caps: save.caps, login: save.login && { day: 0, week: 0, last: save.login.last }, shop: save.shop && { daily: save.shop.daily, streak: 0 }, giftAt: save.giftAt,
+      rank: save.rank && { nick: save.rank.nick, key: save.rank.key, hide: save.rank.hide } }, SS.mon && SS.mon.keep ? SS.mon.keep() : {});
     for (const k in keep) if (keep[k] === undefined) delete keep[k];
     const t = SS.now(), o = Object.assign({
       money: 0, gems: 0, stage: 1, sub: 1, kills: 0, bossReady: false, lv: { power: 0, speed: 0, money: 0 }, gun: 0, team: 1,

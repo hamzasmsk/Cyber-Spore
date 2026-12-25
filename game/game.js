@@ -3676,7 +3676,7 @@ function fitTitle(e) {
   for (; n >= n0 * 0.62; n--) { e.style.fontSize = (n * 10 / d).toFixed(3) + 'px'; if (e.scrollWidth <= e.clientWidth) return; }
   e.style.whiteSpace = 'normal'; e.style.fontSize = (Math.max(1, Math.round(n0 * 0.8)) * 10 / d).toFixed(3) + 'px';
 }
-function banner(text, sub = '', kind = '') { const b = $('banner'); b.innerHTML = `<span class="bt">${text}</span>` + (sub ? `<small>${sub}</small>` : ''); requestAnimationFrame(() => { if (b.firstChild) fitTitle(b.firstChild); });   // measured once translated (features/i18n.js)
+function banner(text, sub = '', kind = '') { const b = $('banner'); R.sayAt = Date.now(); b.innerHTML = `<span class="bt">${text}</span>` + (sub ? `<small>${sub}</small>` : ''); requestAnimationFrame(() => { if (b.firstChild) fitTitle(b.firstChild); });   // measured once translated (features/i18n.js)
   b.classList.remove('show', 'win', 'region', 'soul'); void b.offsetWidth; if (kind === 'win' || kind === 'region' || kind === 'soul') b.classList.add(kind); b.classList.add('show'); }
 // toasts take turns (at least 1.4 s each), the same text is never queued twice and at most 3 wait, so a burst of
 // small news does not flicker over the fight

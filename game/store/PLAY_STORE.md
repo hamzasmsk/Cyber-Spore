@@ -147,12 +147,31 @@ kimlikler girilene kadar "Yakında" yazar; oyun bunlar olmadan da sorunsuz çal�
 5. Play Games projesini **Yayınla** (test kullanıcıları önce de görebilir: **Test kullanıcıları** listesine e-posta ekle).
    Değişiklik oyunculara 2 saate kadar ulaşır; oyunu güncellemek gerekmez.
 Kimlikler girildikten sonra: oyuncu ilk açılışta Play Games'e otomatik giriş yapar; oyun en iyi bölümü her açılışta ve her
-yükseldiğinde skor tablosuna gönderir, ilk 10 oyuncuyu ve oyuncunun kendi sırasını Sıralama sayfasında gösterir.
+yükseldiğinde skor tablosuna gönderir. Google'ın listesi Sıralama sayfasının sonundaki satırdan açılır; oyunun içindeki sıralama ayrıdır (7c).
 **Listede kimler görünür:** yalnızca Play Games profili herkese açık olan oyuncular; yeni profiller varsayılan olarak gizlidir, gizli profil
 listeye girmez ve sıra numarası almaz. Oyuncu bunu kendisi açar: Google Play → profil simgesi → Ayarlar → Genel → Google Play Games
 profili → Gizlilik ve Ayarlar → *Herkese açık profil* (support.google.com/googleplay/answer/16562063).
 Çalıştığını görmek: GameAnalytics → Explore → `PlayGames:SignedIn`, `PlayGames:SignIn:ok / failed`, `PlayGames:Score:ok / failed`
 (1.1.4'ten sonra); Play Console → Play Oyun Hizmetleri → Skor tabloları → *Puanlar*.
+
+## 7c. Oyunun kendi dünya sıralaması (Cloud Firestore)
+Google'ın listesine yalnızca profili herkese açık oyuncular girdiği için oyunun kendi sıralaması var: Android'de herkes takma adla
+listededir, hesap ya da giriş gerekmez (`../features/worldrank.js`; görünüşü `../features/ranking.js`). Proje kimliği
+`../worldrank.config.js`'dedir; boşken sayfada salon görünmez ve hiçbir yere bağlanılmaz. Yalnızca yayın sürümü yazar: deneme APK'sı,
+testler ve tarayıcı sıralamaya satır eklemez.
+1. console.firebase.google.com → *Add Firebase to Google Cloud project* → **Shuriken Squad**. Firebase şartlarını hesap sahibi kendisi
+   kabul eder. Google Analytics kapalı kalır, plan **Spark** (ücretsiz, ödeme bilgisi istemez). Eklenen Firebase projeden tam olarak
+   çıkarılamaz.
+2. **Firestore Database → Create database**: Standard, kimlik `(default)`, bölge `eur3` (sonradan değişmez), **production mode**.
+3. **Rules**: `firestore.rules` dosyasının içeriği → Publish. Herkes okur; bir satırı yalnızca onun gizli anahtarını bilen telefon yazar.
+4. **Indexes → Composite**: koleksiyon `board`, `s` azalan, `t` artan, kapsam *Collection*.
+5. `worldrank.config.js` → `project: 'shuriken-squad'`. Öykünücü testi (*worldrank* adımı) listeyi telefonun içinden okur.
+- **Ne saklanır:** `board/<kimlik>`: en iyi bölüm, takma adın üç sayısı, kostüm, o bölüme varış zamanı. `keys/<kimlik>`: telefonun
+  ürettiği rastgele anahtar (kimse okuyamaz). Ad, e-posta, cihaz kimliği yoktur. Oyuncu *Takma adın → Sıralamada görün*'ü kapatınca ikisi de
+  silinir.
+- **Ücretsiz sınır:** günde 50.000 okuma, 20.000 yazma. Sayfayı bir açış en çok 14 okumadır. Sınır dolarsa o gün "Sıralama
+  yüklenemedi" yazar, ücret çıkmaz.
+- **Uydurma bir puan** görünürse: Firestore Database → Data → `board` → o satırı sil. Kural 999'dan büyük bölümü zaten almaz.
 
 ## 8. Reklamlı sürüme (`full`) geçiş sırası — üretim onayından sonra
 

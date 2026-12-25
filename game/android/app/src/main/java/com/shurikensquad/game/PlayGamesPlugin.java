@@ -2,17 +2,14 @@ package com.shurikensquad.game;
 
 import android.text.TextUtils;
 
-import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.google.android.gms.games.LeaderboardsClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
 import com.google.android.gms.games.SnapshotsClient;
-import com.google.android.gms.games.leaderboard.LeaderboardScore;
 import com.google.android.gms.games.leaderboard.LeaderboardVariant;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
@@ -20,8 +17,8 @@ import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Google Play Games (v2): the stage leaderboard (sign-in, score submit, the first players and the player's own place, the
- * leaderboard screen; JS side features/ranking.js) and the cloud save (one Saved Games slot holding the save JSON; JS side features/gpsave.js).
+ * Google Play Games (v2): the stage leaderboard (sign-in, score submit, Google's own leaderboard screen; JS side
+ * features/ranking.js; the ranking inside the game is another one, features/worldrank.js) and the cloud save (one Saved Games slot holding the save JSON; JS side features/gpsave.js).
  * Stays switched off until res/values/games-ids.xml holds the game's Play Games project id and leaderboard id
  * (Play Console > Play Games Services). Sign-in works only for copies whose signing certificate has a credential of its own
  * there: Google Play signs with its own keys, not with the upload key (store/PLAY_STORE.md, 7b).
@@ -88,50 +85,6 @@ public class PlayGamesPlugin extends Plugin {
         // resolves once Google has taken it: a score that did not arrive is sent again by the JS side
         PlayGames.getLeaderboardsClient(getActivity()).submitScoreImmediate(res("leaderboard_best_stage"), score).addOnCompleteListener(t -> {
             if (t.isSuccessful()) call.resolve(); else call.reject("submit_failed", t.getException());
-        });
-    }
-
-    private static JSObject row(LeaderboardScore s, String me) {
-        JSObject r = new JSObject();
-        String id = s.getScoreHolder() == null ? null : s.getScoreHolder().getPlayerId();
-        r.put("rank", s.getRank());   // -1: not known (the player keeps the profile to themselves)
-        r.put("name", s.getScoreHolderDisplayName());
-        r.put("best", s.getRawScore());
-        r.put("me", me != null && me.equals(id));
-        return r;
-    }
-
-    /** The first players of the world (everyone, all time) and this player's own place: { rows: [{ rank, name, best, me }], own: { … } or missing }. */
-    @PluginMethod
-    public void topScores(PluginCall call) {
-        if (!ready) { call.reject("not_configured"); return; }
-        final int n = (int) Math.max(1, Math.min(25, num(call, "count", 10)));
-        final String board = res("leaderboard_best_stage");
-        final int all = LeaderboardVariant.TIME_SPAN_ALL_TIME, everyone = LeaderboardVariant.COLLECTION_PUBLIC;
-        final LeaderboardsClient lc = PlayGames.getLeaderboardsClient(getActivity());
-        PlayGames.getPlayersClient(getActivity()).getCurrentPlayerId().addOnCompleteListener(p -> {
-            final String me = p.isSuccessful() ? p.getResult() : null;
-            lc.loadTopScores(board, all, everyone, n, true).addOnCompleteListener(t -> {
-                if (!t.isSuccessful() || t.getResult() == null || t.getResult().get() == null) { call.reject("load_failed", t.getException()); return; }
-                final JSObject r = new JSObject();
-                LeaderboardsClient.LeaderboardScores top = t.getResult().get();
-                try {
-                    JSArray rows = new JSArray();
-                    for (LeaderboardScore s : top.getScores()) rows.put(row(s, me));
-                    r.put("rows", rows);
-                } catch (Exception e) {
-                    call.reject("load_failed", e); return;
-                } finally {
-                    top.release();
-                }
-                lc.loadCurrentPlayerLeaderboardScore(board, all, everyone).addOnCompleteListener(o -> {
-                    try {
-                        LeaderboardScore s = o.isSuccessful() && o.getResult() != null ? o.getResult().get() : null;
-                        if (s != null) { JSObject own = row(s, me); own.put("me", true); r.put("own", own); }
-                    } catch (Exception e) { /* the list alone is worth showing */ }
-                    call.resolve(r);
-                });
-            });
         });
     }
 
