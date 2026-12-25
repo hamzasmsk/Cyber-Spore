@@ -87,7 +87,7 @@
   // told once, as soon as the row is there: under which name, and that it can be changed or taken off the list
   function hello() {
     if (K.told || !SS.flow) return;
-    SS.flow.request('worldrank', () => { if (K.told || K.hide) return false; K.told = 1; SS.persist(); SS.flow.card('ic_rank', `<i translate="no">${name(nick())}</i>`, 'Listede bu takma adla görünüyorsun. Adını değiştirebilir ya da listeden çıkabilirsin.', 'AÇ', () => SS.ranking.open(), 'Dünya sıralaması'); }, 4);
+    SS.flow.request('worldrank', () => { if (K.told || K.hide) return false; K.told = 1; SS.persist(); SS.flow.card('ic_rank', `<i translate="no">${name(nick())}</i>`, 'Listede bu adla görünürsün. İstersen adını değiştir ya da listeden çık.', 'AÇ', () => SS.ranking.open(), 'Dünya sıralaması'); }, 4);
   }
   const push = () => busy || (busy = work().catch(e => { rest = performance.now() + (e.status === 403 || e.status === 429 ? 900000 : 60000); tell('Push:' + (e.status || 'offline')); throw e; }).finally(() => { busy = null; }));
   if (on) {
