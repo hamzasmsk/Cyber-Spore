@@ -28,8 +28,8 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
       Bölüm puanı sıralamaya ulaşıyor ve ilk 10 oyunun içinde görünüyor; hoş geldin ekranının x2'si reklamı bekliyor, reklam
       gelmezse ekran açık kalıyor.
 - [ ] 25 Aralık: **oyunun kendi dünya sıralaması** (takma adla, giriş gerekmeden): Firebase eklendi, veritabanı Frankfurt'ta açıldı,
-      kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde. Oyunculara 1.1.5 ile gelir. Ondan önce:
-      gizlilik politikası (`docs/privacy-policy.html`) ve veri güvenliği formu.
+      kuralları yayında ve gerçek sunucuda denendi (`PLAY_STORE.md` 7c); sayfası 8 dilde; gizlilik politikası yayında.
+      Oyunculara 1.1.5 (versionCode 1082) ile gelir; veri güvenliği formu da onunla gönderilir.
 
 ## İsteğe bağlı
 

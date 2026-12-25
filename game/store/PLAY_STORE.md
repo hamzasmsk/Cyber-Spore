@@ -288,11 +288,15 @@ Not: Kapalı test sürümü (`monetization: free`) reklamsız ve satın almasız
 |---|---|
 | Kişisel bilgiler → **Ad** | Google'ın tanımı takma adı da sayar; hazır sözcüklerden oluşur, gerçek ad değildir |
 | Uygulama etkinliği → **Diğer işlemler** | en iyi bölüm, kostüm |
-| **Cihaz veya diğer kimlikler** | telefonun ürettiği rastgele satır numarası; bu türe *Uygulama işlevselliği* amacı eklenir |
+| **Cihaz veya diğer kimlikler** | telefonun ürettiği rastgele satır numarası; bu türe *Uygulama işlevselliği* amacı eklenir (reklam yüzünden **zorunlu** kalır) |
+
+**Silme sorusu:** "Kullanıcılar verilerinin silinmesini isteyebilir mi?" → **Evet**. Form bu cevap için bir bağlantı ister: gizlilik
+sayfasının `#delete-data` bölümü (Türkçesi `#veri-silme`). Bölüm oyunun adını, adımları, silinen ve kalan verileri yazmalı.
 
 - Kişiselleştirilmiş reklam AB/İngiltere'de yalnızca GDPR rızasıyla (oyun rıza formunu açar, Ayarlar → Reklam tercihleri).
 - **Uygulama içeriği → Reklamlar: Evet**, **Reklam kimliği: Evet** (Reklam veya pazarlama, Analiz).
-- Gizlilik politikası reklam ve satın alma bölümlerini zaten içeriyor (`privacy-policy.html`, 3 Aralık 2026).
+- Gizlilik politikası reklam, satın alma ve sıralama bölümlerini içeriyor (25 Aralık 2026). Yayındaki dosya `docs/privacy-policy.html`:
+  depoya gönderilince birkaç saniyede yayına girer; `store/privacy-policy.html` aynı metnin kopyası.
 
 ## İçerik derecelendirmesi (IARC anketi) — önerilen cevaplar
 
