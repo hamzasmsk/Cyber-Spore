@@ -87,7 +87,7 @@
   const btn = SS.addSideButton({ side: 'right', label: 'Festival', icon: ICON, id: 'festBtn', onClick: () => open() }); btn.classList.add('hidden');
   const inReach = () => ITEMS.some(it => E.fen >= it.cost && !sold(it));
   function paint() { btn.classList.toggle('hidden', !(active() && (!SS.unlocked || SS.unlocked('dailyBtn')))); btn.classList.toggle('notify', inReach()); fresh(); }
-  setInterval(paint, 5000); setTimeout(paint, 0);
+  setInterval(paint, 5000); Promise.all([CK.ready, SS.allLoaded]).then(paint);   // after every file: a new player has no festival yet (unlock.js)
   setTimeout(() => { if (active() && (!SS.unlocked || SS.unlocked('dailyBtn'))) { sync(); if (E.seen !== E.key) { E.seen = E.key; SS.persist(); (SS.flow ? f => SS.flow.request('fest', f, 6) : f => f())(() => SS.banner('FESTİVAL!', 'Fener Festivali: hafta sonu fener topla')); } } }, 4000);
   SS.events = { open, active, ITEMS };
 })();

@@ -318,6 +318,6 @@
     if (!N.hello && SS.flow) SS.flow.request('newyear', () => { if (!on() || N.hello) return false; N.hello = 1; SS.persist(); SS.banner('YILBAŞI!', 'Büyük çanı 108 kez çal, 16 hediye zarfını aç'); }, 5);
     if (win().jan && !N.year && SS.flow) SS.flow.request('year', newYear, 2, false);
   }
-  winter(); CK.ready.then(begin); setInterval(begin, 5000);
+  winter(); Promise.all([CK.ready, SS.allLoaded]).then(begin); setInterval(begin, 5000);   // every file first: unlock.js, which knows what a new player has open, comes after this one
   SS.ny = { on, win, open, ring, unseal, add, can, free, newYear, begin, toll, PRIZES, GIFTS, WORRY, COST, get state() { return N; } };
 })();

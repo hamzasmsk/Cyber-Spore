@@ -1,5 +1,5 @@
 // The New Year event (features/newyear.js): when it runs, what a day allows, that everything won is in the save before it is
-// shown, that the snow lies on the lands, and that the page fits the screens.
+// shown, that the snow lies on the lands, that its button waits for a new player, and that the page fits the screens.
 const { chromium } = require('playwright'), path = require('path');
 (async () => {
   const b = await chromium.launch(), fail = [], errs = [], ok = (c, m) => { if (!c) fail.push(m); }, url = 'file://' + path.resolve(__dirname, '../../index.html');
@@ -40,6 +40,19 @@ const { chromium } = require('playwright'), path = require('path');
   // ---- outside its days: no snow, no costume on the shelf
   const q = await page(390, 844); await setup(q); const off = await q.evaluate(async () => { SS.clock.set(new Date('2027-03-05T12:00:00').getTime(), 'net'); await new Promise(r => setTimeout(r, 200)); SS.ny.begin(); return { on: SS.ny.on(), skin: !!SS.skins.byId('Koyun'), fx: SS.fxskins.ORDER.includes('hanabi'), snow: !!SS.R.holiday, m: new Date().getMonth(), d: new Date().getDate() }; });
   ok(!off.on && ((off.m === 11 && off.d >= 26) || (off.m === 0 && off.d <= 10) || (!off.skin && !off.fx && !off.snow)), `in March: ${JSON.stringify(off)}`); await q.close();
+
+  // ---- the first seconds: a brand-new player sees neither event's button (they stood there for five seconds and went again),
+  // whoever has the daily gift open sees both at once. A Saturday of the event; a look at every picture the page draws
+  const f = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'tr-TR' })).newPage(); f.on('pageerror', e => errs.push(e.message));
+  await f.addInitScript(t => {
+    const D = Date, off = t - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } };
+    window.__seen = {}; let t0 = 0; const look = () => { for (const id of ['nyBtn', 'festBtn']) { const e = document.getElementById(id); if (e && window.SS && SS.unlock && !e.classList.contains('hidden') && !(id in __seen)) __seen[id] = t0 ? Math.round(performance.now() - t0) : 0; } requestAnimationFrame(look); };
+    document.addEventListener('DOMContentLoaded', () => { t0 = performance.now(); }); requestAnimationFrame(look);
+  }, new Date('2026-12-26T12:00:00').getTime());
+  const start = async () => { await f.goto(url); await f.waitForFunction(() => window.SS && SS.R.heroes.length > 0 && SS.clock.ok); await f.waitForTimeout(1500); return f.evaluate(() => ({ seen: __seen, win: !!SS.ny.win(), fest: SS.events.active() })); };
+  const n1 = await start(); ok(n1.win && n1.fest && !Object.keys(n1.seen).length, `a new player's first seconds: ${JSON.stringify(n1)}`);
+  await f.evaluate(() => { SS.save.best = 6; SS.save.stage = 6; SS.unlock.all(); SS.persist(); });
+  const n2 = await start(); ok(n2.seen.nyBtn < 1200 && n2.seen.festBtn < 1200, `an older player's first seconds: ${JSON.stringify(n2)}`); await f.close();
 
   // ---- the page fits: the bell's and the envelope's button in sight, nothing wider than the screen
   await Promise.all([[390, 844], [390, 664], [360, 640], [320, 568], [440, 760]].map(async ([w, h]) => {
