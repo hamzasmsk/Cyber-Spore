@@ -1,0 +1,328 @@
+/* Shuriken Squad — the interface "Lake ve Altın" (lacquer and gold), part 1: the system and the battle screen.
+   A lacquer box: dark, calm trays; gold on the edges that matter; the colour comes from the pictures. Every frame is
+   drawn by box shadows on a plain rectangle, never cut out of a picture: pictures sliced into nine showed their joints as
+   thin dark lines on scaled screens, and clip-path softened the edges. Shadows land on whole device pixels everywhere
+   (measured at nine densities, tools/tests/frames.js). Drawn parts come from tools/build_ui.py (assets/ui/kit), the type
+   is the game's own (tools/build_font.js).
+   --u is one art pixel, --t1 … --t5 are type sizes at which one drawn font pixel is a whole number of device pixels,
+   --s, --e, --b the pixel of small icons, of what stands between and of big pictures, --sf / --sw / --sm / --sp of a portrait,
+   a weapon, the medal's face and the face in your own frame (features/nav.js sets them all: whole device pixels, so no picture is ever uneven). */
+@font-face{font-family:Shinobi;font-weight:400;font-display:block;src:url(../assets/fonts/shinobi-regular.woff2) format("woff2")}
+@font-face{font-family:Shinobi;font-weight:700;font-display:block;src:url(../assets/fonts/shinobi-bold.woff2) format("woff2")}
+
+:root{
+  /* lacquer, from the line to the light on an edge; paper */
+  --ink:#10111c;--n0:#171a27;--n1:#1e2232;--n2:#2a3046;--n3:#3b4462;--n4:#5b678f;--n5:#a4b3d8;
+  --cot:#fdf3dc;--cot2:#ead9b3;--cot3:#b59d70;
+  /* vermilion (do), gold (gain), red (danger), green (can), blue (gems), violet (soul) */
+  --kaki:#f2702c;--ukon:#ffc53d;--akane:#e63e46;--matcha:#58b53a;--asagi:#35a6e0;--fuji:#8f63e6;
+  /* the same as text on lacquer */
+  --kaki-t:#ffab70;--ukon-t:#ffd769;--akane-t:#ff9c96;--matcha-t:#a9e67c;--asagi-t:#8fe0ff;--fuji-t:#cbb4ff;
+  /* roles: text, quiet text, number / highlight; paper turns them round (.cotton) */
+  --fg:var(--cot);--fg2:#aeb9d3;--hi:var(--ukon-t);--good:var(--matcha-t);--bad:var(--akane-t);--line:rgba(253,243,220,.14);
+  --cream:var(--cot);--gold:var(--ukon);--gold2:var(--ukon-t);--red:var(--akane);--green:var(--matcha);--blue:var(--asagi);--purple:var(--fuji);
+  --u:2px;--t1:11px;--t2:15px;--t3:20px;--t4:26px;--t5:38px;--l1:10px;--l2:14px;--s:1px;--b:3px;--sf:1.25px;--sw:1.5px;--sm:1.5px;--sp:1.5px;
+  --safe-t:max(env(safe-area-inset-top,0px),var(--cut-t,0px));--safe-b:max(env(safe-area-inset-bottom,0px),var(--cut-b,0px));--safe-l:max(env(safe-area-inset-left,0px),var(--cut-l,0px));--safe-r:max(env(safe-area-inset-right,0px),var(--cut-r,0px));
+  --pretty:pretty;
+  --font:Shinobi,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* small tags and wells that are filled only: a corner less */
+  --cut:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u));
+  /* letters over the field and on coloured buttons: an ink edge of one pixel of the letters themselves (.1em: the font is
+     drawn on ten to a line), on the big titles one pixel of the frames. A fixed width left a gap between letter and edge
+     wherever it was wider than the letters' pixel */
+  --e:1.5px;--o:min(.1em,var(--u)) 0 0 var(--ink),calc(-1*min(.1em,var(--u))) 0 0 var(--ink),0 min(.1em,var(--u)) 0 var(--ink),0 calc(-1*min(.1em,var(--u))) 0 var(--ink),min(.1em,var(--u)) min(.1em,var(--u)) 0 var(--ink),calc(-1*min(.1em,var(--u))) min(.1em,var(--u)) 0 var(--ink),min(.1em,var(--u)) calc(-1*min(.1em,var(--u))) 0 var(--ink),calc(-1*min(.1em,var(--u))) calc(-1*min(.1em,var(--u))) 0 var(--ink),0 calc(2*min(.1em,var(--u))) 0 var(--ink);
+  --nav:64px;--ease:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.5,0,.9,.4);
+}
+/* Safari breaks short lines that would fit whole when they are asked to end prettily (three lines instead of two) */
+@supports (hanging-punctuation:first){:root{--pretty:wrap}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* every picture of the interface is drawn pixels: enlarged hard, never smoothed (set on the root: backgrounds need it too) */
+html{image-rendering:pixelated;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* no phone browser makes the letters larger by itself */
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font:400 var(--t2)/1.25 var(--font);font-synthesis:none;-webkit-font-smoothing:none;font-smooth:never;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+b,strong,h2,h3,h4{font-weight:700}
+h2,h3,h4{margin:0;font-size:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+img{max-width:none;-webkit-user-drag:none;user-select:none;pointer-events:none;image-rendering:pixelated}   /* max-width: the page the web edition is wrapped in squeezes pictures into their box */
+canvas{image-rendering:pixelated}
+canvas#c{position:fixed;left:0;top:0;display:block;touch-action:none;transition:transform .42s var(--ease)}
+.hidden{display:none!important}
+.grow{flex:1}
+:focus-visible{outline:var(--u) solid var(--ukon);outline-offset:calc(2*var(--u))}
+
+/* ---------------- frames. The rectangle is the face; round it a ring (--h above, --r at the sides, --l below) and the ink
+   line, both with a corner less, so the whole has round pixel corners. A frame reaches 2 art pixels out of its box: the
+   margin keeps that room. --f face, --lp how many pixels of the face's foot belong to the lip */
+.btn,.rbtn,.me,.side .sbtn,#bossHud>i,.ucard,.rcard,.row-card,.ms-board,.tr-detail,.mz-box,.un-card,.mz-card,.fl-card,.ko-card,.fa-adbox,.pk-card,.ico,.un-ico,.pk-ico,.np-node,.tr-node,.cab-t>b{
+  --f:var(--n2);--h:var(--n4);--r:var(--n3);--l:#1b1f2e;--lp:0;margin:calc(2*var(--u));background-color:var(--f);
+  box-shadow:inset 0 calc(-1*var(--lp)*var(--u)) 0 var(--l),
+    0 calc(-1*var(--u)) 0 var(--h),0 var(--u) 0 var(--l),var(--u) 0 0 var(--r),calc(-1*var(--u)) 0 0 var(--r),
+    var(--u) var(--u) 0 var(--ink),calc(-1*var(--u)) var(--u) 0 var(--ink),var(--u) calc(-1*var(--u)) 0 var(--ink),calc(-1*var(--u)) calc(-1*var(--u)) 0 var(--ink),
+    0 calc(-2*var(--u)) 0 var(--ink),0 calc(2*var(--u)) 0 var(--ink),calc(2*var(--u)) 0 0 var(--ink),calc(-2*var(--u)) 0 0 var(--ink)}
+/* small things: only the ink line, one pixel out */
+.chip,.goal,.btimer,.sv-hud,.psbtn,.buyx,.bossbar,.fa-bar,.fb-bar,.pbar,.hl-bar,.knot,#loot .lt{
+  --f:var(--n1);--h:var(--n3);background-color:var(--f);margin:var(--u);
+  box-shadow:inset 0 var(--u) 0 var(--h),0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
+
+/* windows cut into a frame: a picture larger than its window stays in the middle of it */
+.me i,.medal i.m-win,#bossHud>i,.ico,.un-ico,.pk-ico,.jm-disc{grid-template:100%/100%}
+
+/* ---------------- buttons: glazed blocks with a lip that goes down under the finger; paper-white letters, inked round */
+.btn{--f:#f2702c;--h:#ffb27c;--r:var(--f);--l:#a63d12;--lp:1;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:2px 8px 4px;
+  color:#fff;font-weight:700;font-size:var(--t2);line-height:1.1;text-shadow:var(--o);white-space:nowrap}
+a.btn{text-decoration:none}
+.btn:active{--lp:0;--l:var(--f);transform:translateY(var(--u))}
+.btn.yellow{--f:#f5ae26;--h:#ffe58c;--l:#a9660f}
+.btn.green{--f:#4fae34;--h:#a6e877;--l:#2a6e1d}
+.btn.blue{--f:#2f8fd6;--h:#93dcff;--l:#1a5592}
+.btn.purple,.btn.pink{--f:#8357dd;--h:#c5a6ff;--l:#4c2f94}
+.btn.red{--f:#dc3a42;--h:#ff9d8c;--l:#8c1c2c}
+.btn.grey{--f:#465173;--h:#7c8bb8;--l:#272d44}
+.btn.off,.btn:disabled{--f:#363c50;--h:#50586f;--l:#23283a;color:#9aa4bb;text-shadow:none;pointer-events:none}
+#pBody .btn.off{pointer-events:auto}.btn.off:active{--l:#23283a;transform:none}   /* on a page a greyed button answers a tap (game.js nope) */
+.btn:not(.off) small{text-shadow:var(--o)}   /* its own letters' edge, not the button's */
+.btn.cant{opacity:.62}
+.btn.wide{width:calc(100% - 4*var(--u));min-height:42px}
+.btn img{height:18px;width:auto}.btn img[src*="/play."]{width:calc(14*var(--e));height:calc(14*var(--e));margin:-2px 0}.btn img[src*="/ic_"]{width:calc(24*var(--s));height:calc(24*var(--s));margin:-4px 0}
+.btn.pulse{animation:nudge 1.4s var(--ease) infinite}
+@keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateY(calc(-1.5*var(--u)))}}
+.btnrow{display:flex;gap:2px}.btnrow .btn{flex:1;min-width:0}
+/* round tools: close, back */
+.rbtn{--f:#465173;--h:#7c8bb8;--r:var(--f);--l:#272d44;--lp:1;position:relative;width:32px;height:32px;padding-bottom:var(--u);flex:none;display:grid;place-items:center;pointer-events:auto}
+.rbtn.red{--f:#dc3a42;--h:#ff9d8c;--l:#8c1c2c}
+.rbtn:active{--lp:0;--l:var(--f);transform:translateY(var(--u))}
+/* "there is something for you": a red bead */
+.sbtn .dot,.sbtn.notify::after,.v-tile.notify::after,.rcard.notify::after{content:"";position:absolute;z-index:3;right:-9px;top:-9px;width:calc(11*var(--u));height:calc(11*var(--u));background:url(../assets/ui/kit/badge.png) center/100% no-repeat;filter:none}
+.sbtn .dot{display:none}
+
+/* ---------------- the battle screen */
+#ui,#bar{position:fixed;inset:0;pointer-events:none;font-size:var(--t2)}
+#ui button{pointer-events:auto}
+#bar{z-index:12;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .3s var(--ease)}
+/* a choice or a chest takes the whole screen: the bar goes down for it */
+body:has(.pk-ov,.ch-ov,.ks-ov,.ny-ov) #bar{transform:translateY(130%)}
+.top::before{content:"";position:absolute;inset:0 0 -26px;z-index:-1;background:linear-gradient(rgba(16,17,28,.66),rgba(16,17,28,.32) 62%,transparent)}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(6px + var(--safe-t)) max(7px,var(--safe-r)) 0 max(7px,var(--safe-l));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 9px;align-items:start}
+/* you: the captain's portrait in a gold frame, opens the settings */
+.me{--f:#33405f;--h:#ffe58c;--r:#e09a2a;--l:#96580f;position:relative;width:calc(23*var(--u));height:calc(23*var(--u))}
+.me i{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
+.me img{width:calc(38*var(--sp));height:calc(38*var(--sp))}
+.me::after{content:"";position:absolute;right:calc(-4*var(--u));bottom:calc(-4*var(--u));width:calc(10*var(--u));height:calc(10*var(--u));background:url(../assets/ui/kit/gear_s.png) center/100% no-repeat}
+.me:active{transform:translateY(var(--u))}
+/* the stage: its name, and how far along its five steps you are */
+.hd{min-width:0;padding-top:4px}
+.stage{display:flex;gap:.32em;max-width:100%;pointer-events:auto;cursor:pointer;font-weight:700;font-size:var(--t2);line-height:1.15;color:var(--cot);text-shadow:var(--o);white-space:nowrap;text-align:left}
+.stage span{min-width:0;margin:0 0 -.3em -2px;padding:0 0 .3em 2px;overflow:hidden;text-overflow:ellipsis}.stage b{flex:none;color:var(--ukon-t)}.stage.sm{align-items:center;height:calc(1.15*var(--t2));font-size:var(--t1)}
+.road{position:relative;display:flex;align-items:center;height:26px;margin-top:2px;padding-left:var(--u)}
+.seg{position:relative;flex:1;min-width:0;height:calc(4*var(--u));background:#3a4361;box-shadow:0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink)}
+.seg:first-child{box-shadow:0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#ffe58c 0 var(--u),transparent 0),linear-gradient(#ffc53d 0 calc(3*var(--u)),#d98419 0);background-repeat:no-repeat;transition:width .22s linear}
+.knot{--f:#58648a;--h:#8391ba;position:relative;z-index:1;flex:none;width:calc(5*var(--u));height:calc(5*var(--u));margin:0}
+.knot.done{--f:#ffc53d;--h:#fff0b0}
+.knot.cur{--f:#fdf3dc;--h:#fff}
+.knot.boss{width:auto;height:auto;margin:0 0 0 calc(-2*var(--u));background:none;box-shadow:none}
+.knot.boss img{display:block;width:calc(11*var(--u));height:auto}
+.knot.npop{animation:tie .5s var(--ease)}
+@keyframes tie{0%{transform:scale(2)}100%{transform:none}}
+.road.hot .knot.boss{animation:nudge 1.1s var(--ease) infinite;filter:drop-shadow(0 0 0 var(--akane)) drop-shadow(0 0 var(--u) var(--akane))}
+/* the purse */
+.wallet{display:flex;flex-direction:column;gap:2px;align-items:flex-end;margin-top:-2px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px 1px 0}
+.chip img{width:calc(14*var(--e));height:auto;margin:0 0 -1px -7px}
+.chip.gems img{width:calc(16*var(--e))}
+.chip b{font-size:var(--t2);line-height:1;color:var(--cot);font-variant-numeric:tabular-nums}
+.chip.gems{pointer-events:auto;padding-right:3px}
+.chip .add{width:calc(9*var(--u));height:calc(9*var(--u));margin-left:2px;background:url(../assets/ui/kit/i_plus.png) center/calc(7*var(--u)) no-repeat,var(--matcha);box-shadow:inset 0 var(--u) 0 #a6e877,inset 0 calc(-1*var(--u)) 0 #2a6e1d}
+.chip.pop b{color:var(--ukon-t)}
+.chip.gpop{animation:catch .34s var(--ease)}
+@keyframes catch{0%{transform:scale(1.22)}100%{transform:none}}
+
+/* the boss: portrait, its strength, the time as a burning fuse */
+#bossHud{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 9px;align-items:center;margin-top:5px}
+#bossHud>i{--f:#33141f;--h:#ff9d8c;--r:#dc3a42;--l:#8c1c2c;display:grid;place-items:center;width:calc(20*var(--u));height:calc(20*var(--u));overflow:hidden}
+#bossImg{width:calc(38*var(--sf));height:calc(38*var(--sf))}
+.bh{min-width:0;display:flex;flex-direction:column;gap:5px}
+.bh>b{margin:-3px 0 -2px;padding:3px 0 2px 2px;font-size:var(--t2);line-height:1.1;color:var(--cot);text-shadow:var(--o);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bossbar{--f:#33141f;--h:#1f0c14;position:relative;height:calc(8*var(--u));margin:0 var(--u)}
+.bossbar i,.bossbar b{position:absolute;left:0;top:0;bottom:0;width:100%}
+.bossbar b{background:var(--cot);transition:width .5s .35s var(--ease)}
+.bossbar i{background:linear-gradient(#ffb09c 0 var(--u),transparent 0),linear-gradient(#f04a48 0 calc(4*var(--u)),transparent 0),linear-gradient(#c62a38 0 calc(7*var(--u)),#8c1c2c 0);background-repeat:no-repeat;transition:width .12s linear}
+#bossHud.p2 .bossbar i{background:linear-gradient(#ffe0a0 0 var(--u),transparent 0),linear-gradient(#ff8f34 0 calc(4*var(--u)),transparent 0),linear-gradient(#e0601c 0 calc(7*var(--u)),#9c3a10 0);background-repeat:no-repeat}
+.bossbar em{position:absolute;left:30%;top:0;bottom:0;width:var(--u);background:var(--cot);opacity:.7}
+#bossHud.p2 .bossbar em{display:none}
+.bossbar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:var(--t1);color:#fff;text-shadow:var(--o);font-variant-numeric:tabular-nums}
+.btimer{min-width:40px;padding:0 4px 1px;text-align:center;font-weight:700;font-size:var(--t3);line-height:1.5;color:var(--cot);font-variant-numeric:tabular-nums}
+.btimer.low,.btimer.urgent{--f:#8c1c2c;--h:#dc3a42;color:#fff}
+.btimer.urgent.tk{animation:catch .4s var(--ease)}
+.fuse{grid-column:1/-1;position:relative;height:calc(3*var(--u));margin:1px 4px 0;background:var(--ink)}
+.fuse i{position:absolute;left:0;top:var(--u);height:var(--u);width:100%;background:var(--ukon);transition:width .16s linear}
+.fuse i::after{content:"";position:absolute;right:calc(-2*var(--u));top:calc(-1.5*var(--u));width:calc(4*var(--u));height:calc(4*var(--u));background:#fff3b8;box-shadow:0 0 0 var(--u) var(--kaki);animation:spark .22s steps(2) infinite}
+@keyframes spark{50%{transform:scale(.6) rotate(45deg);background:#fff}}
+
+/* what is going on: framed pictures at the two sides, each with its name on a plate over the lower edge */
+.side{--sd:0px;position:absolute;top:calc(98px + var(--sd) + var(--safe-t));display:flex;flex-direction:column;gap:17px;transition:top .32s var(--ease),opacity .2s}
+/* the knockout card is wider than the space between the two columns: they step back while it is up */
+body:has(>.ko-card:not(.out)) .side{opacity:0;pointer-events:none}
+html.bossing .side{--sd:40px}
+.side.left{left:max(9px,var(--safe-l));align-items:flex-start}.side.right{right:max(9px,var(--safe-r));align-items:flex-end}
+.side .sbtn{--f:var(--ink);--h:#ffe58c;--r:#e09a2a;--l:#96580f;position:relative;display:block;width:calc(24*var(--u));height:calc(24*var(--u))}
+.side .sbtn img{display:block;width:calc(24*var(--u));height:calc(24*var(--u))}
+/* a timed offer: an open chest on warm lacquer */
+#offerBtn{--f:#5a3d14;display:grid;place-items:center}#offerBtn.hidden{display:none}#offerBtn img{width:calc(16*var(--u));height:calc(14*var(--u));margin-top:-9px}
+.side .sbtn span{position:absolute;left:50%;top:calc(100% - 3*var(--u));transform:translateX(-50%);padding:0 5px 1px;font-weight:700;font-size:var(--t1);line-height:1.35;color:var(--cot);background:var(--ink);white-space:nowrap;clip-path:var(--cut)}
+.side.left .sbtn span{left:calc(-2*var(--u));transform:none}.side.right .sbtn span{left:auto;right:calc(-2*var(--u));transform:none}
+.side .sbtn:active{transform:translateY(var(--u))}
+.side .sbtn.notify:not(:active),.side .sbtn.ready:not(:active){animation:hopp 3.2s var(--ease) infinite}
+@keyframes hopp{0%,78%,100%{transform:none}84%{transform:translateY(calc(-3*var(--u)))}90%{transform:none}94%{transform:translateY(calc(-1*var(--u)))}}
+#boostBtn.on{--h:#d8ffb0;--r:#6cc63f;--l:#2a6e1d}#boostBtn.fa-cool{filter:saturate(.35) brightness(.86)}
+.fa-bbadge{position:absolute;right:calc(-4*var(--u));top:calc(-4*var(--u));z-index:2;padding:0 4px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.4;color:var(--ink);background:var(--ukon);box-shadow:0 0 0 var(--u) var(--ink)}
+.fa-bbadge.ad{right:-9px;top:-9px;width:calc(11*var(--u));height:calc(11*var(--u));padding:0;background:url(../assets/ui/kit/badge_play.png) center/100% no-repeat;box-shadow:none}
+#boostBtn span{background:linear-gradient(90deg,#2f7a20 var(--w,0%),var(--ink) 0)}
+#menus{display:none}
+/* sleep mode: a small moon between the cards and the bar */
+.psbtn{position:absolute;right:max(4px,var(--safe-r));bottom:calc(var(--nav) + var(--safe-b) + 4px);width:52px;height:22px;display:grid;place-items:center}
+
+/* ---------------- the dock: four upgrade cards over the five menus. A card: its picture, name and level, what it gives now,
+   and the price as the button it is */
+.dock{position:absolute;left:0;right:0;bottom:0;padding-bottom:calc(var(--nav) + var(--safe-b));pointer-events:none}
+.cards{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:0 max(2px,var(--safe-r)) 32px max(2px,var(--safe-l));transition:transform .34s var(--ease),opacity .2s}
+.ucard,.rcard{--f:#4b2430;--h:#c25a5c;--r:#7e3843;--l:#2c131c;position:relative;min-width:0;display:grid;grid-template:auto auto auto auto/auto minmax(0,1fr);align-items:center;gap:0 4px;padding:4px 4px 5px;pointer-events:auto;text-align:left}
+.ucard[data-up=speed]{--f:#1f3b5c;--h:#5a9fd6;--r:#35608c;--l:#122337}.ucard[data-up=money]{--f:#4a371b;--h:#d6a24a;--r:#85632c;--l:#2a1e0d}.rcard{--f:#372a60;--h:#9a7ce0;--r:#5b4798;--l:#1f1738}
+.ucard:active,.rcard:active{transform:translateY(var(--u))}
+.lbl{display:contents}
+.lbl img{--px:var(--e);grid-area:1/1/3/2;justify-self:center}
+.lbl span{grid-area:1/2;min-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:var(--t1);line-height:1.2;color:var(--cot)}
+.lbl small{display:none}
+.lvl b{font-weight:inherit}.lvl{grid-area:2/2;font-size:var(--t1);line-height:1.15;color:rgba(253,243,220,.62);white-space:nowrap}
+.rcard .lbl span{grid-row:1/3}
+/* long names (features/i18n.js): smaller pictures first, then none */
+.cards.lb1 .lbl img{--px:var(--s)}.cards.lb1 .rcard .lbl img{grid-area:1/1/2/3}.cards.lb1 .rcard .lbl span{grid-area:2/1/3/3;text-align:center}.cards.lb2 .lbl img{display:none}.cards.lb2 .lbl span,.cards.lb2 .lvl{grid-column:1/3;text-align:center}
+.val{grid-area:3/1/4/3;margin:2px 0 3px;text-align:center;font-weight:700;font-size:var(--t3);line-height:1.05;color:#fff;text-shadow:0 .1em 0 var(--ink);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.val.sm{font-size:var(--tv)}   /* too wide for its card: the next smaller size with whole pixels (game.js fitVal) */
+.val.pop{animation:rise .26s var(--ease)}
+@keyframes rise{0%{transform:translateY(calc(3*var(--u)));color:var(--ukon-t)}100%{transform:none}}
+.cost{grid-area:4/1/5/3;position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:24px;margin:0 -1px -1px;padding:0 2px 1px;overflow:hidden;font-weight:700;font-size:var(--t1);color:var(--ukon-t);background:rgba(16,17,28,.72);font-variant-numeric:tabular-nums}
+.cost::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p,0)*100%);background:rgba(125,200,90,.34)}
+.cost>*{position:relative}
+.cost img{margin:-1px 0}
+.cost .bx{font-style:normal;opacity:.8}.cost .bx:empty{display:none}
+.ucard:not(.cant) .cost,.rcard.go .cost{color:#fff;text-shadow:var(--o);background:#4fae34;box-shadow:inset 0 var(--u) 0 #a6e877,inset 0 calc(-2*var(--u)) 0 #2a6e1d}
+.ucard:not(.cant) .cost::before{content:none}
+.ucard.cant .cost b{color:#e8b8a4}
+.rcard .val{color:#dccbff}
+.rcard .cost{color:var(--cot);white-space:nowrap}.rcard .cost img{--px:var(--s)}.rcard:not(.go) .cost img{display:none}
+.rcard.go .cost{background:#8357dd;box-shadow:inset 0 var(--u) 0 #c5a6ff,inset 0 calc(-2*var(--u)) 0 #4c2f94}
+.rcard.notify::after{right:-5px;top:-9px}   /* the last card stands at the edge of the screen */
+.buyx{position:absolute;left:max(4px,var(--safe-l));bottom:4px;z-index:2;height:22px;min-width:52px;padding:0 7px 1px;font-weight:700;font-size:var(--t1);line-height:1;color:var(--cot)}
+.buyx.on{--f:#f5ae26;--h:#ffe58c;color:#fff;text-shadow:var(--o)}
+/* a buy: the frame lights up once, the level jumps */
+.ucard.bought::after{content:"";position:absolute;inset:calc(-1*var(--u));pointer-events:none;box-shadow:inset 0 0 0 var(--u) #ffe58c;animation:lit .4s linear forwards}
+@keyframes lit{0%{opacity:1}100%{opacity:0}}
+.ucard.bought .lvl{animation:catch .3s var(--ease);transform-origin:0 50%}
+.ucard.glint .cost::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent,rgba(255,250,220,.8),transparent) no-repeat;background-size:62.4% 100%;animation:sheen .6s linear forwards}
+@keyframes sheen{0%{background-position:-290% 0}100%{background-position:816% 0}}
+
+/* the bar: a lacquer shelf with a gold edge; the open menu's place on it is lit */
+.nav{position:relative;display:grid;grid-template:var(--nav)/1fr 1fr calc(40*var(--u)) 1fr 1fr;align-items:end;height:calc(var(--nav) + var(--safe-b));padding:0 max(4px,var(--safe-r)) var(--safe-b) max(4px,var(--safe-l));pointer-events:auto;z-index:12;
+  background:var(--n1);box-shadow:inset 0 var(--u) 0 #e09a2a,inset 0 calc(2*var(--u)) 0 var(--ink),inset 0 calc(3*var(--u)) 0 var(--n3),0 calc(-1*var(--u)) 0 var(--ink)}
+.nav .sbtn{position:relative;height:calc(var(--nav) - 4*var(--u));margin:0 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding-bottom:5px}
+.nav .sbtn img{width:auto;height:calc(17*var(--u));transition:transform .22s var(--ease)}
+.nav .sbtn span{font-weight:700;font-size:var(--t1);line-height:1.1;color:#cfd7ea;white-space:nowrap}
+.nav .sbtn:active img{transform:translateY(var(--u))}
+.nav .sbtn.here{background:linear-gradient(#4a5680,#333c5a);box-shadow:inset 0 var(--u) 0 #8795c4,inset 0 calc(-1*var(--u)) 0 var(--ukon);clip-path:var(--cut)}
+.nav .sbtn.here img{animation:hop .38s var(--ease)}
+@keyframes hop{0%{transform:none}35%{transform:translateY(-7px) rotate(-6deg)}100%{transform:none}}
+.nav .sbtn.here span{color:var(--ukon-t)}
+.nav .sbtn.notify::after,.nav .sbtn .dot{right:calc(50% - 30px);top:1px}
+/* the boss: its face behind the round window of a horned medal; the lights round the window are the way through the stage */
+.medal{--n:0;position:relative;justify-self:center;align-self:end;width:calc(38*var(--u));height:calc(48*var(--u));margin:0 0 3px;display:block}
+.medal i.m-win{position:absolute;left:50%;top:calc(29*var(--u));width:calc(23*var(--u));height:calc(23*var(--u));margin:calc(-11.5*var(--u)) 0 0 calc(-11.5*var(--u));overflow:hidden;border-radius:50%;background:#33405f;display:grid;place-items:center}
+.medal i.m-win img{width:calc(38*var(--sm));height:calc(38*var(--sm))}
+.medal i.m-ring{position:absolute;left:calc(-4*var(--u));top:0;width:calc(46*var(--u));height:calc(48*var(--u));background:url(../assets/ui/kit/medal.png) calc(-46*var(--n)*var(--u)) 0/calc(874*var(--u)) 200% no-repeat}
+html.sheet .medal i.m-ring{background-position-y:100%}   /* no horns over the foot of an open menu */
+html.sheet .medal{clip-path:inset(calc(10*var(--u)) calc(-6*var(--u)) calc(-6*var(--u)))}   /* and the empty place they leave catches no taps: it lay over the middle of the page's lowest button (BAŞLA) */
+.medal .m-lb{position:absolute;left:50%;bottom:0;z-index:2;transform:translateX(-50%);padding:0 6px 1px;font-weight:700;font-size:var(--t1);line-height:1.4;color:#fff;text-shadow:0 .1em 0 #6a1424;background:#c8323c;box-shadow:inset 0 var(--u) 0 #ff9d8c,0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink);white-space:nowrap}
+.medal.locked i.m-win img{filter:saturate(.7) brightness(.72)}
+.medal.locked .m-lb{color:#d5dcef;text-shadow:none;background:#3b4462;box-shadow:inset 0 var(--u) 0 #5b678f,0 calc(-1*var(--u)) 0 var(--ink),0 var(--u) 0 var(--ink),var(--u) 0 0 var(--ink),calc(-1*var(--u)) 0 0 var(--ink)}
+.medal.ready i.m-ring{background-image:url(../assets/ui/kit/medal_hot.png)}
+.medal.lit i.m-ring{animation:ringlit .36s linear}
+@keyframes ringlit{0%{filter:brightness(1.7)}100%{filter:none}}
+.medal.ready{animation:beat 1s var(--ease) infinite}
+@keyframes beat{0%{transform:scale(1.07)}40%,100%{transform:none}}
+.medal:active i.m-win img{transform:translateY(var(--u))}
+.medal .bm-tag{position:absolute;left:50%;top:calc(4*var(--u));z-index:3;transform:translateX(-50%);padding:0 5px 1px;font-style:normal;font-weight:700;font-size:var(--t1);line-height:1.35;color:#fff;text-shadow:var(--o);background:#4fae34;box-shadow:0 0 0 var(--u) var(--ink);white-space:nowrap}
+.bm-tag:empty{display:none!important}html.sheet .bm-tag{opacity:0} /* an open page's last line runs behind it */
+.bm-tag.ok{background:#f5ae26!important}.bm-tag.hard{background:#dc3a42!important}
+
+/* menus still to come: their picture dark, their lock the stage they open at */
+.sbtn.m-lock{filter:none}
+.sbtn.m-lock img{filter:grayscale(1) brightness(.5);opacity:.75}
+.nav .sbtn.m-lock span,.side .sbtn.m-lock span{color:#8d98b5}
+.sbtn.m-lock::before{content:attr(data-lv);position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;padding:0 4px;font-weight:700;font-size:var(--t1);line-height:1.35;color:var(--cot);background:var(--ink);white-space:nowrap}
+.sbtn.m-lock::after,.sbtn.m-lock .dot,.sbtn.m-lock .fa-bbadge,.sbtn.m-lock .fb-badge,.sbtn.m-lock .fb-pigmeter{display:none!important}
+.side .sbtn.m-lock{--h:#5b678f;--r:#3b4462;--l:#272d44;animation:none!important}
+.sbtn.m-lock:not([data-lv])::before{display:none!important}.nav .sbtn.m-lock:not([data-lv]){opacity:.55}
+.rcard.m-lock{filter:saturate(.35) brightness(.78)}
+.sbtn.m-shake,.rcard.m-shake,.btn.m-shake{animation:shake .32s linear}
+@keyframes shake{20%,60%{transform:translateX(calc(-2*var(--u)))}40%,80%{transform:translateX(calc(2*var(--u)))}}
+.sbtn.un-pop{animation:arrive .8s var(--ease)}
+@keyframes arrive{0%{transform:translateY(-18px) scale(.5);opacity:0;filter:brightness(2)}100%{transform:none;opacity:1;filter:none}}
+.sbtn.is-new::after{content:"YENİ"!important;display:block!important;position:absolute;right:-6px!important;top:-6px!important;z-index:4;width:auto!important;height:auto!important;padding:0 4px;font-weight:700;font-size:var(--t1);line-height:1.35;color:var(--ink)!important;background:var(--ukon)!important;box-shadow:0 0 0 var(--u) var(--ink)!important}
+.nav .sbtn.is-new::after{right:0!important;top:0!important}
+html[lang=en] .sbtn.is-new::after{content:"NEW"!important}html[lang=es] .sbtn.is-new::after{content:"NUEVO"!important}html[lang=pt] .sbtn.is-new::after{content:"NOVO"!important}html[lang=de] .sbtn.is-new::after{content:"NEU"!important}html[lang=fr] .sbtn.is-new::after{content:"NEUF"!important}html[lang=id] .sbtn.is-new::after{content:"BARU"!important}html[lang=ru] .sbtn.is-new::after{content:"НОВОЕ"!important}
+.sbtn.ko-hint,.ucard.ko-hint,.rcard.ko-hint{animation:nudge .6s var(--ease) 5}
+.boss-hint{animation:nudge 1s var(--ease) 6}
+.fl-point{animation:nudge .8s var(--ease) 3}
+
+/* the next goal: a slim plate in a row of its own, clear of the purse however long its words are */
+.goal{position:absolute;left:calc(max(7px,var(--safe-l)) + 60px);top:calc(64px + var(--safe-t));z-index:4;max-width:min(320px,calc(var(--uiw,100vw) - 76px));display:flex;align-items:center;gap:5px;height:22px;padding:0 6px 1px 4px;color:var(--cot);pointer-events:auto}
+.goal img{--px:var(--e);flex:none;width:calc(9*var(--e));height:calc(10*var(--e))}.goal b img{width:calc(11*var(--e))}   /* their size stands here too: the words are measured beside them */
+.goal span{min-width:0;margin-bottom:-.3em;padding-bottom:.3em;font-size:var(--t1);line-height:1.1;white-space:nowrap;overflow:hidden}   /* room for the tails of g, ş, ç */
+/* words too long for one line (features/flow.js): two lines, clear of the buttons at the right */
+html.short .goal,.goal.two{max-width:min(262px,calc(var(--uiw,100vw) - 137px))}.goal.two{height:auto;min-height:34px;padding:3px 6px 4px 4px}.goal.two span{line-height:1.2;white-space:normal;text-align:left;text-wrap:balance}
+.goal b{flex:none;display:flex;align-items:center;gap:2px;font-size:var(--t1);color:var(--asagi-t)}
+.goal b[hidden]{display:none}.goal em{font-style:normal}
+.goal.new{animation:drop .4s var(--ease)}.goal.done{animation:catch .5s var(--ease)}
+.goal.hide{opacity:0;pointer-events:none;transition:opacity .2s}#goal.sv-hide{display:none}
+@keyframes drop{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+/* news of the fight: one line on a dark band that fades out at both ends. Its words keep clear of the side buttons (28 art
+   pixels with their frames; nt: of a "new" tag that sticks out of one, too) */
+#toast{--pad:calc(max(9px,var(--safe-l)) + 28*var(--u) + 3px);position:absolute;left:0;right:0;top:calc(94px + var(--safe-t));z-index:14;padding:5px var(--pad) 6px;font-size:var(--t2);line-height:1.2;text-align:center;text-wrap:balance;color:var(--cot);text-shadow:0 .1em 0 var(--ink);opacity:0;pointer-events:none;
+  background:url(../assets/ui/kit/fade_line.png) 0 0/100% var(--u) no-repeat,url(../assets/ui/kit/fade_line.png) 0 100%/100% var(--u) no-repeat,url(../assets/ui/kit/fade_note.png) 0 0/100% 100% no-repeat}
+#toast.nt{--pad:calc(max(9px,var(--safe-l)) + 27*var(--u) + 11px)}#toast.wide{--pad:12%;background-size:136% var(--u),136% var(--u),136% 100%;background-position:50% 0,50% 100%,50% 0}#toast.sm{font-size:var(--t1)}#toast.show{animation:toast 1.7s linear forwards}
+@keyframes toast{0%{opacity:0;transform:translateY(-6px)}7%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+/* first steps */
+#tut{position:absolute;z-index:6;transform:translateY(-100%);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;animation:bob .9s var(--ease) infinite alternate}
+#tut span{padding:4px 9px 5px;font-weight:700;font-size:var(--t2);color:var(--ink);background:var(--ukon);clip-path:var(--cut);white-space:nowrap}
+#tut b{width:calc(5*var(--u));height:calc(3*var(--u));background:var(--ukon);clip-path:polygon(0 0,100% 0,60% 100%,40% 100%)}
+@keyframes bob{to{transform:translateY(calc(-100% - 6px))}}
+#ctrl,#hint{display:none}
+
+/* arena strip */
+.sv-hud{--f:#5a1828;--h:#a83244;position:absolute;left:50%;top:calc(60px + var(--safe-t));z-index:4;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:2px 9px 3px;pointer-events:none;white-space:nowrap}
+.sv-t{font-size:var(--t3);line-height:1.1;color:var(--ukon-t);font-variant-numeric:tabular-nums}
+.sv-k,.sv-lv{font-size:var(--t1)}
+.sv-bar{display:block;width:60px;height:calc(4*var(--u));background:var(--ink)}.sv-bar i{display:block;height:100%;width:0;background:var(--matcha)}
+
+/* ---------------- a menu is open: the camera tilts up to the squad, the cards make room */
+html.sheet canvas#c{transform:translateY(calc(-1*var(--lift,0px)))}
+html.sheet .cards,html.sheet .psbtn,html.sheet .side,html.sheet .goal{transform:translateY(30px);opacity:0;pointer-events:none}
+html.sheet .cards *,html.sheet .side *{pointer-events:none!important}
+html.sheet .side,html.sheet .goal{transform:none;transition:opacity .15s}
+
+/* ---------------- small and large screens */
+@media (max-width:359px){.top{gap:0 5px}.chip b{font-size:var(--t1)}.lbl img{display:none}.lbl span,.lvl{grid-column:1/3;text-align:center}}
+html.short{--nav:60px}html.short .nav .sbtn{gap:1px;padding-bottom:3px}html.short .side{gap:14px;top:calc(88px + var(--sd) + var(--safe-t))}
+/* tablets, wide windows: laid out for a phone and enlarged as a whole. zoom, not transform: edges stay on whole pixels */
+html.uiz #ui,html.uiz #panel,html.uiz #bar{right:auto;bottom:auto;width:var(--uiw);height:var(--uih);zoom:var(--uiz)}
+/* windows that stand on the page itself (questions, knocked out, sleep) grow with it */
+html.uiz .ko-card,html.uiz .mz-ov>.mz-box,html.uiz .fa-adbox,html.uiz #psave>*{zoom:var(--uiz)}
+html.col body{background:var(--ink)}
+#sides{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:0 0}
+html.col #ui,html.col #panel,html.col #bar{left:var(--gx);right:auto;width:var(--colw)}html.col #panel .panel{max-width:none}
+html.col.uiz #ui,html.col.uiz #panel,html.col.uiz #bar{left:calc(var(--gx)/var(--uiz));width:var(--uiw)}
+/* layers of their own: a PC's screen would otherwise smooth the letters with coloured edges */
+html.col #ui,html.col #bar,html.col #panel{will-change:transform}
+html.col canvas#c{box-shadow:0 0 0 3px var(--ink),0 0 40px rgba(0,0,0,.6)}
+html.mon-free .btn img[src$="play.png"]{display:none}
+@media (prefers-reduced-motion:reduce){.side .sbtn,.medal.ready,.btn.pulse,.road.hot .knot.boss,#tut,.fuse i::after{animation:none!important}canvas#c,.cards{transition:none}.ucard.bought::after{display:none}}

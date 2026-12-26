@@ -1,0 +1,24 @@
+{
+  "appId": "com.shurikensquad.game",
+  "appName": "Shuriken Squad",
+  "webDir": "www",
+  "backgroundColor": "#1b1f2f",
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#1b1f2f"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "hidden": true,
+      "style": "DARK"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#F1C471"
+    }
+  }
+}
