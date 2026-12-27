@@ -105,7 +105,7 @@ hata mesajıyla durur (yanlışlıkla test reklamlı sürüm çıkamaz).
    içinde tarar ("Doğrulandı" yazar). Kendi alan adın varsa aynısını onun köküne yap.
 
 Oyundaki reklam kuralları (kod hazır, `monetize.config.js`): ödüllü reklamlar hep oyuncunun seçimi (günde en fazla 25);
-geçiş reklamı yalnızca boss yenildikten sonraki molada, **ilk 15 bölümde, kurulumdan sonraki 2 günde, oturumun ilk 3
+geçiş reklamı yalnızca boss sonrası yetenek kartını oyuncu kendi eliyle seçince, hemen ardından (kimse dokunmuyorsa hiç); **ilk 15 bölümde, kurulumdan sonraki 2 günde, oturumun ilk 3
 dakikasında ve ödüllü reklamdan sonraki 5 dakikada hiç çıkmaz**, iki geçiş arası en az 5 dakika, günde en fazla 6;
 bir kez bile ödeme yapan ya da Reklamsız alan oyuncu hiç görmez. Ayrıntı: [../MONETIZATION.md](../MONETIZATION.md).
 

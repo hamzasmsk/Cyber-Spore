@@ -349,7 +349,8 @@
   // The only ad the player does not ask for, so every rule leans their way: none in builds without ads, for
   // Reklamsız owners or anyone who ever bought something; none before stage minStage, in the first minDays days or
   // the first minutes of a session; at least minGapSec apart and never soon after a rewarded ad; dailyCap a day. It
-  // only plays at a natural break after a boss win, with no menu, card or panel open, after a short notice.
+  // only plays right after the player has chosen the skill card of a boss win with their own finger, with no menu, card
+  // or panel open, after a short notice. The squad fights on its own: a phone left lying there never gets one.
   const Inter = {
     why() {
       if (!IC.enabled || adfree || mode === 'off' || !Ads.enabled) return 'off';
@@ -384,12 +385,12 @@
     },
   };
   SS.HOOKS.interstitial = SS.HOOKS.interstitial || [];
-  // after a boss win, once the victory strip, the card pick and any reward card are gone (up to ~25 s later)
-  SS.HOOKS.bossWin.push(() => {
-    if (mode === 'native') AdMobN.loadIv();   // the player may have grown into it since the start: ready for the next break
-    if (Inter.why()) return;
-    let n = 0; const tick = () => { if (++n > 25 || Inter.why()) return; if (Inter.calm() && n >= 6) { Inter.maybe('bossWin'); return; } setTimeout(tick, 1000); };
-    setTimeout(tick, 1000);
+  SS.HOOKS.bossWin.push(() => { if (mode === 'native') AdMobN.loadIv(); });   // the player may have grown into it since the start: ready for the next break
+  // the card is chosen by hand and has just closed: now or not at all (no waiting for a calm moment, that ended in the middle
+  // of the next fight). The x2 gem card waits meanwhile (Inter.due)
+  SS.HOOKS.perk.push((p, hand) => {
+    if (!hand || Inter.due || Inter.why()) return;
+    Inter.due = true; setTimeout(() => Inter.maybe('bossWin').catch(() => {}).then(() => { Inter.due = false; }), 450);
   });
   if (!SS.HOOKS.purchase) SS.HOOKS.purchase = [];
 
@@ -412,7 +413,7 @@
     // ad-free build: nothing to watch, so the double comes straight in (no extra tap after every boss)
     if (adfree) { Ads.show('bossReward', true).then(ok => { if (ok) { save.gems += gems; SS.sfx('gem', 0); SS.persist(); SS.refreshUI(); if (SS.loot) SS.loot('gem', `+${gems * 2} · x2`, 'gems'); } }); return; }
     // after the card picker (it opens a moment after the win), never on top of it
-    if (waited < 2 || (document.querySelector('.pk-ov') && waited < 60)) { setTimeout(() => bossReward(gems, waited + 1), 400); return; }
+    if (waited < 2 || ((document.querySelector('.pk-ov') || Inter.due) && waited < 60)) { setTimeout(() => bossReward(gems, waited + 1), 400); return; }
     const card = SS.el(`<div class="mz-card"><img src="assets/ui/kit/gem_s.png" alt=""><b>+${gems}</b><span>Zafer elması</span>
       <button class="btn yellow"><img src="assets/ui/play.png" alt="">x2</button><i class="mz-t"></i></div>`);
     document.getElementById('ui').appendChild(card);

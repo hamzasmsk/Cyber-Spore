@@ -205,7 +205,7 @@
       const have = n(p.id);
       const c = SS.el(`<button class="pk-card ${p.r}" data-id="${p.id}" style="animation-delay:${i * 0.07}s"><span class="pk-rar">${RNAME[p.r]}</span><div class="pk-ico"><img src="assets/ui/${p.icon}.png" alt=""></div>
         <b>${p.name}</b><p>${p.txt}</p><span class="pk-lv">${[...Array(p.max)].map((_, k) => `<i class="${k < have ? 'on' : k === have ? 'new' : ''}"></i>`).join('')}</span></button>`);
-      c.onclick = () => pick(p, c);
+      c.onclick = () => pick(p, c, true);
       row.appendChild(c);
     });
     const adb = ov.querySelector('.pk-ad');
@@ -228,10 +228,10 @@
       if (k >= 1) pick(cards[0], row.children[0]);
     }, 100);
   }
-  function pick(p, el) {
+  function pick(p, el, hand) {   // hand: the player chose it, the clock did not
     if (!ov || ov.dataset.done) return;
     ov.dataset.done = '1'; clearInterval(timer);
-    save.perks[p.id] = n(p.id) + 1; SS.persist(); SS.refreshUI(); SS.HOOKS.perk.forEach(h => { try { h(p); } catch (e) { /* ignore */ } });
+    save.perks[p.id] = n(p.id) + 1; SS.persist(); SS.refreshUI(); SS.HOOKS.perk.forEach(h => { try { h(p, !!hand); } catch (e) { /* ignore */ } });
     if (el) el.classList.add('chosen');
     SS.sfx('accept', 0); SS.sfx('magic', 0);
     const L0 = SS.leader;

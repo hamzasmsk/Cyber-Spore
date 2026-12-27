@@ -2291,7 +2291,11 @@ function banner2(name, cls = '') {
       else for (const r of q) if (y0 - up < r.bottom && y1 + dn > r.top) half = Math.min(half, r.left < W0 / 2 ? W0 / 2 - r.left - r.width : r.left - W0 / 2);
     }
     b.style.setProperty('--pop', Math.max(1, Math.min(1.6, 2 * half / (w || 1))).toFixed(2));   // it lands from above: no wider than the screen, nor over a button
-    if (low) b.style.top = low + 6 + 'px';
+    if (low) {   // below the buttons of one side it can meet those of the other (Festival at the right, Yılbaşı at the left): looked at again until it is free
+      const Q = [...document.querySelectorAll('#ui .side .sbtn,#ui .side .sbtn>span')].filter(e => e.offsetWidth).map(uiRect).filter(r => l < r.left + r.width && l + w > r.left).sort((a, c) => a.top - c.top);
+      for (const r of Q) if (low + 6 < r.bottom && low + 6 + y1 - y0 > r.top) low = r.bottom;
+      b.style.top = low + 6 + 'px';
+    }
     void b.offsetWidth; b.classList.add('show');
   });
 }

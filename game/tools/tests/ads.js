@@ -31,6 +31,17 @@ const { chromium } = require('playwright'), path = require('path');
   // payers and Reklamsız owners never see one
   const who = await p.evaluate(() => { const M = SS.save.mon; M.inter.last = 0; M.log.push({ id: 'ss_gems_1', t: Date.now() }); const payer = SS.mon.inter.why(); M.log.length = 0; M.owned.noads = true; const noads = SS.mon.inter.why(); M.owned.noads = false; return { payer, noads }; });
   ok(who.payer === 'payer' && who.noads === 'noads', 'payers and Reklamsız ' + JSON.stringify(who));
+  // it follows a skill card chosen by hand, at once; a card the clock chose (nobody at the phone) and a boss win alone bring none
+  const calmOne = () => p.evaluate(() => { SS.save.mon.inter = { day: '', n: 0, last: 0 }; SS.save.mon.lastRewarded = 0; SS.save.sessStart = Date.now() - 20 * 60000; document.querySelectorAll('.un-card,.fl-card,.ko-card,.mz-card').forEach(x => x.remove()); SS.save.perks = {}; SS.R.boss = null; for (const k of SS.story.KEYS) SS.save.story.seen[k] = 1; return SS.mon.inter.why(); });
+  ok(await calmOne() === '', 'still allowed'); await p.evaluate(() => { window.__sweep = setInterval(() => document.querySelectorAll('.un-card,.fl-card').forEach(x => x.remove()), 50); SS.HOOKS.bossWin.forEach(h => h()); });   // (an offer's card would keep any ad away and hide the fault)
+  await p.waitForSelector('.pk-card', { timeout: 15000 }); await p.waitForSelector('.pk-ov', { state: 'detached', timeout: 30000 }); await p.waitForTimeout(8000);
+  ok(await p.evaluate(() => !document.querySelector('.mz-ov') && SS.save.mon.inter.n === 0 && Object.keys(SS.save.perks).length === 1), 'no ad after a boss win nobody touched (the clock chose the card)');
+  await p.evaluate(() => clearInterval(window.__sweep));   ok(await calmOne() === '', 'and again'); await p.evaluate(() => SS.perks.offer()); await p.waitForTimeout(500); await p.evaluate(() => SS.mon.bossReward(5));
+  await p.click('.pk-card >> nth=0'); await p.waitForSelector('.mz-ov .ribbon', { timeout: 3000 });
+  ok(await p.evaluate(() => !document.querySelector('.mz-card') && SS.save.mon.inter.n === 1), 'the ad right after a chosen card, the x2 card waits');
+  await p.waitForTimeout(1700); await p.click('.mz-ov .mz-skip'); await p.waitForSelector('.mz-card', { timeout: 3000 }).catch(() => fail.push('the x2 card comes after the ad'));
+  ok(await p.evaluate(() => !SS.R.paused && !SS.mon.inter.due), 'the game goes on');
+  await p.evaluate(() => document.querySelectorAll('.mz-card').forEach(x => x.remove()));
   // the new rewarded bonuses are offered
   await p.evaluate(() => { SS.save.login.last = ''; SS.daily.open(); });
   await p.waitForTimeout(300);

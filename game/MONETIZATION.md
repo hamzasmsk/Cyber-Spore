@@ -78,8 +78,9 @@ açılan oyunda reklamlar bağlantı gelince kendiliğinden başlar; bir saatten
 
 ### Geçiş reklamı (sistem gösterir, çok sıkı sınırlı)
 
-Yalnızca bir boss yenilip zafer şeridi, kart seçimi ve ödül kartı kapandıktan sonra, ekranda hiçbir menü yokken,
-"Kısa bir reklam…" uyarısından ~1 saniye sonra oynar. Hiçbir zaman:
+Yalnızca oyuncu boss sonrası yetenek kartını kendi eliyle seçince, kart kapanır kapanmaz ve ekranda hiçbir menü yokken,
+"Kısa bir reklam…" uyarısından ~1 saniye sonra oynar. Kartı süre dolunca oyun seçtiyse (telefonun başında kimse yoksa)
+reklam çıkmaz. Hiçbir zaman:
 
 - satın alma yapmış oyuncuya veya **Reklamsız** sahibine,
 - **15. bölümden** önce veya kurulumdan sonraki **ilk 2 gün**,

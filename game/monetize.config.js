@@ -50,7 +50,7 @@ window.MONETIZE = {
     },
   },
 
-  // ---- interstitial (system-shown) ads: only at a natural break (a boss just fell, the next march starts) and
+  // ---- interstitial (system-shown) ads: only right after the player chose a boss's skill card by hand, and
   //      under hard limits, so they never interrupt a fight or a menu. Nobody who bought anything or owns Reklamsız
   //      sees them; none in the first days, early stages, the first minutes of a session or right after a
   //      rewarded ad. Set enabled: false for a rewarded-only game.
