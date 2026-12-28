@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// The game's own world ranking (features/worldrank.js). Nobody signs in to anything.
+//   board/{id}  one row per player: s = best stage, n = the three numbers of the nickname, h = costume, t = when that stage
+//               was reached. The id is the SHA-256 of a secret that only the player's own save knows.
+//   keys/{id}   the secret itself, readable by nobody. Whoever writes or removes a row writes this document again in the
+//               same commit; that is the proof that the row is theirs.
+// Published in the Firebase console: Firestore Database > Rules. The index the list needs: board, s descending, t ascending.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function holds(id) {
+      return getAfter(/databases/$(database)/documents/keys/$(id)).data.t == request.time;
+    }
+    function row(d) {
+      return d.keys().hasOnly(['s', 'n', 'h', 't'])
+        && d.s is int && d.s >= 4 && d.s < 1000
+        && d.n is int && d.n >= 0 && d.n < 1000000
+        && d.h is string && d.h.matches('[A-Za-z0-9]{1,16}')
+        && d.t is timestamp;
+    }
+
+    match /board/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 1000;
+      allow create: if holds(id) && row(request.resource.data) && request.resource.data.t == request.time;
+      // a higher stage carries its own moment; a new name or costume leaves both as they are; a stage never goes down
+      allow update: if holds(id) && row(request.resource.data)
+        && (request.resource.data.s > resource.data.s
+          ? request.resource.data.t == request.time
+          : request.resource.data.s == resource.data.s && request.resource.data.t == resource.data.t);
+      allow delete: if holds(id);
+    }
+
+    match /keys/{id} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['k', 't'])
+        && request.resource.data.k is string && request.resource.data.k.size() == 32
+        && request.resource.data.t == request.time
+        && hashing.sha256(request.resource.data.k).toHexString() == id;
+      allow delete: if !existsAfter(/databases/$(database)/documents/board/$(id));   // the row is gone, the secret may go too
+    }
+  }
+}

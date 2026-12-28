@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1f2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Shuriken Squad</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" as="image" href="assets/ui/kit/ld.png">
+<link rel="stylesheet" href="ui/hud.css">
+<link rel="stylesheet" href="ui/sheet.css">
+<link rel="stylesheet" href="ui/moments.css">
+<link rel="stylesheet" href="ui/pages.css">
+<link rel="stylesheet" href="features/boot.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <div class="top">
+    <button class="me" id="settingsTop" aria-label="Ayarlar"><i><img id="meFace" src="assets/ui/face_NinjaBlue.png" alt=""></i></button>
+    <div class="hd"><button class="stage" id="stageLbl"><span id="stgName">Bambu Vadisi</span><b id="stgNo">· 1-1</b></button><div class="road" id="nodes"></div></div>
+    <div class="wallet">
+      <div class="chip money"><img src="assets/ui/coin.png" alt=""><b id="money">0</b></div>
+      <button class="chip gems" id="gemChip" aria-label="Mağaza"><img src="assets/ui/gem.png" alt=""><b id="gems">0</b><i class="add"></i></button>
+    </div>
+    <div id="bossHud" class="hidden">
+      <i><img id="bossImg" src="assets/ui/boss_GiantSlime2.png" alt=""></i>
+      <div class="bh"><b id="bossName"></b><div class="bossbar"><b id="bossLag"></b><i id="bossFill"></i><em></em><span id="bossHpTxt"></span></div></div>
+      <div class="btimer" id="bossTime">30</div>
+      <div class="fuse"><i id="bossFuse"></i></div>
+    </div>
+  </div>
+
+  <div class="side left"></div>
+  <div class="side right"></div>
+  <div id="menus"></div>
+
+  <div class="dock">
+    <div class="cards">
+      <button class="buyx" id="buyX" aria-label="Alım miktarı">x1</button>
+      <button class="ucard" data-up="power"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_sword.png" alt=""><span>Güç</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/kit/coin_s.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="speed"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_wing.png" alt=""><span>Hız</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/kit/coin_s.png" alt=""><b>0</b></span></button>
+      <button class="ucard" data-up="money"><span class="lvl">Sv.<b class="lv">0</b></span><span class="lbl"><img src="assets/ui/kit/i_coin.png" alt=""><span>Altın</span></span><span class="val">0</span><span class="cost"><em class="bx"></em><img src="assets/ui/kit/coin_s.png" alt=""><b>0</b></span></button>
+      <button class="rcard" data-open="rebirth"><span class="lbl"><img src="assets/ui/kit/i_lotus.png" alt=""><span>Doğuş&#8203;</span></span><span class="val" id="rbVal">x1</span><span class="cost"><img src="assets/ui/kit/i_lotus.png" alt=""><b id="rbTxt"></b></span></button>
+      <div id="tut" class="hidden"><span></span><b></b></div>
+    </div>
+  </div>
+  <div id="bossCard"><i class="bc-l"></i><i class="bc-r"></i><div class="bc-in"><img alt=""><div><b></b><span></span></div></div></div>
+  <div id="evoTag"></div>
+  <div id="banner"></div>
+  <div id="loot"></div>
+  <div id="toast"></div>
+</div>
+
+<section id="panel" class="screen hidden">
+  <div class="panel pop">
+    <div class="rod"></div>
+    <button class="rbtn pback hidden" id="pBack" aria-label="Geri"><img src="assets/ui/kit/i_back.png" alt=""></button>
+    <div class="ribbon" id="pTitle">Silah</div>
+    <button class="rbtn red pclose" id="pClose" aria-label="Kapat"><img src="assets/ui/kit/i_x.png" alt=""></button>
+    <div id="pBody"></div>
+  </div>
+</section>
+
+<div id="bar">
+  <nav class="nav" id="nav">
+    <button class="sbtn" data-open="guns"><img src="assets/ui/kit/i_shuriken.png" alt=""><span>Silah</span></button>
+    <button class="sbtn" data-open="team"><img src="assets/ui/kit/i_hood.png" alt=""><span>Takım</span></button>
+    <button class="medal boss" id="bossBtn"><i class="m-win"><img id="bossBtnImg" src="assets/ui/boss_GiantSlime2.png" alt=""></i><i class="m-ring"></i><span class="m-lb">BOSS</span></button>
+    <button class="sbtn" id="villageBtn"><img src="assets/ui/kit/i_torii.png" alt=""><span>Köy</span></button>
+  </nav>
+</div>
+
+<section id="loading" class="screen"><div class="ld-door l"></div><div class="ld-door r"></div>
+  <div class="ld-mid"><img src="assets/ui/shuriken.png" alt=""><div class="loading-title"><b>Shuriken</b><b>Squad</b></div>
+    <div class="ld-track"><canvas class="ld-run" id="ldRun" width="16" height="17"></canvas><div class="ld-bar"><i id="ldFill"></i></div></div>
+    <div class="ld-row"><span class="loading-txt"></span><span class="ld-pct" id="ldPct">0%</span></div></div></section>
+
+<script src="assets/atlas.js"></script>
+<script src="assets/world.js"></script>
+<script src="features/boot.js"></script>
+<script src="assets/sfx.js"></script>
+<script src="monetize.config.js"></script>
+<script src="version.js"></script>
+<script src="vendor/GameAnalytics.min.js"></script>
+<script src="analytics.config.js"></script>
+<script src="worldrank.config.js"></script>
+<script src="game.js"></script>
+<script src="features/lang/load.js"></script>
+<script src="features/site.js"></script>
+<script src="features/i18n.js"></script>
+<script src="features/monetize.js"></script>
+<script src="features/flow.js"></script>
+<script src="features/hub.js"></script>
+<script src="features/missions.js"></script>
+<script src="features/mine.js"></script>
+<script src="features/piggy.js"></script>
+<script src="features/boosts.js"></script>
+<script src="features/shop.js"></script>
+<script src="features/sprites.js"></script>
+<script src="features/cabinet.js"></script>
+<script src="features/wildlife.js"></script>
+<script src="features/skins.js"></script>
+<script src="features/collection.js"></script>
+<script src="features/relics.js"></script>
+<script src="features/pass.js"></script>
+<script src="features/bossmoves.js"></script>
+<script src="features/visuals.js"></script>
+<script src="features/juice.js"></script>
+<script src="features/bossmeter.js"></script>
+<script src="features/tree.js"></script>
+<script src="features/squad.js"></script>
+<script src="features/perks.js"></script>
+<script src="features/charms.js"></script>
+<script src="features/daily.js"></script>
+<script src="features/tower.js"></script>
+<script src="features/survival.js"></script>
+<script src="features/achievements.js"></script>
+<script src="features/worldrank.js"></script>
+<script src="features/ranking.js"></script>
+<script src="features/fxskins.js"></script>
+<script src="features/events.js"></script>
+<script src="features/newyear.js"></script>
+<script src="features/journey.js"></script>
+<script src="features/settings.js"></script>
+<script src="features/nav.js"></script>
+<script src="features/scenes.js"></script>
+<script src="features/share.js"></script>
+<script src="features/story.js"></script>
+<script src="features/sides.js"></script>
+<script src="features/powersave.js"></script>
+<script src="features/unlock.js"></script>
+<script src="features/weakspot.js"></script>
+<script src="features/analytics.js"></script>
+<script src="features/devtools.js"></script>
+<script src="features/native.js"></script>
+<script src="features/cloudsave.js"></script>
+<script src="features/gpsave.js"></script>
+<script src="features/rebirth.js"></script>
+<script src="features/polish.js"></script>
+<script src="features/feel.js"></script>
+<script src="features/motion.js"></script>
+<script>
+if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+</script>
+</body>
+</html>

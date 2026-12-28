@@ -1,0 +1,26 @@
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sets import *
+# G  Four who guard the lights, each in its own land and its own light: --set 0..3, .8 s each
+K = int(arg('set', 0)); BOSS = [
+    dict(b='Daruma', land='blossom', fr=6, s=1.0, z=.25, key='ffc0d8', rim='ff6aa8', pow=1500, sky=[(-1, 'ff9ac0'), (0, 'ffd0dc'), (.10, 'f48cae'), (.4, 'a85a9c'), (1, '4a2c6c')], fog=('f7a8c4', 14, 70, .9, .9), sun=((54, 0, -140), 'ffd8c0', 5.)),
+    dict(b='Kraken', land='coast', fr=6, s=1.0, z=-.6, key='8ff0ff', rim='2ad0ff', pow=1700, sky=[(-1, '0c3a5c'), (0, '3fa8b8'), (.10, '2f7fa8'), (.4, '1c3c78'), (1, '0c1a44')], fog=('3a90b0', 14, 74, .92, .9), sun=((50, 0, 150), 'a0e8ff', 3.6)),
+    dict(b='Hortlak', land='town', fr=6, s=1.05, z=.5, key='ffb060', rim='ff5a2a', pow=1300, sky=[(-1, '1a1438'), (0, '4a2c5c'), (.10, '30245c'), (.4, '181440'), (1, '0a0a24')], fog=('3c2a5c', 14, 70, .92, .9), sun=((40, 0, 160), '8fa0ff', 2.2)),
+    dict(b='Orochi', land='swamp', fr=6, s=.98, z=.2, key='c8ff80', rim='a04aff', pow=1300, sky=[(-1, '1a2430'), (0, '4a6a50'), (.10, '3a4a5c'), (.4, '2c2450'), (1, '120e2c')], fog=('4a6a58', 13, 66, .92, .9), sun=((44, 0, 200), 'b8a0ff', 2.6))][K]
+F = Film(f'G{K}', 48); fog(*BOSS['fog'], mist=(-1, 2.6, .5, BOSS['fog'][0])); sky(BOSS['sky'], 1., .5); l = BOSS['land']; add('r_' + l, (0, 34 if l == 'town' else 20, 0))
+r = np.random.default_rng(K + 5); TREES = {'blossom': ('t_cherry0', 't_cherry1', 't_cherry2'), 'coast': ('t_palm0', 't_palm1'), 'town': ('o_house0', 'o_house1', 'o_house2'), 'swamp': ('t_mang0', 't_mang1', 't_dead1')}[l]
+for i in range(12): s = -1 if i % 2 else 1; y = -1 + i * 2.6; add(TREES[i % len(TREES)], (s * (r.uniform(5.2, 7.2) if l != 'town' else 6.8), y, .1), (0, 0, 0 if l == 'town' else r.uniform(0, 6)), r.uniform(.8, 1.1) if l != 'town' else .8)
+if l == 'blossom': add('o_torii', (0, 13, 0), s=1.4)
+if l == 'town': add('o_pagoda', (0, 17, 0), s=1.25); [add('o_toro', (x, y, .2), s=.7) for x in (-3.6, 3.6) for y in (-2, 4)]; [lamp((x, y - .4, 2.), 'ff9a40', 60, .12) for x in (-3.6, 3.6) for y in (-2, 4)]
+if l == 'swamp': [add('o_shroomv' if i % 2 else 'o_shroom', (x, y, .1), (0, 0, i), q) for i, (x, y, q) in enumerate(((-3.6, -1.6, .8), (3.8, -.6, .7), (-4.2, 2.4, 1.), (4.4, 3.8, 1.1)))]; add('o_hut', (-4.5, 9, 0), s=1.2)
+if l == 'coast': [add(f'o_rock{i % 3}', (x, y, .1), (0, 0, i), q) for i, (x, y, q) in enumerate(((-4.4, -1.4, 1.2), (4.2, .6, 1.4), (-5.0, 3.4, 1.6)))]; add('o_torii', (0, 14, -.5), s=1.4)
+u = sun(*BOSS['sun']); FR = [add(f"b_{BOSS['b']}{i}") for i in range(BOSS['fr'])] + [add(f"b_{BOSS['b']}t{i}") for i in range(2)]; key = F.light(F.only(area((3.5, -9, 6.5), (0, 0, 3.4), BOSS['key'], BOSS['pow'], 5), FR)); rl = F.only(area((-6, 4.5, 7), (0, 0, 3.4), BOSS['rim'], BOSS['pow'] * 1.6, 4), FR); rr = F.only(area((6, 4.5, 4), (0, 0, 3.4), BOSS['rim'], BOSS['pow'] * 1.2, 4), FR); low = F.light(lamp((0, -3.4, .9), BOSS['key'], 0, .5)); BK = Halo(BOSS['rim'], .55, 11, 2.2); F.gain(BK)
+PN = 40; pp = np.stack([r.uniform(-5, 5, PN), r.uniform(-6, 5, PN), r.uniform(0, 8, PN)], 1); ph = r.uniform(0, 6, (PN, 3)); FL = Swarm({'blossom': 's_petal', 'coast': 's_ice', 'town': 's_fire', 'swamp': 's_wind'}[l], PN); ks = {'blossom': .8, 'coast': .9, 'town': .28, 'swamp': .28}[l]; up = l in ('town', 'swamp', 'coast'); DU = Burst(44, {'blossom': ('s_petal', 's_pink'), 'coast': ('s_ice', 's_white', 's_blue'), 'town': ('s_fire', 's_orange'), 'swamp': ('s_wind', 's_violet_g')}[l], 7, (3, 8), 6, 13, (.5, 1.), (.7, 1.9), .1)
+c = F.cam(camera(27, 2.2)); wob = Wob(K + 2, .03, .8).hit(.10, .30, 7).hit(.44, .22, 7); side = -1 if K % 2 else 1
+cap = Toy('h_NinjaBlue'); cl = F.only(area((side * -4, -9.5, 3.4), (side * -.25, -5, 1), 'cfe0ff', 90, 2), cap.f); cr = F.only(area((side * -2.5, -1.8, 3.2), (side * -.25, -5, 1), BOSS['rim'], 260, 2), cap.f)
+def pose(t):
+    j = max(0, math.sin(math.pi * ramp01(t, .10, .34))); cap.pose((side * -.22, -5.3 - .35 * smooth(ramp01(t, .1, .34)), .1 + .5 * j), math.pi + side * .22, .12 - .25 * j, 0, .10 * math.sin(math.pi * ramp01(t, .34, .5)) + .03 * math.sin(t * 9), 0)
+    a = ease_out(ramp01(t, -.06, .20), 3); hit = math.exp(-max(0, t - .10) * 9) * (t > .10); roar = smooth(ramp01(t, .34, .46)); fr = 6 if .36 < t < .43 else 7 if t >= .43 else int(t * 14) % BOSS['fr']; hop = 5.5 * (1 - a) ** 1.4; sc = BOSS['s'] * (1 + .10 * roar)
+    for i, o in enumerate(FR): o.hide_render = i != fr; o.location = (0, .4 - .9 * roar, BOSS['z'] + hop + .08 * math.sin(t * 9)); q = .28 * hit * math.cos((t - .1) * 26); o.scale = (sc * (1 + q * .5), sc * 1.5, sc * (1 - q)); o.rotation_euler = (.10 * roar, .03 * math.sin(t * 34) * roar, side * lerp(.34, .10, smooth(t / .8)))
+    aim(c, Vector((side * lerp(2.7, 1.5, smooth(t / .8)), lerp(-13.2, -10.6, ease_out(t / .8, 2)), lerp(1.1, 1.7, t / .8))) + wob(t), (0, 0, 3.55 + .15 * roar), side * lerp(.09, .03, smooth(t / .8)), focus=(0, -.8, 3)); key.data.energy = BOSS['pow'] * (1 + 1.1 * hit); low.data.energy = 420 * roar + 500 * hit; BK.pose((0, 5, 4.4), c, .55 + .6 * roar + .6 * hit, 0.)
+    v = t * 1.1; z = (pp[:, 2] + (v if up else -v)) % 8; FL.pose(np.stack([pp[:, 0] + np.sin(t * 2 + ph[:, 0]) * .4, pp[:, 1], z + .2], 1), ph + t * 2.4, np.full(PN, ks)); DU.pose(t - .10, (0, -.6, .3)); F.ray = ((0, 5, 4.4), .3)
+F.bake(pose); F.render()

@@ -1,0 +1,165 @@
+/* Shuriken Squad — "Lake ve Altın", part 3: the moments. What the game announces stands on a dark band between two gold
+   lines; a boss comes through two red doors; rewards are plates that fly to the purse. */
+
+/* ---------------- announcements: the band opens from the middle, the words are on it */
+#banner{position:absolute;left:0;right:0;top:31%;z-index:5;padding:14px 14px 16px;text-align:center;font-weight:700;font-size:var(--t5);line-height:1.08;color:#fff;text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
+#banner::before{content:"";position:absolute;inset:0;z-index:-1;--c:url(../assets/ui/kit/fade_ink.png);
+  background:url(../assets/ui/kit/fade_gold.png) 0 0/100% var(--u) no-repeat,url(../assets/ui/kit/fade_dark.png) 0 var(--u)/100% var(--u) no-repeat,url(../assets/ui/kit/fade_gold.png) 0 calc(100% - var(--u))/100% var(--u) no-repeat,url(../assets/ui/kit/fade_dark.png) 0 100%/100% var(--u) no-repeat,var(--c) 0 0/100% 100% no-repeat}
+#banner .bt{display:block;white-space:nowrap}
+#banner small{display:block;margin-top:6px;font-weight:400;font-size:var(--t2);line-height:1.3;color:var(--fg2);text-shadow:none;text-wrap:balance}
+#banner.show{animation:say 2.3s linear forwards}
+@keyframes say{0%{opacity:1}90%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+#banner.show::before{animation:unroll .34s var(--ease) both}
+@keyframes unroll{0%{clip-path:inset(-8px 50%)}100%{clip-path:inset(-8px 0)}}
+#banner.show{clip-path:none}
+#banner .bimg{display:block;width:72px;height:72px;margin:-52px auto 4px}
+#banner.warn{color:var(--ukon-t)}
+/* won: red and gold, sparks flying outward behind it */
+#banner.win{color:#ffd769}#banner.win small{color:#ffe9c4}#banner.win::before{--c:url(../assets/ui/kit/fade_red.png)}
+#banner.win::after,#banner.soul::after{content:"";position:absolute;left:50%;top:50%;z-index:-2;width:calc(168*2.4*var(--u));height:calc(168*2.4*var(--u));margin:calc(-84*2.4*var(--u)) 0 0 calc(-84*2.4*var(--u));background:url(../assets/ui/kit/burst.png) center/100% no-repeat;animation:burstout 2.3s linear forwards}
+@keyframes burstout{0%{transform:scale(.2);opacity:0}8%{opacity:1}22%{transform:scale(1)}70%{opacity:1}100%{transform:scale(1.14);opacity:0}}
+#banner.soul{color:#fff}#banner.soul small{color:var(--fuji-t)}#banner.soul::before{--c:url(../assets/ui/kit/fade_soul.png)}
+/* a new region: its name on the band, what it is on a plate under it */
+#banner.region small{display:table;margin:8px auto 0;padding:1px 10px 2px;font-weight:700;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
+/* small callouts in the fight */
+#evoTag{position:absolute;left:0;right:0;top:calc(150px + var(--safe-t));z-index:4;padding:0 14px;text-align:center;font-weight:700;font-size:var(--t4);line-height:1.15;color:var(--ukon-t);text-shadow:var(--o);opacity:0;pointer-events:none;text-wrap:balance}
+#evoTag.hot{font-size:var(--t3);color:var(--akane-t)}#evoTag.sm{font-size:var(--t2)}#evoTag.feet{--exit:6px;transform-origin:50% 0}html.bossing #evoTag{top:calc(226px + var(--safe-t))}   /* under a note, which in a boss fight stands right below the boss's health */
+#evoTag.show{animation:callout 1.5s linear forwards}#evoTag.hot.show{animation-duration:1.9s}
+@keyframes callout{0%{opacity:1;transform:scale(var(--pop,1))}9%{transform:scale(.96)}14%{transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(var(--exit,-8px))}}
+/* what a beaten boss leaves: plates under the band, one after another */
+#loot{position:absolute;left:14px;right:14px;top:calc(31% + 104px);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;opacity:0;pointer-events:none}
+#loot.show{opacity:1}#loot.out{opacity:0;transition:opacity .3s}
+#loot .lt{display:flex;align-items:center;gap:6px;height:30px;padding:0 9px 1px 5px;font-weight:700;font-size:var(--t2);line-height:1;white-space:nowrap;animation:sew .36s var(--ease) both}
+#loot .lt img{width:20px;height:20px}#loot .lt.up{animation:catch .4s var(--ease)}
+#loot.sm{gap:4px}#loot.sm .lt{gap:4px;height:25px;padding:0 7px 1px 4px;font-size:var(--t1)}#loot.sm .lt img{width:16px;height:16px}
+@keyframes sew{0%{opacity:0;transform:translateY(16px) rotate(-7deg) scale(.7)}100%{opacity:1;transform:none}}
+
+/* ---------------- a boss: two red lacquer doors close over the field, its face and name on them, then they part */
+#bossCard{position:absolute;left:0;right:0;top:27%;height:min(190px,24vh);z-index:7;overflow:hidden;pointer-events:none;visibility:hidden}
+#bossCard .bc-l,#bossCard .bc-r{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(var(--ink) 0 var(--u),transparent 0),linear-gradient(#ffd769 0 calc(2*var(--u)),transparent 0),linear-gradient(#b8741f 0 calc(3*var(--u)),transparent 0),linear-gradient(var(--ink) 0 calc(4*var(--u)),transparent 0),linear-gradient(#c23a44 0 calc(5*var(--u)),transparent 0),linear-gradient(0deg,var(--ink) 0 var(--u),transparent 0),linear-gradient(0deg,#b8741f 0 calc(2*var(--u)),transparent 0),linear-gradient(0deg,#ffd769 0 calc(3*var(--u)),transparent 0),linear-gradient(0deg,var(--ink) 0 calc(4*var(--u)),transparent 0),linear-gradient(0deg,#5c1220 0 calc(7*var(--u)),#8c1c2c 0);background-repeat:no-repeat}
+#bossCard .bc-l{left:0}#bossCard .bc-r{right:0}
+#bossCard .bc-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px}
+#bossCard img{flex:none;width:calc(38*var(--b));height:calc(38*var(--b));box-shadow:0 0 0 var(--u) var(--ink),0 0 0 calc(2*var(--u)) #ffd769,0 0 0 calc(3*var(--u)) #b8741f,0 0 0 calc(4*var(--u)) var(--ink)}
+#bossCard b{display:block;white-space:nowrap;font-size:var(--t5);line-height:1.02;color:#fff;text-shadow:var(--o)}
+#bossCard span{display:inline-block;margin-top:9px;padding:1px 9px 2px;font-weight:700;font-size:var(--t2);line-height:1.3;color:#3a2204;background:linear-gradient(#ffe58c 0 var(--u),#ffc53d 0);clip-path:var(--cut)}
+@media (max-width:405px){#bossCard .bc-in{gap:14px;padding:0 12px}#bossCard span{font-size:var(--t1)}}
+#bossCard.show{visibility:visible;animation:gone 2.4s linear forwards}@keyframes gone{0%,99%{visibility:visible}100%{visibility:hidden}}
+#bossCard.show .bc-l{animation:drawL 2.4s var(--ease) both}#bossCard.show .bc-r{animation:drawR 2.4s var(--ease) both}
+@keyframes drawL{0%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.3,0,.1,1)}12%{transform:none}80%{transform:none;animation-timing-function:cubic-bezier(.7,0,.3,1)}100%{transform:translateX(-101%)}}
+@keyframes drawR{0%{transform:translateX(101%);animation-timing-function:cubic-bezier(.3,0,.1,1)}12%{transform:none}80%{transform:none;animation-timing-function:cubic-bezier(.7,0,.3,1)}100%{transform:translateX(101%)}}
+#bossCard.show img{animation:mask 2.4s linear both}@keyframes mask{0%,10%{transform:scale(2.4);opacity:0}16%{transform:scale(.9);opacity:1}20%{transform:none}48%{transform:scale(1.05)}78%{transform:none;opacity:1}84%,100%{transform:scale(1.3);opacity:0}}
+#bossCard.show b,#bossCard.show span{animation:name 2.4s var(--ease) both}#bossCard.show span{animation-delay:.07s}@keyframes name{0%,14%{transform:translateX(46px);opacity:0}24%{transform:none;opacity:1}78%{transform:none;opacity:1}84%,100%{transform:translateX(-26px);opacity:0}}
+
+/* ---------------- questions, offers, test ads: a tray in the middle of the screen */
+.mz-ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(16,17,28,.74);animation:veilin .14s linear}@keyframes veilin{0%{opacity:0}}
+.mz-box{width:min(326px,90vw);display:flex;flex-direction:column;gap:9px;padding:16px 10px 8px;text-align:center;color:var(--cot);animation:sewbox .26s var(--ease)}
+@keyframes sewbox{0%{transform:translateY(18px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.mz-box h4{font-size:var(--t3);line-height:1.15;text-wrap:balance}.mz-box p{margin:0;font-size:var(--t2);line-height:1.4;color:var(--fg2);text-wrap:balance}.mz-box p b{color:var(--ukon-t)}
+.mz-box .ribbon{align-self:center;padding:2px 12px;font-weight:700;font-size:var(--t1);color:#3a2204;background:var(--ukon);clip-path:var(--cut)}
+.cap1::first-letter{text-transform:uppercase}
+.mz-warn{font-size:var(--t1)!important;color:var(--akane-t)!important}.mz-ad>img{align-self:center;width:44px;height:44px}
+.dlg-ico{display:grid;place-items:center;height:56px}.dlg-ico img{max-width:54px;max-height:54px;width:auto;height:auto}
+.dlg .btnrow{margin-top:4px}
+/* the squad's picture for friends (features/share.js): the picture is the window */
+.sh{width:auto;gap:8px;padding:8px}.sh>img{display:block;align-self:center;image-rendering:pixelated;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;box-shadow:0 0 0 var(--u) var(--ink)}.sh .btnrow{margin-top:2px}.sh .btnrow .btn{flex:1}
+/* an ad that is still loading: the field dims and a shuriken turns until it comes (features/monetize.js) */
+.ad-wait{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(16,17,28,.62);animation:veilin .2s linear .15s backwards}
+.ad-wait i{width:calc(32*var(--b));height:calc(32*var(--b));background:url(../assets/ui/shuriken.png) center/contain no-repeat;animation:whirl .9s linear infinite}
+/* ---------------- after a boss: pick a card. The rarity is the colour of its frame and head */
+.pk-ov,.ch-ov{position:absolute;inset:0;z-index:25;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:12px 8px;pointer-events:auto;background:rgba(16,17,28,.8);animation:veilin .16s linear}
+.pk-box{width:min(396px,100%);display:flex;flex-direction:column;gap:12px}
+.pk-title,.ch-title{text-align:center;font-weight:700;font-size:var(--t4);line-height:1.1;color:#ffd769;text-shadow:var(--o);text-wrap:balance}.pk-title small{display:block;margin-top:5px;font-weight:400;font-size:var(--t1);color:var(--fg2);text-shadow:none}
+.pk-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding-top:10px}
+.pk-card{--f:#2f3850;--h:#b4c1e2;--r:#6a78a4;--l:#3b4566;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 5px 11px;text-align:center;color:var(--cot);animation:deal .5s var(--ease) both;transform-origin:50% -40px}
+@keyframes deal{0%{transform:translateY(-120px) rotate(-12deg);opacity:0}60%{transform:rotate(3deg);opacity:1}100%{transform:none;opacity:1}}
+.pk-card.r{--f:#1d3f63;--h:#a9e2ff;--r:#2f8fd6;--l:#1a5592}.pk-card.e{--f:#3b2a6c;--h:#dcc8ff;--r:#8357dd;--l:#4c2f94}.pk-card.l{--f:#5a3d14;--h:#fff0b0;--r:#f0a92a;--l:#96580f}
+.pk-card:active{transform:translateY(calc(2*var(--u)))}
+.pk-card.chosen{animation:taken .38s var(--ease) forwards}@keyframes taken{40%{transform:scale(1.1);filter:brightness(1.35)}100%{transform:translateY(-60px) scale(.7);opacity:0}}
+.pk-rar{align-self:stretch;margin:0 -5px 3px;padding:3px 0 4px;font-weight:700;font-size:var(--t1);line-height:1.1;color:#fff;text-shadow:var(--o);background:var(--r);box-shadow:inset 0 calc(-1*var(--u)) 0 var(--l)}
+.pk-ico{--f:#171a27;--h:var(--r);--r:var(--r);width:calc(24*var(--b));height:calc(24*var(--b));margin:0;display:grid;place-items:center;overflow:hidden}.pk-ico img{width:calc(24*var(--b));height:calc(24*var(--b))}
+.pk-card b{max-width:100%;min-height:2.2em;display:flex;align-items:center;font-size:var(--t2);line-height:1.08}.pk-card p{margin:0;min-height:4.2em;font-size:var(--t1);line-height:1.35;color:#dbe2f3}
+.pk-lv{display:flex;gap:3px;min-height:9px;font-size:var(--t1)}.pk-lv i{width:calc(5*var(--u));height:calc(4*var(--u));background:rgba(16,17,28,.6)}.pk-lv i.on{background:#fff}.pk-lv i.new{background:var(--ukon);animation:blinkk .7s steps(2) infinite}@keyframes blinkk{50%{opacity:.35}}
+/* the column is as wide as the screen, never as its longest words: these two buttons pushed the third card off a phone
+   in five languages */
+.pk-foot{display:flex;justify-content:center;gap:8px}.pk-foot .btn{min-width:0;min-height:40px}
+.pk-t{height:calc(3*var(--u));margin:0 calc(2*var(--u));background:rgba(253,243,220,.16)}.pk-t i{display:block;height:100%;width:100%;background:linear-gradient(#ffe58c 0 var(--u),#ffb02e 0)}
+/* ---------------- a chest */
+.ch-ov{z-index:26}.ch-ov.out{animation:fadeaway .22s linear forwards}@keyframes fadeaway{100%{opacity:0}}
+.ch-box{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(350px,94vw)}
+.ch-chest{position:relative;width:132px;height:118px;display:grid;place-items:center;cursor:pointer}.ch-chest img{position:relative;width:112px;height:auto}
+.ch-chest::before{content:"";position:absolute;inset:-60px;background:url(../assets/ui/kit/spot_gold.png) 50%/calc(144*var(--u)) auto no-repeat;opacity:0;transition:opacity .3s}
+.ch-chest.shake{animation:rattle .62s linear}@keyframes rattle{10%{transform:rotate(-5deg)}25%{transform:rotate(5deg)}40%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-9deg)}85%{transform:scale(.88)}100%{transform:none}}
+.ch-chest.burst::before{opacity:1}.ch-chest.burst img{animation:burst .45s var(--ease)}
+.ch-items{display:flex;flex-direction:column;gap:6px;align-self:stretch}
+.ch-ok{min-width:150px;opacity:0;pointer-events:none}.ch-ok.show{opacity:1;pointer-events:auto;transition:opacity .2s}.ch-hint{font-size:var(--t1);color:var(--fg2)}
+
+/* ---------------- cards over the field: a new menu, double gems, knocked out */
+.un-card,.mz-card,.fl-card{--h:#ffe58c;--r:#e8a12c;--l:#96580f;position:absolute;left:50%;z-index:20;margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:6px 6px 6px 8px;pointer-events:auto;animation:cardin .36s var(--ease) both}
+@keyframes cardin{0%{transform:translate(-50%,-26px) scale(.9);opacity:0}100%{transform:translateX(-50%);opacity:1}}
+.un-card{top:calc(140px + var(--safe-t));width:min(340px,92vw)}.un-card.out,.mz-card.out{animation:cardout .22s var(--ease-in) forwards}@keyframes cardout{100%{transform:translate(-50%,-16px);opacity:0}}
+.un-ico{--f:var(--n1);flex:none;width:calc(24*var(--u));height:calc(24*var(--u));margin:0 calc(2*var(--u));display:grid;place-items:center;overflow:hidden}.un-ico img{width:calc(24*var(--u));height:auto;max-height:calc(24*var(--u))}
+.un-txt{flex:1;min-width:0;display:flex;flex-direction:column}.un-txt small{font-size:var(--t1);color:var(--ukon-t)}.un-txt b{font-size:var(--t2);line-height:1.15}.un-txt i{font-style:normal}.un-txt span{font-size:var(--t1);line-height:1.3;color:var(--fg2);text-wrap:pretty}.un-card .btn{flex:none;min-height:38px;min-width:58px}
+.mz-card{bottom:calc(var(--dock,170px) + 40px);white-space:nowrap}.mz-card b{font-size:var(--t3)}.mz-card span{font-size:var(--t1);color:var(--fg2)}.mz-card .btn{min-height:38px}
+.mz-t{position:absolute;left:0;right:0;bottom:-1px;height:var(--u);background:var(--ukon);animation:drain 7s linear forwards;transform-origin:0 50%}@keyframes drain{100%{transform:scaleX(0)}}
+.ko-card{--f:#4a1a28;--h:#ff9d8c;--r:#c8323c;--l:#6a1424;position:fixed;left:50%;top:42%;z-index:16;margin:0;transform:translate(-50%,-50%);width:min(306px,calc(100vw - 36px));display:flex;flex-direction:column;align-items:center;gap:4px;padding:15px 9px 9px;text-align:center;color:var(--cot);animation:fall .4s var(--ease) both}
+@keyframes fall{0%{transform:translate(-50%,-50%) scale(1.5);opacity:0}100%{transform:translate(-50%,-50%);opacity:1}}
+.ko-card>b{font-size:var(--t4);line-height:1.1;color:var(--akane-t)}.ko-card>span{font-weight:700;font-size:var(--t2);color:var(--ukon-t)}.ko-card>small{font-size:var(--t1);line-height:1.35;color:#d9bfc4}
+.ko-acts{display:flex;gap:0;width:100%;margin-top:7px}.ko-acts .btn{flex:1;min-width:0;gap:5px;padding-inline:2px}.ko-acts .btn img{--px:var(--e);margin:-2px 0}.ko-card.out{opacity:0;transition:opacity .2s}
+.ko-rev{align-self:stretch;flex-wrap:wrap;gap:1px 6px;min-height:46px}.ko-rev small{flex-basis:100%;font-weight:400;font-size:var(--t1)}
+.fl-card{top:calc(140px + var(--safe-t));width:min(340px,92vw)}
+
+/* ---------------- rewards on their way to the purse */
+.p-fly{position:fixed;left:0;top:0;z-index:40;width:22px;height:22px;margin:-11px 0 0 -11px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(16,17,28,.55));will-change:transform}
+.fb-fly{position:fixed;z-index:40;width:26px;height:24px;margin:-12px 0 0 -13px;pointer-events:none;opacity:0;animation:toss .9s var(--ease) forwards}
+@keyframes toss{0%{transform:none;opacity:1}50%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) - 30px));opacity:0}}
+
+/* ---------------- Doğuş: the ceremony's light (features/rebirth.js) */
+#rbFx{position:fixed;inset:0;z-index:35;pointer-events:auto;touch-action:none}
+#rbFx::before{content:"";position:absolute;inset:0;opacity:0;background:#f3ecff}
+#rbFx.flash::before{animation:rbFlash .27s linear forwards}#rbFx.fade::before{opacity:1;animation:rbFade .7s linear forwards}#rbFx.calm::before{animation:rbCalm .76s linear forwards}
+@keyframes rbFlash{from{opacity:.2;clip-path:circle(0 at var(--x,50%) var(--y,60%))}to{opacity:1;clip-path:circle(150% at var(--x,50%) var(--y,60%))}}
+@keyframes rbFade{from{opacity:1}to{opacity:0}}@keyframes rbCalm{0%{opacity:0}30%,45%{opacity:.92}100%{opacity:0}}
+#ui.rb-dim>.top,#ui.rb-dim>.side,#ui.rb-dim>.dock,#ui.rb-dim>#goal,#ui.rb-dim>.psbtn,#ui.rb-dim~#bar{opacity:.22;transition:opacity .45s}
+#ui.rb-back>.top,#ui.rb-back>.side,#ui.rb-back>.dock,#ui.rb-back>#goal,#ui.rb-back>.psbtn,#ui.rb-back~#bar{transition:opacity .35s}
+
+/* ---------------- sleep: near black, slide to wake */
+#psave{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(28px + var(--safe-t)) 20px calc(26px + var(--safe-b));color:#7f8ea3;background:#000;touch-action:none;animation:veilin .4s linear}
+#psave.hidden{display:none}#psave.out{animation:fadeaway .2s linear both}
+.ps-top,.ps-mid{display:flex;flex-direction:column;align-items:center;gap:4px}.ps-mid{gap:8px;width:min(320px,90vw)}
+.ps-clock{font-size:calc(2*var(--t4));line-height:1;color:#b9c4d2}.ps-date,.ps-stage{font-size:var(--t2);color:#66758a;text-transform:capitalize}
+.ps-batt{--b:100%;display:flex;align-items:center;gap:6px;font-size:var(--t1);color:#66758a}.ps-batt::before{content:"";width:22px;height:10px;box-shadow:inset 0 0 0 2px #46536a;background:linear-gradient(90deg,#5d7a3a var(--b),transparent var(--b)) 3px 3px/16px 4px no-repeat}.ps-batt i{display:none}.ps-batt em{font-style:normal}.ps-batt.chg em::after{content:" +"}
+.ps-hero{position:relative;width:64px;height:64px;animation:breathe 2.6s ease-in-out infinite}.ps-hero canvas{width:64px;height:64px;filter:brightness(.75)}@keyframes breathe{50%{transform:translateY(-3px)}}
+.ps-zz{position:absolute;right:-10px;top:-6px;font-style:normal;color:#5a6f96;animation:zz 3s linear infinite}.ps-zz.z2{right:-20px;top:-18px;font-size:var(--t1);animation-delay:1.5s}@keyframes zz{0%{opacity:0;transform:translate(0,6px)}30%{opacity:.9}100%{opacity:0;transform:translate(6px,-10px)}}
+.ps-title{font-size:var(--t3);color:#a4b0c0}
+.ps-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;width:100%;margin-top:6px}.ps-stats div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;background:#0a0e16;clip-path:var(--cut)}.ps-stats div:last-child{grid-column:1/-1}.ps-stats small{font-size:var(--t1);color:#56647a}.ps-stats b{font-size:var(--t3);line-height:1.15;color:#c9d2de;font-variant-numeric:tabular-nums}.ps-stats .ps-gold{color:#c9a24a}.ps-stats .ps-gems{color:#5f9fb5}
+.ps-slide{--k:0;position:relative;width:min(300px,86vw);height:52px;display:flex;align-items:center;justify-content:center;background:#0a0e16;clip-path:var(--cut)}.ps-slide span{font-size:var(--t2);color:#7f8ea3;opacity:calc(1 - var(--k)*1.6)}
+.ps-knob{position:absolute;left:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;background:#1c2941;clip-path:var(--cut)}.ps-knob i{width:12px;height:16px;background:#a4b0c0;clip-path:polygon(0 0,100% 50%,0 100%)}
+.ps-note{font-size:var(--t1);color:#3d4859}
+body.ps-on #ui,body.ps-on #bar,body.ps-on #c{visibility:hidden}
+.fa-ad{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(16,17,28,.86);pointer-events:auto}.fa-adbox{width:min(310px,84vw);display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 12px}.fa-adbox>img{width:48px;height:48px}.fa-adbox .fa-bar{align-self:stretch}
+
+/* ---------------- the picture theatre (features/story.js, pictures: tools/theatre.py): a tiled roof, a wooden frame, two
+   lacquered doors that fold out as wings, the words on a strip of paper, the audience below */
+.ks-ov{position:absolute;inset:0;z-index:27;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;pointer-events:auto;cursor:pointer;background:rgba(10,9,20,.88);animation:veilin .18s linear}.ks-ov.out{animation:fadeaway .22s linear forwards}
+.ks{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:calc(26*var(--u));animation:ksup .36s steps(6) both}@keyframes ksup{0%{transform:translateY(calc(18*var(--u)))}}
+.ks-roof{position:relative;z-index:5;width:calc(176*var(--u));height:calc(24*var(--u));margin-bottom:calc(-3*var(--u));background:url(../assets/ui/kit/ks_roof.png) center/100% no-repeat}
+.ks-sign{position:absolute;z-index:6;left:50%;top:calc(15*var(--u));transform:translateX(-50%);padding:0 calc(4*var(--u)) calc(1*var(--u));border:calc(5*var(--u)) solid transparent;border-top-width:calc(2*var(--u));border-bottom-width:calc(2*var(--u));border-image:url(../assets/ui/kit/ks_sign.png) 2 5 2 5 fill/calc(2*var(--u)) calc(5*var(--u)) stretch;font-size:var(--t2);line-height:1.15;color:#2c1608;white-space:nowrap}
+.ks-frame{position:relative;width:calc(160*var(--u));height:calc(102*var(--u))}.ks-frame::after{content:"";position:absolute;inset:0;z-index:4;background:url(../assets/ui/kit/ks_frame.png) center/100% no-repeat;pointer-events:none}
+.ks-pic{position:absolute;left:calc(7*var(--u));top:calc(7*var(--u));width:calc(146*var(--u));height:calc(88*var(--u));background:#141723}.ks-pic .scn{position:absolute;left:0;top:0;max-width:100%;max-height:100%;object-fit:cover;object-position:0 0}
+.ks-act{position:absolute;inset:0;z-index:2;width:100%;height:100%;image-rendering:pixelated}
+.ks-door{position:absolute;z-index:3;top:0;bottom:0;width:50%;background:url(../assets/ui/kit/ks_doors.png) 0 0/200% 100% no-repeat;transition:transform .5s steps(10)}.ks-door.l{left:0;transform-origin:0 50%}.ks-door.r{right:0;background-position:100% 0;transform-origin:100% 50%}
+.ks-ov.open .ks-door{transform:scaleX(-.24)}
+.ks-say{position:relative;z-index:6;box-sizing:border-box;width:calc(170*var(--u));max-width:96vw;min-height:116px;margin-top:calc(-3*var(--u));padding:5px 4px;display:flex;align-items:center;gap:10px;border:calc(8*var(--u)) solid transparent;border-width:calc(4*var(--u)) calc(6*var(--u));border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;color:#2c1608;opacity:0;transform:translateY(calc(-6*var(--u)));transition:transform .2s steps(4),opacity .2s steps(4)}
+.ks-say.on{opacity:1;transform:none}.ks-say.r{flex-direction:row-reverse}
+.ks-face{position:relative;flex:none;width:calc(24*var(--u));height:calc(24*var(--u));display:grid;place-items:center;overflow:hidden;background:#2a3046;clip-path:var(--cut)}.ks-face::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 var(--u) #7a4a2a}.ks-face img{width:calc(38*var(--sf));height:calc(38*var(--sf))}
+.ks-txt{flex:1;min-width:0}.ks-txt b{display:block;margin-bottom:2px;font-size:var(--t2);line-height:1.1;color:#a3283a}.ks-txt p{margin:0;font-size:var(--t2);line-height:1.28;text-wrap:var(--pretty)}.ks-txt i{font-style:normal;visibility:hidden}
+.ks-more{position:absolute;right:2px;bottom:0;width:calc(5*var(--u));height:calc(4*var(--u));background:#a3283a;clip-path:polygon(0 0,100% 0,50% 100%);opacity:0}.ks-say.done .ks-more{opacity:1;animation:nod .8s steps(2) infinite alternate}
+.ks-crowd{position:absolute;left:0;bottom:0;z-index:7;image-rendering:pixelated;pointer-events:none}
+.ks-skip{position:absolute;z-index:8;right:8px;top:calc(8px + env(safe-area-inset-top,0px));min-height:38px;padding:0 14px;font-weight:700;font-size:var(--t2);color:var(--fg2);background:rgba(42,48,70,.7);clip-path:var(--cut)}.ks-skip:active{color:var(--cot)}
+
+/* ---------------- a boss says a word: paper with a tail towards its head */
+.bs-say{position:absolute;left:0;top:0;z-index:12;max-width:min(230px,64vw);pointer-events:none;opacity:0;transition:opacity .16s steps(3)}.bs-say.on{opacity:1}
+.bs-say p{margin:0;padding:1px 3px 2px;border:calc(4*var(--u)) solid transparent;border-image:url(../assets/ui/kit/ks_paper.png) 8 fill/calc(8*var(--u)) round;font-weight:700;font-size:var(--t2);line-height:1.2;color:#2c1608;text-align:center;text-wrap:balance}
+.bs-say::after{content:"";position:absolute;left:var(--tail,50%);top:calc(100% - 4*var(--u));width:calc(13*var(--u));height:calc(10*var(--u));margin-left:calc(-6*var(--u));background:url(../assets/ui/kit/ks_tail_d.png) center/100% no-repeat}.bs-say.low::after{top:auto;bottom:calc(100% - 4*var(--u));transform:scaleY(-1)}
+
+@media (prefers-reduced-motion:reduce){#banner.show::before,#banner.win::after,#banner.soul::after,#evoTag.show,#loot .lt,.pk-card,.ch-chest.shake,.ch-chest.burst img,.ch-item,.un-card,.mz-card,.ko-card,.ps-hero,.ps-zz{animation-duration:.01s!important}#evoTag.show{animation-duration:1.5s!important}#bossCard.show *{animation:none!important}.p-fly{display:none!important}}
