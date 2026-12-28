@@ -63,6 +63,83 @@ Son güncelleme: 25 Aralık 2026. Ayrıntılar yanında yazan belgede.
 
 ---
 
+## Sürüm notları — 1.1.7 (kopyala-yapıştır; mağazanın bütün dilleri)
+
+```
+<en-US>
+• The full-screen ad now only comes after you pick a skill card yourself. It no longer shows up while you are not touching the game
+• A boss's shout no longer covers the New Year button
+• New players no longer see the event buttons come and go at the start
+• New Year event: until January 10
+</en-US>
+<de-DE>
+• Die Vollbildwerbung kommt nur noch, wenn du selbst eine Fähigkeitskarte gewählt hast. Sie erscheint nicht mehr, während du das Spiel nicht berührst
+• Der Ruf eines Bosses verdeckt den Neujahrsknopf nicht mehr
+• Neue Spieler sehen am Anfang keine Event-Knöpfe mehr, die gleich wieder verschwinden
+• Neujahrs-Event: bis 10. Januar
+</de-DE>
+<es-419>
+• El anuncio a pantalla completa ahora solo sale después de que eliges una carta de habilidad. Ya no aparece mientras no tocas el juego
+• El grito de un jefe ya no tapa el botón de Año Nuevo
+• Los jugadores nuevos ya no ven botones de eventos que aparecen y desaparecen al empezar
+• Evento de Año Nuevo: hasta el 10 de enero
+</es-419>
+<es-ES>
+• El anuncio a pantalla completa ahora solo sale después de que eliges una carta de habilidad. Ya no aparece mientras no tocas el juego
+• El grito de un jefe ya no tapa el botón de Año Nuevo
+• Los jugadores nuevos ya no ven botones de eventos que aparecen y desaparecen al empezar
+• Evento de Año Nuevo: hasta el 10 de enero
+</es-ES>
+<es-US>
+• El anuncio a pantalla completa ahora solo sale después de que eliges una carta de habilidad. Ya no aparece mientras no tocas el juego
+• El grito de un jefe ya no tapa el botón de Año Nuevo
+• Los jugadores nuevos ya no ven botones de eventos que aparecen y desaparecen al empezar
+• Evento de Año Nuevo: hasta el 10 de enero
+</es-US>
+<fr-CA>
+• La pub plein écran ne vient plus qu'après que tu as choisi toi-même une carte de compétence. Elle n'apparaît plus quand tu ne touches pas au jeu
+• Le cri d'un boss ne cache plus le bouton du Nouvel An
+• Les nouveaux joueurs ne voient plus les boutons d'événement apparaître puis disparaître au début
+• Événement du Nouvel An : jusqu'au 10 janvier
+</fr-CA>
+<fr-FR>
+• La pub plein écran ne vient plus qu'après que tu as choisi toi-même une carte de compétence. Elle n'apparaît plus quand tu ne touches pas au jeu
+• Le cri d'un boss ne cache plus le bouton du Nouvel An
+• Les nouveaux joueurs ne voient plus les boutons d'événement apparaître puis disparaître au début
+• Événement du Nouvel An : jusqu'au 10 janvier
+</fr-FR>
+<id>
+• Iklan layar penuh kini hanya muncul setelah kamu sendiri memilih kartu keahlian. Iklan tidak lagi muncul saat kamu tidak menyentuh game
+• Teriakan bos tidak lagi menutupi tombol Tahun Baru
+• Pemain baru tidak lagi melihat tombol acara muncul lalu hilang di awal
+• Acara Tahun Baru: sampai 10 Januari
+</id>
+<pt-BR>
+• O anúncio em tela cheia agora só vem depois que você mesmo escolhe uma carta de habilidade. Ele não aparece mais enquanto você não toca no jogo
+• O grito de um chefe não cobre mais o botão de Ano Novo
+• Jogadores novos não veem mais os botões de evento aparecerem e sumirem no começo
+• Evento de Ano Novo: até 10 de janeiro
+</pt-BR>
+<pt-PT>
+• O anúncio em ecrã inteiro agora só surge depois de escolheres uma carta de habilidade. Já não aparece enquanto não tocas no jogo
+• O grito de um chefe já não tapa o botão de Ano Novo
+• Os novos jogadores já não veem os botões de evento a aparecer e desaparecer no início
+• Evento de Ano Novo: até 10 de janeiro
+</pt-PT>
+<ru-RU>
+• Полноэкранная реклама теперь появляется только после того, как ты сам выбрал карту навыка. Пока ты не касаешься игры, её больше не будет
+• Крик босса больше не закрывает кнопку новогоднего события
+• У новых игроков кнопки событий больше не мелькают в начале игры
+• Новогоднее событие: до 10 января
+</ru-RU>
+<tr-TR>
+• Tam ekran reklam artık yalnızca yetenek kartını kendin seçtikten sonra geliyor. Oyuna dokunmadığın sırada çıkmıyor
+• Boss'un bağırışı artık Yılbaşı düğmesinin üstüne gelmiyor
+• Yeni oyuncularda etkinlik düğmeleri başta görünüp kaybolmuyor
+• Yılbaşı etkinliği: 10 Ocak'a kadar
+</tr-TR>
+```
+
 ## Sürüm notları — 1.1.6 (kopyala-yapıştır; mağazanın bütün dilleri)
 
 ```

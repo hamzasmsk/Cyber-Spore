@@ -2284,16 +2284,21 @@ function banner2(name, cls = '') {
   requestAnimationFrame(() => {   // measured once translated, and only then shown (unless the fight ended meanwhile): a line so long that it would run over the buttons at one side stands below them
     if (no !== callNo) return;
     const low0 = R.boss && !panelOpen(); if (low0) { b.classList.add('feet'); if (b.offsetHeight > parseFloat(getComputedStyle(b).fontSize) * 1.6) b.classList.add('sm'); b.style.top = feet(b.offsetHeight) + 'px'; }   // in a boss fight at its feet, in one line if smaller letters do it; it grows and leaves downwards there
-    const W0 = b.offsetWidth, w = b.firstChild ? b.firstChild.offsetWidth : 0, l = (W0 - w) / 2, y0 = b.offsetTop, y1 = y0 + b.offsetHeight, up = low0 ? 0 : Math.max(8, (y1 - y0) * 0.35), dn = (y1 - y0) * (low0 ? 0.7 : 0.35); let low = 0, half = W0 / 2 - 4;
+    const W0 = b.offsetWidth, w = b.firstChild ? b.firstChild.offsetWidth : 0, l = (W0 - w) / 2, h = b.offsetHeight; let y0 = b.offsetTop;
+    if (low0) {   // its letters reach a little below their line: with only the edge of a button in the way it moves up a few pixels, as far as the boss's feet allow
+      const near = [...document.querySelectorAll('#ui .side .sbtn')].filter(e => e.offsetWidth).map(uiRect).filter(r => l < r.left + r.width && l + w > r.left && y0 < r.top && y0 + h + 4 > r.top).map(r => r.top - h - 4), y = Math.floor(Math.min(...near));
+      if (near.length && y >= bossFoot(R.boss) / uiZoom() + 5) { y0 = y; b.style.top = y + 'px'; }
+    }
+    const y1 = y0 + h, up = low0 ? 0 : Math.max(8, (y1 - y0) * 0.35), dn = (y1 - y0) * (low0 ? 0.7 : 0.35); let low = 0, half = W0 / 2 - 4;
     for (const s of document.querySelectorAll('#ui .side')) {
       const q = [...s.querySelectorAll('.sbtn,.sbtn>span')].filter(e => e.offsetWidth).map(uiRect);
-      if (q.some(r => l < r.left + r.width && l + w > r.left && y0 - Math.min(up, 8) < r.bottom && y1 > r.top)) low = Math.max(low, ...q.map(r => r.bottom));
+      if (q.some(r => l < r.left + r.width && l + w > r.left && y0 - Math.min(up, 8) < r.bottom && y1 + (low0 ? 3 : 0) > r.top)) low = Math.max(low, ...q.map(r => r.bottom));
       else for (const r of q) if (y0 - up < r.bottom && y1 + dn > r.top) half = Math.min(half, r.left < W0 / 2 ? W0 / 2 - r.left - r.width : r.left - W0 / 2);
     }
     b.style.setProperty('--pop', Math.max(1, Math.min(1.6, 2 * half / (w || 1))).toFixed(2));   // it lands from above: no wider than the screen, nor over a button
     if (low) {   // below the buttons of one side it can meet those of the other (Festival at the right, Yılbaşı at the left): looked at again until it is free
       const Q = [...document.querySelectorAll('#ui .side .sbtn,#ui .side .sbtn>span')].filter(e => e.offsetWidth).map(uiRect).filter(r => l < r.left + r.width && l + w > r.left).sort((a, c) => a.top - c.top);
-      for (const r of Q) if (low + 6 < r.bottom && low + 6 + y1 - y0 > r.top) low = r.bottom;
+      for (const r of Q) if (low + 6 < r.bottom && low + 6 + y1 - y0 + dn > r.top) low = r.bottom;   // with the room it needs while it grows
       b.style.top = low + 6 + 'px';
     }
     void b.offsetWidth; b.classList.add('show');
