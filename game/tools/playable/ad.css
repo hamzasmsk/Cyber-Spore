@@ -1,0 +1,21 @@
+/* the playable ad: the game's field, its top bar and the strength card; an install bar where the menu would be */
+#loading,#bar,.side,#toast,#tut,.goal,#goal,.un-card,.mz-card,.fl-card,#evoTag,.hint,.tip,#koCard,.pk-ov,.ch-ov,.ks-ov,.mz-ov,.bm-tag,.notify::after,.dot,#panel,#loot,#settingsTop,#gemChip,#bossTime,.fuse,#buyX,.rcard,.psbtn{display:none!important}
+#ui .top,#ui .top *{pointer-events:none!important}
+body:not(.ad-ready)>*{visibility:hidden!important} html,body{background:#171a27}
+.ucard.ad-on{animation:adOn .5s steps(2) infinite!important} @keyframes adOn{0%{filter:none}50%{filter:brightness(1.45)}}
+.ad-say{position:fixed;left:0;right:0;top:51%;z-index:500;text-align:center;pointer-events:none;font:700 23.3333px/1.2 Shinobi,monospace;color:#fff}
+.ad-say b{text-shadow:3px 0 #10111c,-3px 0 #10111c,0 3px #10111c,0 -3px #10111c,3px 3px #10111c,-3px 3px #10111c,3px -3px #10111c,-3px -3px #10111c,0 6px #10111c,3px 6px #10111c,-3px 6px #10111c}
+.ad-hand{position:fixed;left:0;top:0;z-index:510;pointer-events:none;display:none} .ad-hand img{display:block;width:48px;image-rendering:pixelated;animation:adHand .7s steps(4) infinite alternate} @keyframes adHand{0%{transform:translate(26px,30px)}100%{transform:translate(12px,14px)}}
+.ad-bar{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--safe-b));z-index:400;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#171a27;box-shadow:0 -3px #10111c,inset 0 2px #b8741f;font:700 16.6667px/1 Shinobi,monospace;color:#fdf3dc}
+.ad-bar button,.ad-end button{border:0;font:700 20px/1 Shinobi,monospace;color:#fff;background:#3fa535;padding:12px 20px 13px;box-shadow:0 0 0 3px #10111c,inset 0 3px #7ddc5a,inset 0 -4px #2a7430;text-shadow:0 2px #1d4f22}
+.ad-end{position:fixed;inset:0;z-index:1000;background:#efe6f3;overflow:hidden;animation:adEnd .3s steps(5) both} @keyframes adEnd{0%{opacity:0}100%{opacity:1}}
+.ad-end img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 75%;image-rendering:pixelated}
+.ad-end .low{display:none}
+.ad-end p{position:absolute;left:0;right:0;top:77%;margin:0;text-align:center;font:700 20px/1.2 Shinobi,monospace;color:#2a2440}
+.ad-end button{position:absolute;left:50%;top:83%;transform:translateX(-50%);font-size:26.6667px;padding:16px 44px 18px}
+/* a screen taller than the picture: it keeps its width, its clouds go on below it, turned over */
+@media (max-aspect-ratio:9/16){.ad-end img{height:auto}.ad-end .low{display:block;top:177.7vw;transform:scaleY(-1)}.ad-end p{top:135vw}.ad-end button{top:147vw}}
+@media (max-height:560px){.ad-end p{font-size:16.6667px}.ad-end button{top:83%;font-size:20px;padding:11px 32px 12px}}
+@media (max-width:379px){.ad-bar{font-size:13.3333px}}
+.ad-bar span{white-space:nowrap}
+body:not(.ad-won) .bs-say{display:none}   /* what the boss says would stand where the ad's words are */
